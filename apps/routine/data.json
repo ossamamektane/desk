@@ -964,11 +964,21 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "A22553C8-F450-4ECE-9C34-85BD294F212C",
+     "kind": "done",
+     "at": 1795907057249,
+     "day": "2026-11-28",
+     "slot": 6,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1795899081401,
+   "modifiedAt": 1795907057250,
    "deletedAt": null,
    "logGone": []
   },
