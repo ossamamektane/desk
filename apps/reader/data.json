@@ -65,11 +65,11 @@
    "notion": "348ca674676783ccbb1c81c64cc2f262",
    "edited": "2|2026-11-28T13:27:00.000Z",
    "pos": {
-    "s": 13,
-    "c": 40
+    "s": 34,
+    "c": 5
    },
-   "posAt": 1795899227834,
-   "openedAt": 1795899213717,
+   "posAt": 1795902410404,
+   "openedAt": 1795902355060,
    "createdAt": 1795876780972,
    "updatedAt": 1795888203632
   },
@@ -80,11 +80,11 @@
    "notion": "772dbcb703f74974b8a85e09d68d1866",
    "edited": "3|2026-11-28T13:27:00.000Z",
    "pos": {
-    "s": 282,
-    "c": 41
+    "s": 326,
+    "c": 20
    },
-   "posAt": 1795900039873,
-   "openedAt": 1795900028218,
+   "posAt": 1795903520080,
+   "openedAt": 1795903406473,
    "createdAt": 1795876898855,
    "updatedAt": 1795900034222
   },
@@ -105,17 +105,17 @@
   {
    "id": "mx0issbydk4m68",
    "title": "Goals",
-   "text": "Things I want to accomplish to make life easier for my future self.\nGrow a Mustache and Goatee\nFind a Symmetrical Haircut\nBuild a Circle of 100 Instagram Friends I Actively Engage With (Keep It at 100 Followers and 100 Following, Swapping People as Needed)\nRent a Place\nLearn to Play Billiards\nLearn the Routes In and Around Agadir and Taroudant Using Google Maps Street View (360°)\nRemember the Lyrics to Every Nettspend Song\nLearn the Most Common French Words\nLearn Words and Phrases for Sex and Intimacy in Different Languages, Tailored to What My Partner Enjoys\nLearn to Play Chess\nChange iPhone Battery\nBleach All Body Hair Blonde, Except From the Neck Up\nGet a Passport\nRemove the Bad Tooth\nLearn to Swim\nRemove Moles\nReach a Body Weight of 65kg\nGet a Driver's License",
+   "text": "Things I want to accomplish to make life easier for my future self.\n[x] Grow a Mustache and Goatee\n[x] Find a Symmetrical Haircut\n[x] Build a Circle of 100 Instagram Friends I Actively Engage With (Keep It at 100 Followers and 100 Following, Swapping People as Needed)\n[x] Rent a Place\n[x] Learn to Play Billiards\n[ ] Learn the Routes In and Around Agadir and Taroudant Using Google Maps Street View (360°)\n[ ] Remember the Lyrics to Every Nettspend Song\n[ ] Learn the Most Common French Words\n[ ] Learn Words and Phrases for Sex and Intimacy in Different Languages, Tailored to What My Partner Enjoys\n[ ] Learn to Play Chess\n[ ] Change iPhone Battery\n[ ] Bleach All Body Hair Blonde, Except From the Neck Up\n[ ] Get a Passport\n[ ] Remove the Bad Tooth\n[ ] Learn to Swim\n[ ] Remove Moles\n[ ] Reach a Body Weight of 65kg\n[ ] Get a Driver's License",
    "notion": "73b4c4d456e84022b9e3ad26f698215f",
-   "edited": "2026-11-28T13:27:00.000Z",
+   "edited": "3|2026-11-28T13:27:00.000Z",
    "pos": {
-    "s": 19,
-    "c": 0
+    "s": 12,
+    "c": 20
    },
-   "posAt": 1795883142893,
-   "openedAt": 1795883070913,
+   "posAt": 1795901686837,
+   "openedAt": 1795901686837,
    "createdAt": 1795877003374,
-   "updatedAt": 1795877963883
+   "updatedAt": 1795901370223
   },
   {
    "id": "mx0l0nn3kfozce",
@@ -160,6 +160,21 @@
    "openedAt": 1795899335582,
    "createdAt": 1795895741024,
    "updatedAt": 1795895741024
+  },
+  {
+   "id": "mx0xetgx0jlpi2",
+   "title": "Signals",
+   "text": "A way to tell people I have money or power without ever saying it. Instead of stating it, I mention something that only makes sense if it’s true and let them reach the conclusion on their own. Said directly, it sounds like bragging. Implied, it sounds like a fact.\nMoney\n• Mention a deal, a purchase, or something I own at a price the other person can’t reach, like something I’m selling that I’m sure they can’t afford. The price says it for me.\nPower\n• Mention connections to people with authority, like friends in the police.\n• Let people overhear that I’m protected, like a fake call where someone assures me the guy from a fight won’t report it.",
+   "notion": "f61ca6746767822b8545014f194e98c9",
+   "edited": "3|2026-11-28T13:27:00.000Z",
+   "pos": {
+    "s": 1,
+    "c": 33
+   },
+   "posAt": 1795901659188,
+   "openedAt": 1795901650304,
+   "createdAt": 1795901545905,
+   "updatedAt": 1795901545905
   }
  ],
  "shared": {
@@ -167,7 +182,7 @@
   "follow": true,
   "worker": "https://reader.ossamamektane.workers.dev",
   "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795898598955
+  "modifiedAt": 1795901701416
  },
  "notionList": {
   "at": 1795900436189,
