@@ -1546,18 +1546,22 @@
    "cost": 1000,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-11-26",
      "end": "2026-11-27"
+    },
+    {
+     "start": "2026-11-28",
+     "end": null
     }
    ],
    "trackFrom": "2026-11-27",
    "log": [],
    "snoozes": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1795813228404,
+   "modifiedAt": 1795898668633,
    "deletedAt": null,
    "logGone": []
   },
