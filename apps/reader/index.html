@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reader">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Reader</title>
+</head>
+<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0">
+<!-- Reader: reads text aloud with AI voices (through your Worker). Plain HTML only: no CSS, colors, icons or emojis.
+     Same layout as Routine: one table#page, tabs are <section id="tab-NAME">, panels replace the tabs and the tab bar.
+     One look, like iOS (the same in Consigliere and every app): a light gray page; each page starts with one title row
+     (left: back or Cancel · the title · right: Add, Edit or Save); groups are white tables with a small name above them. -->
+<table id="page" align="center" width="100%" cellpadding="0" cellspacing="0"><tr><td>
+<header>
+<nav><p align="center">
+<a href="#library" data-tab="library">Library</a> &middot;
+<a href="#settings" data-tab="settings">Settings</a>
+</p></nav>
+</header>
+<main>
+<section id="tab-library">
+<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Library</font></b></td><td width="20%" align="right"><button type="button" id="addBtn">Add</button></td></tr></table>
+<div id="libraryBody"></div>
+</section>
+
+<section id="tab-settings" hidden>
+<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Settings</font></b></td><td width="20%" align="right"></td></tr></table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="void" rules="rows">
+<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>WORKER</small></td></tr>
+<tr><td width="100%"><label for="notionProxy">Address</label><br><input type="url" id="notionProxy" size="24" autocomplete="off" spellcheck="false" placeholder="https://reader.NAME.workers.dev"><br><small id="notionState"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button> <button type="button" id="notionTest">Test</button></td></tr>
+<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>VOICE</small></td></tr>
+<tr><td width="100%"><label for="voice">Voice</label><br><select id="voice"></select><br><small>The same voice on every device.</small><br><small id="voiceHint"></small></td><td align="right" nowrap><button type="button" id="testVoice">Play Sample</button></td></tr>
+<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>READING</small></td></tr>
+<tr><td width="100%"><label for="rate">Speed</label></td><td align="right" nowrap><select id="rate"></select></td></tr>
+<tr><td width="100%"><label for="follow">Follow Along</label><br><small>Scrolls to the word being read.</small></td><td align="right" nowrap><input type="checkbox" id="follow"></td></tr>
+<tr><td width="100%"><label for="skipLinks">Skip Links</label><br><small>Doesn't read web addresses.</small></td><td align="right" nowrap><input type="checkbox" id="skipLinks"></td></tr>
+<tr><td width="100%"><label for="skipCitations">Skip Citations</label><br><small>Doesn't read [1], [2–4] and the like.</small></td><td align="right" nowrap><input type="checkbox" id="skipCitations"></td></tr>
+<tr><td width="100%"><label for="mix">Play With Other Audio</label><br><small>Keeps reading when a video or music starts. Best in the Consigliere app; on iPhone the lock screen controls then go away.</small></td><td align="right" nowrap><input type="checkbox" id="mix"></td></tr>
+<tr id="keysRow" hidden><td width="100%">Keyboard Shortcuts<br><small>Space Play/Pause &middot; &larr; &rarr; Sentence &middot; Esc Back</small></td><td></td></tr>
+<tr><td colspan="2" bgcolor="#f2f2f7" height="8"></td></tr>
+</table>
+<p align="center"><small id="versionText"></small></p>
+</section>
+
+<section id="addPanel" hidden>
+<form id="addForm">
+<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="addCancel">Cancel</button></td><td width="60%" align="center"><b><font size="4" id="addTitle">New Text</font></b></td><td width="20%" align="right"><button type="submit" id="addSave">Add</button></td></tr></table>
+<table width="100%" cellpadding="6" cellspacing="0">
+<tr><td align="center"><input id="docTitle" size="44" autocomplete="off" placeholder="Title (optional)" aria-label="Title"></td></tr>
+<tr><td align="center"><textarea id="docText" rows="16" cols="36" placeholder="Type or paste the text to read." aria-label="Text"></textarea></td></tr>
+<tr><td align="center"><button type="button" id="pasteBtn">Paste</button> <button type="button" id="fileBtn">Open File...</button><input type="file" id="fileInput" accept=".txt,.md,.html,.htm,.srt,.vtt,text/plain,text/html" hidden></td></tr>
+<tr><td align="center"><small id="addCount">Plain text, Markdown, web pages and subtitles.</small></td></tr>
+<tr id="deleteRow" hidden><td align="center"><br><button type="button" id="deleteBtn">Delete</button></td></tr>
+</table>
+</form>
+</section>
+
+
+<section id="readPanel" hidden>
+<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><a href="#library" id="backBtn">Library</a></td><td width="60%" align="center"><b><font size="4" id="readTitle"></font></b></td><td width="20%" align="right"><button type="button" id="editBtn">Edit</button></td></tr></table>
+<p align="center" id="readStatus" hidden></p>
+<!-- The player: one line, the same order as every music app: Previous · Play · Next, then Speed and Timer.
+     Previous and Next move one sentence. -->
+<table align="center" cellpadding="1" cellspacing="0"><tr>
+<td nowrap><button type="button" id="prevBtn" aria-label="Previous Sentence">Previous</button></td>
+<td nowrap><button type="button" id="playBtn">Play</button></td>
+<td nowrap><button type="button" id="nextBtn" aria-label="Next Sentence">Next</button></td>
+<td nowrap><select id="speed" aria-label="Speed"></select></td>
+<td nowrap><select id="timer" aria-label="Sleep Timer"><option value="0">No Timer</option><option value="para">Paragraph</option><option value="5">5 Min</option><option value="15">15 Min</option><option value="30">30 Min</option><option value="60">1 Hour</option></select></td>
+</tr></table>
+<table width="100%" cellspacing="0" cellpadding="8"><tr><td width="20%" align="left"><small id="elapsed"></small></td><td width="60%" align="center"><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position"></td><td width="20%" align="right"><small id="remaining"></small></td></tr></table>
+<iframe id="textFrame" width="100%" frameborder="0" aria-label="Text"></iframe>
+</section>
+</main>
+</td></tr></table>
+<script src="../../keys.js?v=1"></script>
+<script src="app.js?v=18"></script>
+</body>
+</html>
