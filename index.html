@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consigliere">
+<meta http-equiv="Cache-Control" content="no-cache">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Consigliere</title>
+</head>
+<body marginwidth="0" marginheight="0" leftmargin="0" topmargin="0">
+<!-- Consigliere: the bar, the Apps page and one frame per app. Each app is its own page in apps/NAME/
+     (own code, storage and sync); nothing here reaches into an app. Plain HTML only (see README.md).
+     Bar in an app:   [Apps]  App Name             (light gray: Consigliere; white under it: the app)
+     Bar on Apps:              Consigliere              -->
+<div id="bar">
+<table width="100%" bgcolor="#f2f2f7" cellpadding="6" cellspacing="0"><tr>
+<td width="20%" align="left"><a href="#apps" id="appsButton">Apps</a></td>
+<td width="60%" align="center"><font size="5"><b id="barTitle">Consigliere</b></font></td>
+<td width="20%" align="right"></td>
+</tr></table>
+</div>
+<div id="home" hidden>
+<table align="center" width="100%" cellpadding="8" cellspacing="12" id="appsGrid"></table>
+<hr width="90%">
+<table align="center" cellpadding="6" cellspacing="0">
+<tr><td align="right"><label for="startMenu">Open at Start</label></td><td align="left"><select id="startMenu"></select></td></tr>
+</table>
+<p align="center"><small id="aboutText"></small></p>
+</div>
+<div id="frames"></div>
+<noscript><p align="center">Consigliere needs JavaScript.</p></noscript>
+<script src="apps.js?v=6"></script>
+<script src="shell.js?v=9"></script>
+</body>
+</html>
