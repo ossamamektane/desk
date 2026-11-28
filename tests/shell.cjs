@@ -16,7 +16,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message));
   p.on('frameattached', (fr) => {}); ctx.on('page', () => {});
   const st = () => p.evaluate(() => ({ name: document.getElementById('barTitle').textContent, bar: document.getElementById('bar').hidden, hash: location.hash,
-    other: document.getElementById('otherButton').hidden ? '' : document.getElementById('otherButton').textContent, done: !document.getElementById('doneButton').hidden, apps: !document.getElementById('appsButton').hidden,
+    other: document.getElementById('otherButton') ? 'there' : '', done: !document.getElementById('doneButton').hidden, apps: !document.getElementById('appsButton').hidden,
     frames: [...document.querySelectorAll('iframe')].map((f) => ({ n: f.name, hidden: f.hidden, h: +f.height })), scroll: document.documentElement.scrollHeight - innerHeight, home: !document.getElementById('home').hidden }));
   await p.goto(SITE); await p.waitForTimeout(800);
   let s = await st();
@@ -41,10 +41,16 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.click('#appsButton'); await p.keyboard.press('Escape'); s = await st(); ok(!s.home, 'Escape returns too');
   await p.click('#appsButton'); await p.click('#appsGrid button[data-app="reader"]'); s = await st();
   ok(s.name === 'Reader' && s.hash === '#reader' && !s.frames.find((f) => f.n === 'reader').hidden && s.frames.find((f) => f.n === 'routine').hidden, 'switch to Reader');
-  ok(s.other === 'Routine', 'right button: back to Routine');
+  ok(!s.other, 'bar: only Apps and the app name (no other app button)');
   ok((await p.title()) === 'Reader', 'title follows the app');
-  await p.click('#otherButton'); s = await st(); ok(s.name === 'Routine' && s.other === 'Reader', 'one tap back and forth');
-  await p.click('#otherButton'); s = await st(); ok(s.name === 'Reader', 'and back');
+  await p.click('#appsButton'); await p.click('#appsGrid button[data-app="routine"]'); s = await st(); ok(s.name === 'Routine', 'back to Routine through Apps');
+  await p.click('#appsButton'); await p.click('#appsGrid button[data-app="reader"]'); s = await st(); ok(s.name === 'Reader', 'and to Reader');
+  // Another app needs you: its count shows on Apps (and on its button in Apps), not on its own screen.
+  await routine.evaluate(() => { badgeSent = -1; window.parent.postMessage({ consigliere: 'badge', count: 0 }, '*'); window.parent.postMessage({ consigliere: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
+  ok((await p.textContent('#appsButton')) === 'Apps (3)', 'in Reader: Apps (3) for Routine: ' + await p.textContent('#appsButton'));
+  await p.click('#appsButton'); ok((await p.textContent('#appsGrid button[data-app="routine"]')) === 'Routine (3)' && (await p.textContent('#appsGrid button[data-app="reader"]')) === 'Reader', 'Apps page: Routine (3), Reader');
+  await p.click('#appsGrid button[data-app="routine"]'); ok((await p.textContent('#appsButton')) === 'Apps', 'in Routine: just Apps');
+  await p.click('#appsButton'); await p.click('#appsGrid button[data-app="reader"]');
   // Header convention
   await reader.locator('button:visible', { hasText: 'Add' }).first().click(); await p.waitForTimeout(200); s = await st();
   ok(s.bar, 'bar hides while app hides its header');
@@ -57,7 +63,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   s = await st(); ok(s.bar, 'Routine still in its editor after switching back (kept alive)');
   // Start
   await p.evaluate(() => { location.hash = '#reader'; }); await p.waitForTimeout(100);
-  await p.goto(SITE); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Reader' && s.other === 'Routine', 'remembers the last app and the one before');
+  await p.goto(SITE); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Reader', 'remembers the last app');
   await p.goto(SITE + '#routine'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine', 'address #routine opens Routine');
   await p.goto(SITE + '#nothing'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine', 'unknown address opens the last app');
   await p.click('#appsButton'); await p.selectOption('#startMenu', 'apps');

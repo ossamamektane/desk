@@ -8,7 +8,7 @@
 // greyed, like the open tab in Routine and Reader. "Open at Start": Last Used (default), Apps, or one app.
 (function () {
   "use strict";
-  var SHELL_VERSION = 5; // the same number as ?v= on shell.js in index.html: bump both on every change
+  var SHELL_VERSION = 7; // the same number as ?v= on shell.js in index.html: bump both on every change
   var APPS = window.CONSIGLIERE_APPS || [], LAST = "consigliere-app", PREV = "consigliere-prev", START = "consigliere-start", PRELOAD_MS = 1500;
   // Before, these were "righthand-...": moved once.
   ["app", "prev", "start"].forEach(function (k) { try { var v = localStorage.getItem("righthand-" + k); if (v != null) { if (localStorage.getItem("consigliere-" + k) == null) localStorage.setItem("consigliere-" + k, v); localStorage.removeItem("righthand-" + k); } } catch (e) {} });
@@ -29,7 +29,7 @@
       var cell = row.insertCell(); cell.align = "center"; cell.vAlign = "top"; cell.width = "50%";
       // Each app in its own box (a plain <fieldset>), so the apps are clearly apart, like Google's app list.
       var box = document.createElement("fieldset");
-      var b = document.createElement("button"); b.type = "button"; b.textContent = a.name; b.dataset.app = a.id;
+      var b = document.createElement("button"); b.type = "button"; b.dataset.app = a.id; b.dataset.name = a.name;
       b.addEventListener("click", function () { show(a.id); });
       var p = document.createElement("p"); var s = document.createElement("small"); s.textContent = a.about || ""; p.appendChild(s);
       box.appendChild(document.createElement("br")); box.appendChild(b); box.appendChild(p);
@@ -128,16 +128,25 @@
   setInterval(function () { checkForUpdate(false); }, 120000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkForUpdate(false); else reloadIfIdle(); });
 
+  // What needs you in each app (an app sends { consigliere: "badge", count } to this page). Shown as
+  // "Apps (3)" for the apps you're not in, and "Routine (3)" on the Apps page, so nothing waits unseen.
+  var counts = {};
+  window.addEventListener("message", function (e) {
+    var m = e.data; if (!m || m.consigliere !== "badge") return;
+    for (var id in made) if (made[id].contentWindow === e.source) { counts[id] = Math.max(0, Math.floor(+m.count) || 0); render(); return; }
+  });
+  function label(name, n) { return n > 0 ? name + " (" + n + ")" : name; }
   // Shows the bar for what's open.
   function render() {
-    var a = find(current), other = find(previous);
+    var a = find(current), others = 0;
+    for (var k2 in counts) if (k2 !== current) others += counts[k2];
+    $("appsButton").textContent = label("Apps", others);
+    for (var j = 0; j < APPS.length; j++) { var bt = document.querySelector('#appsGrid button[data-app="' + APPS[j].id + '"]'); if (bt) bt.textContent = label(APPS[j].name, counts[APPS[j].id] || 0); }
     home.hidden = !onHome; frames.hidden = onHome;
     for (var k in made) made[k].hidden = onHome || k !== current;
     $("appsButton").hidden = onHome;
     $("barTitle").textContent = onHome || !a ? "Consigliere" : a.name;
     $("doneButton").hidden = !(onHome && a);
-    $("otherButton").hidden = onHome || !other || other.id === current;
-    if (other) $("otherButton").textContent = other.name;
     document.title = onHome || !a ? "Consigliere" : a.name;
     bar.hidden = !onHome && !!(current && headerHidden[current]);
     fit();
@@ -169,7 +178,6 @@
 
   $("appsButton").addEventListener("click", openHome);
   $("doneButton").addEventListener("click", closeHome);
-  $("otherButton").addEventListener("click", function () { if (previous) show(previous); });
   $("startMenu").addEventListener("change", function () { set(START, this.value === "last" ? null : this.value); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onHome && current) closeHome(); });
   window.addEventListener("hashchange", function () { var id = location.hash.slice(1); if (id === "apps") { if (!onHome) openHome(); } else if (find(id) && (id !== current || onHome)) show(id); });

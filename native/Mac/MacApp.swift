@@ -8,6 +8,7 @@ import WebKit
 final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     let core = Core(platform: "mac")
     var window: NSWindow!
+    private var titleWatch: NSKeyValueObservation?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let web = core.makeWebView()
@@ -20,6 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 860), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Consigliere"
+        // The open app's name is shown once, in the page's own bar; the window keeps it only for Mission Control and the Window menu.
+        window.titleVisibility = .hidden
+        titleWatch = web.observe(\.title, options: [.new]) { [weak self] w, _ in
+            DispatchQueue.main.async { self?.window.title = (w.title ?? "").isEmpty ? "Consigliere" : w.title! }
+        }
         window.contentView = web
         window.isReleasedWhenClosed = false
         window.center()

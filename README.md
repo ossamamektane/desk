@@ -27,7 +27,7 @@ Rules (same for every app):
 
 ## How it looks and works
 
-- **Bar in an app:** `Apps` (left) · the app's name (middle) · the app you used before (right). Tap it to go back and forth, like the "back to app" link on iPhone.
+- **Bar in an app:** `Apps` (left) · the app's name (middle) · nothing on the right. One way to switch (Apps), so you never lose track of where you are.
 - **Apps page** (`Apps`, or the address `#apps`): every app in its own box (`<fieldset>`), a button with one line under it, two per row. The open one is greyed, like the open tab in each app. `Done` (right) goes back. Below: **Open at Start**: Last Used (default), Apps, or one app.
 - **At start:** an address like `#reader` wins, then Open at Start, then the last app used. The very first time: the first app in apps.js.
 - The bar hides while an app has a panel open (it hides its own tab bar), so editors and reading get the whole screen.
@@ -37,6 +37,8 @@ Rules (same for every app):
 - Each app is its own page in its own frame: own code, own files, own storage keys (`routine-…`, `reader-…`), own sync, own service worker (if any). The shell never calls app code, so one app breaking never breaks the others (tested: a missing app and a broken app).
 - The shell keeps every opened app alive in the background: Reader keeps reading while Routine is open, Routine's reminders keep running while Reader is open. Two seconds after opening, the other apps load quietly.
 - The only link: while an app hides its `<header>` (an editor, a text being read), the shell hides its bar too. An app without a `<header>` simply keeps the bar.
+- The bar is only Apps (left) and the open app's name (middle), so you always know where you are; switching is always through Apps.
+- Counts: an app sends `parent.postMessage({ consigliere: "badge", count }, "*")` (Routine: what needs you on Today). While you're in another app, Apps shows the sum ("Apps (3)"), and the Apps page shows it on that app ("Routine (3)").
 - The shell remembers the last app, the one before and Open at Start (`consigliere-app`, `consigliere-prev`, `consigliere-start` in localStorage).
 - Same address as before (ossamamektane.github.io), so data saved on this device by the old Routine and Reader sites is still there.
 - Sync: each app saves its own file in its own folder (`apps/routine/data.json`, `apps/reader/data.json`) on the `data` branch of this repo (made by itself the first time, so saving never rebuilds the site). Moving from `ossamamektane/routine`: as long as that repo exists, its files are merged in too (read only), so nothing is lost, also from the older Mac and iPhone apps. If the GitHub token can't reach `righthand`, the apps keep syncing with `routine` and Settings says so. When the new Mac and iPhone apps are installed, the `routine` repo can be deleted.
