@@ -2139,6 +2139,9 @@
  "wakesModifiedAt": 1795855425566,
  "settings": {
   "currency": "MAD",
+  "reminders": true,
+  "badge": true,
+  "hour24": false,
   "modifiedAt": 1795896126975
  },
  "activity": [
@@ -2256,7 +2259,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795901160000
+   "end": 1795903680000
   }
  ]
 }
