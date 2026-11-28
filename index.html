@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Right Hand">
+<meta http-equiv="Cache-Control" content="no-cache">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Right Hand</title>
+</head>
+<body marginwidth="0" marginheight="0" leftmargin="0" topmargin="0">
+<!-- Right Hand: the bar, the Apps page and one frame per app. Each app is its own page in apps/NAME/
+     (own code, storage and sync); nothing here reaches into an app. Plain HTML only (see README.md).
+     Bar in an app:   [Apps]  App Name  [Other App]
+     Bar on Apps:              Right Hand   [Done]   -->
+<div id="bar">
+<table width="100%" cellpadding="6" cellspacing="0"><tr>
+<td width="20%" align="left"><button type="button" id="appsButton">Apps</button></td>
+<td width="60%" align="center"><b id="barTitle">Right Hand</b></td>
+<td width="20%" align="right"><button type="button" id="otherButton" hidden></button><button type="button" id="doneButton" hidden>Done</button></td>
+</tr></table>
+<hr>
+</div>
+<div id="home" hidden>
+<table align="center" width="100%" cellpadding="8" cellspacing="0" id="appsGrid"></table>
+<hr width="90%">
+<table align="center" cellpadding="6" cellspacing="0">
+<tr><td align="right"><label for="startMenu">Open at Start</label></td><td align="left"><select id="startMenu"></select></td></tr>
+</table>
+<p align="center"><small id="aboutText"></small></p>
+</div>
+<div id="frames"></div>
+<noscript><p align="center">Right Hand needs JavaScript.</p></noscript>
+<script src="apps.js?v=2"></script>
+<script src="shell.js?v=2"></script>
+</body>
+</html>
