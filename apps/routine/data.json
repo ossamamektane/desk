@@ -2011,6 +2011,39 @@
    "modifiedAt": 1795896433668,
    "deletedAt": null,
    "logGone": []
+  },
+  {
+   "id": "832431AF-E8F9-462D-BC5A-2BE4977AE6B7",
+   "title": "Throw the Trash",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-11-28",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 30,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-11-28",
+   "log": [],
+   "snoozes": [],
+   "createdAt": 1795896756363,
+   "modifiedAt": 1795896756386,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -2143,7 +2176,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795896660000
+   "end": 1795896720000
   }
  ]
 }
