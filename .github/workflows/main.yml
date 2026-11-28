@@ -1,0 +1,31 @@
+name: Apps
+on:
+  push:
+    branches: [main]
+    paths: ["native/**", "icon.png", ".github/workflows/apps.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash native/build.sh
+      # The old release goes first (with its tag), so the new one has only the new files and points at this commit.
+      - name: Remove old release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete apps --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apps
+          name: Consigliere
+          body: "Mac: consigliere-mac.zip. Open it, drag Consigliere to Applications. iPhone and iPad: consigliere-ios.ipa, in AltStore: My Apps > +."
+          files: |
+            consigliere-mac.zip
+            consigliere-ios.ipa
+          fail_on_unmatched_files: true
+          make_latest: true
