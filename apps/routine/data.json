@@ -2039,11 +2039,23 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-28",
-   "log": [],
+   "log": [
+    {
+     "id": "CB2B88C2-EB39-4FC3-8887-BBC1335750C8",
+     "kind": "done",
+     "at": 1795896762128,
+     "day": "2026-11-28",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "snoozes": [],
    "createdAt": 1795896756363,
-   "modifiedAt": 1795896756386,
-   "deletedAt": null
+   "modifiedAt": 1795896762129,
+   "deletedAt": null,
+   "logGone": []
   }
  ],
  "wakes": {
@@ -2176,7 +2188,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795896720000
+   "end": 1795897980000
   }
  ]
 }
