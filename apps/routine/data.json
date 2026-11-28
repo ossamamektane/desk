@@ -1876,13 +1876,18 @@
    "cost": 1000,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-11-28",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-27",
    "log": [],
    "snoozes": [],
    "createdAt": 1795813843858,
-   "modifiedAt": 1795814720992,
+   "modifiedAt": 1795898665634,
    "deletedAt": null,
    "payment": "cash",
    "logGone": []
@@ -2188,7 +2193,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795898580000
+   "end": 1795898640000
   }
  ]
 }
