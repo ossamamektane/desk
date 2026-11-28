@@ -675,11 +675,21 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "C187BEAC-3B67-4B8F-8A21-B7A8624A109B",
+     "kind": "done",
+     "at": 1795900440445,
+     "day": "2026-11-28",
+     "slot": 2,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "snoozes": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1795879725818,
+   "modifiedAt": 1795900440446,
    "deletedAt": null,
    "logGone": [
     {
@@ -2102,17 +2112,18 @@
     "nth": null
    },
    "cost": 2000,
-   "autopay": false,
-   "reminder": "dayBefore",
+   "autopay": true,
+   "reminder": "off",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-28",
    "log": [],
    "snoozes": [],
    "createdAt": 1795899721057,
-   "modifiedAt": 1795899721095,
-   "deletedAt": null,
-   "payment": "cash"
+   "modifiedAt": 1795899794140,
+   "deletedAt": 1795899794140,
+   "payment": "cash",
+   "logGone": []
   }
  ],
  "wakes": {
@@ -2245,7 +2256,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795899660000
+   "end": 1795901160000
   }
  ]
 }
