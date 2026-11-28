@@ -989,10 +989,21 @@
     }
    ],
    "trackFrom": "2026-11-27",
-   "log": [],
+   "log": [
+    {
+     "id": "F9757FA7-7CB0-44A2-9D13-EE9078AA12D5",
+     "kind": "done",
+     "at": 1795884841626,
+     "day": "2026-11-28",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "snoozes": [],
    "createdAt": 1795728843052,
-   "modifiedAt": 1795808459104,
+   "modifiedAt": 1795884841627,
    "deletedAt": null,
    "logGone": []
   },
@@ -1996,7 +2007,7 @@
   },
   {
    "start": 1795884180000,
-   "end": 1795884780000
+   "end": 1795884840000
   }
  ]
 }
