@@ -2037,7 +2037,7 @@
   },
   {
    "id": "832431AF-E8F9-462D-BC5A-2BE4977AE6B7",
-   "title": "Throw the Trash",
+   "title": "Throw out the Trash",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2076,7 +2076,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795896756363,
-   "modifiedAt": 1795896762129,
+   "modifiedAt": 1795899676334,
    "deletedAt": null,
    "logGone": []
   }
@@ -2211,7 +2211,7 @@
   },
   {
    "start": 1795893780000,
-   "end": 1795899600000
+   "end": 1795899660000
   }
  ]
 }
