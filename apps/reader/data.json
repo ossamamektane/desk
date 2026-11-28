@@ -83,8 +83,8 @@
     "s": 226,
     "c": 0
    },
-   "posAt": 1795895654059,
-   "openedAt": 1795895654059,
+   "posAt": 1795895737226,
+   "openedAt": 1795895737226,
    "createdAt": 1795876898855,
    "updatedAt": 1795884748672
   },
@@ -145,6 +145,21 @@
    "createdAt": 1795891841760,
    "updatedAt": 1795891847610,
    "deletedAt": 1795891847610
+  },
+  {
+   "id": "mx0tyee81ala93",
+   "title": "Reaction Guide",
+   "text": "A small set of reactions I keep repeating, based on the universal basic emotions plus Neutral and Confused. Before I react, I ask myself what the other person is saying, find the reaction that matches it, and use its sound and action.\nNeutral\n• When they’re just talking, telling a story, or explaining something.\n• Sound: none. Listen in silence instead of filling it with “yeah yeah,” “aah,” or “oooh.”\n• Action: a slight smile, eye contact, and staying still. Nod or shake my head instead of using words when that’s enough.\nHappy\n• When they share good news, make a joke, or thank me.\n• Sound: a short, measured laugh, only while it’s actually funny. When they thank me, a simple “no problem.”\n• Action: a slight smile and a nod.\n• On stories, send a heart only if I actually like it.\nSad\n• When they share bad news, a loss, or a complaint.\n• Sound: none. Just listen, and don’t offer help unless they ask for it.\n• Action: a still, serious face and a slow nod.\nAngry\n• When they disrespect me, try to assert power over me, or keep making false assumptions to put me on the spot.\n• Sound: a low, controlled voice, or a “shhh” if they keep pushing false assumptions.\n• Action: a serious face and steady eye contact. Shut it down calmly instead of letting the anger take over.\nFear\n• When they share a worry, a risk, or something scary.\n• Sound: none. Keep my voice calm and slow.\n• Action: a calm face with my eyes at their normal size, and a slow nod.\nSurprise\n• When they share unexpected news or something hard to believe.\n• Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”\n• Action: briefly raised eyebrows, then back to a still face.\nDisgust\n• When they describe something gross or unacceptable.\n• Sound: none, or a short “nah.”\n• Action: a slight frown and a short shake of the head.\nContempt\n• When they show off, talk nonsense, or act like they know everything.\n• Sound: none. Stay quiet and composed.\n• Action: a still face and no attention. Leave if it keeps going.\nConfused\n• When they say something unclear, strange, or meant to provoke me.\n• Sound: repeat their exact words as a question.\n• Action: briefly look up as if I’m processing it, then stay silent and let them explain.\nWhy I’m quiet\n• When they ask, “Why are you quiet?”\n• Say: “I sell talk.”",
+   "notion": "906c17db55fb4d10b77ad22b79dc91f6",
+   "edited": "3|2026-11-28T13:27:00.000Z",
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1795895741028,
+   "openedAt": 1795895741028,
+   "createdAt": 1795895741024,
+   "updatedAt": 1795895741024
   }
  ],
  "shared": {
