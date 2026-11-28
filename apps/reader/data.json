@@ -68,8 +68,8 @@
     "s": 13,
     "c": 40
    },
-   "posAt": 1795896408541,
-   "openedAt": 1795896408541,
+   "posAt": 1795897015763,
+   "openedAt": 1795897015763,
    "createdAt": 1795876780972,
    "updatedAt": 1795888203632
   },
@@ -163,11 +163,11 @@
   }
  ],
  "shared": {
-  "rate": 1,
+  "rate": 1.25,
   "follow": true,
   "worker": "https://reader.ossamamektane.workers.dev",
   "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795897006065
+  "modifiedAt": 1795897014491
  },
  "notionList": {
   "at": 1795895878896,
