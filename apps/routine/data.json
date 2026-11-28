@@ -2079,6 +2079,40 @@
    "modifiedAt": 1795899676334,
    "deletedAt": null,
    "logGone": []
+  },
+  {
+   "id": "93091770-CA8A-439B-856D-25E72C9DF000",
+   "title": "Sex",
+   "notes": "",
+   "schedule": {
+    "kind": "once",
+    "every": 1,
+    "unit": "month",
+    "start": "2026-11-28",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": 2000,
+   "autopay": false,
+   "reminder": "dayBefore",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-11-28",
+   "log": [],
+   "snoozes": [],
+   "createdAt": 1795899721057,
+   "modifiedAt": 1795899721095,
+   "deletedAt": null,
+   "payment": "cash"
   }
  ],
  "wakes": {
