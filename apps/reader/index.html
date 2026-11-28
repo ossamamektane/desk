@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reader">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Reader</title>
+</head>
+<body>
+<!-- Reader: reads text aloud with AI voices (through your Worker). Plain HTML only: no CSS, colors, icons or emojis.
+     Same layout as Routine: one table#page, tabs are <section id="tab-NAME">, panels replace the tabs and the tab bar. -->
+<table id="page" align="center" width="100%" cellpadding="0" cellspacing="0"><tr><td>
+<header>
+<nav><p align="center">
+<button type="button" data-tab="library">Library</button>
+<button type="button" data-tab="settings">Settings</button>
+</p></nav>
+<hr>
+</header>
+<main>
+<section id="tab-library">
+<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="20%" align="left"></td><td align="center"><h2>Library</h2></td><td width="20%" align="right"><button type="button" id="addBtn">Add</button></td></tr></table>
+<div id="libraryBody"></div>
+</section>
+
+<section id="tab-settings" hidden>
+<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="20%" align="left"></td><td align="center"><h2>Settings</h2></td><td width="20%" align="right"></td></tr></table>
+<table width="100%" cellpadding="6" cellspacing="0" frame="void" rules="rows">
+<tr><td colspan="2" align="center"><h3>Sync</h3></td></tr>
+<tr><td width="100%">Library, places and settings<br><small id="syncText"></small></td><td align="right" nowrap><button type="button" id="syncBtn" hidden>Try Again</button></td></tr>
+<tr><td colspan="2" align="center"><h3>Voice</h3></td></tr>
+<tr><td width="100%"><label for="voice">Voice</label><br><select id="voice"></select><br><small>The same voice on every device.</small><br><small id="voiceHint"></small></td><td align="right" nowrap><button type="button" id="testVoice">Play Sample</button></td></tr>
+<tr><td colspan="2" align="center"><h3>Reading</h3></td></tr>
+<tr><td width="100%"><label for="rate">Speed</label></td><td align="right" nowrap><select id="rate"></select></td></tr>
+<tr><td width="100%"><label for="follow">Follow Along</label><br><small>Scrolls to the word being read.</small></td><td align="right" nowrap><input type="checkbox" id="follow"></td></tr>
+<tr><td width="100%"><label for="skipLinks">Skip Links</label><br><small>Doesn't read web addresses.</small></td><td align="right" nowrap><input type="checkbox" id="skipLinks"></td></tr>
+<tr><td width="100%"><label for="skipCitations">Skip Citations</label><br><small>Doesn't read [1], [2–4] and the like.</small></td><td align="right" nowrap><input type="checkbox" id="skipCitations"></td></tr>
+<tr><td width="100%"><label for="mix">Play With Other Audio</label><br><small>Keeps reading when a video or music starts. Best in the Consigliere app; on iPhone the lock screen controls then go away.</small></td><td align="right" nowrap><input type="checkbox" id="mix"></td></tr>
+<tr><td colspan="2" align="center"><h3>Worker</h3></td></tr>
+<tr><td width="100%"><label for="notionProxy">Address</label><br><input type="url" id="notionProxy" size="24" autocomplete="off" placeholder="https://reader.NAME.workers.dev"></td><td align="right" nowrap><button type="button" id="notionTest">Test</button></td></tr>
+<tr><td colspan="2"><small><span id="notionState"></span> Your free Cloudflare Worker: AI Voices and Notion. Notion pages appear in the Library by themselves.</small></td></tr>
+<tr><td colspan="2" align="center"><small id="versionText"></small></td></tr>
+<tr id="keysRow" hidden><td width="100%">Keyboard Shortcuts<br><small>Space Play/Pause &middot; &larr; &rarr; Sentence &middot; Esc Back</small></td><td></td></tr>
+</table>
+</section>
+
+<section id="addPanel" hidden>
+<form id="addForm">
+<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="20%" align="left"><button type="button" id="addCancel">Cancel</button></td><td align="center"><h2 id="addTitle">New Text</h2></td><td width="20%" align="right"><button type="submit" id="addSave">Add</button></td></tr></table>
+<table width="100%" cellpadding="6" cellspacing="0">
+<tr><td align="center"><input id="docTitle" size="44" autocomplete="off" placeholder="Title (optional)" aria-label="Title"></td></tr>
+<tr><td align="center"><textarea id="docText" rows="16" cols="36" placeholder="Type or paste the text to read." aria-label="Text"></textarea></td></tr>
+<tr><td align="center"><button type="button" id="pasteBtn">Paste</button> <button type="button" id="fileBtn">Open File...</button><input type="file" id="fileInput" accept=".txt,.md,.html,.htm,.srt,.vtt,text/plain,text/html" hidden></td></tr>
+<tr><td align="center"><small id="addCount">Plain text, Markdown, web pages and subtitles.</small></td></tr>
+</table>
+</form>
+</section>
+
+
+<section id="readPanel" hidden>
+<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="20%" align="left"><button type="button" id="backBtn">Library</button></td><td align="center"><b id="readTitle"></b></td><td width="20%" align="right"><button type="button" id="editBtn">Edit</button></td></tr></table>
+<p align="center" id="readStatus" hidden></p>
+<p align="center"><button type="button" id="prevBtn">Back</button> <button type="button" id="playBtn">Play</button> <button type="button" id="nextBtn">Forward</button> <select id="speed" title="Speed"></select> <select id="timer" title="Sleep Timer"><option value="0">No Timer</option><option value="para">End of Paragraph</option><option value="5">5 Minutes</option><option value="15">15 Minutes</option><option value="30">30 Minutes</option><option value="60">1 Hour</option></select></p>
+<table width="100%" cellspacing="0" cellpadding="0"><tr><td width="20%" align="left"><small id="elapsed"></small></td><td align="center"><input type="range" id="seek" min="0" max="0" value="0" title="Position"></td><td width="20%" align="right"><small id="remaining"></small></td></tr></table>
+<hr>
+<iframe id="textFrame" width="100%" frameborder="0" title="Text"></iframe>
+</section>
+</main>
+</td></tr></table>
+<script src="app.js?v=13"></script>
+</body>
+</html>
