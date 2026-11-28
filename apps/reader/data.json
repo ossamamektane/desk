@@ -163,11 +163,11 @@
   }
  ],
  "shared": {
-  "rate": 1.25,
+  "rate": 2,
   "follow": true,
   "worker": "https://reader.ossamamektane.workers.dev",
   "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795897014491
+  "modifiedAt": 1795897018499
  },
  "notionList": {
   "at": 1795895878896,
