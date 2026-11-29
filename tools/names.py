@@ -1,4 +1,4 @@
-# Each name is typed in one place only: "name" (and "short_name") in a manifest.json. For Desk and every app in
+# Each name is typed in one place only: "name" in a manifest.json ("short_name" only for a shorter Home Screen name). For Desk and every app in
 # apps.js this writes it everywhere else it shows, and makes the icon from it:
 # - index.html: <title> (name), the home-screen name (short_name), Desk's bar and its no-JavaScript line
 # - apps.js: name: "..." of each app (the name in Desk's bar and on Apps)

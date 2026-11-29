@@ -133,6 +133,14 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   const q3 = await c3.newPage(); await q3.goto('https://reader.test/'); await q3.waitForTimeout(300);
   ok(await q3.evaluate(() => shared.worker === 'https://old.workers.dev' && $('notionProxy').value === 'https://old.workers.dev' && aiVoice() === 'en-US-AvaMultilingualNeural'), 'version 3 worker address carried over');
   await c3.close();
+  // A device with the old Play With Other Audio (this device's only, in prefs): moved into shared once, and it stays.
+  const c4 = await b.newContext(); await serve(c4); await c4.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+  await c4.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('reader-prefs', JSON.stringify({ tab: 'library', mix: true })); } });
+  const q4 = await c4.newPage(); await q4.goto('https://reader.test/'); await q4.waitForTimeout(300);
+  const mixed = () => q4.evaluate(() => shared.mix === true && $('mix').checked && !('mix' in prefs) && !('mix' in JSON.parse(localStorage.getItem('reader-prefs'))) && JSON.parse(localStorage.getItem('reader-shared')).mix === true);
+  const first = await mixed(); await q4.reload(); await q4.waitForTimeout(300);
+  ok(first && await mixed(), 'old Play With Other Audio: moved into shared settings, still on after a reload');
+  await c4.close();
   // Notion: pages show in the Library by themselves; tap one to read it.
   await p.evaluate(() => showTab('library')); await p.waitForTimeout(300);
   ok(await p.evaluate(() => /NOTION[\s\S]*My Notes/.test($('libraryBody').innerText)), 'Notion pages listed in the Library, no link needed');

@@ -1,22 +1,22 @@
 {
  "apps": {
   "reader": {
-   "hash": "93ee17f9208ed570",
-   "v": 4
+   "hash": "30f49297f67d0bd0",
+   "v": 5
   },
   "routine": {
-   "hash": "85b8adbb03f372fd",
-   "v": 5
+   "hash": "2164f1072757c3a0",
+   "v": 6
   }
  },
  "files": {
   "apps.js": {
-   "hash": "1977f492acee0832",
-   "v": 11
+   "hash": "144f18dc6a9e104e",
+   "v": 12
   },
   "apps/reader/app.js": {
-   "hash": "10702d9f43859a98",
-   "v": 22
+   "hash": "94fda0c10826a95d",
+   "v": 23
   },
   "apps/routine/app.js": {
    "hash": "cbdf8787ed5ca6e2",

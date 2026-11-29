@@ -24,8 +24,8 @@ try { Object.assign(shared, JSON.parse(localStorage.getItem(SHARED)) || {}); } c
 // Version 3 called the worker address notionProxy.
 function fixShared() { if (shared.notionProxy) shared.worker = shared.notionProxy; delete shared.notionProxy; }
 fixShared();
-// Play With Other Audio was this device's only (shared.mix) before: moved into shared once, so it syncs.
-if ("mix" in prefs) { shared.mix = !!shared.mix; delete shared.mix; try { localStorage.setItem(SHARED, JSON.stringify(shared)); localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }
+// Play With Other Audio was this device's only (prefs.mix) before: moved into shared once, so it syncs.
+if ("mix" in prefs) { shared.mix = !!prefs.mix; delete prefs.mix; try { localStorage.setItem(SHARED, JSON.stringify(shared)); localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }
 // sync: true when the change should go to GitHub (reading position alone waits for a pause, see savePos).
 // Texts and Notion copies live in IndexedDB, not localStorage: localStorage is shared by every app on
 // OWNER.github.io (Routine too) and holds only 5 MB, so long texts here must never fill it up.
@@ -377,7 +377,7 @@ function setTimer(v) {
   if (+v > 0) { timerAt = Date.now() + +v * 60e3; timerId = setTimeout(() => { if (playing) { stop(); setStatus("Timer ended."); } $("timer").value = "0"; timerAt = 0; }, +v * 60e3); }
 }
 // Something else took the sound (a video, music, a call): with "Play With Other Audio", Reader carries on.
-// In the Desk app on iPhone the sound itself is shared (the app is told); in a browser Reader tries again.
+// In the iPhone app the sound itself is shared (the app is told); in a browser Reader tries again.
 for (const p of players) p.addEventListener("pause", () => {
   if (p !== audio || !playing || p.ended || p.src === SILENT || !shared.mix) return;
   let tries = 0; const again = () => { if (!playing || p !== audio || !p.paused || tries++ > 10) return; p.play().catch(() => setTimeout(again, 1500)); };
