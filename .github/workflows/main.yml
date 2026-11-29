@@ -15,97 +15,82 @@ permissions:
 concurrency:
   group: apps
   cancel-in-progress: true
+# gh, GitHub's command line (on all its computers), works on this repository with the workflow's own key.
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 jobs:
-  apple:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build
-        run: bash native/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apple
-          path: release/
-          if-no-files-found: error
-  android:
+  # In seconds, before any build: native/ is as new as this file, and the release is there to take the files.
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Icons
+      - uses: actions/checkout@v5
+      - name: native/
         run: |
-          pip install --quiet pillow
-          python native/make_icons.py icon.png android
-      # Android installs an update only when it's signed with the same key as before: the key is made once, then
-      # kept in the repository (native/android/release.keystore).
-      - name: Signing key
-        run: |
-          if [ ! -f native/android/release.keystore ]; then
-            keytool -genkeypair -storetype PKCS12 -keystore native/android/release.keystore -alias desk -keyalg RSA -keysize 2048 -validity 10000 -storepass desk-android -keypass desk-android -dname "CN=$(bash native/name.sh | tail -1)"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add native/android/release.keystore
-            git commit -m "Android signing key"
-            git pull --rebase
-            git push
-          fi
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-      - name: Build
-        run: |
-          gradle assembleRelease -p native/android
-          mkdir -p release
-          cp native/android/build/outputs/apk/release/*-release.apk "release/$(bash native/name.sh | tail -1).apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: release/
-          if-no-files-found: error
-  # Publishes what was built. If one side failed, its files from the last release stay, so nothing goes missing.
-  publish:
-    needs: [apple, android]
-    if: ${{ !cancelled() && (needs.apple.result == 'success' || needs.android.result == 'success') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: release
-          merge-multiple: true
-      - name: Names
-        id: names
-        env:
-          GH_TOKEN: ${{ github.token }}
+          for f in native/name.sh native/build.sh native/publish.sh native/make_icons.py native/android/build.gradle; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f is missing: native/ is older than this workflow. Upload the whole native folder from desk.zip."
+              exit 1
+            fi
+          done
+      - name: Release
         run: |
           NAMES="$(bash native/name.sh)"
           NAME="$(sed -n 1p <<< "$NAMES")"; FILE="$(sed -n 2p <<< "$NAMES")"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
-          mkdir -p old
-          gh release download apps --dir old --repo "$GITHUB_REPOSITORY" || true
-          if [ "${{ needs.apple.result }}" != "success" ]; then cp old/*-mac.zip old/*-ios.ipa release/ 2>/dev/null || true; fi
-          if [ "${{ needs.android.result }}" != "success" ]; then cp old/*.apk release/ 2>/dev/null || true; fi
-          ls -l release
-      # The old release goes first (with its tag), so the new one points at this commit.
-      - name: Remove old release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release delete apps --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
-      - uses: softprops/action-gh-release@v2
+          NOTES="Mac: $FILE-mac.zip. Open it, then drag $NAME to Applications.
+          iPhone and iPad: $FILE-ios.ipa. In AltStore: My Apps › +.
+          Android: $FILE.apk. Open it on the phone, then Install."
+          if gh release view apps > /dev/null 2>&1; then
+            gh release edit apps --title "$NAME" --notes "$NOTES"
+          else
+            gh release create apps --title "$NAME" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+  # Each side publishes its own files when they're built. If one side fails, its files from before stay.
+  apple:
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: bash native/build.sh
+      - name: Publish
+        run: bash native/publish.sh
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
-          tag_name: apps
-          name: ${{ steps.names.outputs.name }}
-          body: |
-            Mac: ${{ steps.names.outputs.file }}-mac.zip. Open it, then drag ${{ steps.names.outputs.name }} to Applications.
-            iPhone and iPad: ${{ steps.names.outputs.file }}-ios.ipa. In AltStore: My Apps › +.
-            Android: ${{ steps.names.outputs.file }}.apk. Open it on the phone, then Install.
-          files: release/*
-          fail_on_unmatched_files: true
-          make_latest: true
+          distribution: temurin
+          java-version: "17"
+      - name: Icons
+        run: |
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install --quiet pillow
+          /tmp/py/bin/python native/make_icons.py icon.png android
+      # Android installs an update only over an app signed with the same key. The key is made once, then kept in the
+      # repository (native/android/release.keystore); a re-run of an older build takes it from the branch.
+      - name: Signing key
+        run: |
+          KEY=native/android/release.keystore
+          if [ -f "$KEY" ]; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/contents/$KEY?ref=$GITHUB_REF_NAME" --jq .content > /tmp/key 2> /dev/null; then
+            base64 -d /tmp/key > "$KEY"
+          else
+            keytool -genkeypair -storetype PKCS12 -keystore "$KEY" -alias desk -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass desk-android -keypass desk-android -dname "CN=$(bash native/name.sh | tail -1)"
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$KEY" -f message="Android signing key" -f branch="$GITHUB_REF_NAME" \
+              -f content="$(base64 -w0 "$KEY")" --silent
+          fi
+      - name: Build
+        run: |
+          GRADLE=8.9
+          curl -sSfL "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          "/tmp/gradle-$GRADLE/bin/gradle" assembleRelease -p native/android --no-daemon
+          mkdir -p release
+          cp native/android/build/outputs/apk/release/*-release.apk "release/$(bash native/name.sh | tail -1).apk"
+      - name: Publish
+        run: bash native/publish.sh
+​
