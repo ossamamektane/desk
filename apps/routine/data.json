@@ -2347,6 +2347,39 @@
    "deletedAt": 1795899794140,
    "payment": "cash",
    "logGone": []
+  },
+  {
+   "id": "90650B86-DFA9-40C1-9DB5-7A7A56B4E36A",
+   "title": "Fix the Door Lock",
+   "notes": "",
+   "schedule": {
+    "kind": "once",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-01",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-11-29",
+   "log": [],
+   "snoozes": [],
+   "createdAt": 1795975228174,
+   "modifiedAt": 1795975228193,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -2540,7 +2573,7 @@
   },
   {
    "start": 1795974300000,
-   "end": 1795975140000
+   "end": 1795975200000
   }
  ]
 }
