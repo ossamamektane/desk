@@ -38,7 +38,7 @@
   },
   {
    "id": "9136EF9A-F99E-4EF6-9620-66D6BCC050CD",
-   "title": "Clean the Room",
+   "title": "Mop the Floor",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -107,7 +107,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843041,
-   "modifiedAt": 1795956944775,
+   "modifiedAt": 1795975557573,
    "deletedAt": null,
    "logGone": []
   },
@@ -2185,7 +2185,7 @@
   },
   {
    "id": "C1E2CA3A-B4A8-4D29-98F4-B8A35FB3216B",
-   "title": "Clean the Toilet",
+   "title": "Clean the Bathroom",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2254,7 +2254,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795874836149,
-   "modifiedAt": 1795962583071,
+   "modifiedAt": 1795975615043,
    "deletedAt": null,
    "logGone": []
   },
@@ -2356,7 +2356,7 @@
     "kind": "once",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-01",
+    "start": "2026-11-30",
     "times": [],
     "weekdays": [],
     "afterWaking": null,
@@ -2378,8 +2378,9 @@
    "log": [],
    "snoozes": [],
    "createdAt": 1795975228174,
-   "modifiedAt": 1795975228193,
-   "deletedAt": null
+   "modifiedAt": 1795975247694,
+   "deletedAt": null,
+   "logGone": []
   }
  ],
  "wakes": {
@@ -2573,7 +2574,7 @@
   },
   {
    "start": 1795974300000,
-   "end": 1795975200000
+   "end": 1795975920000
   }
  ]
 }
