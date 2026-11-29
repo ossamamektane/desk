@@ -241,9 +241,15 @@
      "amount": null
     }
    ],
-   "snoozes": [],
+   "snoozes": [
+    {
+     "day": "2026-11-29",
+     "slot": null,
+     "until": 1795971240000
+    }
+   ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1795856351612,
+   "modifiedAt": 1795960468586,
    "deletedAt": null,
    "logGone": [
     {
