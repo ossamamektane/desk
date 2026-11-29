@@ -1,13 +1,5 @@
 {
  "app": "Desk",
- "token": {
-  "kdf": "PBKDF2-SHA256",
-  "iterations": 600000,
-  "salt": "xs0AzWPdGAiyGzJjnYSINA==",
-  "cipher": "HMAC-SHA256-CTR",
-  "iv": "GjrYivhTPYYLVfvAh+XWWw==",
-  "data": "MuBffZeShRewRbg+Ndmun9HYLw4tNbMRoEEHcWeodaoqk0Qrdq+P9ViZZz/6ezfyXHg6Qze3cbFHf25vbAueDBA3ax3p+0BFrIX1q9aACXcB0qFkSoakqAI/+nTi",
-  "mac": "gKzMa1sGk8MYMDV8Lf+McoVIyOMfx+km2zMn/L5XJJ0=",
-  "at": 1795920434717
- }
+ "worker": "https://reader.ossamamektane.workers.dev",
+ "workerAt": 1795956395603
 }
