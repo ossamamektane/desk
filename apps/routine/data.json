@@ -1038,7 +1038,7 @@
     "times": [],
     "weekdays": [],
     "afterWaking": null,
-    "nextDue": "2026-11-28",
+    "nextDue": "2026-11-30",
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -1063,11 +1063,21 @@
      "previousDue": "2026-11-26",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4E8286A7-327A-45DD-B01C-B83D51B6983D",
+     "kind": "done",
+     "at": 1795924717903,
+     "day": "2026-11-28",
+     "slot": null,
+     "previousDue": "2026-11-28",
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1795920251733,
+   "modifiedAt": 1795924717903,
    "deletedAt": null,
    "logGone": [
     {
