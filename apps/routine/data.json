@@ -595,11 +595,21 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "2A835FA9-8A9B-437D-9984-49C2EBBD38EB",
+     "kind": "done",
+     "at": 1795955912705,
+     "day": "2026-11-29",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "snoozes": [],
    "createdAt": 1795728843047,
-   "modifiedAt": 1795918582125,
+   "modifiedAt": 1795955912705,
    "deletedAt": null,
    "logGone": [
     {
