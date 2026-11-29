@@ -1,0 +1,81 @@
+# Desk for Mac, iPhone and iPad. Made into an Xcode project by XcodeGen (native/build.sh does this).
+# Before building, build.sh copies the site into native/web, makes the icons from the top icon.png, writes the site's
+# address (Shared/Site.swift) and gives Xcode what it reads from the repository: APP_NAME ("name" in manifest.json),
+# SITE_OWNER (the repository's owner, lowercase), MARKETING_VERSION and CURRENT_PROJECT_VERSION (the build's number).
+# Desk, Desk-Mac and Desk-iOS below are only the project's own names; the app is called APP_NAME.
+# Mac: own bundle ID (io.github.OWNER.consigliere), so it never mixes with an old Routine app still on the Mac.
+# iPhone/iPad: keeps io.github.OWNER.routine, so installing Desk replaces the old Routine app there.
+name: Desk
+options:
+  deploymentTarget:
+    macOS: "12.0"
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    PRODUCT_NAME: "$(APP_NAME)"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  Desk-Mac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Shared
+        excludes: ["*.js"]
+      - path: Mac
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: Info-Mac.plist
+      properties:
+        CFBundleName: "$(APP_NAME)"
+        CFBundleDisplayName: "$(APP_NAME)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSPrincipalClass: NSApplication
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.$(SITE_OWNER).consigliere
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+  Desk-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+        excludes: ["*.js"]
+      - path: iOS
+      - path: web
+        type: folder
+        buildPhase: resources
+    info:
+      path: Info-iOS.plist
+      properties:
+        CFBundleName: "$(APP_NAME)"
+        CFBundleDisplayName: "$(APP_NAME)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UIBackgroundModes: [audio]
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UIRequiresFullScreen: false
+        UIStatusBarStyle: UIStatusBarStyleDarkContent
+        UIViewControllerBasedStatusBarAppearance: true
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.$(SITE_OWNER).routine
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
