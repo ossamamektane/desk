@@ -80,10 +80,10 @@
    "notion": "772dbcb703f74974b8a85e09d68d1866",
    "edited": "3|2026-11-28T13:27:00.000Z",
    "pos": {
-    "s": 292,
-    "c": 76
+    "s": 336,
+    "c": 12
    },
-   "posAt": 1795975617082,
+   "posAt": 1795975708452,
    "openedAt": 1795975091865,
    "createdAt": 1795876898855,
    "updatedAt": 1795900034222
@@ -178,11 +178,11 @@
   }
  ],
  "shared": {
-  "rate": 1.5,
+  "rate": 1.25,
   "follow": true,
   "mix": true,
   "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795911421701
+  "modifiedAt": 1795975709156
  },
  "notionList": {
   "at": 1795963024831,
