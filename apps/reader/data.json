@@ -181,7 +181,6 @@
   "rate": 1.5,
   "follow": true,
   "mix": true,
-  "worker": "https://reader.ossamamektane.workers.dev",
   "voice": "ai:en-US-AndrewMultilingualNeural",
   "modifiedAt": 1795911421701
  },
