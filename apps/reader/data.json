@@ -80,10 +80,10 @@
    "notion": "772dbcb703f74974b8a85e09d68d1866",
    "edited": "3|2026-11-28T13:27:00.000Z",
    "pos": {
-    "s": 368,
-    "c": 67
+    "s": 372,
+    "c": 69
    },
-   "posAt": 1795911410961,
+   "posAt": 1795911421194,
    "openedAt": 1795911334477,
    "createdAt": 1795876898855,
    "updatedAt": 1795900034222
@@ -178,11 +178,11 @@
   }
  ],
  "shared": {
-  "rate": 1.25,
+  "rate": 1.5,
   "follow": true,
   "worker": "https://reader.ossamamektane.workers.dev",
   "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795911417615
+  "modifiedAt": 1795911421701
  },
  "notionList": {
   "at": 1795906789754,
