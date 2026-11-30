@@ -2625,11 +2625,22 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-29",
-   "log": [],
+   "log": [
+    {
+     "id": "35A4FBB5-EDAE-4A34-AAD9-E3018E0DACAF",
+     "kind": "done",
+     "at": 1796075487477,
+     "day": "2026-11-30",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795975228174,
-   "modifiedAt": 1795975247694,
+   "modifiedAt": 1796075487478,
    "deletedAt": null
   },
   {
