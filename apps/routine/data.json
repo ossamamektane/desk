@@ -2698,27 +2698,20 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
-   "log": [
-    {
-     "id": "ADB32158-52B5-4D9B-81F4-CBC1587B62A3",
-     "kind": "done",
-     "at": 1796071345618,
-     "day": "2026-11-30",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    }
-   ],
+   "log": [],
    "logGone": [
     {
      "id": "7BFAEC12-0D04-44C3-83F5-F42BC8CD9FCD",
      "at": 1796071342398
+    },
+    {
+     "id": "ADB32158-52B5-4D9B-81F4-CBC1587B62A3",
+     "at": 1796074057337
     }
    ],
    "snoozes": [],
    "createdAt": 1796071093614,
-   "modifiedAt": 1796071345619,
+   "modifiedAt": 1796074057337,
    "deletedAt": null
   }
  ],
@@ -2999,7 +2992,7 @@
   },
   {
    "start": 1796070840000,
-   "end": 1796073960000
+   "end": 1796074020000
   }
  ]
 }
