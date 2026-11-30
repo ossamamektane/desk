@@ -2432,14 +2432,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-11-30",
-     "end": null
+     "end": "2026-11-30"
     }
    ],
-   "trackFrom": "2026-11-28",
+   "trackFrom": "2026-11-30",
    "log": [
     {
      "id": "A5BB24D2-655B-4062-9D1C-DDA69BE35CF7",
@@ -2510,7 +2510,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795874836149,
-   "modifiedAt": 1796076360654,
+   "modifiedAt": 1796078919054,
    "deletedAt": null
   },
   {
