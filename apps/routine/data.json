@@ -178,11 +178,21 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "A884331F-31A5-40E4-B77E-603769D9A44B",
+     "kind": "done",
+     "at": 1796057085680,
+     "day": "2026-11-30",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "snoozes": [],
    "createdAt": 1795728843042,
-   "modifiedAt": 1795962620671,
+   "modifiedAt": 1796057085680,
    "deletedAt": null,
    "logGone": []
   },
@@ -2830,7 +2840,7 @@
   },
   {
    "start": 1796056740000,
-   "end": 1796056980000
+   "end": 1796057040000
   }
  ]
 }
