@@ -30,11 +30,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795738467984,
    "modifiedAt": 1795738487511,
-   "deletedAt": 1795738487511,
-   "logGone": []
+   "deletedAt": 1795738487511
   },
   {
    "id": "9136EF9A-F99E-4EF6-9620-66D6BCC050CD",
@@ -105,11 +105,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843041,
    "modifiedAt": 1795975557573,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "92849407-1D27-4F57-B6ED-15BF166ADE6F",
@@ -190,11 +190,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843042,
    "modifiedAt": 1796057085680,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
@@ -275,16 +275,16 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843043,
-   "modifiedAt": 1796055143100,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "21DAEC70-F56D-4B6C-B080-57C9450E2003",
      "at": 1795794361112
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843043,
+   "modifiedAt": 1796055143100,
+   "deletedAt": null
   },
   {
    "id": "6241C6C2-CDF8-492B-94F3-5CA44F6B2FF7",
@@ -327,11 +327,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843044,
    "modifiedAt": 1795825834159,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
@@ -452,16 +452,16 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843045,
-   "modifiedAt": 1796052030933,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "3A4FA0E8-7C78-4F6D-9D5C-FE2031A0768B",
      "at": 1795753430250
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843045,
+   "modifiedAt": 1796052030933,
+   "deletedAt": null
   },
   {
    "id": "AE31280E-531D-4D8F-B18F-EBCA61287B34",
@@ -502,11 +502,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843046,
    "modifiedAt": 1795825835793,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "112ADAD0-AA10-4434-9813-6702E71C5103",
@@ -737,10 +737,6 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843047,
-   "modifiedAt": 1796069328681,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "873DE4BD-22DD-47C4-9E00-2C9227E03A78",
@@ -754,7 +750,11 @@
      "id": "BD7A35C5-5671-482D-859B-31AA0D250B80",
      "at": 1795966866849
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843047,
+   "modifiedAt": 1796069328681,
+   "deletedAt": null
   },
   {
    "id": "0A49E48C-C8E2-45D0-AF0D-22C0C80A99E9",
@@ -915,10 +915,6 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843048,
-   "modifiedAt": 1796056773048,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "5393962F-6BE3-469C-862E-BDDE7F6C25B6",
@@ -928,7 +924,11 @@
      "id": "993C9113-5CCF-401D-BF21-B11C2932F709",
      "at": 1795753463319
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843048,
+   "modifiedAt": 1796056773048,
+   "deletedAt": null
   },
   {
    "id": "7B5071B7-CF0F-43B9-B959-C17C4A886518",
@@ -969,11 +969,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843049,
    "modifiedAt": 1795729572556,
-   "deletedAt": 1795729572556,
-   "logGone": []
+   "deletedAt": 1795729572556
   },
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
@@ -1314,16 +1314,16 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843050,
-   "modifiedAt": 1796069527263,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "F49F3257-596B-41F4-A19B-9F63EC2B5117",
      "at": 1795982558460
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843050,
+   "modifiedAt": 1796069527263,
+   "deletedAt": null
   },
   {
    "id": "23E44116-6B96-430C-9A49-91069E4A695B",
@@ -1384,16 +1384,16 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795728843051,
-   "modifiedAt": 1796052169550,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "44E8CC92-1CFA-4211-91F3-E2AC5A94C6C4",
      "at": 1795920251733
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795728843051,
+   "modifiedAt": 1796052169550,
+   "deletedAt": null
   },
   {
    "id": "891C8F95-5C32-4D1D-86B2-A2A80E8E39E6",
@@ -1449,11 +1449,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843052,
    "modifiedAt": 1796057653264,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "CEEC8FDD-F620-4AC4-B5E9-C610ACC10D77",
@@ -1483,11 +1483,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843053,
    "modifiedAt": 1795813639925,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1518,11 +1518,11 @@
    "pauses": [],
    "trackFrom": "2026-11-26",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843054,
    "modifiedAt": 1795751348091,
    "deletedAt": null,
-   "logGone": [],
    "payment": "mobile"
   },
   {
@@ -1576,11 +1576,11 @@
      "amount": 300
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843055,
    "modifiedAt": 1795825370121,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1611,11 +1611,11 @@
    "pauses": [],
    "trackFrom": "2026-11-26",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843056,
    "modifiedAt": 1795732806039,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "CFDB6AD1-2AFA-46EE-AA3D-B00337D6A4F9",
@@ -1645,11 +1645,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843057,
    "modifiedAt": 1795751291892,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1680,11 +1680,11 @@
    "pauses": [],
    "trackFrom": "2026-11-20",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843058,
    "modifiedAt": 1795812453079,
    "deletedAt": 1795812453079,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1715,11 +1715,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843059,
    "modifiedAt": 1795813094876,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1750,11 +1750,11 @@
    "pauses": [],
    "trackFrom": "2026-11-20",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843060,
    "modifiedAt": 1795733919617,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "693999B5-8C38-42A4-8502-00DB8637ABD1",
@@ -1784,11 +1784,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843061,
    "modifiedAt": 1795812571578,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1819,11 +1819,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843062,
    "modifiedAt": 1795815858948,
    "deletedAt": 1795815858948,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1854,11 +1854,11 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843063,
    "modifiedAt": 1795812592493,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1894,11 +1894,11 @@
    ],
    "trackFrom": "2026-11-20",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843064,
    "modifiedAt": 1795751411722,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -1934,11 +1934,11 @@
    ],
    "trackFrom": "2026-11-20",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843065,
    "modifiedAt": 1795728843065,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "A06B9926-9335-4C84-A6A4-681B29DA1C7D",
@@ -1977,11 +1977,11 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843066,
    "modifiedAt": 1795898668633,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "F5434BB9-AA4D-421E-83B0-0C7C8631C775",
@@ -2020,11 +2020,11 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843067,
    "modifiedAt": 1795898672183,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -2060,11 +2060,11 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843068,
    "modifiedAt": 1795813402473,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -2100,11 +2100,11 @@
    ],
    "trackFrom": "2026-11-20",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843069,
    "modifiedAt": 1795812948429,
    "deletedAt": null,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -2140,11 +2140,11 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843070,
    "modifiedAt": 1795815652920,
    "deletedAt": 1795815652920,
-   "logGone": [],
    "payment": "cash"
   },
   {
@@ -2186,11 +2186,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795734387912,
    "modifiedAt": 1795734398037,
-   "deletedAt": 1795734398037,
-   "logGone": []
+   "deletedAt": 1795734398037
   },
   {
    "id": "81C1D977-29D3-4622-96DD-51803BA68D24",
@@ -2231,11 +2231,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795743844917,
    "modifiedAt": 1795743985422,
-   "deletedAt": 1795743985422,
-   "logGone": []
+   "deletedAt": 1795743985422
   },
   {
    "id": "E8460206-0775-4313-84D4-9213C7E2EF08",
@@ -2272,11 +2272,11 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795747838680,
    "modifiedAt": 1795748464355,
-   "deletedAt": 1795748464355,
-   "logGone": []
+   "deletedAt": 1795748464355
   },
   {
    "id": "14EE3C31-32C1-4BBE-B29A-4361FBC4B5A9",
@@ -2311,12 +2311,12 @@
    ],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795813843858,
    "modifiedAt": 1795898665634,
    "deletedAt": null,
-   "payment": "cash",
-   "logGone": []
+   "payment": "cash"
   },
   {
    "id": "CBE6B1D8-922B-44FA-9F54-AAEE873E61E6",
@@ -2346,12 +2346,12 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795813882006,
    "modifiedAt": 1795814734250,
    "deletedAt": 1795814734250,
-   "payment": "cash",
-   "logGone": []
+   "payment": "cash"
   },
   {
    "id": "CF99A258-7BBA-4FA1-8B0F-4B6122A6120D",
@@ -2381,12 +2381,12 @@
    "pauses": [],
    "trackFrom": "2026-11-27",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795814045557,
    "modifiedAt": 1795815772182,
    "deletedAt": 1795815772182,
-   "payment": "cash",
-   "logGone": []
+   "payment": "cash"
   },
   {
    "id": "C1E2CA3A-B4A8-4D29-98F4-B8A35FB3216B",
@@ -2477,16 +2477,16 @@
      "amount": null
     }
    ],
-   "snoozes": [],
-   "createdAt": 1795874836149,
-   "modifiedAt": 1796062343973,
-   "deletedAt": null,
    "logGone": [
     {
      "id": "73A9D106-EC72-408F-ABAF-808334E37BD2",
      "at": 1795982551977
     }
-   ]
+   ],
+   "snoozes": [],
+   "createdAt": 1795874836149,
+   "modifiedAt": 1796062343973,
+   "deletedAt": null
   },
   {
    "id": "832431AF-E8F9-462D-BC5A-2BE4977AE6B7",
@@ -2547,11 +2547,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795896756363,
    "modifiedAt": 1796055146164,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "93091770-CA8A-439B-856D-25E72C9DF000",
@@ -2581,12 +2581,12 @@
    "pauses": [],
    "trackFrom": "2026-11-28",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795899721057,
    "modifiedAt": 1795899794140,
    "deletedAt": 1795899794140,
-   "payment": "cash",
-   "logGone": []
+   "payment": "cash"
   },
   {
    "id": "90650B86-DFA9-40C1-9DB5-7A7A56B4E36A",
@@ -2616,11 +2616,11 @@
    "pauses": [],
    "trackFrom": "2026-11-29",
    "log": [],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1795975228174,
    "modifiedAt": 1795975247694,
-   "deletedAt": null,
-   "logGone": []
+   "deletedAt": null
   },
   {
    "id": "B7E79903-046D-4975-A056-7EF94A42815F",
@@ -2663,11 +2663,11 @@
      "amount": null
     }
    ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1796057819062,
    "modifiedAt": 1796062450857,
-   "deletedAt": 1796062450857,
-   "logGone": []
+   "deletedAt": 1796062450857
   },
   {
    "id": "7494D775-D906-4286-9F3A-9A2049D9368E",
@@ -2698,12 +2698,23 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
-   "log": [],
+   "log": [
+    {
+     "id": "7BFAEC12-0D04-44C3-83F5-F42BC8CD9FCD",
+     "kind": "done",
+     "at": 1796071099196,
+     "day": "2026-11-30",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
+   "logGone": [],
    "snoozes": [],
    "createdAt": 1796071093614,
-   "modifiedAt": 1796071093636,
-   "deletedAt": null,
-   "logGone": []
+   "modifiedAt": 1796071099197,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -2983,7 +2994,7 @@
   },
   {
    "start": 1796070840000,
-   "end": 1796071080000
+   "end": 1796071320000
   }
  ]
 }
