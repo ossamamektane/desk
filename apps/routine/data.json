@@ -2698,22 +2698,16 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "7BFAEC12-0D04-44C3-83F5-F42BC8CD9FCD",
-     "kind": "done",
-     "at": 1796071099196,
-     "day": "2026-11-30",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1796071342398
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "createdAt": 1796071093614,
-   "modifiedAt": 1796071099197,
+   "modifiedAt": 1796071342398,
    "deletedAt": null
   }
  ],
