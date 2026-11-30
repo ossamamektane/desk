@@ -1368,7 +1368,7 @@
   {
    "id": "891C8F95-5C32-4D1D-86B2-A2A80E8E39E6",
    "title": "Read Notion Pages",
-   "notes": "jj",
+   "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -1421,7 +1421,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843052,
-   "modifiedAt": 1796057645349,
+   "modifiedAt": 1796057653264,
    "deletedAt": null,
    "logGone": []
   },
