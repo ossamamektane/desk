@@ -2702,7 +2702,8 @@
    "snoozes": [],
    "createdAt": 1796071093614,
    "modifiedAt": 1796071093636,
-   "deletedAt": null
+   "deletedAt": null,
+   "logGone": []
   }
  ],
  "wakes": {
