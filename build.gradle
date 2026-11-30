@@ -1,0 +1,75 @@
+// Desk for Android: a window around the Desk website, like the Mac and iPhone apps. Plain Java, no libraries.
+// Android 5.0 and newer (most phones of the last 10 years). Nothing here is typed twice; it's all read from the repository:
+//   site address  from the repository's name: the workflow gets it from GitHub, else git's remote "origin",
+//                 or: gradle assembleRelease -Prepository=OWNER/NAME
+//   app name      "name" in the top manifest.json
+//   SHELL         "let SHELL = N" in native/Shared/Core.swift (Routine compares it and offers the newer app in Settings)
+//   version       the workflow's run number (shown in Settings > Apps); inside, the minutes since 1970, so each
+//                 build installs over the one before, even if GitHub's count starts again
+//   icons         from the top icon.png (native/make_icons.py, run by the workflow before this)
+//   signing key   release.keystore here, made by the workflow the first time (the same key every time, or
+//                 Android won't install an update over the app)
+plugins { id "com.android.application" version "8.5.2" }
+
+def top = file("../..")
+def appName = (new groovy.json.JsonSlurper().parse(new File(top, "manifest.json"), "UTF-8").name ?: "").toString().trim()
+if (!appName) throw new GradleException("manifest.json needs a \"name\".")
+// git's remote "origin" when neither is given (a build in the repository's folder)
+def remote = { ->
+    try {
+        def p = ["git", "-C", top.path, "config", "--get", "remote.origin.url"].execute()
+        def out = p.text.trim()
+        p.waitFor()
+        return out.replaceAll(/^.*github\.com[:\/]/, "").replaceAll(/\.git$/, "")
+    } catch (e) { return "" }
+}
+def repository = (project.findProperty("repository") ?: System.getenv("GITHUB_REPOSITORY") ?: remote()).toString()
+def repoOwner = repository.contains("/") ? repository.split("/")[0] : ""
+def repoName = repository.contains("/") ? repository.split("/")[1] : ""
+// OWNER.github.io/NAME/ (or OWNER.github.io/ for the repository named OWNER.github.io)
+def site = !repoName ? "" : repoName.toLowerCase() == repoOwner.toLowerCase() + ".github.io" ? "https://" + repoName.toLowerCase() + "/" : "https://" + repoOwner.toLowerCase() + ".github.io/" + repoName + "/"
+if (!site) throw new GradleException("Can't tell the site's address. Build with: gradle assembleRelease -Prepository=OWNER/NAME")
+def shellMatch = new File(top, "native/Shared/Core.swift").text =~ /let SHELL = (\d+)/
+def shell = shellMatch.find() ? shellMatch.group(1) : "1"
+def buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def minutes = (int) (System.currentTimeMillis().intdiv(60000L))
+// The app's ID never changes (an update keeps its data): io.github.OWNER.desk
+def idPart = repoOwner.toLowerCase().replaceAll(/[^a-z0-9_]/, "_").replaceAll(/^([^a-z])/, 'a$1') ?: "app"
+
+android {
+    namespace "app.desk"
+    compileSdk 34
+    defaultConfig {
+        applicationId "io.github." + idPart + ".desk"
+        minSdk 21
+        targetSdk 34
+        versionCode minutes
+        versionName "1." + buildNumber
+        resValue "string", "app_name", appName.replace("'", "\\'")
+        buildConfigField "String", "SITE", '"' + site + '"'
+        buildConfigField "int", "SHELL", shell
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword "desk-android"
+            keyAlias "desk"
+            keyPassword "desk-android"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

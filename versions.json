@@ -1,0 +1,44 @@
+{
+ "apps": {
+  "reader": {
+   "hash": "b79c4aec1f56fc38",
+   "v": 13
+  },
+  "routine": {
+   "hash": "6c6c541ca11ae449",
+   "v": 11
+  }
+ },
+ "files": {
+  "apps.js": {
+   "hash": "f25465a7f575e492",
+   "v": 22
+  },
+  "apps/reader/app.js": {
+   "hash": "921f2589af1abfc9",
+   "v": 29
+  },
+  "apps/routine/app.js": {
+   "hash": "bcafa1911f3f8f02",
+   "v": 62
+  },
+  "apps/routine/model.js": {
+   "hash": "c807bf3dbe51c307",
+   "v": 56
+  },
+  "keys.js": {
+   "hash": "7598be08c34fcc70",
+   "v": 8
+  },
+  "shell.js": {
+   "hash": "42f69275979a3e32",
+   "v": 23
+  }
+ },
+ "native": {
+  "SHELL": {
+   "hash": "0ae79cd006ee1315",
+   "v": 9
+  }
+ }
+}
