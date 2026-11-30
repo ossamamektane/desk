@@ -204,17 +204,17 @@
   {
    "id": "mx3uv33adnrtcb",
    "title": "ggg",
-   "text": "ggg\nghf dbgb \nffdf fff",
-   "html": "ggg<div><br></div><div>ghf dbgb </div><div><br></div><div><b>ffdf</b> fff</div>",
+   "text": "ggg\nghf dbgb \nffdf fff[ ] \n[ ] ",
+   "html": "ggg<div><br></div><div>ghf dbgb </div><div><br></div><div><b>ffdf</b> fff[ ] </div><div><br></div><div>[ ] </div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796079194923,
-   "openedAt": 1796079194923,
+   "posAt": 1796079202126,
+   "openedAt": 1796079202126,
    "createdAt": 1796078664550,
-   "updatedAt": 1796079194923
+   "updatedAt": 1796079202126
   }
  ],
  "shared": {
