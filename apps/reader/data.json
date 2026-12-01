@@ -308,8 +308,8 @@
   },
   {
    "id": "mx3xk7ci2il9el",
-   "title": "FF",
-   "text": "FFF",
+   "title": "",
+   "text": "",
    "isNote": false,
    "pos": {
     "s": 0,
@@ -318,7 +318,8 @@
    "posAt": 1796083200147,
    "openedAt": 1796083197213,
    "createdAt": 1796083195698,
-   "updatedAt": 1796083195698
+   "updatedAt": 1796083214118,
+   "deletedAt": 1796083214118
   }
  ],
  "shared": {
