@@ -273,6 +273,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "A01B9010-71F5-4665-9AA1-F5BFF798C42E",
+     "kind": "skipped",
+     "at": 1796156278057,
+     "day": "2026-12-01",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -283,7 +293,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796083290688,
+   "modifiedAt": 1796156278057,
    "deletedAt": null
   },
   {
