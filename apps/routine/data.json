@@ -2845,22 +2845,16 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-01",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "60CF822A-54BC-478C-B47B-6261E04F5A4F",
-     "kind": "done",
-     "at": 1796083330679,
-     "day": "2026-12-01",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1796083333463
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "createdAt": 1796083325999,
-   "modifiedAt": 1796083330680,
+   "modifiedAt": 1796083333463,
    "deletedAt": null
   }
  ],
