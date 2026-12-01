@@ -326,9 +326,9 @@
   },
   {
    "id": "mx48k52fdkfrwl",
-   "title": "ff",
-   "text": "dfgn",
-   "html": "dfgn",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -337,7 +337,8 @@
    "posAt": 1796101670016,
    "openedAt": 1796101670016,
    "createdAt": 1796101668518,
-   "updatedAt": 1796101670016
+   "updatedAt": 1796101679128,
+   "deletedAt": 1796101679128
   }
  ],
  "shared": {
