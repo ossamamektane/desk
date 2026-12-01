@@ -1,1 +1,1 @@
-{ "name": "Biblio", "start_url": "./", "display": "standalone", "icons": [{ "src": "icon.png", "sizes": "1024x1024", "type": "image/png" }] }
+{ "name": "Notes", "start_url": "./", "display": "standalone", "icons": [{ "src": "icon.png", "sizes": "1024x1024", "type": "image/png" }] }
