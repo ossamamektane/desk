@@ -1,0 +1,96 @@
+# Builds the apps and puts them in Releases ("apps"): Mac, iPhone and iPad on GitHub's free Macs (native/build.sh),
+# Android on its Linux computers (native/android). GitHub only reads workflows from this hidden folder, .github:
+# when uploading the repository on github.com, include it (in Finder, Cmd+Shift+. shows hidden folders).
+# Runs when native/, icon.png, manifest.json or this file change, or by hand: Actions > Apps > Run workflow.
+# Site changes never need a new build: the apps download the site by themselves.
+name: Apps
+on:
+  push:
+    branches: [main]
+    paths: ["native/**", "icon.png", "manifest.json", ".github/workflows/apps.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+# A newer push stops the build still running for the one before.
+concurrency:
+  group: apps
+  cancel-in-progress: true
+# gh, GitHub's command line (on all its computers), works on this repository with the workflow's own key.
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  # In seconds, before any build: native/ is as new as this file, and the release is there to take the files.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: native/
+        run: |
+          for f in native/name.sh native/build.sh native/publish.sh native/make_icons.py native/android/build.gradle; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f is missing: native/ is older than this workflow. Upload the whole native folder from desk.zip."
+              exit 1
+            fi
+          done
+      - name: Release
+        run: |
+          NAMES="$(bash native/name.sh)"
+          NAME="$(sed -n 1p <<< "$NAMES")"; FILE="$(sed -n 2p <<< "$NAMES")"
+          NOTES="Mac: $FILE-mac.zip. Open it, then drag $NAME to Applications.
+          iPhone and iPad: $FILE-ios.ipa. In AltStore: My Apps › +.
+          Android: $FILE.apk. Open it on the phone, then Install."
+          if gh release view apps > /dev/null 2>&1; then
+            gh release edit apps --title "$NAME" --notes "$NOTES"
+          else
+            gh release create apps --title "$NAME" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+  # Each side publishes its own files when they're built. If one side fails, its files from before stay.
+  apple:
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: bash native/build.sh
+      - name: Publish
+        run: bash native/publish.sh
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Icons
+        run: |
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install --quiet pillow
+          /tmp/py/bin/python native/make_icons.py icon.png android
+      # Android installs an update only over an app signed with the same key. The key is made once, then kept in the
+      # repository (native/android/release.keystore); a re-run of an older build takes it from the branch.
+      - name: Signing key
+        run: |
+          KEY=native/android/release.keystore
+          if [ -f "$KEY" ]; then exit 0; fi
+          if gh api "repos/$GITHUB_REPOSITORY/contents/$KEY?ref=$GITHUB_REF_NAME" --jq .content > /tmp/key 2> /dev/null; then
+            base64 -d /tmp/key > "$KEY"
+          else
+            keytool -genkeypair -storetype PKCS12 -keystore "$KEY" -alias desk -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass desk-android -keypass desk-android -dname "CN=$(bash native/name.sh | tail -1)"
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$KEY" -f message="Android signing key" -f branch="$GITHUB_REF_NAME" \
+              -f content="$(base64 -w0 "$KEY")" --silent
+          fi
+      - name: Build
+        run: |
+          GRADLE=8.9
+          curl -sSfL "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          "/tmp/gradle-$GRADLE/bin/gradle" assembleRelease -p native/android --no-daemon
+          mkdir -p release
+          cp native/android/build/outputs/apk/release/*-release.apk "release/$(bash native/name.sh | tail -1).apk"
+      - name: Publish
+        run: bash native/publish.sh
+​
