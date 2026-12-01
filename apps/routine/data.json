@@ -145,8 +145,13 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-01",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-26",
    "log": [
     {
@@ -203,7 +208,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843042,
-   "modifiedAt": 1796057085680,
+   "modifiedAt": 1796160089164,
    "deletedAt": null
   },
   {
@@ -1023,6 +1028,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "354D14B9-37E8-4356-8375-EE5E7C5970EC",
+     "kind": "done",
+     "at": 1796160079103,
+     "day": "2026-12-01",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1037,7 +1052,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1796097022624,
+   "modifiedAt": 1796160079104,
    "deletedAt": null
   },
   {
@@ -3283,7 +3298,7 @@
   },
   {
    "start": 1796159280000,
-   "end": 1796159280000
+   "end": 1796160180000
   }
  ]
 }
