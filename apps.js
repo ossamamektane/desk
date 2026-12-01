@@ -1,3 +1,4 @@
+// Read README.md and AGENTS.md before changing Desk’s behavior or design.
 // Desk's apps: one line each. The shell (shell.js) only reads this list.
 // id: used in the address (#routine) · name: shown in the bar · path: the app's folder · v: its version, set by the
 // build when anything in the folder changed (tools/versions.py): Desk then reloads when idle with the app's newest page.
