@@ -1558,7 +1558,7 @@
   {
    "id": "479717ED-0AE7-49BE-B693-A115DF5B0859",
    "title": "Groceries",
-   "notes": "Eggs, Vegetables",
+   "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -1609,7 +1609,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796083261230,
+   "modifiedAt": 1796083282124,
    "deletedAt": null,
    "payment": "cash"
   },
