@@ -1,0 +1,72 @@
+{
+ "apps": {
+  "belongings": {
+   "hash": "d509798b6fee71a6",
+   "v": 11
+  },
+  "bookmarks": {
+   "hash": "ba339e4daeb50b31",
+   "v": 11
+  },
+  "goals": {
+   "hash": "880904621a414c06",
+   "v": 6
+  },
+  "reader": {
+   "hash": "e3edfc9aa79b807d",
+   "v": 16
+  },
+  "routine": {
+   "hash": "15cdf748d7f1cf8a",
+   "v": 16
+  }
+ },
+ "files": {
+  "apps.js": {
+   "hash": "7bb55d87386d27c7",
+   "v": 34
+  },
+  "apps/belongings/config.js": {
+   "hash": "c231a7069a0c404a",
+   "v": 3
+  },
+  "apps/bookmarks/config.js": {
+   "hash": "8ccb5d972e9e5588",
+   "v": 2
+  },
+  "apps/goals/config.js": {
+   "hash": "14a997068d990167",
+   "v": 2
+  },
+  "apps/reader/app.js": {
+   "hash": "2429d1f6c37df0ef",
+   "v": 32
+  },
+  "apps/routine/app.js": {
+   "hash": "c1a1b7bc8f87f6cf",
+   "v": 67
+  },
+  "apps/routine/model.js": {
+   "hash": "c807bf3dbe51c307",
+   "v": 56
+  },
+  "catalog.js": {
+   "hash": "4ef4fc30a30cc3c0",
+   "v": 11
+  },
+  "keys.js": {
+   "hash": "7598be08c34fcc70",
+   "v": 8
+  },
+  "shell.js": {
+   "hash": "34fb3272cf1eacb1",
+   "v": 25
+  }
+ },
+ "native": {
+  "SHELL": {
+   "hash": "0ae79cd006ee1315",
+   "v": 9
+  }
+ }
+}
