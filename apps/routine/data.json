@@ -830,6 +830,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "AAF144AB-C158-4AD5-B303-672BD9101687",
+     "kind": "done",
+     "at": 1796169140077,
+     "day": "2026-12-01",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -848,7 +858,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843047,
-   "modifiedAt": 1796156274971,
+   "modifiedAt": 1796169140080,
    "deletedAt": null
   },
   {
