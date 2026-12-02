@@ -199,6 +199,13 @@ function openDoc(id, fresh) {
   openPanel("readPanel");
   showText();
 }
+// A short, wrapping title keeps context visible while the editor or reader scrolls.
+function screenTitle(id, text) {
+  const el = $(id), chars = Array.from(text || "Untitled");
+  const short = chars.slice(0, 24); el.textContent = ""; el.title = text || "Untitled";
+  for (let i = 0; i < short.length; i += 12) { if (i) el.appendChild(document.createElement("wbr")); el.appendChild(document.createTextNode(short.slice(i, i + 12).join(""))); }
+  if (chars.length > 24) el.appendChild(document.createTextNode("…"));
+}
 function showText() {
   const parsed = doc.isNote ? (typeof doc.html === "string" ? richView(doc.html) : noteView(doc.text)) : null;
   sents = sentences(parsed ? parsed.text : doc.text);
@@ -213,7 +220,7 @@ function showText() {
     at += x.text.length;
   });
   html += close;
-  $("readTitle").textContent = doc.title; setStatus(statusText);
+  $("readTitle").textContent = doc.title; screenTitle("readScreenTitle", doc.title); setStatus(statusText);
   // Notes and texts can be edited here.
   $("editBtn").textContent = "Edit"; $("editBtn").hidden = false;
   $("seek").max = String(Math.max(0, sents.length - 1));
