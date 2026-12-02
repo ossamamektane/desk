@@ -148,8 +148,8 @@
     let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">';
     if (shops && category === null && !favoritesView && !q) {
       const names = categories().sort(categoryCompare), favorites = all.filter(r => r.favorite).sort(shopCompare);
-      if (favorites.length) h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
       h += header('Categories','<button type="button" id="newCategory">Add Category</button>');
+      h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
       for (const name of names) { const sites = [...new Set(all.filter(r => r.category === name).map(r=>siteURL(r.url)).filter(Boolean))], count = String(sites.length); h += '<tr><td width="100%"><button type="button" data-category="'+escape(name)+'">'+breakText(name)+'</button></td><td align="right" nowrap><small>'+count+'</small> <button type="button" data-edit-category="'+escape(name)+'" aria-label="Edit '+escape(name)+'">Edit</button></td></tr>'; }
       if (!names.length) h += '<tr><td colspan="2"><small>No categories yet.</small></td></tr>';
     } else {
@@ -160,7 +160,8 @@
       else groups = [['To Get',list.filter(r => !r.owned && !r.paused)],['Paused',list.filter(r => !r.owned && r.paused)],['Owned',list.filter(r => r.owned)]];
       for (const [label,rows] of groups) {
         if (!shops && !aims && label === 'Paused' && !rows.length) continue;
-        if (!shops || (category === null && !favoritesView)) h += header(label + (rows.length ? ' (' + rows.length + ')' : ''),!shops && !aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
+        const sectionLabel = shops && browsing ? 'Sites' : label;
+        h += header(sectionLabel + (rows.length ? ' (' + rows.length + ')' : ''),!shops && !aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
         if (!rows.length) h += '<tr><td colspan="'+(!shops ? 3 : 2)+'"><small>'+(q ? 'No results.' : (shops ? (browsing && unopenedOnly ? 'No unopened sites.' : favoritesView ? 'No favorites yet.' : 'No sites here.') : 'Nothing here yet.'))+'</small></td></tr>';
         for (const r of rows) {
           if (shops) { h += shopRow(r); continue; }
