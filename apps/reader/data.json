@@ -343,17 +343,17 @@
   {
    "id": "mx6ge5mrxmwy84",
    "title": "Multilingual Word List",
-   "text": "Mkhar\nSERRA7\nSMIC\nSAL3A\nL’MA7AL\nDERBA\nSORA\nSOT\nSOT W SORA\nKamanja",
-   "html": "Mkhar<div>SERRA7</div><div>SMIC</div><div>SAL3A</div><div>L’MA7AL</div><div>DERBA</div><div>SORA</div><div>SOT</div><div>SOT W SORA</div><div>Kamanja</div><div><br></div>",
+   "text": "Mkhar\nSERRA7\nSMIC\nSAL3A\nL’MA7AL\nDERBA\nSORA\nSOT\nSOT W SORA\nKamanja\nOUTFIT",
+   "html": "Mkhar<div>SERRA7</div><div>SMIC</div><div>SAL3A</div><div>L’MA7AL</div><div>DERBA</div><div>SORA</div><div>SOT</div><div>SOT W SORA</div><div>Kamanja</div><div>OUTFIT</div><div><br></div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796236495675,
-   "openedAt": 1796236495675,
+   "posAt": 1796236503828,
+   "openedAt": 1796236503828,
    "createdAt": 1796235758595,
-   "updatedAt": 1796236495675
+   "updatedAt": 1796236503828
   }
  ],
  "shared": {
