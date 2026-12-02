@@ -176,6 +176,20 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   const bk = await p.evaluate(async () => { prev(); await new Promise((r) => setTimeout(r, 120)); return { s: sents[cur.s].text, playing }; });
   ok(bk.s.startsWith('Buy milk') && bk.playing, 'Back: the sentence before (list marks skipped): ' + JSON.stringify(bk));
   await p.evaluate(() => { if (playing) stop(); });
+  // A stale ended event must not start another stretch while this player is still speaking.
+  await p.evaluate(() => { jump(0, 0); play(); }); await p.waitForTimeout(300);
+  const stale = await p.evaluate(async () => { const before = audio, index = cur.s; audio.dispatchEvent(new Event('ended')); await new Promise(r => setTimeout(r, 120)); return {same:audio === before, index:cur.s === index, active:players.filter(p => !p.paused).length}; });
+  ok(stale.same && stale.index && stale.active === 1, 'stale ended event cannot overlap speech: ' + JSON.stringify(stale));
+  // A jump that needs a slow fetch silences the old stretch, including the mixed-audio retry.
+  const race = await p.evaluate(async () => {
+    const orig = aiGet, mix = shared.mix; shared.mix = true;
+    aiGet = async ch => { await new Promise(r => setTimeout(r, 800)); return orig(ch); };
+    jump(1, 1); await new Promise(r => setTimeout(r, 600));
+    const during = players.filter(p => !p.paused).length;
+    await new Promise(r => setTimeout(r, 500)); const after = players.filter(p => !p.paused).length;
+    aiGet = orig; shared.mix = mix; stop(); return {during,after};
+  });
+  ok(race.during === 0 && race.after === 1, 'slow jump never replays or overlaps the old stretch: ' + JSON.stringify(race));
   // Sleep timer: End of Paragraph.
   await p.evaluate(() => jump(0, 0)); await p.selectOption('#timer', 'para'); await p.evaluate(() => { window.__st = []; const o = setStatus; setStatus = (t) => { __st.push(t); o(t); }; }); ttsCalls = []; await p.click('#playBtn'); await p.waitForTimeout(5000);
   ok(await p.evaluate(() => !playing && __st.includes('Timer ended.') && sents[cur.s].text.startsWith('Call mom')), 'timer: stops at the end of the paragraph: ' + await p.evaluate(() => JSON.stringify({ playing, s: cur.s, t: sents[cur.s] && sents[cur.s].text, timerPara, st: statusText, tv: $('timer').value })));

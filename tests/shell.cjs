@@ -97,7 +97,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(s.frames.every((f) => f.h < 700 && f.h > 550) && s.scroll <= 0, 'fits after resize: ' + s.frames.map((f) => f.h));
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   ok(!keys.includes('consigliere-app') && keys.every((k) => /^(consigliere|routine|reader)-|^keys-test$/.test(k)), 'keys (the shell saves none): ' + keys.join(' '));
-  ok((await p.$$eval('#appsGrid table[bgcolor="#ffffff"][bordercolor]', (f) => f.length)) === configured.length && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'each app in its own white box with a thin line; frames have no title (no Mac tooltip)');
+  ok((await p.$$eval('#appsGrid[bgcolor="#ffffff"] > tbody > tr', (f) => f.length)) === configured.length && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'apps use shared white list rows; frames have no title (no Mac tooltip)');
   // Updates: a newer shell reloads once at start; when idle later; never while something plays
   { const c = await b.newContext({ serviceWorkers: 'block' }); let loads = 0, bump = 0;
     await c.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, body: '{}' }));
