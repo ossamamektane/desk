@@ -3044,16 +3044,16 @@
   },
   {
    "id": "CF330818-24A7-40DA-A8AA-BD416AE280FE",
-   "title": "Watch TikTok",
+   "title": "Scroll on TikTok",
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 1,
-    "unit": "day",
+    "every": 2,
+    "unit": "hour",
     "start": "2026-12-01",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -3073,7 +3073,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796169628074,
-   "modifiedAt": 1796169628107,
+   "modifiedAt": 1796170935407,
    "deletedAt": null
   }
  ],
