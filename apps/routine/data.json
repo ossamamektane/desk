@@ -1617,7 +1617,7 @@
    "schedule": {
     "kind": "afterDone",
     "every": 1,
-    "unit": "day",
+    "unit": "week",
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
@@ -1677,7 +1677,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796218476462,
+   "modifiedAt": 1796223065779,
    "deletedAt": null
   },
   {
