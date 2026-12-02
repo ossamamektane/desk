@@ -3296,6 +3296,42 @@
    "createdAt": 1796169628074,
    "modifiedAt": 1796241317806,
    "deletedAt": null
+  },
+  {
+   "id": "719EE4A5-FB02-40AA-8582-023F0829F695",
+   "title": "Work Out",
+   "notes": "",
+   "schedule": {
+    "kind": "goal",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-02",
+    "times": [
+     1320
+    ],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "whenBehind",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-02",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796241532011,
+   "modifiedAt": 1796241532039,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -3555,7 +3591,7 @@
   },
   {
    "start": 1796232240000,
-   "end": 1796241420000
+   "end": 1796241480000
   }
  ]
 }
