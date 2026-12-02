@@ -249,8 +249,10 @@ $("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.exe
 function noteMessage(text) { const el = $("noteSaved"); el.textContent = text; el.hidden = !text; fitNote(); }
 // Continue plain-text list markers without changing the user's formatting or document model.
 // Native lists are left to the browser. An empty item ends the list.
+// Some WebViews dispatch beforeinput again from execCommand; do not process our own edit.
+const noteListCommands = new WeakSet();
 function continueNoteList(e, n) {
-  if (e.inputType !== "insertParagraph" || e.isComposing || !e.cancelable) return;
+  if (e.inputType !== "insertParagraph" || e.isComposing || !e.cancelable || noteListCommands.has(n)) return;
   const sel = n.getSelection(); if (!sel || sel.rangeCount !== 1 || !sel.isCollapsed) return;
   const caret = sel.getRangeAt(0), start = caret.startContainer;
   let block = start.nodeType === 1 ? start : start.parentElement;
@@ -279,13 +281,29 @@ function continueNoteList(e, n) {
     }
     if (left) return;
     e.preventDefault(); sel.removeAllRanges(); sel.addRange(del);
-    n.execCommand("delete", false); saveNote(); return;
+    noteListCommands.add(n);
+    try { n.execCommand("delete", false); } finally { noteListCommands.delete(n); }
+    saveNote(); return;
   }
   let prefix = m[1];
   if (m[2]) prefix += String(Number(m[2]) + 1).padStart(m[2].length, "0") + m[3] + m[4];
   else if (m[5]) prefix += m[5] + m[6];
   if (m[7]) prefix += "[ ]" + m[8];
-  e.preventDefault(); n.execCommand("insertText", false, "\n" + prefix); saveNote();
+  e.preventDefault(); noteListCommands.add(n);
+  try {
+    // A literal newline in insertText is stripped by some WebViews. Ask for a real
+    // paragraph first, then insert the marker using the browser's undoable commands.
+    const paragraph = n.execCommand("insertParagraph", false);
+    if (!paragraph) {
+      const r = n.getSelection().getRangeAt(0); r.deleteContents();
+      const br = n.createElement("br"); r.insertNode(br); r.setStartAfter(br); r.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r);
+    }
+    if (!n.execCommand("insertText", false, prefix)) {
+      const r = n.getSelection().getRangeAt(0), t = n.createTextNode(prefix); r.deleteContents(); r.insertNode(t); r.setStartAfter(t); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    }
+  } finally { noteListCommands.delete(n); }
+  saveNote();
 }
 function openNote(d) {
   stop(true); noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;

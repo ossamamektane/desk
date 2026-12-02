@@ -19,5 +19,5 @@ Notes and texts are stored on the device and sync through Desk's worker to `apps
 - `index.html`, `app.js`, `library.js`: app, editor, reading and sync.
 - `worker.js`: voices and GitHub sync. Updating the deployed Cloudflare worker requires a separate worker deployment; uploading site files to GitHub alone does not change it.
 - `sw.js`: offline asset caching.
-- `tests/playback.cjs`, `tests/notes.cjs`, `tests/sync.mjs`, `tests/worker.mjs`: playback and sync checks.
+- `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`, `tests/sync.mjs`, `tests/worker.mjs`: playback and sync checks.
 - Run `python3 tools/names.py .` when renaming an app and `python3 tools/versions.py .` before uploading changed site files to GitHub.

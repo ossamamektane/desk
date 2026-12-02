@@ -6,7 +6,7 @@
 // To take an app out: delete its line (and its folder). The others don't change.
 var CONSIGLIERE_APPS = [
   { id: "routine", name: "Routine", path: "apps/routine/", v: 20 },
-  { id: "notes", name: "Notes", path: "apps/notes/", v: 21 },
+  { id: "notes", name: "Notes", path: "apps/notes/", v: 22 },
   { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 19 },
   { id: "shops", name: "Shops", path: "apps/shops/", v: 19 },
   { id: "aims", name: "Aims", path: "apps/aims/", v: 14 }
