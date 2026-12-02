@@ -1750,25 +1750,27 @@
    "title": "Read Notes",
    "notes": "",
    "schedule": {
-    "kind": "repeating",
+    "kind": "goal",
     "every": 1,
-    "unit": "day",
+    "unit": "month",
     "start": "2026-11-21",
-    "times": [],
+    "times": [
+     1320
+    ],
     "weekdays": [],
     "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
-    "goalPeriod": "week",
+    "goalPeriod": "month",
     "monthDays": [],
     "months": [],
     "nth": null
    },
    "cost": null,
    "autopay": false,
-   "reminder": "onTime",
+   "reminder": "whenBehind",
    "paused": false,
    "pauses": [
     {
@@ -1776,7 +1778,7 @@
      "end": "2026-11-27"
     }
    ],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-02",
    "log": [
     {
      "id": "F9757FA7-7CB0-44A2-9D13-EE9078AA12D5",
@@ -1812,7 +1814,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843052,
-   "modifiedAt": 1796178762500,
+   "modifiedAt": 1796241310555,
    "deletedAt": null
   },
   {
