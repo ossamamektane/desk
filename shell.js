@@ -279,6 +279,8 @@
       }
     }
     if (fixedTabs.hidden === visible) { fixedTabs.hidden = !visible; fit(); }
+    // One divider below the complete header: below tabs when present, otherwise below the app bar.
+    $("barTable").setAttribute("frame", visible ? "void" : "below");
   }
   fixedTabs.addEventListener("click", function (event) {
     var a = event.target.closest("[data-tab]"), source = tabSources[current];
@@ -306,6 +308,17 @@
       }
     }
     if (dirtySection[current] && dirtySection[current].hidden) delete dirtySection[current];
+    // Page/list controls belong in the scrolling content, not the fixed app header.
+    // A currently selected tab already labels a page with no controls.
+    if (!headerHidden[current]) {
+      if (source && source.hasAttribute("data-desk-pinned")) {
+        source.removeAttribute("data-desk-pinned"); source.hidden = false;
+      }
+      if (source && tabSources[current] && !source.querySelector("button:not([hidden]),a:not([hidden])")) source.hidden = true;
+      pageSources[current] = null;
+      if (!fixedPage.hidden) { fixedPage.hidden = true; fit(); }
+      return;
+    }
     pageSources[current] = source;
     var clone, markup = "", visible = false;
     if (source) {
