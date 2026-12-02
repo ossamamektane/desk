@@ -1616,7 +1616,7 @@
    "notes": "",
    "schedule": {
     "kind": "afterDone",
-    "every": 2,
+    "every": 1,
     "unit": "day",
     "start": "2026-11-21",
     "times": [],
@@ -1636,7 +1636,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-02",
    "log": [
     {
      "id": "23086EB4-670D-4122-A97A-29FDE8E41887",
@@ -1677,7 +1677,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796052169550,
+   "modifiedAt": 1796218476462,
    "deletedAt": null
   },
   {
