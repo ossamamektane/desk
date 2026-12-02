@@ -30,8 +30,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   ok((await p.locator('#noteTitle').textContent())==='Ideas' && await body.evaluate(el=>el.innerText.includes('For tomorrow')), 'editing restores title and body');
   await p.click('#noteBack'); await p.reload(); await p.waitForTimeout(500);
   await p.fill('#librarySearch','tomorrow'); ok((await p.textContent('#libraryBody')).includes('Ideas'), 'search and local reload retain note'); await p.fill('#librarySearch','');
-  await p.click('[data-tab="settings"]'); const [download] = await Promise.all([p.waitForEvent('download'), p.click('#exportAll')]);
-  const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8')); ok(exported.docs.some(d=>d.title==='Ideas' && d.text==='For tomorrow') && exported.shared, 'settings export contains notes and settings');
+  await p.click('[data-tab="settings"]'); ok(await p.locator("#exportAll").count()===0, "no export control");
   await p.click('[data-tab="library"]');
   const y=await setup(); await y.p.waitForTimeout(2300);
   ok(await y.p.evaluate(()=>live().some(d=>d.isNote && d.title==='Ideas' && d.text==='For tomorrow')), 'second device receives note');
