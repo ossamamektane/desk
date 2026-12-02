@@ -3041,6 +3041,40 @@
    "createdAt": 1796083325999,
    "modifiedAt": 1796083857465,
    "deletedAt": 1796083857465
+  },
+  {
+   "id": "CF330818-24A7-40DA-A8AA-BD416AE280FE",
+   "title": "Watch TikTok",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-01",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-02",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796169628074,
+   "modifiedAt": 1796169628107,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -3318,7 +3352,7 @@
   },
   {
    "start": 1796169120000,
-   "end": 1796169540000
+   "end": 1796169600000
   }
  ]
 }
