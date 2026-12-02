@@ -1,14 +1,6 @@
 "use strict";
 // Routine: import, sync, events and startup. See app.js for the required script order.
-// ---------- Export / import ----------
-function exportData() {
-  const data = { app: "Routine", version: 5, exportedAt: new Date().toISOString(), items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings };
-  if (NATIVE) { toNative({ type: "export", name: "routine-" + dayOf(Date.now()) + ".json", text: JSON.stringify(data, null, 1) }); return; }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
-  a.download = "routine-" + dayOf(Date.now()) + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-}
+// ---------- Import and sync ----------
 // Merges a backup file into this browser. Same item in both: the newer modifiedAt wins. Returns a short result text.
 // Merges another copy of the data (an imported file or the synced copy) into this one. Doesn't save.
 // - Tasks and bills: the most recently changed version wins (modifiedAt). Check-offs are combined, so
@@ -420,7 +412,6 @@ $("billSearch").addEventListener("input", () => renderBills(clockNow()));
 $("allow").addEventListener("click", () => NATIVE ? toNative({ type: "askPermission" }) : Notification.requestPermission().then(() => { renderNotify(); planReminders(); }));
 addEventListener("online", () => scheduleSync(0));
 addEventListener("offline", () => setSyncState("offline"));
-$("export").addEventListener("click", (ev) => { ev.preventDefault(); exportData(); });
 $("updateBtn").addEventListener("click", () => toNative({ type: "open", url: appDownload() }));
 $("importBtn").addEventListener("click", (ev) => { ev.preventDefault(); $("import").click(); });
 $("import").addEventListener("change", (ev) => {
