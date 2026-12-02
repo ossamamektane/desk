@@ -61,7 +61,7 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 
 localStorage keys:
 
-- `routine-data`: `{ items: [...], wakes: { "2026-11-26": 450, ... }, wakesModifiedAt, settings: { currency, reminders, badge, hour24, modifiedAt } }`. This is what Export/Import and sync use.
+- `routine-data`: `{ items: [...], wakes: { "2026-11-26": 450, ... }, wakesModifiedAt, settings: { currency, reminders, badge, hour24, modifiedAt } }`. This is what Import and sync use.
 - Days are calendar days: after midnight it's the new date for tasks and bills. Only tasks timed from waking up follow your wake-up: they belong to the day of your latest wake-up time in `wakes` (synced to GitHub), so staying up past midnight doesn't redo or lose them, and the next one says "After waking", never "Tomorrow". The wake-up time never resets by itself (not at midnight, not after a quiet stretch, not on reload): only a new wake-up time changes it, or 36 hours after waking (`MAX_DAY`). `makeClock` gives the wake-up day; `P.agenda` uses the calendar for everything else. Setting a wake-up time (today or yesterday) removes any later one. Completed on Today lists check-offs since midnight and since you woke up.
 - `routine-sleep`: the sleep log (when the app was used, learned wake-up times). This device only.
 - `routine-prefs`: what this device remembers for itself: open tab, reminders already shown, sync state. Every setting (currency, reminders, badges, 24-hour time) is in `db.settings` and syncs (older copies kept reminders/badges/24-hour here; moved over once). The GitHub token and repository are Desk's (`keys.js`, entered in Apps › Sync).
@@ -107,7 +107,7 @@ No caching: there is no service worker, and every visit loads the newest files. 
 
 - A new action on a row: add it to the list in `agendaRow()` (Today) or `itemMenu()` (Tasks/Bills) with when it's possible, then handle its value in `onAction()` / `onItemMenu()`.
 - A new editor field: draw it in `renderEditor()` with a `data-f="name"` attribute, handle it in `editorChange()`.
-- A new setting: add a row to the Settings table in `index.html` (name + `<small>` note on the left, control on the right, like list rows), store it in `db.settings` (synced and exported; `prefs` only for what is about this device), wire it in the events part of app.js.
+- A new setting: add a row to the Settings table in `index.html` (name + `<small>` note on the left, control on the right, like list rows), store it in `db.settings` (synced; `prefs` only for what is about this device), wire it in the events part of app.js.
 
 ## Testing
 
@@ -117,7 +117,7 @@ Automated checks are in `tests/`.
 
 Like wordpad.cc: open `ossamamektane.github.io/desk` (Routine is one of its apps; alone: `ossamamektane.github.io/desk/apps/routine/`) on any device and your tasks and bills are there. Nothing to set up.
 
-- Saved as `apps/routine/data.json` (same format as an export) in the Desk repository (`keys.js`), on the **`data`** branch, so saving never rebuilds the site. The branch is made automatically the first time. To see the file on GitHub: open the repository, switch the branch menu from `main` to `data`.
+- Saved as `apps/routine/data.json` (same format accepted by Import) in the Desk repository (`keys.js`), on the **`data`** branch, so saving never rebuilds the site. The branch is made automatically the first time. To see the file on GitHub: open the repository, switch the branch menu from `main` to `data`.
 - No key is on a device or in the code: Routine syncs through Reader's worker (`Keys.api()`, from `keys.js`), which adds the GitHub token (its secret `GITHUB_TOKEN`). The worker's address is entered once in Desk › Apps › Sync, and every device finds it there. No worker: sync is off.
 - New token (when it expires): replace `GITHUB_TOKEN` in Cloudflare (Workers & Pages › `reader` › Settings › Variables and Secrets). Nothing to do on the devices.
 - When it syncs: on opening, 1 second after a change, when the internet comes back, and whenever `data.json` changed: `pollSync()` asks GitHub every 5 seconds with the file's ETag (an unchanged answer is a tiny 304 that doesn't count against GitHub's limit). Changes from another device show up within about 5 seconds. The Mac app keeps this running with its window hidden (a 5-second timer calls `routineNative.poll`), once a minute while hidden, so every device together stays well inside the worker's free 100,000 requests a day; on iPhone and iPad it runs while Routine is open. Hidden in the apps, the every-minute sync runs only when something here isn't saved yet.
