@@ -24,26 +24,19 @@
   var oldIds = { reader: "notes", bookmarks: "shops", goals: "aims" };
   function find(id) { id = oldIds[id] || id; for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
 
-  // Apps page: two per row, each app a white box with a thin gray line around it (its own small table: border and
-  // bordercolor, no CSS), its name as a link (it goes somewhere). The whole box opens the app. An odd last app keeps
-  // its half (an empty half next to it). Leaving Apps = tapping an app (Escape too), so there's no Done button.
+  // One compact, keyboard-accessible list, using the same rows as the apps.
   function buildHome() {
-    var grid = $("appsGrid"), row = null;
-    grid.textContent = "";
-    APPS.forEach(function (a, i) {
-      if (i % 2 === 0) row = grid.insertRow();
-      var cell = row.insertCell(); cell.width = "50%";
-      var box = document.createElement("table"); box.width = "100%"; box.border = "1"; box.setAttribute("bordercolor", "#c6c6c8"); box.frame = "box"; box.rules = "none";
-      box.cellPadding = "8"; box.cellSpacing = "0"; box.bgColor = "#ffffff"; cell.appendChild(box);
-      var inside = box.insertRow().insertCell(); inside.align = "center"; inside.height = "90";
+    var grid = $("appsGrid"); grid.textContent = "";
+    grid.cellSpacing = "0"; grid.cellPadding = "8"; grid.bgColor = "#ffffff";
+    grid.frame = "below"; grid.rules = "rows"; grid.setAttribute("bordercolor", "#c6c6c8");
+    APPS.forEach(function (a) {
+      var row = grid.insertRow(), name = row.insertCell(), status = row.insertCell();
+      name.width = "100%"; status.align = "right"; status.noWrap = true;
       var link = document.createElement("a"); link.href = "#" + a.id; link.dataset.app = a.id;
-      var big = document.createElement("font"); big.size = "5"; big.appendChild(document.createElement("b")); link.appendChild(big);
-      // Under the name: how its sync is going, in a few words (like the line under a widget's title).
-      var line = document.createElement("small"); line.dataset.tile = a.id; line.textContent = "\u00a0";
-      inside.appendChild(link); inside.appendChild(document.createElement("br")); inside.appendChild(line);
-      cell.addEventListener("click", function (e) { e.preventDefault(); show(a.id); });
+      link.appendChild(document.createElement("b")); name.appendChild(link);
+      var line = document.createElement("small"); line.dataset.tile = a.id; status.appendChild(line);
+      link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); show(a.id); } });
     });
-    if (APPS.length % 2 === 1 && row) row.insertCell().width = "50%";
     if (!APPS.length) grid.insertRow().insertCell().textContent = "No apps.";
     buildSync();
   }
