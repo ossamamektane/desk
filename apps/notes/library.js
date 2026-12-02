@@ -233,7 +233,7 @@ $("libraryBody").addEventListener("click", (ev) => {
 
 // ---------- Notes: title and content save automatically ----------
 let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
-function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value || "Title"; el.dataset.placeholder = value ? "" : "yes"; }
+function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value || "Title"; el.dataset.placeholder = value ? "" : "yes"; screenTitle("noteScreenTitle", value || "New Note"); }
 function noteTitleText() { const el = $("noteTitle"); return el.dataset.placeholder ? "" : el.textContent.trim(); }
 function fitNote() {
   if ($("notePanel").hidden) return;
@@ -350,7 +350,7 @@ function saveNote() {
   DB.set("docs", docs).then(() => { if (seq === noteSeq && $("noteSaved").textContent.startsWith("Couldn't save")) noteMessage(""); }).catch(() => { if (seq === noteSeq) noteMessage("Couldn't save. Check device storage."); });
   scheduleSync();
 }
-$("noteTitle").addEventListener("input", saveNote);
+$("noteTitle").addEventListener("input", () => { screenTitle("noteScreenTitle", noteTitleText() || "New Note"); saveNote(); });
 $("noteBack").addEventListener("click", () => { saveNote(); if (doc && noteEditing && doc.id === noteEditing.id) forget(); noteEditing = null; noteReady = false; closePanel(); });
 $("noteRead").addEventListener("click", () => { saveNote(); if (!noteEditing || !readingText(noteEditing).trim()) return; const id = noteEditing.id; noteEditing = null; noteReady = false; openDoc(id, true); });
 $("noteDelete").addEventListener("click", () => { if (!noteEditing || !confirm("Delete this note?")) return; const n = Date.now(); Object.assign(noteEditing, { deletedAt: n, updatedAt: Math.max(n, (noteEditing.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); });
@@ -539,3 +539,12 @@ async function boot() {
   scheduleSync(0);
 }
 boot();
+
+// Return to Library on leaving. A reader keeps playing; a note saves on return.
+window.deskReset = () => {
+  if (!$("notePanel").hidden) $("noteBack").click();
+  else if (!$("addPanel").hidden) $("addCancel").click();
+  else if (!$("readPanel").hidden) closePanel(true);
+  $("librarySearch").value = "";
+  showTab("library"); window.scrollTo(0, 0);
+};
