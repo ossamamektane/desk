@@ -24,6 +24,8 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   let s = await st();
   ok(s.home && s.name === 'Desk' && s.hash === '#apps' && !s.apps && !s.done, 'opens on Apps (no Done, no Apps button): ' + s.name);
   ok(!(await p.$('#startMenu')) && !(await p.$('#aboutText')) && !(await p.$('#home hr')), 'no Open at Start, no version line, no line');
+  ok((await p.locator('#appsGrid tr').first().innerText()) === 'APPS' && (await p.locator('#appsGrid').getAttribute('rules')) === 'rows', 'Apps heading and divider match Sync');
+  ok((await p.locator('#appsCount').textContent()) === configured.length + (configured.length === 1 ? ' App' : ' Apps'), 'Apps count follows configured apps');
   const btns = await p.$$eval('#appsGrid a', (bs) => bs.map((b) => b.textContent + (b.getAttribute('href') === '#' + b.dataset.app ? '' : '?')));
   ok(btns.join() === configured.map(a => a.name).join(), 'list of links, no descriptions: ' + btns.join() + ' / ' + await p.textContent('#appsGrid'));
   await p.waitForTimeout(1500); s = await st();
@@ -97,7 +99,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(s.frames.every((f) => f.h < 700 && f.h > 550) && s.scroll <= 0, 'fits after resize: ' + s.frames.map((f) => f.h));
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   ok(!keys.includes('consigliere-app') && keys.every((k) => /^(consigliere|routine|reader)-|^keys-test$/.test(k)), 'keys (the shell saves none): ' + keys.join(' '));
-  ok((await p.$$eval('#appsGrid[bgcolor="#ffffff"] > tbody > tr', (f) => f.length)) === configured.length && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'apps use shared white list rows; frames have no title (no Mac tooltip)');
+  ok((await p.$$eval('#appsGrid[bgcolor="#ffffff"] > tbody > tr', (f) => f.length)) === configured.length + 1 && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'apps use shared white list rows and a section heading; frames have no title (no Mac tooltip)');
   // Updates: a newer shell reloads once at start; when idle later; never while something plays
   { const c = await b.newContext({ serviceWorkers: 'block' }); let loads = 0, bump = 0;
     await c.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, body: '{}' }));

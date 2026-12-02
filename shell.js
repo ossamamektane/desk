@@ -29,6 +29,9 @@
     var grid = $("appsGrid"); grid.textContent = "";
     grid.cellSpacing = "0"; grid.cellPadding = "8"; grid.bgColor = "#ffffff";
     grid.frame = "below"; grid.rules = "rows"; grid.setAttribute("bordercolor", "#c6c6c8");
+    // Match the Sync section: a neutral heading with a divider above the first row.
+    var heading = grid.insertRow().insertCell(); heading.colSpan = 2; heading.bgColor = "#f2f2f7"; heading.vAlign = "bottom"; heading.height = "40";
+    var headingLabel = document.createElement("small"); headingLabel.textContent = "APPS"; heading.appendChild(headingLabel);
     APPS.forEach(function (a) {
       var row = grid.insertRow(), name = row.insertCell(), status = row.insertCell();
       name.width = "100%"; status.align = "right"; status.noWrap = true;
@@ -38,6 +41,7 @@
       link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); show(a.id); } });
     });
     if (!APPS.length) grid.insertRow().insertCell().textContent = "No apps.";
+    $("appsCount").textContent = APPS.length + (APPS.length === 1 ? " App" : " Apps");
     buildSync();
   }
 
