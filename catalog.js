@@ -125,13 +125,15 @@
     const catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
     const shopCompare = (a,b) => { const mode = shopSort(); return (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || sortNames(a,b); };
     const categoryCompare = (a,b) => { const x=all.filter(r=>r.category===a), y=all.filter(r=>r.category===b), mode=shopSort(); const stat = rows => mode==='size' ? rows.length : mode==='most' ? rows.reduce((n,r)=>n+shopOpens(r),0) : Math.max(0,...rows.map(r=>r.openedAt || 0)); return (mode === 'name' ? 0 : stat(y)-stat(x)) || catSort(a,b); };
-    if (!shops && !aims) $('listHead').hidden = window.parent !== window;
+    if (!shops && $('listHead')) $('listHead').hidden = window.parent !== window;
+    if (shops) $('shopViewHeading').hidden = category === null && !favoritesView && window.parent !== window;
     $('listBack').hidden = !shops || (category === null && !favoritesView);
     $('listTitle').innerHTML = breakText(shops ? (favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '')) : (window.parent === window ? (aims ? 'Aims' : 'Belongings') : ''));
     $('add').hidden = shops && favoritesView;
     $('sortRow').hidden = false;
-    $('categoryActions').hidden = !shops || (category === null && !favoritesView); if (shops) { $('bookmarkExport').hidden = category !== null || favoritesView; $('unopenedRow').hidden = category === null && !favoritesView; $('unopenedOnly').checked = unopenedOnly; }
+    $('categoryActions').hidden = !shops || (category === null && !favoritesView); if (shops) { $('unopenedRow').hidden = category === null && !favoritesView; $('unopenedOnly').checked = unopenedOnly; }
     const browsing = shops && (category !== null || favoritesView);
+    if (shops) { $('siteSectionLabel').textContent = browsing ? 'SITES' : 'CATEGORIES'; $('newCategory').hidden = browsing; }
     const siteList = browsing ? all.filter(r=> favoritesView ? r.favorite : r.category === category).sort(shopCompare) : [];
     const visited = browsing ? openedHere : new Set();
     const urls = [...new Set(siteList.map(r=>siteURL(r.url)).filter(Boolean))], visitedCount=urls.filter(u=>visited.has(u)).length;
@@ -145,10 +147,9 @@
       const button = r.favorite ? 'Unfavorite' : 'Favorite';
       return '<tr><td width="100%"><form action="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+link+details+'</form></td><td align="right" nowrap><button type="button" data-favorite="'+escape(r.id)+'" aria-label="'+button+' '+escape(domain(r.url))+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'" aria-label="Edit '+escape(domain(r.url))+'">Edit</button></td></tr>';
     };
-    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">';
+    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="'+(shops || aims ? 'hsides' : 'below')+'" rules="rows" bordercolor="#c6c6c8">';
     if (shops && category === null && !favoritesView && !q) {
       const names = categories().sort(categoryCompare), favorites = all.filter(r => r.favorite).sort(shopCompare);
-      h += header('Categories','<button type="button" id="newCategory">Add Category</button>');
       h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
       for (const name of names) { const sites = [...new Set(all.filter(r => r.category === name).map(r=>siteURL(r.url)).filter(Boolean))], count = String(sites.length); h += '<tr><td width="100%"><button type="button" data-category="'+escape(name)+'">'+breakText(name)+'</button></td><td align="right" nowrap><small>'+count+'</small> <button type="button" data-edit-category="'+escape(name)+'" aria-label="Edit '+escape(name)+'">Edit</button></td></tr>'; }
       if (!names.length) h += '<tr><td colspan="2"><small>No categories yet.</small></td></tr>';
@@ -161,7 +162,9 @@
       for (const [label,rows] of groups) {
         if (!shops && !aims && label === 'Paused' && !rows.length) continue;
         const sectionLabel = shops && browsing ? 'Sites' : label;
-        h += header(sectionLabel + (rows.length ? ' (' + rows.length + ')' : ''),!shops && !aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
+        if (aims && $('aimSectionLabel') && label === 'To Accomplish') $('aimSectionLabel').textContent = 'TO ACCOMPLISH' + (rows.length ? ' (' + rows.length + ')' : '');
+        else if (!(shops && browsing)) h += header(sectionLabel + (rows.length ? ' (' + rows.length + ')' : ''),!shops && !aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
+        if (shops && browsing) $('siteSectionLabel').textContent = 'SITES' + (rows.length ? ' (' + rows.length + ')' : '');
         if (!rows.length) h += '<tr><td colspan="'+(!shops ? 3 : 2)+'"><small>'+(q ? 'No results.' : (shops ? (browsing && unopenedOnly ? 'No unopened sites.' : favoritesView ? 'No favorites yet.' : 'No sites here.') : 'Nothing here yet.'))+'</small></td></tr>';
         for (const r of rows) {
           if (shops) { h += shopRow(r); continue; }
@@ -199,7 +202,7 @@
   }
   if (aims) { $('name').addEventListener('input', fitGoalName); addEventListener('resize',fitGoalName); }
   function openEditor(r) {
-    if (corrupt) { alert('Saved data could not be read. Export it before making changes.'); return; }
+    if (corrupt) { alert('Saved data could not be read. Changes are disabled to protect it.'); return; }
     editing = r ? r.id : null; editVersion = r ? JSON.stringify(r) : null;
     $('form').reset(); $('name').value = r ? r.name : ''; fitGoalName(); $('kind').value = r ? r.kind || 'exact' : 'exact'; $('brand').value = r ? r.brand || '' : '';
     $('category').value = r ? r.category || '' : category || ''; $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? r.url || '' : ''; $('notes').value = r ? r.notes || '' : '';
@@ -220,8 +223,8 @@
   function warn(t) { $('problem').textContent = t; $('problem').hidden = false; }
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
+  if (shops) $('newCategory').onclick = () => openCategory(null);
   $('list').onclick = e => {
-    if (e.target.closest('#newCategory')) { openCategory(null); return; }
     const fav = e.target.closest('[data-favorite]'); if (fav) { if (corrupt) return; const item = alive().find(r => r.id === fav.dataset.favorite); if (!item) return render(); const stamp = nextStamp(); if (saveLocal({...data,version:2,items:data.items.map(r => r.id === item.id ? {...r,favorite:!r.favorite,modifiedAt:stamp} : r)})) { render(); scheduleSync(); } return; }
     const opened = e.target.closest('[data-open-id]'); if (opened && shops) { recordOpen(opened.dataset.openId); return; }
     const pause = e.target.closest('[data-pause]'); if (pause && !shops && !aims) { const item=alive().find(r=>r.id===pause.dataset.pause); if (!item || corrupt || item.owned) return; const t=nextStamp(); if (saveLocal({...data,items:data.items.map(r=>r.id===item.id?{...r,paused:!r.paused,modifiedAt:t}:r)})) { render(); scheduleSync(); planDaily(); } return; }
@@ -260,7 +263,6 @@
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
   };
   $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); if (!confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?')) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); };
-  $('export').onclick = e => { e.preventDefault(); const raw = corrupt ? localStorage.getItem(key) : JSON.stringify(payload(),null,2); const name = CATALOG.id + '-data.json'; if (window.ROUTINE_APP) { try { window.webkit.messageHandlers.routine.postMessage({type:'export',name,text:raw}); return; } catch (_) {} } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw || ''],{type:'application/json'})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),1000); };
   $('sort').onchange = () => { if (shops) setting(category === null && !favoritesView ? {categorySort:$('sort').value} : {siteSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
@@ -425,7 +427,7 @@
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));
   window.consigliere={updateReady(){reloadPending=true; reloadIfIdle();}}; setInterval(reloadIfIdle,5000);
-  if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Export it before making changes.'; $('add').disabled=true; } else render();
+  if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Changes are disabled to protect it.'; $('add').disabled=true; } else render();
   tab('list'); planDaily();
   // The shell calls this on leaving. Saved data and preferences remain untouched.
   window.deskReset = () => {
