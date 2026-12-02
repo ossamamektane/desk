@@ -343,17 +343,17 @@
   {
    "id": "mx6ge5mrxmwy84",
    "title": "Multilingual Word List",
-   "text": "Mkhar",
-   "html": "Mkhar<div><br></div>",
+   "text": "Mkhar\nSERRA7",
+   "html": "Mkhar<div>SERRA7</div><div><br></div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796236398825,
-   "openedAt": 1796236398825,
+   "posAt": 1796236404350,
+   "openedAt": 1796236404350,
    "createdAt": 1796235758595,
-   "updatedAt": 1796236398825
+   "updatedAt": 1796236404350
   }
  ],
  "shared": {
