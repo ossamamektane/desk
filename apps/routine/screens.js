@@ -250,7 +250,7 @@ function renderTasks(c) {
   const q = $("taskSearch").value.trim().toLowerCase();
   const found = tasks.filter((i) => !q || i.title.toLowerCase().includes(q) || (i.notes || "").toLowerCase().includes(q)).sort((a, b) => I.title(a).localeCompare(I.title(b), undefined, { numeric: true }));
   let html = "";
-  if (!tasks.length) { html = statusLine("No Tasks", "Tasks you add will appear here.", []); $("taskSummary").innerHTML = ""; }
+  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No tasks yet.</small></td></tr></table>'; $("taskSummary").innerHTML = ""; }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("taskSummary").querySelector("details[open]");
@@ -286,7 +286,7 @@ function renderBills(c) {
     return l !== r ? l - r : I.title(a).localeCompare(I.title(b), undefined, { numeric: true });
   });
   let html = "";
-  if (!all.length) { html = statusLine("No Bills", "Bills you add will appear here.", []); $("billSummary").innerHTML = ""; }
+  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No bills yet.</small></td></tr></table>'; $("billSummary").innerHTML = ""; }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("billSummary").querySelector("details[open]");
