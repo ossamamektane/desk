@@ -18,7 +18,9 @@
   const validSettings = s => s == null || (typeof s.currency === 'string' && (!s.currency || /^[A-Z]{3}$/.test(s.currency)) && typeof s.reminders === 'boolean' && Number.isFinite(s.modifiedAt));
   const validData = d => d && d.app === dataName && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
   const fresh = () => ({app: dataName, version: 2, items: []});
-  let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', browseIndex = 0, favoritesView = false, unopenedOnly = false;
+  let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', favoritesView = false, unopenedOnly = false;
+  // Browsing marks are temporary to the current category or Favorites view.
+  const openedHere = new Set();
   try { const raw = localStorage.getItem(key); data = raw == null ? fresh() : JSON.parse(raw); if (!validData(data)) throw Error('invalid'); }
   catch (_) { data = fresh(); corrupt = true; }
   const payload = () => ({app:data.app, version:2, settings:config(data), items:[...data.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
@@ -63,8 +65,6 @@
   const sortMode = d => ['name','low','high',...(!aims ? ['recent'] : [])].includes(d.settings?.sort) ? d.settings.sort : (!aims && !shops ? 'recent' : 'name');
   const shopSort = () => { const s = category === null && !favoritesView ? config(data).categorySort : config(data).siteSort; return ['name','recent','most',...(category === null && !favoritesView ? ['size'] : [])].includes(s) ? s : 'name'; };
   const cleanSession = x => ({generation:typeof x?.generation === 'string' ? x.generation : '0',opened:Array.isArray(x?.opened) ? [...new Set(x.opened.filter(v=>typeof v==='string'))].sort() : []});
-  const sessionFor = name => cleanSession(config(data).browseSessions?.[name]);
-  const browseSet = name => new Set(sessionFor(name).opened);
   const shopOpens = r => Object.values(r.openCounts || {}).reduce((n,v) => n + (Number.isSafeInteger(v) && v > 0 ? v : 0),0);
   const quantity = r => Number.isSafeInteger(r.quantity) && r.quantity > 0 ? r.quantity : 1;
   function currencyOptions(selected) {
@@ -129,16 +129,17 @@
     $('listTitle').innerHTML = breakText(shops ? (favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '')) : (window.parent === window ? (aims ? 'Aims' : 'Belongings') : ''));
     $('add').hidden = shops && favoritesView;
     $('sortRow').hidden = false;
-    $('categoryActions').hidden = !shops || category === null; if (shops) { $('bookmarkExport').hidden = category !== null || favoritesView; $('unopenedRow').hidden = category === null; $('unopenedOnly').checked = unopenedOnly; }
-    const siteList = shops && category !== null ? all.filter(r=>r.category === category).sort(shopCompare) : [];
-    const visited = shops && category !== null ? browseSet(category) : new Set();
+    $('categoryActions').hidden = !shops || (category === null && !favoritesView); if (shops) { $('bookmarkExport').hidden = category !== null || favoritesView; $('unopenedRow').hidden = category === null && !favoritesView; $('unopenedOnly').checked = unopenedOnly; }
+    const browsing = shops && (category !== null || favoritesView);
+    const siteList = browsing ? all.filter(r=> favoritesView ? r.favorite : r.category === category).sort(shopCompare) : [];
+    const visited = browsing ? openedHere : new Set();
     const urls = [...new Set(siteList.map(r=>siteURL(r.url)).filter(Boolean))], visitedCount=urls.filter(u=>visited.has(u)).length;
     const nextRecord = siteList.find(r => matches(r) && !visited.has(siteURL(r.url))), next = nextRecord ? siteURL(nextRecord.url) : '';
     $('openNext').target = native ? '_self' : '_blank'; $('openNext').hidden = !next; $('openNext').textContent = visitedCount ? 'Open Next' : 'Open'; if ($('categoryDot')) $('categoryDot').hidden = !next; $('nextSite').textContent = next ? (domain(next).length > 30 ? domain(next).slice(0,27) + '…' : domain(next)) + ' · ' + visitedCount + ' of ' + urls.length + ' opened' : (urls.length && visitedCount === urls.length ? 'All Opened · ' + visitedCount + ' of ' + urls.length : (q && urls.length ? 'No unopened matches · ' + visitedCount + ' of ' + urls.length + ' opened' : '')); $('nextSite').title = next ? domain(next) : ''; if(next) { $('openNext').href=next; $('openNext').dataset.openId=nextRecord.id; } else { $('openNext').removeAttribute('href'); delete $('openNext').dataset.openId; }
     if ($('restartBrowse')) $('restartBrowse').hidden = !!next || !urls.length || visitedCount !== urls.length;
     const shopRow = r => {
       const link = '<a data-open-id="'+escape(r.id)+'" href="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(domain(r.url), 12)+'</a>';
-      const detail = [favoritesView ? r.category : '',browseSet(r.category).has(siteURL(r.url)) ? 'Opened' : '',r.notes].filter(Boolean);
+      const detail = [favoritesView ? r.category : '',visited.has(siteURL(r.url)) ? 'Opened' : '',r.notes].filter(Boolean);
       const details = detail.length ? '<br><small>'+detail.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '';
       const button = r.favorite ? 'Unfavorite' : 'Favorite';
       return '<tr><td width="100%">'+link+details+'</td><td align="right" nowrap><button type="button" data-favorite="'+escape(r.id)+'" aria-label="'+button+' '+escape(domain(r.url))+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'" aria-label="Edit '+escape(domain(r.url))+'">Edit</button></td></tr>';
@@ -148,18 +149,18 @@
       const names = categories().sort(categoryCompare), favorites = all.filter(r => r.favorite).sort(shopCompare);
       if (favorites.length) h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
       h += header('Categories','<button type="button" id="newCategory">Add Category</button>');
-      for (const name of names) { const sites = [...new Set(all.filter(r => r.category === name).map(r=>siteURL(r.url)).filter(Boolean))], seen = browseSet(name), count = sites.filter(u=>seen.has(u)).length ? sites.filter(u=>seen.has(u)).length+' / '+sites.length : String(sites.length); h += '<tr><td width="100%"><button type="button" data-category="'+escape(name)+'">'+breakText(name)+'</button></td><td align="right" nowrap><small>'+count+'</small> <button type="button" data-edit-category="'+escape(name)+'" aria-label="Edit '+escape(name)+'">Edit</button></td></tr>'; }
+      for (const name of names) { const sites = [...new Set(all.filter(r => r.category === name).map(r=>siteURL(r.url)).filter(Boolean))], count = String(sites.length); h += '<tr><td width="100%"><button type="button" data-category="'+escape(name)+'">'+breakText(name)+'</button></td><td align="right" nowrap><small>'+count+'</small> <button type="button" data-edit-category="'+escape(name)+'" aria-label="Edit '+escape(name)+'">Edit</button></td></tr>'; }
       if (!names.length) h += '<tr><td colspan="2"><small>No categories yet.</small></td></tr>';
     } else {
-      const list = all.filter(r => matches(r) && (!shops || !favoritesView || r.favorite) && (!shops || category === null || r.category === category) && (!shops || category === null || !unopenedOnly || !visited.has(siteURL(r.url)))).sort(shops ? shopCompare : compare);
+      const list = all.filter(r => matches(r) && (!shops || !favoritesView || r.favorite) && (!shops || category === null || r.category === category) && (!shops || !browsing || !unopenedOnly || !visited.has(siteURL(r.url)))).sort(shops ? shopCompare : compare);
       let groups;
       if (aims) groups = [['To Accomplish',list.filter(r => !r.done)],['Accomplished',list.filter(r => r.done)]];
       else if (shops) { const names = favoritesView ? ['Favorites'] : category !== null ? [category] : [...new Set(list.map(r => r.category))].sort(catSort); groups = names.map(n => [n,favoritesView ? list : list.filter(r => r.category === n)]); }
       else groups = [['To Get',list.filter(r => !r.owned && !r.paused)],['Paused',list.filter(r => !r.owned && r.paused)],['Owned',list.filter(r => r.owned)]];
       for (const [label,rows] of groups) {
         if (!shops && !aims && label === 'Paused' && !rows.length) continue;
-        if (!shops || (category === null && !favoritesView)) h += header(label + (rows.length ? ' (' + rows.length + ')' : ''),'',!shops && !aims && label !== 'Paused' && rows.length ? 'Estimated · '+total(rows) : '');
-        if (!rows.length) h += '<tr><td colspan="'+(!shops ? 3 : 2)+'"><small>'+(q ? 'No results.' : (shops ? (category !== null && unopenedOnly ? 'No unopened sites.' : favoritesView ? 'No favorites yet.' : 'No sites here.') : 'Nothing here yet.'))+'</small></td></tr>';
+        if (!shops || (category === null && !favoritesView)) h += header(label + (rows.length ? ' (' + rows.length + ')' : ''),'',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
+        if (!rows.length) h += '<tr><td colspan="'+(!shops ? 3 : 2)+'"><small>'+(q ? 'No results.' : (shops ? (browsing && unopenedOnly ? 'No unopened sites.' : favoritesView ? 'No favorites yet.' : 'No sites here.') : 'Nothing here yet.'))+'</small></td></tr>';
         for (const r of rows) {
           if (shops) { h += shopRow(r); continue; }
           const checked = aims ? r.done : r.owned;
@@ -212,12 +213,12 @@
     const opened = e.target.closest('[data-open-id]'); if (opened && shops) { recordOpen(opened.dataset.openId); return; }
     const pause = e.target.closest('[data-pause]'); if (pause && !shops && !aims) { const item=alive().find(r=>r.id===pause.dataset.pause); if (!item || corrupt || item.owned) return; const t=nextStamp(); if (saveLocal({...data,items:data.items.map(r=>r.id===item.id?{...r,paused:!r.paused,modifiedAt:t}:r)})) { render(); scheduleSync(); planDaily(); } return; }
     const editCat = e.target.closest('[data-edit-category]'); if (editCat) { openCategory(editCat.dataset.editCategory); return; }
-    if (e.target.closest('[data-favorites]')) { favoritesView = true; category = null; unopenedOnly = false; $('search').value = ''; render(); return; }
-    const c = e.target.closest('[data-category]'); if (c) { e.preventDefault(); favoritesView = false; unopenedOnly = false; category = c.dataset.category; browseIndex = 0; migrateBrowse(category); $('search').value = ''; render(); return; }
+    if (e.target.closest('[data-favorites]')) { favoritesView = true; category = null; unopenedOnly = false; openedHere.clear(); $('search').value = ''; render(); return; }
+    const c = e.target.closest('[data-category]'); if (c) { e.preventDefault(); favoritesView = false; unopenedOnly = false; openedHere.clear(); category = c.dataset.category; $('search').value = ''; render(); return; }
     const b = e.target.closest('[data-edit]'); if (b) { const r = alive().find(x => x.id === b.dataset.edit); if (r) openEditor(r); }
   };
   $('list').addEventListener('change', e => { const el = e.target.closest('[data-check]'); if (shops || !el || corrupt) return; const item = alive().find(x => x.id === el.dataset.check); if (!item) {render(); return;} const t = nextStamp(), state = aims ? {done:el.checked} : {owned:el.checked,...(el.checked ? {ownedAt:Date.now(),paused:false} : {})}; if (saveLocal({...data,version:2,items:data.items.map(x => x.id === item.id ? {...x,...state,modifiedAt:t} : x)})) {render(); scheduleSync(); planDaily();} else render(); });
-  $('listBack').onclick = () => { category=null; favoritesView=false; unopenedOnly=false; $('search').value=''; render(); };
+  $('listBack').onclick = () => { category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
   $('form').onsubmit = e => {
     e.preventDefault(); if (corrupt) return;
@@ -332,7 +333,7 @@
       if (!hasCategory) items.push({id:uid(),type:'category',name,notes:'',modifiedAt:stamp++,deletedAt:0});
       if (!saveLocal({...data,version:2,items})) return;
     }
-    if (!editingCategory || category === editingCategory) category = name; browseIndex = 0; $('search').value = ''; closeEditor(); render(); scheduleSync();
+    if (!editingCategory || category === editingCategory) category = name; openedHere.clear(); unopenedOnly = false; $('search').value = ''; closeEditor(); render(); scheduleSync();
   };
   function deleteCategory(destination) {
     if (!editingCategory || corrupt) return;
@@ -350,7 +351,7 @@
       return r;
     });
     if (destination && !categories().some(c=>c===destination)) items.push({id:uid(),type:'category',name:destination,notes:'',modifiedAt:stamp++,deletedAt:0});
-    if (!saveLocal({...data,version:2,items})) return; category=null; browseIndex=0; closeEditor(); render(); scheduleSync();
+    if (!saveLocal({...data,version:2,items})) return; category=null; openedHere.clear(); unopenedOnly=false; closeEditor(); render(); scheduleSync();
   }
   $('categoryDelete').onclick = () => {
     if (!editingCategory || corrupt) return;
@@ -361,27 +362,17 @@
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
   // A browse session never wraps. Each opening is counted once, including direct links.
   let clientId; try { clientId=sessionStorage.getItem(key+'-client'); if (!clientId) { clientId=uid(); sessionStorage.setItem(key+'-client',clientId); } } catch (_) { clientId=uid(); }
-  const browseKey = name => key+'-browse-'+name;
-  function setBrowseSessions(sessions) { if (saveLocal({...data,settings:{...config(data),browseSessions:sessions}})) { render(); scheduleSync(); } }
-  function migrateBrowse(name) {
-    // Carry progress from the earlier device-only version into the synced session once.
-    if (config(data).browseSessions?.[name]) return;
-    try { const prior=JSON.parse(sessionStorage.getItem(browseKey(name)) || '[]'); if (Array.isArray(prior) && prior.length) setBrowseSessions({...(config(data).browseSessions || {}),[name]:cleanSession({opened:prior})}); } catch (_) {}
-  }
   function recordOpen(id) {
     if (!shops || corrupt) return; const item=alive().find(r=>r.id===id); if (!item) return;
     const counts={...(item.openCounts || {})}; counts[clientId]=(counts[clientId] || 0)+1;
-    const previous=sessionFor(item.category), url=siteURL(item.url), opened=[...new Set([...previous.opened,url])].sort();
-    const sessions={...(config(data).browseSessions || {}),[item.category]:{...previous,opened}};
-    const settings={...config(data),browseSessions:sessions};
-    if (saveLocal({...data,settings,items:data.items.map(r=>r.id===id?{...r,openCounts:counts,openedAt:Date.now()}:r)})) scheduleSync();
+    if ((favoritesView && item.favorite) || (category !== null && item.category === category)) openedHere.add(siteURL(item.url));
+    if (saveLocal({...data,items:data.items.map(r=>r.id===id?{...r,openCounts:counts,openedAt:Date.now()}:r)})) scheduleSync();
     setTimeout(render,0);
   }
   $('openNext').onclick = () => recordOpen($('openNext').dataset.openId);
   if ($('restartBrowse')) $('restartBrowse').onclick = () => {
-    if (category === null || corrupt) return;
-    const generation=String(nextStamp()).padStart(16,'0')+'-'+uid();
-    setBrowseSessions({...(config(data).browseSessions || {}),[category]:{generation,opened:[]}});
+    if ((category === null && !favoritesView) || corrupt) return;
+    openedHere.clear(); render();
   };
 
   // GitHub sync uses Desk's existing worker and data branch. Each file has an independent SHA.
