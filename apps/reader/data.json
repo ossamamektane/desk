@@ -343,17 +343,17 @@
   {
    "id": "mx6ge5mrxmwy84",
    "title": "Multilingual Word List",
-   "text": "Dcx",
-   "html": "Dcx",
+   "text": "",
+   "html": "<br>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796236199636,
-   "openedAt": 1796236199636,
+   "posAt": 1796236205496,
+   "openedAt": 1796236205496,
    "createdAt": 1796235758595,
-   "updatedAt": 1796236199636
+   "updatedAt": 1796236205496
   }
  ],
  "shared": {
