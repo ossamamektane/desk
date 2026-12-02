@@ -10,7 +10,7 @@ App names and feature requests can evolve. Check the current source and live ver
 
 ## Project structure
 
-- `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration.
+- `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration. The shell keeps an app’s tabs above its scrolling frame, mirrors the app’s live tab state and routes actions to the original controls. Tabs hide in editors; standalone app pages keep their own navigation. If a frame cannot be accessed, its original navigation remains available.
 - `apps.js`: registered apps, their displayed names, stable IDs, paths and site versions.
 - `keys.js`: shared worker and repository configuration.
 - `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders.

@@ -1,0 +1,21 @@
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'), fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..'); let failed=0; const ok=(x,m)=>{console.log((x?'PASS ':'FAIL ')+m); if(!x)failed++};
+(async()=>{const browser=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});
+for(const width of [320,390,1200]) {const ctx=await browser.newContext({viewport:{width,height:700},serviceWorkers:'block'});
+ await ctx.route('https://desk.test/**',r=>{let f=new URL(r.request().url()).pathname; if(f.endsWith('/'))f+='index.html';const p=path.join(root,f);if(!fs.existsSync(p))return r.fulfill({status:404,body:''});return r.fulfill({status:200,contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(p)});});await ctx.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+ const p=await ctx.newPage(), errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('https://desk.test/#routine');const frame=p.frameLocator('iframe[name="routine"]'); await p.locator('#fixedTabs [data-tab="tasks"]').waitFor();
+ ok(await p.locator('#fixedTabs').isVisible(),width+' tabs displayed');ok(await frame.locator('header nav').isHidden(),width+' no duplicate tabs');
+ await frame.locator('#todayBody').evaluate(e=>{let d=document.createElement('div');d.setAttribute('height','1600');d.textContent='Long list';for(let i=0;i<100;i++)e.appendChild(d.cloneNode(true));});await frame.locator('body').evaluate(()=>window.scrollTo(0,800));await p.waitForTimeout(100);
+ ok(await frame.locator('body').evaluate(()=>scrollY>0) && await p.locator('#fixedTabs').isVisible(),width+' tabs remain while content scrolls');
+ await p.locator('#fixedTabs [data-tab="bills"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(50); ok(await frame.locator('#tab-bills').isVisible() && await p.evaluate(()=>document.activeElement.dataset.tab==='bills'),width+' keyboard switch retains focus');
+ await p.locator('#fixedTabs [data-tab="tasks"]').click();ok(await frame.locator('#tab-tasks').isVisible() && await p.locator('#fixedTabs [data-tab="tasks"]').getAttribute('aria-current')==='page',width+' tabs switch and show current state');
+ await frame.locator('#addTask2').click(); await p.waitForTimeout(100);ok(await p.locator('#fixedTabs').isHidden(),width+' editor hides tabs');
+ await frame.locator('#editor [data-e=cancel]').click(); await p.waitForTimeout(100); ok(await p.locator('#fixedTabs').isVisible(),width+' tabs return after editing');
+ await p.click('#appsButton');await p.locator('[data-app="notes"]').click();await p.locator('#fixedTabs [data-tab="settings"]').waitFor();await p.locator('#fixedTabs [data-tab="settings"]').click();ok(await p.frameLocator('iframe[name="notes"]').locator('#tab-settings').isVisible(),width+' Notes tabs work');
+ await p.locator('#fixedTabs [data-tab="library"]').click();await p.frameLocator('iframe[name="notes"]').locator('#addNoteBtn').click();await p.waitForTimeout(100);ok(await p.locator('#fixedTabs').isHidden(),width+' Notes editor keeps writing space');
+ await p.click('#appsButton');await p.locator('[data-app="shops"]').click(); await p.waitForTimeout(100);ok(await p.locator('#fixedTabs').isHidden(),width+' Shops has no unnecessary tab bar');
+ await p.click('#appsButton');await p.locator('[data-app="belongings"]').click();await p.locator('#fixedTabs [data-tab="settings"]').waitFor();await p.locator('#fixedTabs [data-tab="settings"]').click();ok(await p.frameLocator('iframe[name="belongings"]').locator('#tab-settings').isVisible(),width+' Belongings tabs work');
+ await p.click('#appsButton');await p.locator('[data-app="aims"]').click();await p.locator('#fixedTabs [data-tab="settings"]').waitFor();await p.locator('#fixedTabs [data-tab="settings"]').click();ok(await p.frameLocator('iframe[name="aims"]').locator('#tab-settings').isVisible(),width+' Aims tabs work');
+ ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' no horizontal overflow');ok(errors.length===0,width+' no page errors: '+errors.join('; '));await ctx.close();}
+ await browser.close(); console.log(failed?failed+' FAILED':'ALL PASSED');if(failed)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exit(1)});

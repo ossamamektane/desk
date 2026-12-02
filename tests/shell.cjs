@@ -58,7 +58,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(!s.bar && s.name === 'Notes', 'bar stays (Notes) while the app shows a panel');
   await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(200); s = await st();
   ok(s.name === 'Routine' && !s.bar, 'bar follows the app that is open');
-  await routine.click('#tabs [data-tab="tasks"]'); await p.waitForTimeout(200);
+  await p.click('#fixedTabs [data-tab="tasks"]'); await p.waitForTimeout(200);
   await routine.locator('button:visible', { hasText: 'Add' }).first().click(); await p.waitForTimeout(200); s = await st(); ok(!s.bar && s.name === 'Routine', 'Routine editor: bar still says Routine');
   await p.evaluate(() => { location.hash = '#notes'; }); await p.waitForTimeout(100); await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(100);
   ok(await routine.evaluate(() => editor.open), 'Routine still in its editor after switching back (kept alive)');

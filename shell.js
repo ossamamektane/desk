@@ -18,7 +18,7 @@
   ["righthand-app", "righthand-prev", "righthand-start", "consigliere-app", "consigliere-prev", "consigliere-start"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   var $ = function (id) { return document.getElementById(id); };
   var bar = $("bar"), home = $("home"), frames = $("frames");
-  var current = null, onHome = false, made = {}, headerHidden = {};
+  var current = null, onHome = false, made = {}, headerHidden = {}, tabSources = {};
 
   // Old links and already scheduled notifications keep working after the rename.
   var oldIds = { reader: "notes", bookmarks: "shops", goals: "aims" };
@@ -117,7 +117,7 @@
     f.src = address(a); f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
     f.setAttribute("allow", "autoplay; clipboard-read; clipboard-write");
     f.hidden = true; made[a.id] = f;
-    f.addEventListener("load", function () { if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
+    f.addEventListener("load", function () { delete tabSources[a.id]; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
     frames.appendChild(f);
     return f;
   }
@@ -143,10 +143,17 @@
     try {
       var doc = f.contentDocument, h = doc && doc.querySelector("header");
       if (h) {
+        var source = h.querySelector("nav");
+        if (source && source.querySelector("[data-tab]")) {
+          // The app retains its real tabs and their handlers; the shell mirrors them outside
+          // the scrolling frame. Standalone apps and inaccessible frames remain unchanged.
+          tabSources[id] = source; source.hidden = true;
+          new MutationObserver(function () { if (current === id && !onHome) syncTabs(); }).observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
+        } else delete tabSources[id];
         var check = function () { headerHidden[id] = !!h.hidden; render(); };
         new MutationObserver(check).observe(h, { attributes: true, attributeFilter: ["hidden"] });
         headerHidden[id] = !!h.hidden;
-      }
+      } else delete tabSources[id];
     } catch (e) {}
     render();
   }
@@ -236,6 +243,35 @@
   function tell(m) { try { window.webkit.messageHandlers.routine.postMessage(m); } catch (e) {} }
   if (native()) tell({ type: "apps", apps: APPS.map(function (a) { return { id: a.id, name: a.name, path: a.path }; }) });
   function label(name, n) { return n > 0 ? name + " (" + n + ")" : name; }
+  // Keep the copy in step with the app's selected tab and badge, without replacing
+  // focused links on unrelated redraws. Editors hide the app header and the copy.
+  var fixedTabs = $("fixedTabs"), fixedTabsContent = $("fixedTabsContent"), shownTabs = "";
+  function syncTabs() {
+    var source = !onHome && tabSources[current];
+    var visible = !!(source && !headerHidden[current]);
+    if (visible && shownTabs !== source.innerHTML) {
+      var active = fixedTabs.contains(document.activeElement) ? document.activeElement.closest("[data-tab]") : null;
+      var focusedTab = active && active.dataset.tab, focusedView = active && active.dataset.view;
+      shownTabs = source.innerHTML; fixedTabsContent.innerHTML = shownTabs;
+      if (focusedTab) {
+        var tabs = fixedTabs.querySelectorAll("[data-tab]");
+        for (var i = 0; i < tabs.length; i++) if (tabs[i].dataset.tab === focusedTab && tabs[i].dataset.view === focusedView) {
+          if (!tabs[i].hasAttribute("href")) tabs[i].setAttribute("tabindex", "-1");
+          tabs[i].focus(); break;
+        }
+      }
+    }
+    if (fixedTabs.hidden === visible) { fixedTabs.hidden = !visible; fit(); }
+  }
+  fixedTabs.addEventListener("click", function (event) {
+    var a = event.target.closest("[data-tab]"), source = tabSources[current];
+    if (!a || !source) return;
+    event.preventDefault();
+    var links = source.querySelectorAll("[data-tab]");
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].dataset.tab === a.dataset.tab && links[i].dataset.view === a.dataset.view) { links[i].click(); break; }
+    }
+  });
   // Shows the bar for what's open.
   function render() {
     var a = find(current), others = 0;
@@ -248,6 +284,7 @@
     $("barTitle").textContent = onHome || !a ? NAME : a.name;
     document.title = onHome || !a ? NAME : a.name;
     showSync();
+    syncTabs();
     fit();
   }
 
