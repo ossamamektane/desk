@@ -3390,12 +3390,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "BEEC5209-0103-4521-8883-E0F7725C0E33",
+     "kind": "done",
+     "at": 1796252774115,
+     "day": "2026-12-02",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796251702852,
+   "modifiedAt": 1796252774116,
    "deletedAt": null
   }
  ],
