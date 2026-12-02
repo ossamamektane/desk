@@ -10,10 +10,10 @@ App names and feature requests can evolve. Check the current source and live ver
 
 ## Project structure
 
-- `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration. The shell keeps an app’s tabs above its scrolling frame, mirrors the app’s live tab state and routes actions to the original controls. Tabs hide in editors; standalone app pages keep their own navigation. If a frame cannot be accessed, its original navigation remains available.
+- `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration. The shell keeps app identity and tabs visible above the scrolling frame; a separate bar underneath holds the current screen title and actions, including editor Save/Cancel. Switching tabs protects unsaved form edits and saves Notes normally. It mirrors live controls and forwards actions to the originals; standalone pages retain their own navigation. Leaving an app returns it to its main page, protects unsaved form edits, and preserves Notes playback. If a frame cannot be accessed, its original navigation remains available.
 - `apps.js`: registered apps, their displayed names, stable IDs, paths and site versions.
 - `keys.js`: shared worker and repository configuration.
-- `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders.
+- `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders. Its classic scripts load in order: `model.js`, `planner.js`, `app.js` (storage and actions), `screens.js`, `editor.js`, then `actions.js` (sync, events and startup). They share global bindings; keep that order when editing.
 - `apps/notes/`: notes, reading and the worker source.
 - `apps/belongings/`, `apps/shops/`, `apps/aims/`: belongings, shops and aims.
 - `apps/reader/`, `apps/bookmarks/`, `apps/goals/`: compatibility redirects for old links, not app source.
