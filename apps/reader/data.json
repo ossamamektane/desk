@@ -343,17 +343,17 @@
   {
    "id": "mx6ge5mrxmwy84",
    "title": "Multilingual Word List",
-   "text": "Mkhar\nSERRA7\nSMIC\nSAL3A\nL’MA7AL\nDERBA\nSORA\nSOT\nSOT W SORA\nKamanja\nOUTFIT\nFASHION WEEK\nCASSETTE\nMASQUE\nSKHANA\n3EBD\nL3AFYA\nJIHAZ\nWAJED\n7ADER\nMOJOUD\nTSALA\nNSRANI\nJED\nRABBO BAYT",
-   "html": "Mkhar<div>SERRA7</div><div>SMIC</div><div>SAL3A</div><div>L’MA7AL</div><div>DERBA</div><div>SORA</div><div>SOT</div><div>SOT W SORA</div><div>Kamanja</div><div>OUTFIT</div><div>FASHION WEEK</div><div>CASSETTE</div><div>MASQUE</div><div>SKHANA</div><div>3EBD</div><div>L3AFYA</div><div>JIHAZ</div><div>WAJED</div><div>7ADER</div><div>MOJOUD</div><div>TSALA</div><div>NSRANI</div><div>JED</div><div>RABBO BAYT</div><div><br></div><div><br></div><div><br></div><div><br></div>",
+   "text": "Mkhar\nSERRA7\nSMIC\nSAL3A\nL’MA7AL\nDERBA\nSORA\nSOT\nSOT W SORA\nKamanja\nOUTFIT\nFASHION WEEK\nCASSETTE\nMASQUE\nSKHANA\n3EBD\nL3AFYA\nJIHAZ\nWAJED\n7ADER\nMOJOUD\nTSALA\nNSRANI\nJED\nRABBO BAYT\nT",
+   "html": "Mkhar<div>SERRA7</div><div>SMIC</div><div>SAL3A</div><div>L’MA7AL</div><div>DERBA</div><div>SORA</div><div>SOT</div><div>SOT W SORA</div><div>Kamanja</div><div>OUTFIT</div><div>FASHION WEEK</div><div>CASSETTE</div><div>MASQUE</div><div>SKHANA</div><div>3EBD</div><div>L3AFYA</div><div>JIHAZ</div><div>WAJED</div><div>7ADER</div><div>MOJOUD</div><div>TSALA</div><div>NSRANI</div><div>JED</div><div>RABBO BAYT</div><div>T</div><div><br></div><div><br></div><div><br></div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796236718868,
-   "openedAt": 1796236718868,
+   "posAt": 1796236725708,
+   "openedAt": 1796236725708,
    "createdAt": 1796235758595,
-   "updatedAt": 1796236718868
+   "updatedAt": 1796236725708
   }
  ],
  "shared": {
