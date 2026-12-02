@@ -344,16 +344,16 @@
    "id": "mx6ge5mrxmwy84",
    "title": "Multilingual Word List",
    "text": "",
-   "html": "<br><br>",
+   "html": "<br>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796235763091,
-   "openedAt": 1796236154865,
+   "posAt": 1796236161487,
+   "openedAt": 1796236161487,
    "createdAt": 1796235758595,
-   "updatedAt": 1796236154865
+   "updatedAt": 1796236161487
   }
  ],
  "shared": {
