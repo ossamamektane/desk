@@ -489,13 +489,6 @@ $("testVoice").addEventListener("click", async () => {
   catch (e) { $("voiceHint").textContent = e.message; }
   $("testVoice").disabled = false;
 });
-$("exportAll").addEventListener("click", (e) => {
-  e.preventDefault(); const name = "notes-and-reading-" + new Date().toISOString().slice(0, 10) + ".json";
-  const text = JSON.stringify({ ...payload(), exportedAt: new Date().toISOString() }, null, 1);
-  if (window.ROUTINE_APP) { try { window.webkit.messageHandlers.routine.postMessage({ type: "export", name, text }); return; } catch (e) {} }
-  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
-});
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 $("keysRow").hidden = !matchMedia("(pointer: fine)").matches;
