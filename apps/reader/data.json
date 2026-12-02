@@ -226,7 +226,7 @@
     "s": 0,
     "c": 11
    },
-   "posAt": 1796218589301,
+   "posAt": 1796218604111,
    "openedAt": 1796181346389,
    "createdAt": 1796082752321,
    "updatedAt": 1796181346389
@@ -345,7 +345,7 @@
   "rate": 1.25,
   "follow": true,
   "mix": true,
-  "voice": "ai:en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1795975709156
+  "voice": "ar-MA-MounaNeural",
+  "modifiedAt": 1796218602319
  }
 }
