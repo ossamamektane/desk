@@ -3093,10 +3093,10 @@
     "start": "2026-12-01",
     "times": [],
     "weekdays": [],
-    "afterWaking": 0,
+    "afterWaking": 60,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": false,
+    "fromDone": true,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -3113,7 +3113,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796169628074,
-   "modifiedAt": 1796170935407,
+   "modifiedAt": 1796216837739,
    "deletedAt": null
   }
  ],
