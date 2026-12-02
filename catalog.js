@@ -127,7 +127,7 @@
           const checked = aims ? r.done : r.owned;
           const name = shops ? '<a href="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(domain(r.url), 12)+'</a>' : checked ? '<s>'+escape(r.name)+'</s>' : escape(r.name);
           const details = [];
-          if (!shops && !aims && r.kind === 'exact' && r.brand) details.push(r.brand);
+          if (!shops && !aims) details.push(r.kind === 'any' ? 'Any Brand' : (r.brand.trim() || 'Brand Not Set'));
           const cost = !shops && costText(r); if (cost) details.push(cost);
           const duration = aims && rangeText(r.timeMin,r.timeMax,r.timeUnit); if (duration) details.push(duration);
           if (r.notes) details.push(r.notes);
