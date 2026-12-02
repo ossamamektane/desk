@@ -22,7 +22,7 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 9
+let SHELL = 10
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
 
@@ -291,6 +291,8 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         return app == "consigliere" ? APP_NAME : app.prefix(1).uppercased() + app.dropFirst()
     }
     private func setReminders(app: String, _ items: [[String: Any]]) {
+        // The former Goals app is now Aims. Retire its saved schedule when Aims sends its own.
+        if app == "aims" { reminders.removeValue(forKey: "goals") }
         reminders[app] = items.filter { ($0["id"] as? String) != nil && ($0["date"] as? NSNumber) != nil }
             .map { ["id": $0["id"] as! String, "date": $0["date"] as! NSNumber, "title": $0["title"] as? String ?? "", "body": $0["body"] as? String ?? ""] }
         if reminders[app]!.isEmpty { reminders.removeValue(forKey: app) }
@@ -312,7 +314,7 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
             let title = (item["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             content.title = title.isEmpty ? nameOf(app) : title
             content.body = (item["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if many && !title.isEmpty { content.subtitle = nameOf(app) }
+            if many && !title.isEmpty && title.caseInsensitiveCompare(nameOf(app)) != .orderedSame { content.subtitle = nameOf(app) }
             content.sound = .default
             content.threadIdentifier = app
             content.userInfo = ["app": app]
