@@ -249,10 +249,13 @@ $("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.exe
 function noteMessage(text) { const el = $("noteSaved"); el.textContent = text; el.hidden = !text; fitNote(); }
 // Continue plain-text list markers without changing the user's formatting or document model.
 // Native lists are left to the browser. An empty item ends the list.
-// Some WebViews dispatch beforeinput again from execCommand; do not process our own edit.
-const noteListCommands = new WeakSet();
+// Keep the browser responsible for line breaks; insert one marker only after its input event.
+const noteListCommands = new WeakSet(), noteListPending = new WeakMap();
 function continueNoteList(e, n) {
-  if (e.inputType !== "insertParagraph" || e.isComposing || !e.cancelable || noteListCommands.has(n)) return;
+  if (noteListCommands.has(n)) return;
+  noteListPending.delete(n);
+  const lineBreak = e.inputType === "insertParagraph" || e.inputType === "insertLineBreak" || (e.inputType === "insertText" && e.data === "\n");
+  if (!lineBreak || e.isComposing) return;
   const sel = n.getSelection(); if (!sel || sel.rangeCount !== 1 || !sel.isCollapsed) return;
   const caret = sel.getRangeAt(0), start = caret.startContainer;
   let block = start.nodeType === 1 ? start : start.parentElement;
@@ -270,7 +273,7 @@ function continueNoteList(e, n) {
   const before = words(pre.cloneContents()).split("\n").pop().replace(/\u00a0/g, " "), after = words(post.cloneContents()).split("\n")[0].replace(/\u00a0/g, " ");
   const m = before.match(/^([ \t]*)(?:(\d{1,9})([.)])([ \t]+)|([-+*•])([ \t]+))?(\[(?: |x|X)?\]([ \t]+))?(.*)$/);
   if (!m || !(m[2] || m[5] || m[7])) return;
-  if (!m[9].trim() && !after.trim()) {
+  if (!m[9].trim() && !after.trim() && e.cancelable) {
     // Select just this line's marker, including its indentation, without touching other lines.
     let left = before.length; const texts = [], walker = n.createTreeWalker(block, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) { const t = walker.currentNode; if (pre.intersectsNode(t)) texts.push(t); }
@@ -289,18 +292,19 @@ function continueNoteList(e, n) {
   if (m[2]) prefix += String(Number(m[2]) + 1).padStart(m[2].length, "0") + m[3] + m[4];
   else if (m[5]) prefix += m[5] + m[6];
   if (m[7]) prefix += "[ ]" + m[8];
-  e.preventDefault(); noteListCommands.add(n);
+  // Let Enter / Shift+Enter produce their own native line break. A command that
+  // creates another paragraph from beforeinput can recurse in some WebViews.
+  noteListPending.set(n, {type:e.inputType, prefix});
+}
+function finishNoteList(e, n) {
+  if (noteListCommands.has(n)) return;
+  const pending = noteListPending.get(n); noteListPending.delete(n);
+  if (!pending || e.isComposing || (e.inputType && e.inputType !== pending.type)) return;
+  const sel = n.getSelection(); if (!sel || sel.rangeCount !== 1 || !sel.isCollapsed || !n.body.contains(sel.anchorNode)) return;
+  noteListCommands.add(n);
   try {
-    // A literal newline in insertText is stripped by some WebViews. Ask for a real
-    // paragraph first, then insert the marker using the browser's undoable commands.
-    const paragraph = n.execCommand("insertParagraph", false);
-    if (!paragraph) {
-      const r = n.getSelection().getRangeAt(0); r.deleteContents();
-      const br = n.createElement("br"); r.insertNode(br); r.setStartAfter(br); r.collapse(true);
-      sel.removeAllRanges(); sel.addRange(r);
-    }
-    if (!n.execCommand("insertText", false, prefix)) {
-      const r = n.getSelection().getRangeAt(0), t = n.createTextNode(prefix); r.deleteContents(); r.insertNode(t); r.setStartAfter(t); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    if (!n.execCommand("insertText", false, pending.prefix)) {
+      const r=sel.getRangeAt(0), t=n.createTextNode(pending.prefix); r.deleteContents(); r.insertNode(t); r.setStartAfter(t); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
     }
   } finally { noteListCommands.delete(n); }
   saveNote();
@@ -312,8 +316,8 @@ function openNote(d) {
   noteMessage("");
   const f = $("noteFrame"), html = editableHTML(d);
   f.onload = () => {
-    const n = f.contentDocument, body = n.body; noteReady = true; fitNote(); body.addEventListener("input", saveNote);
-    body.addEventListener("beforeinput", e => continueNoteList(e, n));
+    const n = f.contentDocument, body = n.body; noteReady = true; fitNote(); body.addEventListener("beforeinput", e => continueNoteList(e, n));
+    body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); });
     body.addEventListener("paste", (e) => { e.preventDefault(); n.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
     n.addEventListener("click", (e) => { if (e.target === n.documentElement) { body.focus(); const sel = n.getSelection(), range = n.createRange(); range.selectNodeContents(body); range.collapse(false); sel.removeAllRanges(); sel.addRange(range); } });
     n.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); $("noteBack").click(); } });
