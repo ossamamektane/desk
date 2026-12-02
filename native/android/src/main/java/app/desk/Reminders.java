@@ -29,6 +29,8 @@ final class Reminders {
     static void set(Context c, String app, JSONArray items) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         JSONObject all = json(p.getString("reminders", "{}"));
+        // Aims replaced Goals; do not keep the old schedule alongside the new one.
+        if ("aims".equals(app)) all.remove("goals");
         JSONArray kept = new JSONArray();
         for (int i = 0; items != null && i < items.length(); i++) {
             JSONObject it = items.optJSONObject(i);

@@ -24,7 +24,7 @@ public final class ReminderReceiver extends BroadcastReceiver {
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(PendingIntent.getActivity(c, (app + "|" + id).hashCode(), open, Reminders.flags(PendingIntent.FLAG_UPDATE_CURRENT)));
         if (!body.isEmpty()) b.setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body));
-        if (!sub.isEmpty() && !title.isEmpty()) b.setSubText(sub);
+        if (!sub.isEmpty() && !title.isEmpty() && !title.equalsIgnoreCase(sub)) b.setSubText(sub);
         if (Build.VERSION.SDK_INT < 26) b.setDefaults(Notification.DEFAULT_ALL).setPriority(Notification.PRIORITY_HIGH);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) try { nm.notify(app + "|" + id, 1, b.build()); } catch (SecurityException e) { }
