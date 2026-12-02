@@ -5,9 +5,9 @@
 // To add an app: put its folder in apps/ (a page that works alone) and add a line here (the build adds v).
 // To take an app out: delete its line (and its folder). The others don't change.
 var CONSIGLIERE_APPS = [
-  { id: "routine", name: "Routine", path: "apps/routine/", v: 26 },
+  { id: "routine", name: "Routine", path: "apps/routine/", v: 27 },
   { id: "notes", name: "Notes", path: "apps/notes/", v: 24 },
-  { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 23 },
+  { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 24 },
   { id: "shops", name: "Shops", path: "apps/shops/", v: 23 },
-  { id: "aims", name: "Aims", path: "apps/aims/", v: 18 }
+  { id: "aims", name: "Aims", path: "apps/aims/", v: 19 }
 ];
