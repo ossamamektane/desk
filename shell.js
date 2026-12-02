@@ -18,7 +18,7 @@
   ["righthand-app", "righthand-prev", "righthand-start", "consigliere-app", "consigliere-prev", "consigliere-start"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   var $ = function (id) { return document.getElementById(id); };
   var bar = $("bar"), home = $("home"), frames = $("frames");
-  var current = null, onHome = false, made = {}, headerHidden = {}, tabSources = {};
+  var current = null, onHome = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
 
   // Old links and already scheduled notifications keep working after the rename.
   var oldIds = { reader: "notes", bookmarks: "shops", goals: "aims" };
@@ -117,7 +117,7 @@
     f.src = address(a); f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
     f.setAttribute("allow", "autoplay; clipboard-read; clipboard-write");
     f.hidden = true; made[a.id] = f;
-    f.addEventListener("load", function () { delete tabSources[a.id]; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
+    f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
     frames.appendChild(f);
     return f;
   }
@@ -154,6 +154,22 @@
         new MutationObserver(check).observe(h, { attributes: true, attributeFilter: ["hidden"] });
         headerHidden[id] = !!h.hidden;
       } else delete tabSources[id];
+      var main = doc && doc.querySelector("main");
+      if (main) {
+        pageDocs[id] = doc;
+        // Track user edits in forms so leaving cannot silently discard a draft. Notes
+        // write directly and do not use a form, so their editor saves normally.
+        ["input", "change"].forEach(function (type) { doc.addEventListener(type, function (e) {
+          var section = e.target.closest && e.target.closest("main > section");
+          if (e.isTrusted && section && !section.hidden && section.querySelector("form") && h && h.hidden) dirtySection[id] = section;
+        }, true); });
+        doc.addEventListener("click", function (e) {
+          var action = e.target.closest && e.target.closest('[data-e="addTime"], [data-e="removeTime"], [data-quick]' );
+          var section = action && action.closest("main > section"); if (e.isTrusted && section) dirtySection[id] = section;
+        }, true);
+        // Editors can rebuild their heading; observe both screen changes and control states.
+        new MutationObserver(function () { if (current === id && !onHome) syncPage(); }).observe(main, { attributes: true, childList: true, characterData: true, subtree: true });
+      }
     } catch (e) {}
     render();
   }
@@ -244,11 +260,12 @@
   if (native()) tell({ type: "apps", apps: APPS.map(function (a) { return { id: a.id, name: a.name, path: a.path }; }) });
   function label(name, n) { return n > 0 ? name + " (" + n + ")" : name; }
   // Keep the copy in step with the app's selected tab and badge, without replacing
-  // focused links on unrelated redraws. Editors hide the app header and the copy.
+  // focused links on unrelated redraws. Tabs stay visible while a separate page bar
+  // provides the editor title and actions.
   var fixedTabs = $("fixedTabs"), fixedTabsContent = $("fixedTabsContent"), shownTabs = "";
   function syncTabs() {
     var source = !onHome && tabSources[current];
-    var visible = !!(source && !headerHidden[current]);
+    var visible = !!source;
     if (visible && shownTabs !== source.innerHTML) {
       var active = fixedTabs.contains(document.activeElement) ? document.activeElement.closest("[data-tab]") : null;
       var focusedTab = active && active.dataset.tab, focusedView = active && active.dataset.view;
@@ -267,10 +284,54 @@
     var a = event.target.closest("[data-tab]"), source = tabSources[current];
     if (!a || !source) return;
     event.preventDefault();
+    // Leave an open editor safely before switching tabs. Notes saves on return;
+    // form drafts require confirmation, just as when leaving an app.
+    if (headerHidden[current] && !leaveCurrent()) return;
     var links = source.querySelectorAll("[data-tab]");
     for (var i = 0; i < links.length; i++) {
       if (links[i].dataset.tab === a.dataset.tab && links[i].dataset.view === a.dataset.view) { links[i].click(); break; }
     }
+  });
+  // Each app identifies its screen heading. Keep the original controls in the app
+  // (including form submitters), and forward clicks to them from the fixed copy.
+  var fixedPage = $("fixedPage"), fixedPageContent = $("fixedPageContent"), shownPage = "";
+  function syncPage() {
+    var doc = !onHome && pageDocs[current], main = doc && doc.querySelector("main"), source = null;
+    if (main) {
+      var sections = main.children;
+      for (var i = 0; i < sections.length; i++) if (sections[i].tagName === "SECTION" && !sections[i].hidden) {
+        var candidate = sections[i].querySelector("[data-desk-heading]");
+        if (candidate && (!candidate.hidden || candidate.hasAttribute("data-desk-pinned"))) source = candidate;
+        break;
+      }
+    }
+    if (dirtySection[current] && dirtySection[current].hidden) delete dirtySection[current];
+    pageSources[current] = source;
+    var clone, markup = "", visible = false;
+    if (source) {
+      if (!source.hasAttribute("data-desk-pinned")) { source.setAttribute("data-desk-pinned", ""); source.hidden = true; }
+      clone = source.cloneNode(true); clone.hidden = false; clone.removeAttribute("data-desk-pinned");
+      var controls = clone.querySelectorAll("button,a");
+      for (var j = 0; j < controls.length; j++) controls[j].setAttribute("data-desk-action", j);
+      // An already-visible selected tab is enough when a page header has no actions.
+      var actions = Array.prototype.some.call(controls, function (c) { return !c.hidden && !c.closest("[hidden]"); });
+      visible = actions || !(tabSources[current] && !headerHidden[current]);
+      if (visible) markup = clone.outerHTML;
+    }
+    if (visible && shownPage !== markup) {
+      var focused = fixedPage.contains(document.activeElement) ? document.activeElement.closest("[data-desk-action]") : null;
+      var focusedAction = focused && focused.getAttribute("data-desk-action");
+      shownPage = markup; fixedPageContent.innerHTML = markup;
+      if (focusedAction != null) { var next = fixedPageContent.querySelector('[data-desk-action="' + focusedAction + '"]'); if (next && !next.disabled && !next.hidden) next.focus(); }
+    }
+    if (fixedPage.hidden === visible) { fixedPage.hidden = !visible; fit(); }
+  }
+  fixedPage.addEventListener("click", function (event) {
+    var action = event.target.closest("[data-desk-action]"), source = pageSources[current];
+    if (!action || !source) return;
+    event.preventDefault();
+    var original = source.querySelectorAll("button,a")[Number(action.getAttribute("data-desk-action"))];
+    if (original && !original.disabled && !original.hidden) original.click();
   });
   // Shows the bar for what's open.
   function render() {
@@ -285,6 +346,7 @@
     document.title = onHome || !a ? NAME : a.name;
     showSync();
     syncTabs();
+    syncPage();
     fit();
   }
 
@@ -295,8 +357,19 @@
     for (var id in made) made[id].height = String(h);
   }
 
+  function leaveCurrent() {
+    if (!current || onHome || !made[current]) return true;
+    var dirty = dirtySection[current];
+    if (dirty && !dirty.hidden && !window.confirm("Discard unsaved changes?")) {
+      history.replaceState(null, "", "#" + current); return false;
+    }
+    delete dirtySection[current];
+    try { var reset = made[current].contentWindow.deskReset; if (typeof reset === "function") reset(); } catch (e) { return false; }
+    return true;
+  }
   function show(id) {
     var a = find(id); if (!a) return;
+    if (current !== a.id && !leaveCurrent()) return;
     current = a.id; onHome = false;
     if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
     var f = frameFor(a);
@@ -304,6 +377,7 @@
     try { f.contentWindow.focus(); } catch (e) {}
   }
   function openHome() {
+    if (!leaveCurrent()) return;
     onHome = true; Keys.check(); // Sync shows what's true now
     if (location.hash !== "#apps") history.replaceState(null, "", "#apps");
     render();
