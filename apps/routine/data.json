@@ -3213,15 +3213,15 @@
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 2,
-    "unit": "hour",
-    "start": "2026-12-01",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-02",
     "times": [],
     "weekdays": [],
-    "afterWaking": 300,
+    "afterWaking": 120,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": true,
+    "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -3279,7 +3279,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796169628074,
-   "modifiedAt": 1796241035132,
+   "modifiedAt": 1796241098360,
    "deletedAt": null
   }
  ],
@@ -3540,7 +3540,7 @@
   },
   {
    "start": 1796232240000,
-   "end": 1796240940000
+   "end": 1796241060000
   }
  ]
 }
