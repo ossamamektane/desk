@@ -3352,6 +3352,40 @@
    "createdAt": 1796241532011,
    "modifiedAt": 1796241532039,
    "deletedAt": null
+  },
+  {
+   "id": "7C547C13-7D37-4204-8063-EAD1DA5BD202",
+   "title": "Smoke a Cigarette",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 2,
+    "unit": "hour",
+    "start": "2026-12-02",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": true,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-02",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796251651906,
+   "modifiedAt": 1796251651936,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -3607,7 +3641,7 @@
   },
   {
    "start": 1796232240000,
-   "end": 1796251560000
+   "end": 1796251620000
   }
  ]
 }
