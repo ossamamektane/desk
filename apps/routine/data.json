@@ -1622,7 +1622,7 @@
   },
   {
    "id": "891C8F95-5C32-4D1D-86B2-A2A80E8E39E6",
-   "title": "Read",
+   "title": "Read Notes",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -1677,7 +1677,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843052,
-   "modifiedAt": 1796106232390,
+   "modifiedAt": 1796178760575,
    "deletedAt": null
   },
   {
@@ -3376,7 +3376,7 @@
   },
   {
    "start": 1796177940000,
-   "end": 1796178660000
+   "end": 1796178720000
   }
  ]
 }
