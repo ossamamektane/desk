@@ -3169,11 +3169,22 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-02",
-   "log": [],
+   "log": [
+    {
+     "id": "603982C9-888B-4495-8B8A-CE951E2CFC0E",
+     "kind": "done",
+     "at": 1796219268972,
+     "day": "2026-12-02",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796169628074,
-   "modifiedAt": 1796216837739,
+   "modifiedAt": 1796219268974,
    "deletedAt": null
   }
  ],
