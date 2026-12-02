@@ -1,0 +1,5 @@
+# Goals
+
+Keep a checklist of goals, separate from Routine's repeating tasks. Check a goal to move it to Accomplished, or uncheck it to return it to To Accomplish. Add optional notes, estimated cost and time, including ranges. Set the currency and optionally enable a daily reminder in Settings. Reminders need notification permission. Device apps schedule upcoming reminders with the operating system; the browser needs Desk to stay open. Device schedules are replenished when Desk runs and share a finite queue with other Desk reminders.
+
+Data is saved on the device and syncs through Desk's worker to `apps/goals/data.json` on the repository's `data` branch. Settings > Export downloads the data. Sync merges independent items, preserves deletions, and resolves simultaneous changes to the same item using the latest timestamp. Editing protects against changes made to the same item on another device. Unsupported or damaged remote data is not overwritten. New installations start empty; existing synced data is preserved. The catalog apps share `/catalog.js`; include it when deploying.
