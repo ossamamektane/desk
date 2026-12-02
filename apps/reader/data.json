@@ -345,7 +345,7 @@
   "rate": 1.25,
   "follow": true,
   "mix": true,
-  "voice": "ar-MA-MounaNeural",
-  "modifiedAt": 1796218602319
+  "voice": "en-US-AndrewMultilingualNeural",
+  "modifiedAt": 1796218808571
  }
 }
