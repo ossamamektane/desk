@@ -59,7 +59,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(200); s = await st();
   ok(s.name === 'Routine' && !s.bar, 'bar follows the app that is open');
   await p.click('#fixedTabs [data-tab="tasks"]'); await p.waitForTimeout(200);
-  await p.locator('#fixedPage #addTask2').click(); await p.waitForTimeout(200); s = await st(); ok(!s.bar && s.name === 'Routine', 'Routine editor: bar still says Routine');
+  await p.frameLocator('iframe[name=routine]').locator('#addTask2').click(); await p.waitForTimeout(200); s = await st(); ok(!s.bar && s.name === 'Routine', 'Routine editor: bar still says Routine');
   await p.evaluate(() => { location.hash = '#notes'; }); await p.waitForTimeout(100); await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(100);
   ok(!(await routine.evaluate(() => editor.open)) && await routine.locator('#tab-today').isVisible(), 'Routine returns to Today after switching apps');
   // Sync on the Apps page: the worker's address (shown, saved for every device), whether its GitHub token works, the
