@@ -3407,6 +3407,40 @@
    "createdAt": 1796251651906,
    "modifiedAt": 1796252774116,
    "deletedAt": null
+  },
+  {
+   "id": "58ADA6A0-CB3B-440F-BBAB-45530CCB6B2B",
+   "title": "Listen to one Music Playlist",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 3,
+    "unit": "hour",
+    "start": "2026-12-02",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 190,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": true,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-02",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796254116949,
+   "modifiedAt": 1796254116979,
+   "deletedAt": null
   }
  ],
  "wakes": {
