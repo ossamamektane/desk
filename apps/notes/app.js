@@ -321,6 +321,21 @@ const players = [new Audio(), new Audio()];
 for (const p of players) { p.preload = "auto"; p.hidden = true; document.body.appendChild(p); }
 let audio = players[0], aiNext = null;
 const otherPlayer = () => (audio === players[0] ? players[1] : players[0]);
+// A delayed play() belongs to the player and request that started it, not the current global player.
+// Invalidate pending starts before reusing a player so two stretches cannot speak at once.
+const playEpoch = new WeakMap();
+function quiet(p) { playEpoch.set(p, (playEpoch.get(p) || 0) + 1); p.pause(); }
+async function startPlayer(p, my) {
+  for (const other of players) if (other !== p) quiet(other);
+  const epoch = (playEpoch.get(p) || 0) + 1; playEpoch.set(p, epoch);
+  await p.play();
+  if (my !== token || p !== audio || !playing || playEpoch.get(p) !== epoch) {
+    if (playEpoch.get(p) === epoch) quiet(p);
+    return false;
+  }
+  return true;
+}
+
 const SILENT = "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjEuMTAwAAAAAAAAAAAAAAD/84TAAAAAAAAAAAAASW5mbwAAAA8AAAAFAAACoABtbW1tbW1tbW1tbW1tbW1tbW1tkpKSkpKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb29vb//////////////////////////8AAAAATGF2YzYxLjMuAAAAAAAAAAAAAAAAJARQAAAAAAAAAqC9P6ElAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/80TEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy7/80TEUwAAA0gAAAAAMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy7/80TEpgAAA0gAAAAAMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80TErAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=";
 let aiChunk = null, unlocked = false, raf = 0, lastWord = -1;
 const aiCache = new Map();
@@ -366,6 +381,7 @@ function spoken(t) {
 async function aiSpeak(s, c, n) {
   n = n || 0;
   const my = ++token;
+  aiChunk = null; aiNext = null; for (const p of players) quiet(p);
   if (s < sents.length && sents[s].mute) { s = speakable(s); c = 0; }
   if (s >= sents.length) { finish(); return; }
   const ch = chunkAt(s, c, sizeFor(n));
@@ -385,8 +401,8 @@ async function aiSpeak(s, c, n) {
   aiChunk = { ch, data, n };
   if (audio.src !== data.url) audio.src = data.url;
   audio.playbackRate = shared.rate; audio.preservesPitch = true;
-  try { await audio.play(); } catch (e) { if (my === token) { playing = false; updateControls(); } return; }
-  if (my !== token) { audio.pause(); return; }
+  const player = audio;
+  try { if (!await startPlayer(player, my)) return; } catch (e) { if (my === token && player === audio) { playing = false; updateControls(); } return; }
   tick(); prepareNext(my);
 }
 // Fetches the next stretch while this one plays and loads it into the other player.
@@ -397,7 +413,7 @@ function prepareNext(my) {
   if (!/[\p{L}\p{N}]/u.test(spoken(ch.text))) return;
   aiGet(ch).then((data) => {
     if (my !== token || aiChunk !== now) return;
-    const p = otherPlayer(); p.src = data.url; p.playbackRate = shared.rate; p.preservesPitch = true; p.load();
+    const p = otherPlayer(); quiet(p); p.src = data.url; p.playbackRate = shared.rate; p.preservesPitch = true; p.load();
     aiNext = { ch, data, n: now.n + 1, player: p };
   }).catch(() => {});
 }
@@ -410,8 +426,8 @@ function nextStretch() {
     aiNext = null; audio = nx.player; aiChunk = { ch: nx.ch, data: nx.data, n: nx.n };
     cur = { s: nx.ch.s, c: 0 }; lastWord = -1;
     audio.playbackRate = shared.rate;
-    audio.play().then(() => { if (my !== token) { audio.pause(); return; } highlight(cur.s, 0, false); scrollIfNeeded(cur.s); updateControls(); tick(); prepareNext(my); })
-      .catch(() => { if (my === token) aiSpeak(nx.ch.s, 0, nx.n); });
+    const player = audio; startPlayer(player, my).then((started) => { if (!started) return; highlight(cur.s, 0, false); scrollIfNeeded(cur.s); updateControls(); tick(); prepareNext(my); })
+      .catch(() => { if (my === token && player === audio) aiSpeak(nx.ch.s, 0, nx.n); });
     return;
   }
   aiSpeak(aiChunk.ch.last + 1, 0, aiChunk.n + 1);
@@ -439,7 +455,7 @@ function follow() {
 function tick() { cancelAnimationFrame(raf); follow(); updateTimes(); if (playing && aiChunk && !audio.paused) raf = requestAnimationFrame(tick); }
 for (const p of players) {
   p.addEventListener("timeupdate", () => { if (p === audio) { follow(); updateTimes(); } });
-  p.addEventListener("ended", () => { if (p === audio) nextStretch(); });
+  p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) nextStretch(); });
 }
 
 function play() {
@@ -450,7 +466,7 @@ function play() {
   if (/Tap Play to try again/.test(statusText)) setStatus("");
   playing = true; media();
   // Paused mid-line with the AI voice: just carry on.
-  if (aiChunk && audio.src === aiChunk.data.url && audio.currentTime > 0 && !audio.ended) { audio.playbackRate = shared.rate; audio.play().then(tick).catch(() => {}); updateControls(); return; }
+  if (aiChunk && audio.src === aiChunk.data.url && audio.currentTime > 0 && !audio.ended) { audio.playbackRate = shared.rate; const p = audio, my = token; startPlayer(p, my).then(ok => { if (ok) tick(); }).catch(() => {}); updateControls(); return; }
   speak(cur.s, wordStart(sents[cur.s].text, cur.c));
 }
 // Sleep timer (player): stops reading after 5 to 60 minutes, or at the end of the current paragraph.
@@ -462,16 +478,16 @@ function setTimer(v) {
 // Something else took the sound (a video, music, a call): with "Play With Other Audio", Notes carries on.
 // In the iPhone app the sound itself is shared (the app is told); in a browser Notes tries again.
 for (const p of players) p.addEventListener("pause", () => {
-  if (p !== audio || !playing || p.ended || p.src === SILENT || !shared.mix) return;
-  let tries = 0; const again = () => { if (!playing || p !== audio || !p.paused || tries++ > 10) return; p.play().catch(() => setTimeout(again, 1500)); };
+  if (p !== audio || !playing || p.ended || p.src === SILENT || !shared.mix || !aiChunk || p.src !== aiChunk.data.url) return;
+  const my = token, chunk = aiChunk; let tries = 0; const again = () => { if (my !== token || chunk !== aiChunk || !playing || p !== audio || !p.paused || tries++ > 10) return; startPlayer(p, my).catch(() => setTimeout(again, 1500)); };
   setTimeout(again, 400);
 });
 function tellApp() { try { window.webkit.messageHandlers.routine.postMessage({ type: "audioMix", on: !!shared.mix }); } catch (e) {} }
 // Pause keeps the place. closing = leaving the text (forget the loaded line).
 function stop(closing) {
-  token++; voiceLoading = false; for (const p of players) p.pause(); cancelAnimationFrame(raf); aiNext = null;
+  token++; voiceLoading = false; const wasPlaying = playing; playing = false; for (const p of players) quiet(p); cancelAnimationFrame(raf); aiNext = null;
   if (closing) aiChunk = null;
-  if (playing) { playing = false; savePos(true); }
+  if (wasPlaying) savePos(true);
   if (sents.length) updateControls();
 }
 // Moves to a sentence while playing without waiting: inside the stretch playing now (or the next one, already
@@ -480,15 +496,15 @@ function seekVoice(s) {
   const at = (entry) => { const w = entry.data.words; if (!w.length || !entry.ch.ids.includes(s)) return -1; return w.findIndex((x) => locate(entry.ch, x.i).s >= s); };
   if (aiChunk && audio.src === aiChunk.data.url) {
     const k = at(aiChunk);
-    if (k >= 0) { const w = aiChunk.data.words[k]; audio.currentTime = Math.max(0, w.ms / 1000 - 0.05); lastWord = -1; cur = locate(aiChunk.ch, w.i); highlight(cur.s, cur.c, false, w.len); scrollIfNeeded(cur.s); if (audio.paused) audio.play().catch(() => {}); updateControls(); tick(); return true; }
+    if (k >= 0) { const w = aiChunk.data.words[k]; audio.currentTime = Math.max(0, w.ms / 1000 - 0.05); lastWord = -1; cur = locate(aiChunk.ch, w.i); highlight(cur.s, cur.c, false, w.len); scrollIfNeeded(cur.s); if (audio.paused) { const p = audio, my = token; startPlayer(p, my).catch(() => {}); } updateControls(); tick(); return true; }
   }
   const nx = aiNext;
   if (nx && nx.player.src === nx.data.url && nx.ch.ids.includes(s)) {
     const k = nx.data.words.length ? at(nx) : (nx.ch.s === s ? 0 : -1); if (k < 0) return false;
-    const my = token; audio.pause(); aiNext = null; audio = nx.player; aiChunk = { ch: nx.ch, data: nx.data, n: nx.n }; lastWord = -1;
+    const my = token; quiet(audio); aiNext = null; audio = nx.player; aiChunk = { ch: nx.ch, data: nx.data, n: nx.n }; lastWord = -1;
     const w = nx.data.words[k]; audio.currentTime = w ? Math.max(0, w.ms / 1000 - 0.05) : 0; cur = w ? locate(nx.ch, w.i) : { s, c: 0 };
     audio.playbackRate = shared.rate;
-    audio.play().then(() => { if (my !== token) { audio.pause(); return; } highlight(cur.s, cur.c, false); scrollIfNeeded(cur.s); updateControls(); tick(); prepareNext(my); }).catch(() => { if (my === token) aiSpeak(s, 0, nx.n); });
+    const player = audio; startPlayer(player, my).then((started) => { if (!started) return; highlight(cur.s, cur.c, false); scrollIfNeeded(cur.s); updateControls(); tick(); prepareNext(my); }).catch(() => { if (my === token && player === audio) aiSpeak(s, 0, nx.n); });
     return true;
   }
   return false;
