@@ -30,23 +30,23 @@
 </header>
 <main>
 <section id="tab-today">
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Today</font></b></td><td width="20%" align="right"></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Today</font></b></td><td width="20%" align="right"></td></tr></table>
 <div id="todayBody"></div>
 </section>
 <section id="tab-tasks" hidden>
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Tasks</font></b></td><td width="20%" align="right"><button type="button" id="addTask2">Add</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Tasks</font></b></td><td width="20%" align="right"><button type="button" id="addTask2">Add</button></td></tr></table>
 <div id="taskSummary" align="center"></div>
 <p align="center"><input type="search" id="taskSearch" size="30" placeholder="Search" aria-label="Search Tasks"></p>
 <div id="tasksBody"></div>
 </section>
 <section id="tab-bills" hidden>
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Bills</font></b></td><td width="20%" align="right"><button type="button" id="addBill">Add</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Bills</font></b></td><td width="20%" align="right"><button type="button" id="addBill">Add</button></td></tr></table>
 <div id="billSummary" align="center"></div>
 <p align="center"><input type="search" id="billSearch" size="30" placeholder="Search" aria-label="Search Bills"></p>
 <div id="billsBody"></div>
 </section>
 <section id="tab-settings" hidden>
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Settings</font></b></td><td width="20%" align="right"></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Settings</font></b></td><td width="20%" align="right"></td></tr></table>
 <table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>REMINDERS</small></td></tr>
 <tr id="notifyLine"><td width="100%">Notifications<br><small id="notifyText"></small></td><td align="right" nowrap><button type="button" id="allow" hidden>Allow</button></td></tr>
@@ -63,7 +63,7 @@
 </section>
 <section id="wakeDialog" hidden>
 <form id="wakeForm">
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button value="cancel" formnovalidate>Cancel</button></td><td width="60%" align="center"><b><font size="4">Wake-Up Time</font></b></td><td width="20%" align="right"><button value="save">Save</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button value="cancel" formnovalidate>Cancel</button></td><td width="60%" align="center"><b><font size="4">Wake-Up Time</font></b></td><td width="20%" align="right"><button value="save">Save</button></td></tr></table>
 <p align="center"><label>Date<br><input type="date" name="date" required></label></p>
 <p align="center">Time<br><span id="wakeTime"></span></p>
 <p align="center"><button type="button" id="notUp">I'm Not Up Yet</button></p>
@@ -72,7 +72,7 @@
 
 <section id="atDialog" hidden>
 <form id="atForm">
-<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button value="cancel" formnovalidate>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="atTitle">Done At</font></b></td><td width="20%" align="right"><button value="save">Save</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button value="cancel" formnovalidate>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="atTitle">Done At</font></b></td><td width="20%" align="right"><button value="save">Save</button></td></tr></table>
 <p align="center" id="atQuick" hidden></p>
 <p align="center"><label>Date<br><input type="date" name="date" required></label></p>
 <p align="center">Time<br><span id="atTime"></span></p>
@@ -89,6 +89,9 @@
 <script src="../../keys.js?v=10"></script>
 <script src="model.js?v=57"></script>
 <script src="planner.js?v=2"></script>
-<script src="app.js?v=67"></script>
+<script src="app.js?v=70"></script>
+<script src="screens.js?v=1"></script>
+<script src="editor.js?v=1"></script>
+<script src="actions.js?v=1"></script>
 </body>
 </html>
