@@ -38,6 +38,6 @@ The current, single source for the Worker is [`apps/notes/worker.js`](apps/notes
 1. In GitHub, create a fine-grained personal access token with access to the intended repository and **Contents: Read and write**. Keep the token private.
 2. In Cloudflare, open **Workers & Pages**, select the existing Desk Worker (or create one), and use **Edit code** to replace its code with the complete current Worker source. Deploy it.
 3. In the Worker's **Settings → Variables and Secrets**, add a **Secret** named `GITHUB_TOKEN`, paste the token into Cloudflare, and save/deploy the new version. Do not put the token in the repository, app data, or chat.
-4. In Desk, open **Apps → Sync** and enter the deployed Worker's HTTPS address. Check that the repository and token status are shown correctly, and test a sync. A deployed secret may later expire or be revoked, requiring replacement.
+4. In Desk, open **Sync** (in the bar, at the top right, until sync works) and enter the deployed Worker's HTTPS address. Check that the repository and token status are shown correctly, and test a sync. A deployed secret may later expire or be revoked, requiring replacement.
 
 **Security:** This Worker has no user authentication. Anyone who can reach its address can use its allowed GitHub data operations within the token's permissions. Limit the token to a dedicated repository, and add proper authentication before relying on it for protected data. See [Cloudflare's secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).

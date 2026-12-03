@@ -12,7 +12,7 @@ Open a note to read or listen. Previously added texts remain in the same library
 
 ## Storage and sync
 
-Notes and texts are stored on the device and sync through Desk's worker to `apps/reader/data.json` on the GitHub repository's `data` branch. Offline changes sync when the connection returns; Desk > Apps > Sync shows problems. Independent edits to the same note are preserved as separate versions. Invalid remote data is not overwritten.
+Notes and texts are stored on the device and sync through Desk's worker to `apps/reader/data.json` on the GitHub repository's `data` branch. Offline changes sync when the connection returns; Desk > Sync shows problems. Independent edits to the same note are preserved as separate versions. Invalid remote data is not overwritten.
 
 ## Files and checks
 
