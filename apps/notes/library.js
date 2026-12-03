@@ -345,7 +345,7 @@ function openNote(d) {
     if (d) body.focus(); else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + '</head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
 function saveNote() {
@@ -465,9 +465,10 @@ function showTab(name) {
   for (const a of document.querySelectorAll("[data-tab]")) { if (!a.dataset.label) a.dataset.label = a.textContent; markTab(a, a.dataset.tab === name, a.dataset.label); }
   if (name === "library") { renderLibrary(); } else renderVoices();
 }
+// Without ../../font.js (a page opened alone): the current tab just bold.
+const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); } else { a.textContent = label; a.href = href; a.removeAttribute("aria-current"); } };
 function markTab(a, on, label) {
-  if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); }
-  else { a.textContent = label; a.href = "#" + a.dataset.tab; a.removeAttribute("aria-current"); }
+  (window.DeskTab || plainTab)(a, on, label, "#" + a.dataset.tab);
 }
 for (const a of document.querySelectorAll("[data-tab]")) a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.tab); });
 $("backBtn").addEventListener("click", (e) => { e.preventDefault(); closePanel(true); });
