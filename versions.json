@@ -1,30 +1,30 @@
 {
  "apps": {
   "aims": {
-   "hash": "b4e78851ee771f19",
-   "v": 52
+   "hash": "7fad08878867663d",
+   "v": 54
   },
   "belongings": {
-   "hash": "6d638dfd0d8f9023",
-   "v": 57
+   "hash": "f688557bd4566c39",
+   "v": 59
   },
   "notes": {
-   "hash": "270fae39bef2bf57",
-   "v": 52
+   "hash": "ad213b2f5f780595",
+   "v": 54
   },
   "routine": {
-   "hash": "b51fd0b69d4b583f",
-   "v": 53
+   "hash": "e4df8ae5560f195f",
+   "v": 55
   },
   "shops": {
-   "hash": "ce553e0103c2bc29",
-   "v": 55
+   "hash": "c8ab6ce20ee2860a",
+   "v": 57
   }
  },
  "files": {
   "apps.js": {
-   "hash": "7065ee15b87e4aba",
-   "v": 94
+   "hash": "6fe3fbbc1df297d8",
+   "v": 96
   },
   "apps/aims/config.js": {
    "hash": "df621efd00ed77e0",
@@ -35,16 +35,16 @@
    "v": 3
   },
   "apps/notes/app.js": {
-   "hash": "ba4cde7f263803ef",
-   "v": 43
+   "hash": "261bc8aef27391f0",
+   "v": 45
   },
   "apps/notes/library.js": {
-   "hash": "33c573bdcc35f815",
-   "v": 18
+   "hash": "9b74c24cf57699d7",
+   "v": 20
   },
   "apps/routine/actions.js": {
-   "hash": "822ea8e7b17c027b",
-   "v": 7
+   "hash": "34c7540725826be8",
+   "v": 9
   },
   "apps/routine/app.js": {
    "hash": "b39a913aa21f5fe9",
@@ -63,42 +63,46 @@
    "v": 2
   },
   "apps/routine/screens.js": {
-   "hash": "ceca055c1c3456e0",
-   "v": 9
+   "hash": "e1f3837ca102dd5d",
+   "v": 10
   },
   "apps/shops/config.js": {
    "hash": "641eb73f94ff7fae",
    "v": 3
   },
   "catalog.js": {
-   "hash": "01dc37dc4cbae19c",
-   "v": 43
+   "hash": "12d9d1b3836be8df",
+   "v": 45
   },
   "connection.js": {
    "hash": "af668c00664b45d1",
    "v": 2
   },
-  "font.js": {
-   "hash": "17b7820f95865da3",
-   "v": 3
-  },
   "keys.js": {
-   "hash": "0c8ec25d8e79c722",
-   "v": 11
+   "hash": "63c26aa63b69b8cf",
+   "v": 12
+  },
+  "look.js": {
+   "hash": "f601a39ee20c6dbf",
+   "v": 2
   },
   "modal.js": {
-   "hash": "ade26690c8ff62c0",
-   "v": 16
+   "hash": "f4ad20adf525de43",
+   "v": 17
+  },
+  "qr.js": {
+   "hash": "d7d883babe56f54d",
+   "v": 1
   },
   "shell.js": {
-   "hash": "4bfe47f6a56b49da",
-   "v": 39
+   "hash": "c2463b8a858d9610",
+   "v": 41
   }
  },
  "native": {
   "SHELL": {
-   "hash": "e57522bb2ccc076d",
-   "v": 13
+   "hash": "58fa581bf102b494",
+   "v": 14
   }
  }
 }
