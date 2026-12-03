@@ -310,13 +310,15 @@ function renderEditor() {
   if (!editor.isNew) {
     h += fields("Pause") + '<p><label><input type="checkbox" data-f="paused"' + (d.paused ? " checked" : "") + "> Paused</label></p>" + fieldsEnd;
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
+    let history = "";
     if (recent.length) {
-      h += '<details><summary>History</summary><table cellpadding="4" cellspacing="0" frame="void" rules="rows" bordercolor="#c6c6c8">';
-      for (const e of recent) h += "<tr><td>" + (e.kind === "done" ? (editor.isBill ? "Paid" : "Done") : "Skipped") + "</td><td>" + esc(new Date(e.at).toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" })) + "</td><td align=\"right\">" + (editor.isBill && e.amount != null ? esc(Format.money(e.amount, code)) : "") + "</td></tr>";
-      h += "</table></details>";
+      history = '<table cellpadding="4" cellspacing="0" frame="void" rules="rows" bordercolor="#c6c6c8">';
+      for (const e of recent) history += "<tr><td>" + (e.kind === "done" ? (editor.isBill ? "Paid" : "Done") : "Skipped") + "</td><td>" + esc(new Date(e.at).toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" })) + "</td><td align=\"right\">" + (editor.isBill && e.amount != null ? esc(Format.money(e.amount, code)) : "") + "</td></tr>";
+      history = disclosure("History", history + "</table>");
     }
+    // History and Delete, a paragraph space apart from the groups above and from each other.
+    h += spaced([history, '<button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button>"]);
   }
-  if (!editor.isNew) h += '<p align="center"><button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button></p>";
   $("editorBody").innerHTML = h;
   editor.shape = editorShape();
 }
