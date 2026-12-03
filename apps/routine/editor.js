@@ -239,10 +239,14 @@ function renderEditor() {
   const itemName = Array.from(d.title || "").slice(0,45).join("");
   const headingName = itemName.match(/.{1,14}/gu)?.map(esc).join("<wbr>") || "";
   const editorHeading = (editor.isNew ? "New " : "Edit ") + (editor.isBill ? "Bill" : "Task") + (!editor.isNew && itemName ? '<br><small>' + headingName + (Array.from(d.title).length > 45 ? "…" : "") + '</small>' : '');
+  // One white list, a field per row with lines between (like Aims, Belongings and Shops): no group names,
+  // no gray between groups. Each group's paragraphs become their own rows (rowsOf, below).
+  const fields = () => '<tr><td data-rows>', fieldsEnd = "</td></tr>";
   let h = navRow('<button type="button" data-e="cancel">Cancel</button>', editorHeading,
     '<button type="submit" id="saveBtn"' + (canSave() ? "" : " disabled") + ">" + (editor.isNew ? "Add" : "Save") + "</button>");
-  h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
-  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
+  h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
+  h += fields("Name") + "<p><label>Title *<br><input data-f=\"title\" value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
+  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ") *<br><input data-f=\"amount\" inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>" + fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
@@ -287,7 +291,7 @@ function renderEditor() {
     }
     h += fieldsEnd;
     if (s.kind !== "goal") {
-      h += fields("Time");
+      h += fields(requiresDailyTime() ? "Time *" : "Time");
       if (s.kind === "afterDone" || s.kind === "once") h += timeRows(1);
       else {
         if (S.supportsWake(s)) {
@@ -306,7 +310,7 @@ function renderEditor() {
     if (s.kind === "goal" && d.reminder !== "off") h += "<p>Time<br>" + timePicker("single", editor.times.length ? editor.times[0] : eveningMinute()) + "</p>";
     h += fieldsEnd;
   }
-  h += "<p align=\"center\"><small id=\"sumLine\">" + esc(S.summary(previewSchedule())) + "</small></p>";
+  h += "<tr><td align=\"center\"><small id=\"sumLine\">" + esc(S.summary(previewSchedule())) + "</small></td></tr>";
   if (!editor.isNew) {
     h += fields("Pause") + '<p><label><input type="checkbox" data-f="paused"' + (d.paused ? " checked" : "") + "> Paused</label></p>" + fieldsEnd;
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
@@ -317,11 +321,28 @@ function renderEditor() {
       history = disclosure("History", history + "</table>");
     }
     // History, a paragraph space apart from the groups above. Delete (data-desk-delete) stays fixed at the bottom of a popup.
-    if (history) h += spaced([history]);
+    if (history) h += "<tr><td>" + history + "</td></tr>";
+  }
+  h += "</table>";
+  if (!editor.isNew) {
     h += '<p align="center" data-desk-delete><button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button></p>";
   }
   $("editorBody").innerHTML = h;
+  rowsOf($("editorBody"));
   editor.shape = editorShape();
+}
+// Splits each group cell (data-rows) into rows: a paragraph's contents or a table, each its own row.
+function rowsOf(root) {
+  for (const td of root.querySelectorAll("td[data-rows]")) {
+    const tr = td.parentNode;
+    for (const el of [...td.children]) {
+      const row = tr.ownerDocument.createElement("tr"), cell = row.insertCell();
+      if (el.tagName === "P") { if (el.getAttribute("align")) cell.setAttribute("align", el.getAttribute("align")); while (el.firstChild) cell.appendChild(el.firstChild); }
+      else { cell.setAttribute("align", "center"); cell.appendChild(el); }
+      tr.parentNode.insertBefore(row, tr);
+    }
+    tr.remove();
+  }
 }
 // What decides which editor fields show (changing a number redraws only if this changes).
 function editorShape() { const s = editor.draft.schedule, d = editor.draft; return JSON.stringify([S.supportsWake(s), dayBeforeAllowed(), d.reminder, s.afterWaking != null, requiresDailyTime()]); }
