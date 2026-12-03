@@ -53,6 +53,28 @@ ok(['desk-mac.zip', 'desk-ios.ipa', 'desk.apk', 'drag Desk to Applications'].eve
 r = run(step('check', 'Release'), d);
 ok(r.code === 0 && has(r.gh, 'edit', '--title', 'Desk') && !has(r.gh, 'create'), 'release there: name and notes set');
 
+// check › Icon: icon.png drawn from native/icon.txt, saved (committed, pushed) only when it changed; none: nothing.
+{
+  const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).trim();
+  // "python3 -m venv": a stand-in whose pip does nothing (Pillow is here) and whose python is this one.
+  const PY = path.join(TMP, 'pybin'), real = execFileSync('bash', ['-c', 'command -v python3'], { encoding: 'utf8' }).trim(); fs.mkdirSync(PY);
+  fs.writeFileSync(path.join(PY, 'python3'), `#!/bin/bash
+if [ "$1 $2" = "-m venv" ]; then mkdir -p "$3/bin"; printf '#!/bin/bash\\nexit 0\\n' > "$3/bin/pip"; printf '#!/bin/bash\\nexec ${real} "$@"\\n' > "$3/bin/python"; chmod +x "$3/bin/pip" "$3/bin/python"; exit 0; fi
+exec ${real} "$@"
+`, { mode: 0o755 });
+  const env = { PATH: PY + ':' + BIN + ':' + process.env.PATH }, origin = fs.mkdtempSync(path.join(TMP, 'origin-'));
+  git(origin, 'init', '--quiet', '--bare', '-b', 'main');
+  d = repo(); git(d, 'init', '--quiet', '-b', 'main'); git(d, 'add', '-A'); git(d, 'commit', '--quiet', '-m', 'site'); git(d, 'remote', 'add', 'origin', origin); git(d, 'push', '--quiet', 'origin', 'main');
+  r = run(step('check', 'Icon'), d, env);
+  ok(r.code === 0 && /icon\.png is up to date/.test(r.out) && git(origin, 'log', '-1', '--format=%s') === 'site', 'icon: as drawn already, nothing saved');
+  const txt = path.join(d, 'native/icon.txt'), before = git(origin, 'rev-parse', 'main:icon.png');
+  fs.writeFileSync(txt, fs.readFileSync(txt, 'utf8').replace('#####..\n##..##.', '######.\n##...##')); git(d, 'commit', '--quiet', '-am', 'new icon'); git(d, 'push', '--quiet', 'origin', 'main');
+  r = run(step('check', 'Icon'), d, env);
+  ok(r.code === 0 && git(origin, 'log', '-1', '--format=%s') === 'icon.png, drawn from native/icon.txt' && git(origin, 'rev-parse', 'main:icon.png') !== before && git(origin, 'log', '-1', '--format=%P') === git(origin, 'rev-parse', 'main~1'), 'icon: changed, the new icon.png saved to main on top: ' + r.out.trim().split('\n').pop());
+  d = repo(); fs.rmSync(path.join(d, 'native/icon.txt')); r = run(step('check', 'Icon'), d, env);
+  ok(r.code === 0 && !/icon\.png/.test(r.out), 'icon: no icon.txt (an older native/), nothing done');
+}
+
 // publish.sh: puts the new files in place of the old; an old name goes only for a kind that was just published.
 const ASSETS = 'consigliere-mac.zip consigliere-ios.ipa desk-mac.zip desk.apk consigliere.apk notes.txt';
 d = repo(); fs.mkdirSync(path.join(d, 'release')); ['desk-mac.zip', 'desk-ios.ipa'].forEach((f) => fs.writeFileSync(path.join(d, 'release', f), 'x'));

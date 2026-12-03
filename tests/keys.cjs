@@ -56,7 +56,7 @@ async function device(name, seed) {
   await ctx.route('https://*.workers.dev/**', worker); await ctx.route('https://raw.githubusercontent.com/**', raw);
   await ctx.route('https://api.github.com/**', (r) => { direct++; r.abort(); });
   await ctx.addInitScript((s) => { if (!localStorage.getItem('k-test')) { localStorage.setItem('k-test', '1'); for (const k in s) localStorage.setItem(k, s[k]); } }, seed || {});
-  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(name + ': ' + e.message));
+  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(name + ': ' + e.message + ' @ ' + (((e.stack || '').match(/\/apps\/([a-z]+)\//) || [])[1] || 'desk')));
   return { ctx, p };
 }
 const sync = (p) => p.evaluate(() => ({ worker: document.getElementById('workerInput').value, note: document.getElementById('workerNote').textContent, token: document.getElementById('tokenText').textContent,
