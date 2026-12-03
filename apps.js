@@ -7,7 +7,7 @@
 var CONSIGLIERE_APPS = [
   { id: "routine", name: "Routine", path: "apps/routine/", v: 48 },
   { id: "notes", name: "Notes", path: "apps/notes/", v: 47 },
-  { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 51 },
-  { id: "shops", name: "Shops", path: "apps/shops/", v: 49 },
-  { id: "aims", name: "Aims", path: "apps/aims/", v: 46 }
+  { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 52 },
+  { id: "shops", name: "Shops", path: "apps/shops/", v: 50 },
+  { id: "aims", name: "Aims", path: "apps/aims/", v: 47 }
 ];
