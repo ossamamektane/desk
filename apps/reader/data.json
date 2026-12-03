@@ -403,18 +403,19 @@
   },
   {
    "id": "mx6yghi33uz1jy",
-   "title": "ff",
-   "text": "ff",
-   "html": "ff",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796266101639,
-   "openedAt": 1796266101639,
+   "posAt": 1796266105780,
+   "openedAt": 1796266105780,
    "createdAt": 1796266100379,
-   "updatedAt": 1796266101639
+   "updatedAt": 1796266111379,
+   "deletedAt": 1796266111379
   }
  ],
  "shared": {
