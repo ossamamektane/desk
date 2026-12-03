@@ -16,6 +16,12 @@ function openEditor(item, isNew, isBill) {
   const s = it.schedule;
   if (!isBill && s.kind === "afterDone" && s.unit === "hour") { s.kind = "repeating"; s.fromDone = true; if (s.nextDueTime != null) s.times = [s.nextDueTime]; s.nextDue = null; s.nextDueTime = null; }
   if (isBill) { if (isNew) it.reminder = "dayBefore"; s.afterWaking = null; if (s.kind === "repeating" && s.unit === "hour") s.unit = "day"; s.times = []; }
+  // An item saved with no days picked repeats on its start date's day: show that day checked.
+  if (!isNew && s.kind === "repeating") {
+    if (s.unit === "week" && !s.weekdays.length) s.weekdays = [weekday(s.start)];
+    if (s.unit === "month" && !s.nth && !s.monthDays.length) s.monthDays = [dParts(s.start)[2]];
+    if (s.unit === "year" && !s.nth && !s.months.length) s.months = [dParts(s.start)[1]];
+  }
   Object.assign(editor, { open: true, isNew, isBill, draft: it, baseline: clone(it), amountText: it.cost != null ? String(+it.cost) : "", times: [...s.times], confirmDelete: false });
   if (isNew && !isBill) { const day = clockNow().day; if (it.schedule.start === dayOf(Date.now()) && day < it.schedule.start) { it.schedule.start = day; editor.baseline.schedule.start = day; } }
   renderEditor();
@@ -63,13 +69,23 @@ function requiresDailyTime() { const s = editor.draft.schedule; return !editor.i
 function canSave() {
   if (!editor.draft.title.trim()) return false;
   if (requiresDailyTime() && editor.draft.schedule.afterWaking == null && !editor.times.length) return false;
+  if (missingDays()) return false;
   return !editor.isBill || parsedAmount() != null;
+}
+// Weekly, monthly and yearly items start with no day picked: "day", "month" or null when one is still needed.
+// Any number can be picked (the 3rd and the 24th: twice a month).
+function missingDays() {
+  const s = editor.draft.schedule;
+  if (s.kind !== "repeating") return null;
+  if (s.unit === "week" && !s.weekdays.length) return "day";
+  if (s.unit === "month" && !s.nth && !s.monthDays.length) return "day";
+  if (s.unit === "year" && !s.nth && !s.months.length) return "month";
+  return null;
 }
 // After any editor change: fixes combinations that don't make sense (like the app's editor).
 function keepConsistent() {
   const d = editor.draft, s = d.schedule;
   if (s.kind === "repeating" && s.unit === "hour" && s.every > 12) s.every = 12;
-  if (s.unit === "week" && !s.weekdays.length) s.weekdays = [weekday(s.start)];
   if (s.kind === "afterDone") { if (s.nextDue == null) s.nextDue = livingDay(); if (s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow(); }
   if (!S.supportsWake(s) && s.afterWaking != null) s.afterWaking = null;
   if (d.reminder === "dayBefore" && !dayBeforeAllowed()) d.reminder = "onTime";
@@ -101,7 +117,7 @@ function setFrequency(unit) {
   }
   if (s.kind === "afterDone" && unit === "hour") { s.kind = "repeating"; s.fromDone = true; }
   else if (s.kind === "repeating" && s.fromDone && unit !== "hour") { s.kind = "afterDone"; s.fromDone = false; if (s.nextDue == null) s.nextDue = livingDay(); }
-  s.unit = unit; s.monthDays = []; s.months = []; s.nth = null;
+  s.unit = unit; s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null;
   if (unit === "hour" && s.afterWaking == null && !editor.isBill) s.afterWaking = 0;
 }
 // Repeat menu for tasks (Never, Hourly, Daily, ...).
@@ -139,7 +155,7 @@ function setBillRepeat(choice) {
   const s = editor.draft.schedule;
   if (choice === "once") { s.kind = "once"; return; }
   if (s.kind === "goal" && (choice === "week" || choice === "month")) { s.goalPeriod = choice; return; }
-  if (s.unit !== choice) { s.monthDays = []; s.months = []; s.nth = null; }
+  if (s.unit !== choice) { s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null; }
   if (s.kind === "afterDone") s.unit = choice; else { s.kind = "repeating"; s.unit = choice; }
   // Everyday spending (coffee, cigarettes) doesn't need a reminder; it can still be turned on.
   if (choice === "day" && editor.isNew) editor.draft.reminder = "off";
@@ -148,9 +164,7 @@ function setBillRepeat(choice) {
 function billRepeat() { const s = editor.draft.schedule; if (s.kind === "once") return "once"; const f = frequency(); return f === "hour" ? "day" : f; }
 // Changes the start date (and the next due date that depends on it).
 function setStart(day) {
-  const s = editor.draft.schedule, old = weekday(s.start);
-  s.start = day;
-  if (s.unit === "week" && s.weekdays.length === 1 && s.weekdays[0] === old) s.weekdays = [weekday(day)];
+  editor.draft.schedule.start = day;
 }
 // Keeps "after completion" items in step when times are added/removed.
 const timesChanged = () => { if (editor.draft.schedule.kind === "afterDone") editor.draft.schedule.nextDueTime = null; };
@@ -171,9 +185,9 @@ function goalRow() {
   const s = editor.draft.schedule;
   return '<p><label><input type="number" data-f="goalCount" min="1" max="99" size="3" inputmode="numeric" value="' + s.goalCount + '"> <span id="goalUnit">' + goalWord(s) + "</span></label></p>";
 }
-// The days a monthly item uses when none were picked: the start date's day.
-const monthDaysOf = (s) => (s.monthDays && s.monthDays.length ? s.monthDays : [dParts(s.start)[2]]);
-const monthsOf = (s) => (s.months && s.months.length ? s.months : [dParts(s.start)[1]]);
+// The picked days of the month and months (none until picked).
+const monthDaysOf = (s) => s.monthDays || [];
+const monthsOf = (s) => s.months || [];
 // The start date as "the Nth weekday" (the 5th becomes "last").
 function nthOfStart(s) { const d = dParts(s.start)[2], n = Math.ceil(d / 7); return { n: n > 4 ? -1 : n, wd: weekday(s.start) }; }
 // "first" + "Sunday" menus.
@@ -184,7 +198,10 @@ function nthMenus(s) {
 }
 // Under "Every": weekdays (weekly), days of the month or "On the first Sunday" (monthly), months (yearly).
 function repeatDetails() {
-  const s = editor.draft.schedule;
+  const s = editor.draft.schedule, need = missingDays();
+  return repeatPicker(s) + (need ? "<p>Choose at least one " + need + "</p>" : "");
+}
+function repeatPicker(s) {
   if (s.unit === "week") return weekdayRow();
   if (s.unit === "month") {
     const each = !s.nth, on = monthDaysOf(s);
@@ -217,7 +234,7 @@ function repeatDetails() {
 }
 // Weekday checkboxes for weekly items.
 function weekdayRow() {
-  const s = editor.draft.schedule, on = S.effectiveWeekdays(s), names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const s = editor.draft.schedule, on = s.weekdays, names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   let h = "<p>On<br>";
   for (let k = 0; k < 7; k++) { const d = ((FIRST_WEEKDAY - 1 + k) % 7) + 1; h += '<label><input type="checkbox" data-f="wd" value="' + d + '"' + (on.includes(d) ? " checked" : "") + "> " + names[d - 1].slice(0, 3) + "</label> "; }
   return h + "</p>";
@@ -310,7 +327,7 @@ function renderEditor() {
     if (s.kind === "goal" && d.reminder !== "off") h += "<p>Time<br>" + timePicker("single", editor.times.length ? editor.times[0] : eveningMinute()) + "</p>";
     h += fieldsEnd;
   }
-  h += "<tr><td align=\"center\"><small id=\"sumLine\">" + esc(S.summary(previewSchedule())) + "</small></td></tr>";
+  h += "<tr><td align=\"center\"><small id=\"sumLine\">" + (missingDays() ? "" : esc(S.summary(previewSchedule()))) + "</small></td></tr>";
   if (!editor.isNew) {
     h += fields("Pause") + '<p><label><input type="checkbox" data-f="paused"' + (d.paused ? " checked" : "") + "> Paused</label></p>" + fieldsEnd;
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
@@ -367,14 +384,14 @@ function editorChange(t) {
       if (editorShape() === editor.shape) {
         t.value = f === "every" ? s.every : s.goalCount;
         if (f === "every") $("everyUnit").textContent = unitName(s); else $("goalUnit").textContent = goalWord(s);
-        $("sumLine").textContent = S.summary(previewSchedule());
+        $("sumLine").textContent = missingDays() ? "" : S.summary(previewSchedule());
         return;
       }
       break;
     }
     case "md": {
       const v = +t.value, cur = monthDaysOf(s).slice();
-      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.length > 1) cur.splice(cur.indexOf(v), 1);
+      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.includes(v)) cur.splice(cur.indexOf(v), 1);
       s.monthDays = cur.sort((a, b) => a - b); break;
     }
     case "monthMode": s.nth = t.value === "nth" ? nthOfStart(s) : null; break;
@@ -383,13 +400,13 @@ function editorChange(t) {
     case "nthWd": s.nth = Object.assign({}, s.nth, { wd: +t.value }); break;
     case "mo": {
       const v = +t.value, cur = monthsOf(s).slice();
-      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.length > 1) cur.splice(cur.indexOf(v), 1);
+      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.includes(v)) cur.splice(cur.indexOf(v), 1);
       s.months = cur.sort((a, b) => a - b); break;
     }
     case "repeatAfter": setRepeatAfter(t.checked); keepConsistent(); break;
     case "wd": {
-      const v = +t.value, cur = S.effectiveWeekdays(s).slice();
-      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.length > 1) cur.splice(cur.indexOf(v), 1);
+      const v = +t.value, cur = s.weekdays.slice();
+      if (t.checked) { if (!cur.includes(v)) cur.push(v); } else if (cur.includes(v)) cur.splice(cur.indexOf(v), 1);
       s.weekdays = cur.sort((a, b) => a - b); break;
     }
     case "start": if (validDay(t.value)) setStart(t.value); break;
@@ -402,8 +419,7 @@ function editorChange(t) {
     case "payment": d.payment = t.value; d.autopay = I.PAYMENTS[t.value].auto; break;
     case "counted": d.autopay = t.checked; break;
     case "paused": d.paused = t.checked; break;
-    case "offsetHours": s.afterWaking = Math.min(1080, (+t.value * 60) + (s.afterWaking % 60)); break;
-    case "offsetMinutes": s.afterWaking = Math.min(1080, Math.floor(s.afterWaking / 60) * 60 + +t.value); break;
+    case "offset": s.afterWaking = Math.min(1080, Math.max(0, +t.value)); break;
     default: return;
   }
   renderEditor();
