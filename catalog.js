@@ -323,7 +323,7 @@
   document.addEventListener('keydown', e => { if (shops && shopMenu && e.key === 'Escape' && !e.defaultPrevented && !DeskModal.isOpen() && $('editor').hidden) { e.preventDefault(); showShopMenu(null); } });
   $('list').addEventListener('keydown', e => { if (shops && (e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=link][data-category], [role=link][data-favorites]')) { e.preventDefault(); e.target.click(); } });
   $('list').addEventListener('change', e => { const el = e.target.closest('[data-check]'); if (shops || !el || corrupt) return; const item = alive().find(x => x.id === el.dataset.check); if (!item) {render(); return;} const t = nextStamp(), state = aims ? {done:el.checked,...(el.checked ? {doneAt:Date.now()} : {})} : {owned:el.checked,...(el.checked ? {ownedAt:Date.now(),paused:false} : {})}; if (saveLocal({...data,version:2,items:data.items.map(x => x.id === item.id ? {...x,...state,modifiedAt:t} : x)})) {render(); scheduleSync(); planDaily();} else render(); });
-  $('listBack').onclick = () => { if (shops) { $('bulkResult').innerHTML=''; $('bulkResult').hidden=true; } category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
+  $('listBack').onclick = () => { if (shops) stopOpening(); category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
   $('form').onsubmit = e => {
     e.preventDefault(); if (corrupt) return;
@@ -464,20 +464,46 @@
   };
   $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; clearWarn($('categoryForm')); };
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
+  // Open All. In the Desk app, sites can't open in bulk: it takes you to Shops on the web (your browser), at this
+  // folder, where you allow pop-ups and redirects once. There they open one at a time (a moment apart, so the device
+  // doesn't lag), with Stop. If the browser blocks one, the rest show as links.
+  let opening = null;
+  const bulkBox = html => { const r = $('bulkResult'); r.innerHTML = html; r.hidden = !html; };
+  function stopOpening() { if (opening) clearTimeout(opening); opening = null; bulkBox(''); }
   function openAll(which) {
     const records = alive().filter(r => which === 'favorites' ? r.favorite : category !== null && r.category === category);
     const urls = [...new Set(records.map(r=>siteURL(r.url)).filter(Boolean))];
-    if (!urls.length || (urls.length > 10 && !confirm('Open all '+urls.length+' sites?'))) return;
-    const blocked = [];
-    for (const url of urls) {
-      try { const w=window.open('about:blank','_blank'); if (!w) { blocked.push(url); continue; } w.opener=null; w.location.replace(url); }
-      catch (_) { blocked.push(url); }
+    if (!urls.length) return;
+    if (native) {
+      let app = window.ROUTINE_APP; try { app = app || window.parent.ROUTINE_APP; } catch (_) {}
+      const site = app && app.site; if (!site) return;
+      toNative({type:'open',url:site.replace(/\/?$/,'/')+'apps/shops/index.html?open='+encodeURIComponent(which === 'favorites' ? '*' : category)});
+      return;
     }
-    const result=$('bulkResult');
-    if (!blocked.length) { result.innerHTML=''; result.hidden=true; return; }
-    result.hidden=false;
-    result.innerHTML='<p align="center"><small>'+blocked.length+' site'+(blocked.length===1?' was':'s were')+' blocked. Allow pop-ups or open the links below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+blocked.map(url=>'<tr><td><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(domain(url),12)+'</a></td></tr>').join('')+'</table>';
+    if (urls.length > 10 && !confirm('Open all '+urls.length+' sites, one at a time?')) return;
+    stopOpening();
+    let i = 0;
+    const blockedList = rest => bulkBox('<p align="center"><small>Your browser blocked the sites. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again, or open them below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+rest.map(url=>'<tr><td><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+breakText(domain(url),12)+'</a></td></tr>').join('')+'</table>');
+    const step = () => {
+      opening = null;
+      if (i >= urls.length) { bulkBox(''); return; }
+      const url = urls[i];
+      let w = null; try { w = window.open('about:blank','_blank'); if (w) { w.opener = null; w.location.replace(url); } } catch (_) { w = null; }
+      if (!w) { blockedList(urls.slice(i)); return; }
+      i++;
+      if (i >= urls.length) { bulkBox(''); return; }
+      bulkBox('<p align="center"><small>Opening '+escape(domain(urls[i]))+' next…</small> <button type="button" id="stopOpening">Stop</button></p>');
+      $('stopOpening').onclick = stopOpening;
+      opening = setTimeout(step, 1500);
+    };
+    step();
   }
+  // From the Desk app (?open=FOLDER, or * for Favorites): Shops on the web opens at that folder, ready for Open All.
+  try {
+    const want = shops ? new URLSearchParams(location.search).get('open') : null;
+    if (want != null) { if (want === '*') favoritesView = true; else category = want; history.replaceState(null, '', location.pathname);
+      setTimeout(() => bulkBox('<p align="center"><small>Allow pop-ups and redirects for this site (in the address bar), then tap Open All.</small></p>'), 0); }
+  } catch (_) {}
   // A browse session never wraps. Each opening is counted once, including direct links.
   let clientId; try { clientId=sessionStorage.getItem(key+'-client'); if (!clientId) { clientId=uid(); sessionStorage.setItem(key+'-client',clientId); } } catch (_) { clientId=uid(); }
   function recordOpen(id) {
