@@ -1,11 +1,13 @@
 // Notes: reads your texts aloud with AI voices (through your worker), selecting each word as it's read.
 // Plain HTML only (see README.md). Texts are kept in this device's database (IndexedDB) and synced through GitHub.
 "use strict";
+// A cached older page may not have loaded the popup helper yet: keep the full-page editors.
+if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
 // The version is the ?v= number on app.js in index.html, set by the build whenever the file changes (tools/versions.py).
 const VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
 // The app's name: the page's title (tools/names.py writes it there from manifest.json).
 const PAGE_TITLE = document.title;
-const $ = (id) => document.getElementById(id);
+const $ = (id) => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
