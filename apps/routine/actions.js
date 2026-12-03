@@ -344,12 +344,15 @@ $("atForm").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const b = ev.submitter && ev.submitter.value, f = $("atForm");
   if (b !== "save" || !atTarget) { closePanel("atDialog"); atTarget = null; return; }
-  if (!validDay(f.date.value)) { alert("Choose a date."); return; }
+  // A problem shows the browser's own bubble on the field; it goes once the field changes.
+  const say = (el, t) => { el.setCustomValidity(t); el.reportValidity(); const off = () => { el.setCustomValidity(""); f.removeEventListener("input", off); f.removeEventListener("change", off); }; f.addEventListener("input", off); f.addEventListener("change", off); };
+  const timeField = () => $("atTime").querySelector("select,input") || f.date;
+  if (!validDay(f.date.value)) { say(f.date, "Choose a date."); return; }
   const n = Date.now(), at = dDate(f.date.value, readPicker($("atTime").querySelector("[data-tp]"))), e = atTarget.e;
   if (atTarget.kind === "later") {
-    if (at <= n) { alert("Choose a time later than now."); return; }
+    if (at <= n) { say(timeField(), "Choose a time later than now."); return; }
     const it = findItem(e.itemID);
-    if (it && at >= P.laterLimit(e, it, liveClock())) { alert("Choose an earlier time. The next one is due by then."); return; }
+    if (it && at >= P.laterLimit(e, it, liveClock())) { say(timeField(), "Choose an earlier time. The next one is due by then."); return; }
     snooze(e.itemID, e.day, e.slot, at);
   } else if (atTarget.kind === "done") complete(e.itemID, e.day, e.slot, false, Math.min(at, n));
   else changeLogTime(e.itemID, e.logID, Math.min(at, n));
