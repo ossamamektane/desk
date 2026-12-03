@@ -109,7 +109,8 @@
     $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : 'Keep Desk open for reminders in a browser.';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
   }
-  // Shops: folders of sites (the data calls a folder a category), each folder's count beside its name; opening is never tracked.
+  // Shops: folders of sites (the data calls a folder a category), each with its count like Desk's bar, "Clothing (60)";
+  // the whole row opens it. Opening is never tracked.
   function renderShops() {
     const all = alive(), q = $('search').value.trim().toLocaleLowerCase();
     const browsing = category !== null || favoritesView;
@@ -126,7 +127,7 @@
     $('editFolder').hidden = !browsing || favoritesView;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
-      // In Favorites, the folder it's from sits beside the site (Name · Folder, like the folder list); notes go under it.
+      // In Favorites, the folder it's from sits beside the site (Name · Folder); notes go under it.
       return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(favoritesView && r.category ? ' <small>· '+escape(r.category)+'</small>' : '')+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
     };
     // More works like Routine's Tasks: one open at a time, its actions on a row below, Close to hide them.
@@ -138,10 +139,10 @@
     if (!browsing) {
       html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
-      html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> <small>· '+all.filter(r=>r.favorite).length+' ›</small></td></tr>';
+      html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> ('+all.filter(r=>r.favorite).length+')</td></tr>';
       for (const name of folders) {
         const count=all.filter(r=>r.category===name).length;
-        html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> <small>· '+count+' ›</small></td></tr>';
+        html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+count+')</td></tr>';
       }
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
@@ -255,7 +256,7 @@
     renderSettings();
   }
   if (shops) addEventListener('resize', () => { if (!$('tab-list').hidden) renderShops(); });
-  // Without ../../font.js (a page opened alone): the current tab just bold.
+  // Without ../../look.js (a page opened alone): the current tab just bold.
   const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement('b'); b.textContent = label; a.replaceChildren(b); a.removeAttribute('href'); a.setAttribute('aria-current', 'page'); } else { a.textContent = label; a.href = href; a.removeAttribute('aria-current'); } };
   function tab(name) { $('tab-list').hidden = name !== 'list'; $('tab-settings').hidden = name !== 'settings'; document.querySelectorAll('[data-tab]').forEach(a => { const current = a.dataset.tab === name && (!a.dataset.view || a.dataset.view === view), label = a.dataset.label || (a.dataset.label = a.textContent); (window.DeskTab || plainTab)(a, current, label, a.dataset.view === 'owned' ? '#owned' : '#' + a.dataset.tab); }); }
   function closeEditor() { DeskModal.close(); $('editor').hidden = true; $('categoryEditor').hidden = true; document.querySelector('header').hidden = false; tab('list'); if (reloadPending) setTimeout(reloadIfIdle, 1000); }
@@ -543,10 +544,10 @@
       if(got.status===200 && got.body) { sha=got.body.sha; let remote; try {remote=JSON.parse(unb64(got.body.content || ''));} catch (_) {throw Error('GitHub data could not be read.');} if(!sha || !validData(remote)) throw Error('GitHub data could not be read.');
         const merged=merge(remote); if(serialize(merged)!==serialize(data)) { if(!saveLocal(merged)) throw Error('Could not save on this device.'); render(); planDaily(); }
         if(serialize(remote)===serialize(data)) {done=true; break;}
-      } else if(got.status===404 && got.body?.message !== 'Not allowed') await ensureBranch(); else throw Error('Could not reach GitHub. Check Desk > Apps > Sync.');
+      } else if(got.status===404 && got.body?.message !== 'Not allowed') await ensureBranch(); else throw Error('Could not reach GitHub. Check Desk > Sync.');
       const sent=serialize(payload()); const put=await gh('PUT',path,{message:'Update '+file,branch,content:b64(sent+'\n'),...(sha?{sha}:{})});
       if(api!==startApi || repo!==startRepo) {again=true; break;} if(put.status===200 || put.status===201) { done=true; if(sent!==serialize(payload())) again=true; }
-      else if(put.status===409 || put.status===422) await new Promise(ok=>setTimeout(ok,300+Math.random()*700)); else throw Error('Could not save to GitHub. Check Desk > Apps > Sync.');
+      else if(put.status===409 || put.status===422) await new Promise(ok=>setTimeout(ok,300+Math.random()*700)); else throw Error('Could not save to GitHub. Check Desk > Sync.');
     } if(done) message('ok','Synced.'); else if(!again) throw Error('Could not sync. Trying again.'); }
     catch(e) { message('bad',e.message || 'Could not sync. Trying again.'); }
     finally {busy=false; if(again) {again=false; scheduleSync(500);} }
