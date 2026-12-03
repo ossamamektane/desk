@@ -16,7 +16,6 @@ App names and feature requests can evolve. Check the current source and live ver
 - `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders. Its classic scripts load in order: `model.js`, `planner.js`, `app.js` (storage and actions), `screens.js`, `editor.js`, then `actions.js` (sync, events and startup). They share global bindings; keep that order when editing.
 - `apps/notes/`: notes, reading and the worker source.
 - `apps/belongings/`, `apps/shops/`, `apps/aims/`: belongings, shops and aims.
-- `apps/reader/`, `apps/bookmarks/`, `apps/goals/`: compatibility redirects for old links, not app source.
 - `catalog.js`: shared catalog-app behavior, editing, saved settings and sync.
 - `versions.json`: version information used by the update mechanism. Some source distributions also include `tools/`, `tests/`, `native/`, and app-specific documentation; inspect what is actually available.
 
