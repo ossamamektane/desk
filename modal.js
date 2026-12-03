@@ -14,16 +14,23 @@
   var stack=document.createElement('table');stack.setAttribute('cellpadding','0');stack.setAttribute('cellspacing','0');
   [bar,frame,foot].forEach(function(el){var tr=stack.insertRow(),td=tr.insertCell();td.appendChild(el);});
   foot.parentNode.parentNode.hidden=true; dialog.appendChild(stack); document.body.appendChild(dialog);
-  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#ffffff" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
+  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">'+(window.DeskFont?DeskFont.style:'')+'</head><body bgcolor="#ffffff" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
   var area=inner.querySelector('main'), hold=inner.getElementById('deskModalHold'), held=[], lastFoot='', active=null, marker=null, observer=null, source=null, last='', widths=new WeakMap();
+  // The popup's size, in one place: as wide as 92% of the window (at most 650, or 900 for a writing surface), and as
+  // tall as its content, up to 88% of the window (then the content scrolls). A writing surface (data-modal-tall) takes
+  // all of that height. No blank space under short content.
+  var SIZE={width:0.92,height:0.88,maxWidth:650,maxWidthTall:900};
+  // From the top of the popup's page to the end of its last line (with that line's own space under it).
+  function contentHeight(){var end=edge(active,true),m=end?parseFloat(inner.defaultView.getComputedStyle(end).marginBottom)||0:0;return Math.ceil(area.getBoundingClientRect().bottom+inner.defaultView.scrollY+m);}
   function size(){
-    var tall=active&&active.hasAttribute('data-modal-tall'), w=Math.max(120,Math.min(tall?900:650,window.innerWidth-70));frame.width=String(w);var row=bar.firstElementChild;if(row)row.setAttribute('width',String(w));
+    var tall=active&&active.hasAttribute('data-modal-tall'), w=Math.max(120,Math.round(Math.min(tall?SIZE.maxWidthTall:SIZE.maxWidth,window.innerWidth*SIZE.width)));frame.width=String(w);var row=bar.firstElementChild;if(row)row.setAttribute('width',String(w));
     if(active) {
       // Native size/cols attributes let fields fit without adding CSS.
       var max=Math.max(8,Math.floor((w-40)/8)), fields=active.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=url],textarea');
       for(var i=0;i<fields.length;i++){var el=fields[i], attr=el.tagName==='TEXTAREA'?'cols':'size'; if(!widths.has(el))widths.set(el,{attr:attr,original:el.getAttribute(attr),value:Number(el.getAttribute(attr)) || (attr==='cols'?20:20)}); var base=widths.get(el), value=String(Math.min(base.value,max));if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
       // A writing surface (data-modal-tall) takes the full height and sizes its own text area to fit.
-      var room=window.innerHeight-145-foot.offsetHeight;frame.height=String(tall?Math.max(120,room):Math.max(Math.min(320,room),Math.min(650,room,active.scrollHeight))); // short content (Later, Done At) still gets a roomy popup
+      var room=Math.floor(window.innerHeight*SIZE.height)-bar.offsetHeight-(foot.parentNode.parentNode.hidden?0:foot.offsetHeight), content=contentHeight();
+      frame.height=String(Math.max(40,tall?room:Math.min(room,content)));
     }
   }
   function sync(){
@@ -43,7 +50,7 @@
     // No doubled lines: the fixed rows draw the lines at the popup's top and bottom, so the content's own first
     // top line and (with Delete below) last bottom line go, and a gap kept under a page header isn't needed.
     var first=edge(active,false);if(first&&first.hasAttribute('data-desk-gap')){first.setAttribute('data-modal-hid','');first.hidden=true;first=edge(active,false);}
-    trim(first,{hsides:'below',above:'void',box:'below'});if(fhtml)trim(edge(active,true),{hsides:'above',below:'void',box:'above'});
+    trim(first,{hsides:'below',above:'void',box:'below'});trim(edge(active,true),{hsides:'above',below:'void',box:'above'}); // the popup's own border is the line at the bottom
     size();
     var html=copy.outerHTML;if(html!==last){var focus=document.activeElement && document.activeElement.getAttribute('data-modal-action');last=html;bar.innerHTML=html;if(focus!=null){var c=bar.querySelector('[data-modal-action="'+focus+'"]');if(c&&!c.disabled&&!c.hidden)c.focus();}}
   }

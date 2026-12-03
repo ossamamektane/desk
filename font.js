@@ -13,12 +13,12 @@
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:11px}font[size='5'],font[size='5'] *{font-size:22px}" +
     "a[data-tab]{color:#000000;text-decoration:none}";
   window.DeskFont = { css: css, style: "<style>" + css + "</style>" };
-  // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a gray box
-  // (a one-cell table with a border); the others get the same room without the box, so nothing moves.
+  // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a white box
+  // with a black 3px border, like a popup's (a one-cell table); the others get the same room without the box, so nothing moves.
   // Tabs are black, not blue or underlined (the one rule above, a[data-tab]).
   window.DeskTab = function (a, on, label, href) {
-    var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", on ? "4" : "5");
-    if (on) { t.setAttribute("border", "1"); t.setAttribute("frame", "box"); t.setAttribute("rules", "none"); t.setAttribute("bordercolor", "#c6c6c8"); t.setAttribute("bgcolor", "#f2f2f7"); }
+    var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", on ? "2" : "5");
+    if (on) { t.setAttribute("border", "3"); t.setAttribute("frame", "box"); t.setAttribute("rules", "none"); t.setAttribute("bordercolor", "#000000"); t.setAttribute("bgcolor", "#ffffff"); }
     td = t.insertRow().insertCell();
     if (on) { var b = document.createElement("b"); b.textContent = label; td.appendChild(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); }
     else { td.textContent = label; a.href = href; a.removeAttribute("aria-current"); }
