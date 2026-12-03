@@ -3430,12 +3430,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4908D3CA-0D3E-42F9-B790-C44C34971EA9",
+     "kind": "done",
+     "at": 1796262334451,
+     "day": "2026-12-02",
+     "slot": 2,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796252774116,
+   "modifiedAt": 1796262334453,
    "deletedAt": null
   },
   {
