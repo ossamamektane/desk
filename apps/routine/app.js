@@ -10,7 +10,7 @@ const $ = (id) => (DeskModal.isOpen() && DeskModal.get(id)) || document.getEleme
 // Reminders, the badge, notification permission and saving files then go through the app (toNative),
 // so they work offline and even when the app is closed. The apps download this site by themselves,
 // so changes here reach them without rebuilding. APP = { platform: "mac" | "ios" | "android", shell, site } (bridge.js, or the Android app).
-// The app's name: the page's title as it loaded (tools/names.py writes it there from manifest.json).
+// The app's name: the page's title as it loaded.
 const PAGE_TITLE = document.title;
 const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.routine);
 const APP = NATIVE ? window.ROUTINE_APP || null : null;
