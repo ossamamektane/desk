@@ -21,7 +21,6 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 
 ## Files
 
-- `icon.png`: the logo.
 - `tests/sleep/`: lifestyle simulator that fits the sleep question's weights.
 - `tests/goals.cjs`: "any day" tasks and Today's Up Next and Completed sections.
 - `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, Undo, Later, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
@@ -33,8 +32,6 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 | `index.html` | The page: tab links (the open one bold, not a link), one `<section>` per tab, the panels (editor, wake-up time, done at), Settings. |
 | `model.js` | Pure rules, no page access. Days, schedules, items, the "day you're living" clock, sleep detection, the planner (what shows on Today), bill totals. Port of the Swift `Model/` folder. |
 | `app.js` | Everything else: saving/loading, actions (done, undo, later, pause...), reminders, drawing the tabs as HTML, the editor, events, start-up. Port of `AppStore` + the SwiftUI views. |
-| `sw.js` | Only removes the service worker and offline copies left by older versions. Nothing is cached anymore. |
-| `manifest.json` | Lets people add it to the Home Screen as an app. |
 
 `model.js` loads first and only defines things. `app.js` uses them.
 

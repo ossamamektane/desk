@@ -1,5 +1,5 @@
 // Playback checks: node tests/playback.cjs
-// Fake GitHub, fake Notion and a fake worker (no device voices: the app doesn't use them; the fake one checks that): /tts returns a 3 s MP3 with word times.
+// Fake GitHub and a fake worker (no device voices: the app doesn't use them; the fake one checks that): /tts returns a 3 s MP3 with word times.
 const { chromium } = require('/vercel/sandbox/node_modules/playwright'); const fs = require('fs'), path = require('path');
 require('./keys-env.cjs')(chromium, 'test-token'); // keys.js and the worker (with the GitHub token in it), as if entered in Desk > Apps > Sync
 const WEB = path.join(__dirname, '..'); let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -28,20 +28,13 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
     if (m === 'GET') return ghFile ? r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ sha: ghFile.sha, content: ghFile.content }) }) : r.fulfill({ status: 404, headers: H, body: '{}' });
     if (m === 'PUT') { const j = JSON.parse(r.request().postData()); puts++; ghFile = { sha: 's' + puts, content: j.content }; return r.fulfill({ status: 200, headers: H, body: '{}' }); }
     r.fulfill({ status: 200, headers: H, body: '{}' }); });
-  const NPAGE = '0123456789abcdef0123456789abcdef'; let ntext = 'Notion line one. Still line one.', ttsCalls = [], ttsFail = false, wordTimes = true, notionDelay = 0, notionFail = false;
-  await ctx.route('https://reader.ossamamektane.workers.dev/**', async (r) => { if (notionDelay && r.request().url().includes('/blocks/')) await new Promise((ok) => setTimeout(ok, notionDelay)); const u = new URL(r.request().url()); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'X-Words' };
+  let ttsCalls = [], ttsFail = false, wordTimes = true;
+  await ctx.route('https://reader.ossamamektane.workers.dev/**', async (r) => { const u = new URL(r.request().url()); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'X-Words' };
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
     if (u.pathname === '/tts') { const j = JSON.parse(r.request().postData()); ttsCalls.push(j);
       if (ttsFail) return r.fulfill({ status: 502, headers: H, contentType: 'application/json', body: '{"message":"AI voice is busy."}' });
       const ws = j.text.match(/[\p{L}\p{N}']+/gu) || [], step = Math.floor(2800 / Math.max(1, ws.length));
       return r.fulfill({ status: 200, headers: { ...H, 'X-Words': encodeURIComponent(JSON.stringify(wordTimes ? ws.map((w, i) => [i * step, w]) : [])) }, contentType: 'audio/mpeg', body: MP3 }); }
-    if (u.pathname === '/v1/search') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ results: [{ id: NPAGE, last_edited_time: 'e' + ntext.length, properties: { title: { type: 'title', title: [{ plain_text: 'My Notes' }] } } }] }) });
-    if (u.pathname === '/v1/pages/' + 'a'.repeat(32)) return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ id: 'a'.repeat(32), last_edited_time: 'y', properties: { title: { type: 'title', title: [{ plain_text: 'Slow Page' }] } } }) });
-    if (u.pathname === '/v1/blocks/' + 'a'.repeat(32) + '/children') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ results: [{ id: 'c1', type: 'paragraph', paragraph: { rich_text: [{ plain_text: 'Slow page text.' }] }, has_children: false }], has_more: false }) });
-    if (notionFail && u.pathname.startsWith('/v1/pages/')) return r.fulfill({ status: 502, headers: H, contentType: 'application/json', body: '{"message":"Notion is down."}' });
-    if (u.pathname === '/v1/pages/' + NPAGE) return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ id: NPAGE, last_edited_time: 'e' + ntext.length, properties: { title: { type: 'title', title: [{ plain_text: 'My Notes' }] } } }) });
-    if (u.pathname === '/v1/blocks/' + NPAGE + '/children') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ results: [{ id: 'b1', type: 'heading_1', heading_1: { rich_text: [{ plain_text: 'Title Here' }] }, has_children: false }, { id: 'b2', type: 'paragraph', paragraph: { rich_text: [{ plain_text: ntext }] }, has_children: true }], has_more: false }) });
-    if (u.pathname === '/v1/blocks/b2/children') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ results: [{ id: 'b3', type: 'bulleted_list_item', bulleted_list_item: { rich_text: [{ plain_text: 'Nested bullet' }] }, has_children: false }], has_more: false }) });
     r.fulfill({ status: 404, headers: H, body: '{}' }); });
   await ctx.addInitScript(FAKE);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
@@ -118,18 +111,18 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   // Sync.
   await p.evaluate(() => showTab('settings')); await p.selectOption('#rate', '1.5'); await p.waitForTimeout(2500);
   const remote = ghFile ? JSON.parse(Buffer.from(ghFile.content, 'base64').toString()) : null;
-  ok(remote && remote.docs.length >= 2 && remote.shared.rate === 1.5 && remote.shared.voice === 'en-GB-SoniaNeural' && !('worker' in remote.shared) && !('notionProxy' in remote.shared), 'library and settings synced to GitHub (the worker is Desk\'s, not in them)');
+  ok(remote && remote.docs.length >= 2 && remote.shared.rate === 1.5 && remote.shared.voice === 'en-GB-SoniaNeural' && !('worker' in remote.shared), 'library and settings synced to GitHub (the worker is Desk\'s, not in them)');
   // Another device (with old version 3 settings, an old worker in them): gets everything; Desk's worker is used.
   const c2 = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(c2);
   await c2.route('https://api.github.com/**', (r) => { const H = { 'access-control-allow-origin': '*' }; if (r.request().method() === 'GET') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ sha: ghFile.sha, content: ghFile.content }) }); r.fulfill({ status: 200, headers: H, body: '{}' }); });
-  await c2.addInitScript(() => { if (!localStorage.getItem('reader-shared')) localStorage.setItem('reader-shared', JSON.stringify({ rate: 1, follow: true, notionProxy: 'https://old.workers.dev', modifiedAt: 1 })); });
+  await c2.addInitScript(() => { if (!localStorage.getItem('reader-shared')) localStorage.setItem('reader-shared', JSON.stringify({ rate: 1, follow: true, modifiedAt: 1 })); });
   await c2.addInitScript(FAKE); const q = await c2.newPage(); await q.goto('https://reader.test/'); await q.waitForTimeout(1500);
-  ok((await q.textContent('#libraryBody')).includes('One two three.') && await q.evaluate(() => shared.rate === 1.5 && shared.voice === 'en-GB-SoniaNeural' && !shared.worker && !shared.notionProxy && Keys.worker() === 'https://reader.ossamamektane.workers.dev'), 'second device gets the library and settings');
+  ok((await q.textContent('#libraryBody')).includes('One two three.') && await q.evaluate(() => shared.rate === 1.5 && shared.voice === 'en-GB-SoniaNeural' && !shared.worker && Keys.worker() === 'https://reader.ossamamektane.workers.dev'), 'second device gets the library and settings');
   await c2.close();
   // A device from before Desk kept the worker (Reader's version 3 settings had it), and no Desk file yet: it's taken from there.
   const c3 = await b.newContext(); await serve(c3); await c3.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
   await c3.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '404: Not Found' }));
-  await c3.addInitScript(() => { localStorage.removeItem('consigliere-worker'); localStorage.setItem('reader-shared', JSON.stringify({ rate: 1.25, notionProxy: 'https://old.workers.dev', modifiedAt: 5 })); });
+  await c3.addInitScript(() => { localStorage.removeItem('consigliere-worker'); localStorage.setItem('reader-shared', JSON.stringify({ rate: 1.25, worker: 'https://old.workers.dev', modifiedAt: 5 })); });
   const q3 = await c3.newPage(); await q3.goto('https://reader.test/'); await q3.waitForTimeout(300);
   ok(await q3.evaluate(() => Keys.worker() === 'https://old.workers.dev' && !shared.worker && !$('workerState') && aiVoice() === 'en-US-AvaMultilingualNeural'), 'version 3 worker address carried over to Desk');
   await c3.close();
@@ -150,7 +143,7 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   await p.click('#playBtn'); await p.click('#backBtn'); wordTimes = true;
   await p.evaluate(() => showTab('settings'));
   // The worker is Desk's (keys.js): shown here, no box. A new one reaches Reader at once (sync and voices); none: sync is off.
-  ok(await p.evaluate(() => !$('notionProxy') && !$('workerSave') && !$('workerState')), 'no redundant worker section in settings');
+  ok(await p.evaluate(() => !$('workerSave') && !$('workerState')), 'no redundant worker section in settings');
   const wk = await p.evaluate(() => { Keys.save('worker', 'https://other.workers.dev', true); const moved = SYNC_API === 'https://other.workers.dev/github';
     Keys.save('worker', '', true); const off = SYNC_API === '' && syncShown.text === 'Off: no worker.' && syncShown.state === 'off' && !syncShown.bad;
     Keys.save('worker', 'https://reader.ossamamektane.workers.dev', true); return { moved, off, on: SYNC_API === 'https://reader.ossamamektane.workers.dev/github' }; });
@@ -199,16 +192,16 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   // Library: one list; Add sits in the Texts group's name row (not under the page title, where it read as Now Reading's).
   ok(await p.evaluate(() => { closePanel(); showTab('library'); const add = $('addNoteBtn'), row = add && add.closest('tr'); return !!row && /^NOTES/.test(row.innerText.trim()) && !$('addBtn') && !/TEXTS/.test($('libraryBody').innerText) && $('libraryBody').querySelectorAll('table').length === 1 && !document.querySelector('#tab-library > table button'); }), 'Library: one notes list and one Add');
   // Now Reading: Back keeps the text playing; the Library shows it on top; its title goes back to it.
-  const nr = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live().find((x) => !x.notion); openDoc(d.id); await w(300); jump(0, 0); if (!playing) $('playBtn').click(); await w(300); $('backBtn').click(); await w(300);
+  const nr = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live()[0]; openDoc(d.id); await w(300); jump(0, 0); if (!playing) $('playBtn').click(); await w(300); $('backBtn').click(); await w(300);
     const link = document.querySelector('[data-resume]'), r = { playing, label: $('nowPlay') && $('nowPlay').textContent, line: $('nowLine') && $('nowLine').textContent, title: !!link && link.textContent === d.title, bold: /Now Reading · /.test($('libraryBody').innerText) };
     $('nowPlay').click(); await w(100); r.paused = !playing && $('nowPlay').textContent === 'Play' && /^Paused/.test($('nowLine').textContent);
     document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = playing; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = r.space && !playing;
     link.click(); await w(300); r.back = !$('readPanel').hidden && doc.id === d.id; $('backBtn').click(); await w(100); return r; });
   ok(nr.playing && nr.label === 'Pause' && /^Reading/.test(nr.line) && nr.title && nr.bold && nr.paused && nr.space && nr.back, 'Now Reading: Back keeps playing, shown on top of the Library, Play/Pause there, title goes back: ' + JSON.stringify(nr));
-  // Library rows: only the title link and one line (no buttons); Edit has Delete; Notion pages link to Notion under the title.
+  // Library rows: only the title link and one line (no buttons); Edit has Delete.
   await p.evaluate(() => { closePanel(); showTab('library'); });
   ok(await p.evaluate(() => [...$('libraryBody').querySelectorAll('button')].every((x) => x.id === 'nowPlay' || x.id === 'addBtn' || x.id === 'addNoteBtn' || x.hasAttribute('data-edit-doc')) && $('libraryBody').querySelectorAll('a[data-open]').length > 0 && $('libraryBody').querySelectorAll('a[data-open]').length === $('libraryBody').querySelectorAll('[data-edit-doc]').length), 'Library: each row reads from its title and has Edit on the right (no More, no Refresh)');
-  const del = await p.evaluate(async () => { const id = live().find((d) => !d.notion).id; openDoc(id); const edit = !$('editBtn').hidden; $('editBtn').click();
+  const del = await p.evaluate(async () => { const id = live()[0].id; openDoc(id); const edit = !$('editBtn').hidden; $('editBtn').click();
     const shown = !$('deleteRow').hidden; $('deleteBtn').click(); await new Promise((r) => setTimeout(r, 100)); return { edit, shown, gone: !live().some((d) => d.id === id), back: !$('tab-library').hidden }; });
   ok(del.edit && del.shown && del.gone && del.back, 'own text: Edit, Delete inside Edit, back in the Library: ' + JSON.stringify(del));
   ok(await p.evaluate(() => { openAdd(null, false); const h = $('deleteRow').hidden; $('addCancel').click(); return h; }), 'new text: no Delete');
