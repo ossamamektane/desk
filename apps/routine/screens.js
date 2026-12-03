@@ -146,8 +146,13 @@ function sinceText(c) {
 }
 // Every status line has the same shape: bold status · details · buttons.
 // Bold only means "needs you now": late or due countdowns and the sleep question.
-const statusLine = (head, text, buttons, urgent) => '<p align="center">' + (urgent ? "<b>" + esc(head) + "</b>" : esc(head)) + (text ? " · " + esc(text) : "") + " " +
-  buttons.map(([act, label]) => '<button type="button" data-do="' + act + '">' + label + "</button>").join(" ") + "</p>";
+// Buttons get their own line, one paragraph space below the words they answer (never squeezed against them).
+const statusLine = (head, text, buttons, urgent) => '<p align="center">' + (urgent ? "<b>" + esc(head) + "</b>" : esc(head)) + (text ? " · " + esc(text) : "") + "</p>" +
+  (buttons.length ? '<p align="center">' + buttons.map(([act, label]) => '<button type="button" data-do="' + act + '">' + label + "</button>").join(" ") + "</p>" : "");
+// A fold-out (History, a summary's breakdown): what it opens starts a line below its label.
+const disclosure = (label, body, open) => "<details" + (open ? " open" : "") + "><summary>" + label + "</summary><br>" + body + "</details>";
+// Blocks one paragraph space apart (16px), above, between and below, like paragraphs.
+const spaced = (blocks) => '<table width="100%" cellpadding="0" cellspacing="16">' + blocks.filter(Boolean).map((b) => "<tr><td align=\"center\">" + b + "</td></tr>").join("") + "</table>";
 // Top of Today: the sleep question, or how long you've been up.
 function dayHeaderHTML(c) {
   if (sleepLog.question) {
@@ -186,8 +191,11 @@ function renderToday(c) {
   } else {
     html += statusLine("Nothing Today", "Tasks and bills you add will appear here.", []);
   }
-  $("todayBody").innerHTML = html;
+  // Redraw only when something changed: replacing the buttons mid-tap would swallow the tap.
+  const stale = [...$("todayBody").querySelectorAll("input[type=checkbox]")].some((b) => b.checked !== b.defaultChecked); // a tick the data didn't take
+  if (html !== lastToday || stale || !$("todayBody").firstChild) { lastToday = html; $("todayBody").innerHTML = html; }
 }
+let lastToday = "";
 // ---------- One look (like iOS, the same in Desk and every app) ----------
 // A list is one white table on the gray page (so every column lines up); each group starts with its name, small,
 // on the gray (heading). Lines between rows; listClose ends the last group with its line.
@@ -196,6 +204,9 @@ const PAD = () => (NARROW ? 4 : 8);
 const listOpen = () => '<table width="100%" bgcolor="#ffffff" cellpadding="' + PAD() + '" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">';
 const heading = (text, cols) => '<tr><td colspan="' + (cols || 4) + '" bgcolor="#f2f2f7" valign="bottom" height="40"><small>' + esc(text.toUpperCase()) + "</small></td></tr>";
 const listClose = () => "</table>"; // frame="below" draws the last row's line
+// A page's summary line shares one spaced table with Search, so the first line sits as far below the header
+// as on every other page; an empty summary hides its row and Search moves up.
+const setSummary = (kind, html) => { $(kind + "Summary").innerHTML = html; $(kind + "SummaryRow").hidden = !html; };
 // A page's title row: left (Cancel or back) · the title · right (Add, Edit or Save).
 const navRow = (left, title, right) => '<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left">' + left + '</td><td width="60%" align="center"><b><font size="4">' + title + '</font></b></td><td width="20%" align="right">' + right + "</td></tr></table>";
 // A group of fields (editor): its name, then a white box. fieldsEnd closes it.
@@ -250,7 +261,7 @@ function renderTasks(c) {
   const q = $("taskSearch").value.trim().toLowerCase();
   const found = tasks.filter((i) => !q || i.title.toLowerCase().includes(q) || (i.notes || "").toLowerCase().includes(q)).sort((a, b) => I.title(a).localeCompare(I.title(b), undefined, { numeric: true }));
   let html = "";
-  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No tasks yet.</small></td></tr></table>'; $("taskSummary").innerHTML = ""; }
+  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No tasks yet.</small></td></tr></table>'; setSummary("task", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("taskSummary").querySelector("details[open]");
@@ -261,7 +272,7 @@ function renderTasks(c) {
       sum += '<details' + (wasOpen ? ' open' : '') + '><summary>' + todayCount + " tasks completed today · " + week + " this week</summary><br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#c6c6c8\"><thead><tr><th align=\"left\">Day</th><th align=\"right\">Completed</th></tr></thead><tbody>";
       days.forEach((d, k) => { let n = new Date(dNoon(d)).toLocaleDateString(LOC, { weekday: "long" }); let v = String(counts[k]); if (d === today) n += " (Today)"; else if (d > today) { n = "<i>" + n + "</i>"; v = "<i>" + v + "</i>"; } sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>"; });
       sum += "</tbody><tfoot><tr><th align=\"left\">Total this week</th><th align=\"right\">" + week + "</th></tr></tfoot></table><br></details>";
-    $("taskSummary").innerHTML = sum;
+    setSummary("task", sum);
     const ag = P.agenda(db.items, c), byItem = {};
     for (const e of [...ag.tasks, ...ag.done]) if (!byItem[e.itemID]) byItem[e.itemID] = e;
     html += listOpen();
@@ -286,7 +297,7 @@ function renderBills(c) {
     return l !== r ? l - r : I.title(a).localeCompare(I.title(b), undefined, { numeric: true });
   });
   let html = "";
-  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No bills yet.</small></td></tr></table>'; $("billSummary").innerHTML = ""; }
+  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No bills yet.</small></td></tr></table>'; setSummary("bill", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("billSummary").querySelector("details[open]");
@@ -300,7 +311,7 @@ function renderBills(c) {
         sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>";
       }
       sum += "</tbody><tfoot><tr><th align=\"left\">Total for " + dParts(today)[0] + "</th><th align=\"right\">" + esc(Format.money(year, code)) + "</th></tr></tfoot></table><p><small>Excludes paused bills.</small></p></details>";
-    $("billSummary").innerHTML = sum;
+    setSummary("bill", sum);
     html += listOpen();
     for (const g of billGroups(found)) {
       html += heading(g.title + " (" + g.items.length + ")");
@@ -361,13 +372,16 @@ const panelOpen = () => PANELS.some((id) => !$(id).hidden);
 // Shows a panel in place of the tabs.
 // The tab bar hides too (like a sheet): finish or cancel first, then the tabs come back.
 function openPanel(id) {
+  DeskModal.close();
   document.querySelector("header").hidden = true;
-  for (const t of TABS) $("tab-" + t).hidden = true;
+  if (!DeskModal.supported) for (const t of TABS) $("tab-" + t).hidden = true;
   for (const p of PANELS) $(p).hidden = p !== id;
-  window.scrollTo(0, 0);
+  DeskModal.open($(id));
+  if (!DeskModal.supported) window.scrollTo(0, 0);
 }
 // Hides a panel and brings the open tab back.
 function closePanel(id) {
+  DeskModal.close();
   $(id).hidden = true;
   if (!panelOpen()) { document.querySelector("header").hidden = false; for (const t of TABS) $("tab-" + t).hidden = t !== prefs.tab; }
   if (reloadWhenIdle) setTimeout(reloadIfIdle, 11e3);
