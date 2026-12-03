@@ -314,18 +314,19 @@
   },
   {
    "id": "mx7673tkl86ja8",
-   "title": "fdsdf",
-   "text": "dfvvcx",
-   "html": "dfvvcx",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796279106093,
-   "openedAt": 1796279106093,
+   "posAt": 1796313001414,
+   "openedAt": 1796313001414,
    "createdAt": 1796279099672,
-   "updatedAt": 1796279102592
+   "updatedAt": 1796313007459,
+   "deletedAt": 1796313007459
   },
   {
    "id": "mx7qd6eiqgf33l",
