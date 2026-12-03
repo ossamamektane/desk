@@ -4,7 +4,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  const c=await b.newContext({viewport:{width,height:850},serviceWorkers:'block'});
  await c.addInitScript(()=>localStorage.setItem('desk-catalog-bookmarks',JSON.stringify({app:'Bookmarks',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1},items:[{id:'1',name:'aldoshoes.ma',notes:'',deletedAt:0,url:'https://aldoshoes.ma',category:'Clothing',favorite:true,modifiedAt:1},{id:'2',name:'bestbrandmaroc.com',notes:'',deletedAt:0,url:'https://bestbrandmaroc.com',category:'Clothing',modifiedAt:1},{id:'3',name:'sportera.ma',notes:'',deletedAt:0,url:'https://sportera.ma',category:'Sportswear',favorite:true,modifiedAt:1}]})));
  await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
- await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4000);await p.goto('https://desk.test/#shops');let a=p.frameLocator('iframe[name=shops]');await a.locator('[data-category=Clothing][role=link]').waitFor();
+ await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));p.setDefaultTimeout(4000);await p.goto('https://desk.test/#shops');let a=p.frameLocator('iframe[name=shops]');await a.locator('[data-category=Clothing][role=link]').waitFor();
  if(width===390)await p.screenshot({path:'/tmp/shops-folder-list.png'});
  const oneLine=async()=>(await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame())).evaluate(()=>[...document.querySelectorAll('#list button')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height<34));
  ok(await a.locator('#list button:visible').count()===2 && await a.locator('#sort:visible').count()===0,width+' home shows Add Site and Add Folder, no sorting');ok(await oneLine(),width+' home buttons stay on one line');
@@ -22,12 +22,15 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
  await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
- ok((await a.locator('#bulkResult').innerText()).includes('2 sites were blocked') && await a.locator('#bulkResult a').count()===2,width+' blocked sites remain accessible');
+ ok((await a.locator('#bulkResult').innerText()).includes('Allow pop-ups and redirects') && await a.locator('#bulkResult a').count()===2,width+' blocked sites remain accessible, with how to allow them');
  await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');
  ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
  await frame.evaluate(()=>{window.open=()=>({opener:{},location:{replace:u=>{(window.openedUrls||(window.openedUrls=[])).push(u)}}})});await a.locator('[data-open-all=favorites]').click();
- ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All targets all favorites');
+ ok(await frame.evaluate(()=>openedUrls.length===1),width+' Open All opens one site at a time');ok((await a.locator('#bulkResult').innerText()).includes('next')&&await a.locator('#stopOpening').count()===1,width+' it says what opens next, with Stop');await p.waitForTimeout(1700);
+ ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All targets all favorites');ok(await a.locator('#bulkResult').isHidden(),width+' the note goes when all are open');
+ // From the Desk app, Open All opens Shops on the web at that folder (?open=), ready for Open All.
+ {const q=await c.newPage();await q.goto('https://desk.test/apps/shops/index.html?open=Clothing');await q.waitForTimeout(400);ok((await q.locator('#listTitle').innerText())==='Clothing'&&(await q.locator('#bulkResult').innerText()).includes('Allow pop-ups and redirects'),width+' ?open= opens that folder with how to allow pop-ups');await q.close();}
  await a.locator('#listBack').click();ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' home does not overflow');
  // Pasting a product link keeps only its site, in the field and in what's saved.
  await a.locator('[data-add-site]').click();await p.waitForTimeout(150);
