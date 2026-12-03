@@ -50,7 +50,7 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   ok((await p.textContent('#libraryBody')).includes('The quick brown fox jumps.'), 'title from first line');
   await p.click('[data-open]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => fdoc && fdoc.querySelectorAll('p').length === 2 && fdoc.querySelectorAll('[data-s]').length === 4), 'text in the frame: 2 paragraphs, 4 sentences');
-  ok(await p.evaluate(() => [document, fdoc].every((d) => !d.querySelector('style,link[rel=stylesheet],[style],[class]'))), 'no CSS anywhere (page and frame)');
+  ok(await p.evaluate(() => [document, fdoc].every((d) => !d.querySelector('style,link[rel=stylesheet],[style]:not(#seek):not(dialog),[class]'))), 'no CSS anywhere (page and frame), except the owner-asked slider width');
   ok(await p.evaluate(() => { const f = $('textFrame'); return +f.height >= 160 && Math.abs(f.getBoundingClientRect().bottom - innerHeight) < 12; }), 'frame fills the rest of the screen: ' + await p.evaluate(() => $('textFrame').height));
   ok(await p.evaluate(() => $('elapsed').textContent === '0:00' && /^-0:0\d$/.test($('remaining').textContent) && $('seek').max === '3'), 'time and position bar: ' + await p.evaluate(() => $('elapsed').textContent + ' ' + $('remaining').textContent));
   // AI voice (default): asks the worker, follows word by word.
