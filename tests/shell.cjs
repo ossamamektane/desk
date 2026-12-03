@@ -25,7 +25,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(s.home && s.name === 'Desk' && s.hash === '#apps' && !s.apps && !s.done, 'opens on Apps (no Done, no Apps button): ' + s.name);
   ok(!(await p.$('#startMenu')) && !(await p.$('#aboutText')) && !(await p.$('#home hr')), 'no Open at Start, no version line, no line');
   ok((await p.locator('#appsGrid tr').first().innerText()) === 'APPS' && (await p.locator('#appsGrid').getAttribute('rules')) === 'rows', 'Apps heading and divider match Sync');
-  ok((await p.locator('#appsCount').textContent()) === configured.length + (configured.length === 1 ? ' App' : ' Apps'), 'Apps count follows configured apps');
+  ok(await p.locator('#appsGrid a[data-app]').count() === configured.length && !(await p.$('#appsCount')), 'Apps list follows configured apps, with no count');
   const btns = await p.$$eval('#appsGrid a', (bs) => bs.map((b) => b.textContent + (b.getAttribute('href') === '#' + b.dataset.app ? '' : '?')));
   ok(btns.join() === configured.map(a => a.name).join(), 'list of links, no descriptions: ' + btns.join() + ' / ' + await p.textContent('#appsGrid'));
   await p.waitForTimeout(1500); s = await st();
@@ -72,7 +72,8 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(sy.token === 'In the worker' && sy.help, 'token row: in the worker, nothing to do: ' + sy.token);
   ok(!(await p.$('input[type="password"], #tokenInput, #passInput')), 'no token or password box');
   ok(sy.repo === 'ossamamektane/desk', 'repository shown, from the site address: ' + sy.repo);
-  ok(sy.tiles.length === configured.length && sy.tiles.every((t) => /: Not Syncing$/.test(t)), 'each app box says how its sync is: ' + sy.tiles.join(' | '));
+  ok(sy.tiles.length === 0, 'no sync status beside the apps');
+  ok(await p.evaluate(() => !document.getElementById('syncTable').hidden), 'Sync shows while something needs fixing');
   ok(sy.rows.length === configured.length && sy.rows.every((r) => /Try Again$/.test(r)), 'a problem row per app with Try Again: ' + sy.rows.join(' | '));
   await routine.evaluate(() => { window.__tries = 0; const real = syncNow; syncNow = () => { window.__tries++; return real(); }; });
   await p.click('[data-problem="routine"] button'); await p.waitForTimeout(300);
