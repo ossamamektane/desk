@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Notes">
@@ -55,7 +55,7 @@
 <tr><td align="center"><textarea id="docText" rows="16" cols="36" placeholder="Type or paste the text to read." aria-label="Text"></textarea></td></tr>
 <tr><td align="center"><button type="button" id="pasteBtn">Paste</button> <button type="button" id="fileBtn">Open File...</button><input type="file" id="fileInput" accept=".txt,.md,.html,.htm,.srt,.vtt,text/plain,text/html" hidden></td></tr>
 <tr><td align="center"><small id="addCount">Plain text, Markdown, web pages and subtitles.</small></td></tr>
-<tr id="deleteRow" hidden><td align="center"><br><button type="button" id="deleteBtn">Delete</button></td></tr>
+<tr id="deleteRow" data-desk-delete hidden><td align="center"><br><button type="button" id="deleteBtn">Delete</button></td></tr>
 </table>
 </form>
 </section>
@@ -63,15 +63,15 @@
 
 <section id="notePanel" data-modal-tall hidden>
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Library</button></td><td width="50%" align="center"><b id="noteScreenTitle"></b></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
-<!-- The note: one white group with lines above, between and below (title, then text), a step below the title row. -->
-<table width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">
+<!-- The note: one white sheet, title then text (no line between), a step below the title row. -->
+<table data-desk-gap width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8">
 <tr><td><font size="4"><b><div id="noteTitle" contenteditable="true" role="textbox" aria-label="Title" aria-placeholder="Title" tabindex="0">Title</div></b></font></td></tr>
 <tr><td><iframe id="noteFrame" width="100%" height="380" frameborder="0" title="Write your note"></iframe></td></tr>
 </table>
 <p align="center" id="noteSaved" hidden role="status"></p>
 <p align="center" id="noteSync" hidden role="status"></p>
-<p align="center"><button type="button" id="noteDelete">Delete</button></p>
+<p align="center" data-desk-delete><button type="button" id="noteDelete">Delete</button></p>
 </section>
 
 <section id="readPanel" hidden>
@@ -92,8 +92,8 @@
 </section>
 </main>
 </td></tr></table>
-<script src="../../modal.js?v=3"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=10"></script>
-<script src="app.js?v=38"></script>
-<script src="library.js?v=10"></script>
+<script src="../../modal.js?v=10"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=10"></script>
+<script src="app.js?v=39"></script>
+<script src="library.js?v=11"></script>
 </body>
 </html>
