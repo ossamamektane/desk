@@ -418,17 +418,25 @@
   }
 
   // Frame height = what's left of the screen under the bar (the whole screen without the bar).
-  // Wide screens: Desk in a box in the middle (720 wide, lines at its sides); phones and tablets upright: full width.
+  // Wide screens: Desk in a box in the middle (see boxIn); phones and tablets upright: full width.
   var deskBox = $("deskBox");
   // Old versions' service workers and saved copies (Notes and Routine had them): removed, so pages always come fresh.
   if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
   if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
-  function boxIn() { var wide = window.innerWidth > 820, w = wide ? "720" : "100%", f = wide ? "vsides" : "void"; if (deskBox.getAttribute("width") !== w) deskBox.setAttribute("width", w); if (deskBox.getAttribute("frame") !== f) deskBox.setAttribute("frame", f); }
+  // Wide: a white page with space above and below, and Desk in a 720-wide box with a line all around, as tall as the window.
+  var GAP = 24, boxTd = deskBox.rows[0].cells[0];
+  function boxIn() {
+    var wide = window.innerWidth > 820, b = document.body, set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+    set(deskBox, "width", wide ? "720" : "100%"); set(deskBox, "frame", wide ? "box" : "void");
+    set(deskBox, "height", wide ? String(window.innerHeight - 2 * GAP - 2) : "0");
+    set(b, "bgcolor", wide ? "#ffffff" : "#f2f2f7"); set(boxTd, "bgcolor", "#f2f2f7");
+    var m = wide ? String(GAP) : "0"; set(b, "topmargin", m); set(b, "marginheight", m);
+  }
   boxIn();
   function fit() {
     boxIn();
     var top = frames.getBoundingClientRect().top + window.scrollY;
-    var h = Math.max(100, window.innerHeight - top - 4);
+    var h = Math.max(100, window.innerHeight - top - 4 - (window.innerWidth > 820 ? GAP + 3 : 0));
     for (var id in made) made[id].height = String(h);
   }
 

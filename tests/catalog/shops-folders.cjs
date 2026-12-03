@@ -35,4 +35,10 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(url==='www.shop.example',width+' pasted link becomes its domain: '+url);
  await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('save').click();});await p.waitForTimeout(200);
  await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
+ // Editing a site lists every category (not only the one it's in), and moving it there works; New Folder… asks for a name.
+ await frame.evaluate(()=>document.querySelector('#list [data-edit]').click());await p.waitForTimeout(150);
+ const opts=await frame.evaluate(()=>[...DeskModal.get('category').options].map(o=>o.textContent));ok(opts.includes('Clothing')&&opts.includes('Sportswear')&&opts.includes('New Folder…'),width+' edit shows all categories: '+opts.join('|'));
+ await frame.evaluate(()=>{const g=id=>DeskModal.get(id);g('category').value=' new';g('category').dispatchEvent(new Event('change'));});ok(await frame.evaluate(()=>!DeskModal.get('categoryNewRow').hidden),width+' New Category shows a name field');
+ await frame.evaluate(()=>{const g=id=>DeskModal.get(id);g('category').value='Sportswear';g('category').dispatchEvent(new Event('change'));g('save').click();});await p.waitForTimeout(200);
+ await a.locator('#listBack').click();await a.locator('[data-category=Sportswear][role=link]').click();ok(await a.locator('#list a[href^="https://"]').count()===2,width+' site moved to another category');
  ok(!errors.length,width+' no JS errors '+errors.join(';'));await c.close();}await b.close();if(failures)process.exit(1)})().catch(e=>{console.error(e);process.exit(1)});
