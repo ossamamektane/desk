@@ -151,8 +151,8 @@ const statusLine = (head, text, buttons, urgent) => '<p align="center">' + (urge
   (buttons.length ? '<p align="center">' + buttons.map(([act, label]) => '<button type="button" data-do="' + act + '">' + label + "</button>").join(" ") + "</p>" : "");
 // A fold-out (History, a summary's breakdown): what it opens starts a line below its label.
 const disclosure = (label, body, open) => "<details" + (open ? " open" : "") + "><summary>" + label + "</summary><br>" + body + "</details>";
-// Blocks one paragraph space apart (16px), above, between and below, like paragraphs.
-const spaced = (blocks) => '<table width="100%" cellpadding="0" cellspacing="11">' + blocks.filter(Boolean).map((b) => "<tr><td align=\"center\">" + b + "</td></tr>").join("") + "</table>";
+// Blocks one paragraph space apart (13px, a line of the 13px font), above, between and below, like paragraphs.
+const spaced = (blocks) => '<table width="100%" cellpadding="0" cellspacing="13">' + blocks.filter(Boolean).map((b) => "<tr><td align=\"center\">" + b + "</td></tr>").join("") + "</table>";
 // Top of Today: the sleep question, or how long you've been up.
 function dayHeaderHTML(c) {
   if (sleepLog.question) {
