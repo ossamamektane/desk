@@ -127,7 +127,7 @@
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
       const extra = [favoritesView ? r.category : '',r.notes].filter(Boolean);
-      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer"><font color="#000000">'+breakText(title,8)+'</font></a>'+(extra.length ? '<br><small>'+extra.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
+      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(extra.length ? '<br><small>'+extra.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
     };
     // More works like Routine's Tasks: one open at a time, its actions on a row below, Close to hide them.
     const more = (key, what) => '<button type="button" data-shop-more="'+escape(key)+'" aria-expanded="'+(shopMenu === key)+'"'+(what ? ' aria-label="'+(shopMenu === key ? 'Close' : 'More')+' for '+escape(what)+'"' : '')+'>'+(shopMenu === key ? 'Close' : 'More')+'</button>';
@@ -138,10 +138,10 @@
     if (!browsing) {
       html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
-      html += '<tr data-favorites><td width="100%"><span role="link" tabindex="0" data-favorites>Favorites</span> <small>· '+all.filter(r=>r.favorite).length+'</small></td><td align="right" nowrap><small>›</small></td></tr>';
+      html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> <small>· '+all.filter(r=>r.favorite).length+' ›</small></td></tr>';
       for (const name of folders) {
         const count=all.filter(r=>r.category===name).length;
-        html += '<tr data-category="'+escape(name)+'"><td width="100%"><span role="link" tabindex="0" data-category="'+escape(name)+'">'+breakText(name,16)+'</span> <small>· '+count+'</small></td><td align="right" nowrap><small>›</small></td></tr>';
+        html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> <small>· '+count+' ›</small></td></tr>';
       }
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
@@ -270,7 +270,7 @@
     setCategory(r ? r.category || '' : category || ''); $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
     for (const field of ['costMin','costMax','timeMin','timeMax']) $(field).value = r && r[field] != null ? r[field] : ''; $('timeUnit').value = r && r.timeUnit || 'days';
     if (!shops && !aims) { $('quantity').value = r && r.quantity > 1 ? r.quantity : ''; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
-    $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + ' · ' + config(data).currency; $('nameRow').hidden = shops; $('name').required = !shops;
+    $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + (config(data).currency ? ' · ' + config(data).currency : '') + (aims ? '' : ' *'); $('nameRow').hidden = shops; $('name').required = !shops;
     const kindName = aims ? 'Aim' : shops ? 'Site' : 'Belonging';
     $('formTitle').textContent = (r ? 'Edit ' : 'New ') + kindName;
     const context = r ? (shops ? domain(r.url) : r.name) : '';
@@ -278,7 +278,7 @@
     $('formContext').innerHTML = breakText(Array.from(context).slice(0,45).join('') + (Array.from(context).length > 45 ? '…' : ''), 14);
     $('formContext').title = context;
     $('save').textContent = r ? 'Save' : 'Add'; $('deleteRow').hidden = !r;
-    $('statusRow').hidden = shops || aims; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops; $('urlRow').hidden = !shops; $('problem').hidden = true; updateFields();
+    $('statusRow').hidden = shops || aims; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops; $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
     document.querySelector('header').hidden = true; if (!DeskModal.supported) { $('tab-list').hidden = true; $('tab-settings').hidden = true; } $('editor').hidden = false; DeskModal.open($('editor')); (shops ? $('url') : $('name')).focus();
   }
   // Shops keeps a site, not a page: a pasted link becomes its domain at once; typed text when leaving the field.
@@ -298,7 +298,11 @@
   const categoryValue = () => ($('category').value === NEW_CATEGORY ? $('categoryNew').value : $('category').value).trim();
   if ($('category').tagName === 'SELECT') $('category').onchange = () => { showNewCategory(); if (!$('categoryNewRow').hidden) $('categoryNew').focus(); };
   function updateFields() { $('brandRow').hidden = shops || aims || $('kind').value !== 'exact'; $('brand').required = false; $('category').required = shops; $('url').required = shops; }
-  function warn(t) { $('problem').textContent = t; $('problem').hidden = false; }
+  // A problem with a field shows the browser's own bubble on that field (and goes once it's changed); one that isn't
+  // about a field (changed on another device) is an alert.
+  function warn(t, id) { const el = id && $(id); if (el && el.setCustomValidity) { el.setCustomValidity(t); el.reportValidity(); el.focus(); } else alert(t); return false; }
+  function clearWarn(form) { form.querySelectorAll('input,select,textarea').forEach(el => el.setCustomValidity('')); }
+  ['form','categoryForm'].forEach(id => ['input','change'].forEach(ev => $(id).addEventListener(ev, () => clearWarn($(id)))));
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
   if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
@@ -323,26 +327,26 @@
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
   $('form').onsubmit = e => {
     e.preventDefault(); if (corrupt) return;
-    const name = shops ? domain(siteURL($('url').value)) : $('name').value.trim(), notes = $('notes').value.trim(); if (!name) return warn(shops ? 'Enter a valid website address.' : 'Enter a name.');
+    const name = shops ? domain(siteURL($('url').value)) : $('name').value.trim(), notes = $('notes').value.trim(); if (!name) return warn(shops ? 'Enter a valid website address.' : 'Enter a name.', shops ? 'url' : 'name');
     if (!currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.');
     const old = editing ? data.items.find(x => x.id === editing) : null;
     let r = {...(old || {}),id: editing || uid(),name,notes,modifiedAt:nextStamp(),deletedAt:0};
     if (!shops) {
       const read = id => { const value = $(id).value.trim(); return value === '' ? null : Number(value.replace(',', '.')); };
       const costMin = read('costMin'), costMax = read('costMax'), timeMin = read('timeMin'), timeMax = read('timeMax');
-      if (![costMin,costMax,timeMin,timeMax].every(optionalNumber)) return warn('Enter a valid, non-negative number.');
-      if (!aims && costMin == null && costMax == null) return warn('Enter an estimated cost.');
-      if (costMin != null && costMax != null && costMin > costMax) return warn('Cost From must not be more than To.');
-      if (aims && timeMin != null && timeMax != null && timeMin > timeMax) return warn('Time From must not be more than To.');
+      const bad = ['costMin','costMax','timeMin','timeMax'][[costMin,costMax,timeMin,timeMax].findIndex(v => !optionalNumber(v))]; if (bad) return warn('Enter a valid, non-negative number.', bad);
+      if (!aims && costMin == null && costMax == null) return warn('Enter an estimated cost.', 'costMin');
+      if (costMin != null && costMax != null && costMin > costMax) return warn('Cost From must not be more than To.', 'costMin');
+      if (aims && timeMin != null && timeMax != null && timeMin > timeMax) return warn('Time From must not be more than To.', 'timeMin');
       Object.assign(r,{costMin,costMax}); if (aims) Object.assign(r,{timeMin,timeMax,timeUnit:$('timeUnit').value});
     }
     if (aims) { const existing = editing && data.items.find(x => x.id === editing); r.done = !!(existing && existing.done); }
-    else if (shops) { const url = siteURL($('url').value); if (!url) return warn('Enter a valid website address.'); const entered = categoryValue(); if (!entered) return warn('Enter a folder.'); const category = categories().find(c => c.toLocaleLowerCase() === entered.toLocaleLowerCase()) || entered; Object.assign(r,{category,url,name:domain(url)}); }
+    else if (shops) { const url = siteURL($('url').value); if (!url) return warn('Enter a valid website address.', 'url'); const entered = categoryValue(); if (!entered) return warn('Enter a folder.', $('category').value === NEW_CATEGORY ? 'categoryNew' : 'category'); const category = categories().find(c => c.toLocaleLowerCase() === entered.toLocaleLowerCase()) || entered; Object.assign(r,{category,url,name:domain(url)}); }
     else {
       const kind = $('kind').value, brand = kind === 'exact' ? $('brand').value.trim() : '', owned = $('status').value === 'owned';
       const q = $('quantity').value.trim(), qty = q ? Number(q) : 1, paidText = $('paid').value.trim(), paid = paidText ? Number(paidText.replace(',','.')) : null;
-      if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1000000) return warn('Enter a whole quantity of at least 1.');
-      if (!optionalNumber(paid)) return warn('Enter a valid, non-negative amount paid.');
+      if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1000000) return warn('Enter a whole quantity of at least 1.', 'quantity');
+      if (!optionalNumber(paid)) return warn('Enter a valid, non-negative amount paid.', 'paid');
       Object.assign(r,{kind,brand,owned,quantity:qty,paid,...(owned && !old?.owned ? {ownedAt:Date.now(),paused:false} : {})});
     }
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
@@ -410,7 +414,7 @@
   function snapshotCategory(name) { return JSON.stringify(data.items.filter(r => !r.deletedAt && (r.type === 'category' ? r.name === name : r.category === name)).sort((a,b)=>a.id.localeCompare(b.id))); }
   function openCategory(name) {
     if (corrupt) return; editingCategory = name; categorySnapshot = name ? snapshotCategory(name) : '';
-    $('categoryForm').reset(); $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryName').value = name || ''; $('categoryTitle').textContent = name ? 'Edit Folder' : 'New Folder'; $('categorySave').textContent = name ? 'Save' : 'Add'; $('categoryDeleteRow').hidden = !name; $('categoryProblem').hidden = true;
+    $('categoryForm').reset(); $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryName').value = name || ''; $('categoryTitle').textContent = name ? 'Edit Folder' : 'New Folder'; $('categorySave').textContent = name ? 'Save' : 'Add'; $('categoryDeleteRow').hidden = !name; clearWarn($('categoryForm'));
     document.querySelector('header').hidden = true; if (!DeskModal.supported) $('tab-list').hidden = true; $('categoryEditor').hidden = false; DeskModal.open($('categoryEditor')); $('categoryName').focus();
   }
   if ($('editCategory')) $('editCategory').onclick = () => openCategory(category);
@@ -418,8 +422,8 @@
   $('categoryForm').onsubmit = e => {
     e.preventDefault(); if (!shops || corrupt) return;
     const name = $('categoryName').value.trim(); if (!name) return;
-    if (editingCategory && snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This folder changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
-    if (categories().some(c => c !== editingCategory && c.toLocaleLowerCase() === name.toLocaleLowerCase())) { $('categoryProblem').textContent = 'That folder already exists.'; $('categoryProblem').hidden = false; return; }
+    if (editingCategory && snapshotCategory(editingCategory) !== categorySnapshot) return warn('This folder changed on another device. Cancel and open it again.');
+    if (categories().some(c => c !== editingCategory && c.toLocaleLowerCase() === name.toLocaleLowerCase())) return warn('That folder already exists.', 'categoryName');
     if (!editingCategory) {
       const entry = {id:uid(),type:'category',name,notes:'',modifiedAt:nextStamp(),deletedAt:0};
       if (!saveLocal({...data,version:2,items:[...data.items,entry]})) return;
@@ -437,11 +441,11 @@
   };
   function deleteCategory(destination) {
     if (!editingCategory || corrupt) return;
-    if (snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This folder changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
+    if (snapshotCategory(editingCategory) !== categorySnapshot) return warn('This folder changed on another device. Cancel and open it again.');
     const count=alive().filter(r=>r.category===editingCategory).length;
     if (count) {
       destination = (destination || '').trim();
-      if (!destination || destination.toLocaleLowerCase() === editingCategory.toLocaleLowerCase()) { $('categoryProblem').textContent = 'Choose a different folder for the sites.'; $('categoryProblem').hidden = false; return; }
+      if (!destination || destination.toLocaleLowerCase() === editingCategory.toLocaleLowerCase()) return warn('Choose a different folder for the sites.', 'categoryMove');
       destination = categories().find(c=>c.toLocaleLowerCase()===destination.toLocaleLowerCase()) || destination;
     }
     let stamp=nextStamp(); const items=data.items.map(r=>{
@@ -458,7 +462,7 @@
     if (alive().some(r=>r.category===editingCategory)) { $('categoryMove').value = 'Uncategorized'; $('categoryMoveRow').hidden = false; $('categoryMoveActions').hidden = false; $('categorySave').hidden = true; $('categoryDeleteRow').hidden = true; $('categoryMove').focus(); }
     else if (confirm('Delete this empty folder?')) deleteCategory('');
   };
-  $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; $('categoryProblem').hidden = true; };
+  $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; clearWarn($('categoryForm')); };
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
   function openAll(which) {
     const records = alive().filter(r => which === 'favorites' ? r.favorite : category !== null && r.category === category);
@@ -472,7 +476,7 @@
     const result=$('bulkResult');
     if (!blocked.length) { result.innerHTML=''; result.hidden=true; return; }
     result.hidden=false;
-    result.innerHTML='<p align="center"><small>'+blocked.length+' site'+(blocked.length===1?' was':'s were')+' blocked. Allow pop-ups or open the links below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+blocked.map(url=>'<tr><td><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer"><font color="#000000">'+breakText(domain(url),12)+'</font></a></td></tr>').join('')+'</table>';
+    result.innerHTML='<p align="center"><small>'+blocked.length+' site'+(blocked.length===1?' was':'s were')+' blocked. Allow pop-ups or open the links below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+blocked.map(url=>'<tr><td><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(domain(url),12)+'</a></td></tr>').join('')+'</table>';
   }
   // A browse session never wraps. Each opening is counted once, including direct links.
   let clientId; try { clientId=sessionStorage.getItem(key+'-client'); if (!clientId) { clientId=uid(); sessionStorage.setItem(key+'-client',clientId); } } catch (_) { clientId=uid(); }
