@@ -32,7 +32,7 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   await routine.evaluate(() => routineNative.permission('denied'));
   ok(await routine.textContent('#notifyText') === 'Turned off in Settings \u203a Notifications.', 'notifications off: Android wording (' + await routine.textContent('#notifyText') + ')');
   await routine.evaluate(() => routineNative.permission('granted'));
-  await p.click('#appsGrid a[data-app="routine"]'); await routine.evaluate(() => { location.hash = '#settings'; }); await p.waitForTimeout(400);
+  await p.click('#appLinks a[data-app="routine"]'); await routine.evaluate(() => { location.hash = '#settings'; }); await p.waitForTimeout(400);
   ok(await routine.evaluate(() => !document.getElementById('updateRow').hidden), 'app a build older than the site: Update Available');
   posts.length = 0; await routine.click('#updateBtn'); await p.waitForTimeout(200);
   ok(from('routine', 'open').length === 1 && from('routine', 'open')[0].m.url === 'https://github.com/ossamamektane/desk/releases/tag/apps', 'Download opens the releases page');
@@ -49,16 +49,20 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   const act = await reader.evaluate(() => { const got = []; navigator.mediaSession.setActionHandler('pause', () => got.push('pause')); navigator.mediaSession.setActionHandler('nexttrack', () => got.push('next')); deskMedia('pause'); deskMedia('nexttrack'); deskMedia('seekto'); return got.join(); });
   ok(act === 'pause,next', 'notification buttons call the page\'s own handlers (unknown ones do nothing): ' + act);
 
-  // Back button: what Escape does in the app, then Apps, then (on Apps) the app goes to the background.
+  // Back button: what Escape does in the app, then the first app (Routine), then (there) the app goes to the background.
   await routine.evaluate(() => { location.hash = '#tasks'; }); await p.waitForTimeout(200);
   await routine.click('#addTask2'); await p.waitForTimeout(200);
   ok(await routine.evaluate(() => (window.DeskModal && DeskModal.isOpen() || !(document.getElementById('editor')||{hidden:true}).hidden)), 'editor open');
   let back = await p.evaluate(() => consigliere.back());
   ok(back === true && await routine.evaluate(() => !(window.DeskModal && DeskModal.isOpen()) && (document.getElementById('editor')||{hidden:true}).hidden) && await p.evaluate(() => location.hash) === '#routine', 'Back: closes the editor, stays in Routine');
   back = await p.evaluate(() => consigliere.back());
-  ok(back === true && await p.evaluate(() => location.hash) === '#apps', 'Back again: Apps');
+  ok(back === false && await p.evaluate(() => location.hash) === '#routine', 'Back again, in Routine (the first app): false (the app goes to the background)');
+  await p.evaluate(() => { location.hash = '#notes'; }); await p.waitForTimeout(300);
   back = await p.evaluate(() => consigliere.back());
-  ok(back === false, 'Back on Apps: false (the app goes to the background)');
+  ok(back === true && await p.evaluate(() => location.hash) === '#routine', 'Back in another app: Routine');
+  await p.evaluate(() => { location.hash = '#sync'; }); await p.waitForTimeout(300);
+  back = await p.evaluate(() => consigliere.back());
+  ok(back === true && await p.evaluate(() => location.hash) === '#routine', 'Back on Sync: the app');
 
   // Each app's frame has its version in the address, so a changed app loads its newest page.
   const srcs = await p.evaluate(() => CONSIGLIERE_APPS.map((a) => [a.v, document.querySelector('iframe[name="' + a.id + '"]').getAttribute('src')]));

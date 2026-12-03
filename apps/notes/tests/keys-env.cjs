@@ -1,5 +1,5 @@
 // Test helper: Desk's keys. Every new browser context gets keys.js (from Desk's root folder) and the worker's address,
-// saved once like someone who entered it in Desk > Apps > Sync. The worker is played here, like the real one:
+// saved once like someone who entered it in Desk > Sync. The worker is played here, like the real one:
 // its /github/... goes to the test's own api.github.com routes with the GitHub token added (the real one adds its
 // secret GITHUB_TOKEN), /token says "ok", and the rest (AI voices) goes on to the test's own routes for it.
 // Desk's file on raw.githubusercontent.com already has this worker. Off github.io (reader.test), the repository is

@@ -1,7 +1,7 @@
 // Playback checks: node tests/playback.cjs
 // Fake GitHub and a fake worker (no device voices: the app doesn't use them; the fake one checks that): /tts returns a 3 s MP3 with word times.
 const { chromium } = require('/vercel/sandbox/node_modules/playwright'); const fs = require('fs'), path = require('path');
-require('./keys-env.cjs')(chromium, 'test-token'); // keys.js and the worker (with the GitHub token in it), as if entered in Desk > Apps > Sync
+require('./keys-env.cjs')(chromium, 'test-token'); // keys.js and the worker (with the GitHub token in it), as if entered in Desk > Sync
 const WEB = path.join(__dirname, '..'); let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 if (!fs.existsSync('/tmp/tone3.mp3')) require('child_process').execSync('ffmpeg -v error -y -f lavfi -i sine=frequency=300:duration=3 -b:a 32k /tmp/tone3.mp3');
 const MP3 = fs.readFileSync('/tmp/tone3.mp3');
@@ -50,7 +50,7 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   ok((await p.textContent('#libraryBody')).includes('The quick brown fox jumps.'), 'title from first line');
   await p.click('[data-open]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => fdoc && fdoc.querySelectorAll('p').length === 2 && fdoc.querySelectorAll('[data-s]').length === 4), 'text in the frame: 2 paragraphs, 4 sentences');
-  ok(await p.evaluate(() => [document, fdoc].every((d) => !d.querySelector('link[rel=stylesheet],[style]:not(#seek):not(dialog),[class]') && [...d.querySelectorAll('style')].every((s) => s.textContent.includes('Desk 2005')))), 'no CSS anywhere (page and frame), except the owner-asked slider width and the font (font.js)');
+  ok(await p.evaluate(() => [document, fdoc].every((d) => !d.querySelector('link[rel=stylesheet],[style]:not(#seek):not(dialog),[class]') && [...d.querySelectorAll('style')].every((s) => s.textContent.includes('Desk 2005')))), 'no CSS anywhere (page and frame), except the owner-asked slider width and the look (look.js)');
   ok(await p.evaluate(() => { const f = $('textFrame'); return +f.height >= 160 && Math.abs(f.getBoundingClientRect().bottom - innerHeight) < 12; }), 'frame fills the rest of the screen: ' + await p.evaluate(() => $('textFrame').height));
   ok(await p.evaluate(() => $('elapsed').textContent === '0:00' && /^-0:0\d$/.test($('remaining').textContent) && $('seek').max === '3'), 'time and position bar: ' + await p.evaluate(() => $('elapsed').textContent + ' ' + $('remaining').textContent));
   // AI voice (default): asks the worker, follows word by word.

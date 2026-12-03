@@ -75,7 +75,7 @@ ok(calls.filter((c) => c.url === '/repos/me/desk').length === 0, 'public check k
 r = await call('/github/user/repos?per_page=100');
 ok(JSON.stringify((await r.json()).map((x) => x.full_name)) === '["me/desk"]', 'repository list: public ones only');
 
-// /token: what Desk shows in Apps > Sync.
+// /token: what Desk shows in Sync.
 const state = async (repo, env) => (await (await call('/token?repo=' + repo, {}, env)).json()).token;
 ok(await state('me/desk') === 'ok', '/token: ok');
 ok(await state('me/desk', { GITHUB_TOKEN: 'old' }) === 'wrong', '/token: wrong (GitHub says 401)');
