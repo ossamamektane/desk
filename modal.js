@@ -6,7 +6,7 @@
   if (typeof dialog.showModal !== 'function') { window.DeskModal={supported:false,get:function(){return null;},listen:function(t,f){document.addEventListener(t,f);},open:function(){return false;},close:function(){},isOpen:function(){return false;}}; return; }
   dialog.setAttribute('aria-label','Editor');
   // The one style in Desk, at the owner's request: no built-in padding, so the white top and bottom bars and the
-  // gray content reach the popup's edge.
+  // white content reach the popup's edge.
   dialog.style.padding='0';
   var bar=document.createElement('div'), frame=document.createElement('iframe'), foot=document.createElement('div');
   frame.setAttribute('title','Editor fields'); frame.setAttribute('frameborder','0'); frame.setAttribute('align','left'); // floated, so no text-line gap opens under it
@@ -14,7 +14,7 @@
   var stack=document.createElement('table');stack.setAttribute('cellpadding','0');stack.setAttribute('cellspacing','0');
   [bar,frame,foot].forEach(function(el){var tr=stack.insertRow(),td=tr.insertCell();td.appendChild(el);});
   foot.parentNode.parentNode.hidden=true; dialog.appendChild(stack); document.body.appendChild(dialog);
-  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
+  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#ffffff" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
   var area=inner.querySelector('main'), hold=inner.getElementById('deskModalHold'), held=[], lastFoot='', active=null, marker=null, observer=null, source=null, last='', widths=new WeakMap();
   function size(){
     var tall=active&&active.hasAttribute('data-modal-tall'), w=Math.max(120,Math.min(tall?900:650,window.innerWidth-70));frame.width=String(w);var row=bar.firstElementChild;if(row)row.setAttribute('width',String(w));
@@ -53,12 +53,30 @@
     for(;;){var k=[].filter.call(el.children,function(c){return !c.hidden&&!c.hasAttribute('data-desk-heading')&&c.tagName!=='SCRIPT';});if(!k.length)return null;var c=end?k[k.length-1]:k[0];if(/^(DIV|FORM|SECTION)$/.test(c.tagName))el=c;else return c;}
   }
   function trim(el,map){if(!el||el.tagName!=='TABLE')return;var f=(el.getAttribute('frame')||'').toLowerCase();if(!map[f])return;if(!el.hasAttribute('data-modal-frame'))el.setAttribute('data-modal-frame',f);el.setAttribute('frame',map[f]);}
-  function close(){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(dialog.open)dialog.close();}
-  function open(section){if(active===section)return true;close();active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});dialog.showModal();size();var note=section.querySelector('#noteFrame');if(note&&note.hasAttribute('srcdoc'))note.srcdoc=note.getAttribute('srcdoc');return true;}
-  function cancel(){if(!source)return;var b=source.querySelector('#cancel,#categoryCancel,#addCancel,#noteBack,[data-e="cancel"],button[value="cancel"]');if(b)b.click();}
+  function close(switching){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(!switching){unmark();if(dialog.open)dialog.close();}}
+  function open(section){if(active===section)return true;var was=!!active;close(true);if(!was){lockY=window.scrollY;mark();}active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});if(!dialog.open)dialog.showModal();size();section.querySelectorAll('iframe[srcdoc]').forEach(function(f){f.srcdoc=f.getAttribute('srcdoc');});return true;}
+  function cancel(){if(!source)return;var b=source.querySelector('#cancel,#categoryCancel,#addCancel,#noteBack,#backBtn,[data-e="cancel"],button[value="cancel"]');if(b)b.click();}
   dialog.addEventListener('cancel',function(e){e.preventDefault();cancel();});
   // Escape and Android Back can arrive in either document.
   [document,inner].forEach(function(d){d.addEventListener('keydown',function(e){if(active && e.key==='Escape' && !e.defaultPrevented){e.preventDefault();cancel();}});});
   addEventListener('resize',size);
+  // While a popup is open the page under it stays still (a solid feel): no scrolling behind it.
+  var lockY=0;
+  function still(e){if(active)e.preventDefault();}
+  document.addEventListener('touchmove',still,{passive:false});document.addEventListener('wheel',still,{passive:false});
+  addEventListener('scroll',function(){if(active&&window.scrollY!==lockY)window.scrollTo(window.scrollX,lockY);});
+  // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
+  function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
+  inner.addEventListener('touchmove',function(e){if(active&&fits())e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits())e.preventDefault();},{passive:false});
+  // Where it came from: the list row you tapped stays selected (gray, like iOS) until the popup closes.
+  var lastDown=null, marked=[];
+  document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
+  function mark(){
+    var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement, row=from&&from.closest?from.closest('tr'):null;
+    if(!row)return;var list=row.closest('table');if(!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff')return;
+    var rows=[row];if(row.hasAttribute('data-shop-menu')&&row.previousElementSibling)rows.unshift(row.previousElementSibling);
+    rows.forEach(function(r){marked.push({el:r,was:r.getAttribute('bgcolor')});r.setAttribute('bgcolor','#d1d1d6');});
+  }
+  function unmark(){marked.forEach(function(m){if(m.was==null)m.el.removeAttribute('bgcolor');else m.el.setAttribute('bgcolor',m.was);});marked=[];lastDown=null;}
   window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
 })();

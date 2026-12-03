@@ -179,7 +179,9 @@ function frameReady(html, after) {
 // Frame height = the rest of the screen (an HTML attribute, set when the screen size changes).
 function fitFrame() {
   const f = $("textFrame"); if ($("readPanel").hidden) return;
-  const h = Math.max(160, Math.floor((window.visualViewport ? visualViewport.height : innerHeight) - f.getBoundingClientRect().top - 6));
+  // The page or the popup it's in, whichever holds the text.
+  const view = f.ownerDocument.defaultView, tall = view === window && window.visualViewport ? visualViewport.height : view.innerHeight;
+  const h = Math.max(160, Math.floor(tall - f.getBoundingClientRect().top - (view === window ? 6 : 0)));
   if (f.height !== String(h)) f.height = String(h);
 }
 addEventListener("resize", fitFrame);
