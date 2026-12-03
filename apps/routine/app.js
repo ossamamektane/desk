@@ -523,12 +523,14 @@ function readPicker(span) {
   return ap ? ((h % 12) + (ap.value === "PM" ? 12 : 0)) * 60 + m : h * 60 + m;
 }
 // Select a duration without a giant list; retain the existing 18-hour limit.
+// One menu, in words: "Right after waking", "5 min after waking" ... "18 hr after waking"
+// (5-minute steps in the first hour, then 15). A time saved off these steps stays in the menu.
 function wakeOffsetMenu(minutes) {
-  const h = Math.floor(minutes / 60), m = minutes % 60;
-  let html = '<select data-f="offsetHours" aria-label="Hours after waking">';
-  for (let i = 0; i <= 18; i++) html += '<option value="' + i + '"' + (i === h ? ' selected' : '') + '>' + i + '</option>';
-  html += '</select> hr <select data-f="offsetMinutes" aria-label="Minutes after waking"' + (h === 18 ? ' disabled' : '') + '>'; 
-  for (let i = 0; i < 60; i++) html += '<option value="' + i + '"' + (i === m ? ' selected' : '') + '>' + i + '</option>';
-  return html + '</select> min after waking';
+  const word = (v) => !v ? "Right after waking" : (v >= 60 ? Math.floor(v / 60) + " hr" + (v % 60 ? " " : "") : "") + (v % 60 ? v % 60 + " min" : "") + " after waking";
+  const steps = [];
+  for (let v = 0; v < 60; v += 5) steps.push(v);
+  for (let v = 60; v <= 1080; v += 15) steps.push(v);
+  if (!steps.includes(minutes)) { steps.push(minutes); steps.sort((a, b) => a - b); }
+  return '<select data-f="offset" aria-label="Time after waking">' + steps.map((v) => '<option value="' + v + '"' + (v === minutes ? " selected" : "") + ">" + word(v) + "</option>").join("") + "</select>";
 }
 
