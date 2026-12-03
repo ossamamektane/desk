@@ -52,9 +52,9 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   // Back button: what Escape does in the app, then Apps, then (on Apps) the app goes to the background.
   await routine.evaluate(() => { location.hash = '#tasks'; }); await p.waitForTimeout(200);
   await routine.click('#addTask2'); await p.waitForTimeout(200);
-  ok(await routine.evaluate(() => !document.getElementById('editor').hidden), 'editor open');
+  ok(await routine.evaluate(() => (window.DeskModal && DeskModal.isOpen() || !(document.getElementById('editor')||{hidden:true}).hidden)), 'editor open');
   let back = await p.evaluate(() => consigliere.back());
-  ok(back === true && await routine.evaluate(() => document.getElementById('editor').hidden) && await p.evaluate(() => location.hash) === '#routine', 'Back: closes the editor, stays in Routine');
+  ok(back === true && await routine.evaluate(() => !(window.DeskModal && DeskModal.isOpen()) && (document.getElementById('editor')||{hidden:true}).hidden) && await p.evaluate(() => location.hash) === '#routine', 'Back: closes the editor, stays in Routine');
   back = await p.evaluate(() => consigliere.back());
   ok(back === true && await p.evaluate(() => location.hash) === '#apps', 'Back again: Apps');
   back = await p.evaluate(() => consigliere.back());

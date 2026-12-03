@@ -35,7 +35,7 @@ let bump = 0, loads = 0;
   await p.click('#appsGrid a[data-app="routine"]'); const routine = p.frame({ name: 'routine' });
   await routine.evaluate(() => { location.hash = '#tasks'; }); await p.waitForTimeout(200); await routine.click('#addTask2'); await p.waitForTimeout(300);
   bump = 2; await look(); await look();
-  ok(loads === 2 && await routine.evaluate(() => !document.getElementById('editor').hidden), 'editor open: waits (nothing lost)');
+  ok(loads === 2 && await routine.evaluate(() => (window.DeskModal && DeskModal.isOpen() || !(document.getElementById('editor')||{hidden:true}).hidden)), 'editor open: waits (nothing lost)');
   await routine.evaluate(() => closeEditor()); await look();
   ok(loads === 3, 'editor closed, idle: reloads');
   // Reload at start: a page opened from an old copy gets the newer one right away, once.
