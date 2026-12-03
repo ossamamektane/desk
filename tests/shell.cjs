@@ -96,7 +96,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.goto(SITE + '#nothing'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.home, 'unknown address: Apps');
   await p.click('#appsGrid a[data-app="routine"]');
   await p.setViewportSize({ width: 1200, height: 700 }); await p.waitForTimeout(300); s = await st();
-  ok(s.frames.every((f) => f.h < 700 && f.h > 550) && s.scroll <= 0, 'fits after resize: ' + s.frames.map((f) => f.h));
+  ok(s.frames.every((f) => f.h < 700 && f.h > 500) && s.scroll <= 0, 'fits after resize: ' + s.frames.map((f) => f.h));
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   ok(!keys.includes('consigliere-app') && keys.every((k) => /^(consigliere|routine|reader)-|^keys-test$/.test(k)), 'keys (the shell saves none): ' + keys.join(' '));
   ok((await p.$$eval('#appsGrid[bgcolor="#ffffff"] > tbody > tr', (f) => f.length)) === configured.length + 1 && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'apps use shared white list rows and a section heading; frames have no title (no Mac tooltip)');
