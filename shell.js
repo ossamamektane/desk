@@ -9,7 +9,7 @@
 // The frame has no title (Mac shows titles as a floating tip); aria-label names it for VoiceOver.
 (function () {
   "use strict";
-  // Desk's name: the page's title (tools/names.py writes it there from manifest.json).
+  // Desk's name: the page's title .
   var NAME = document.title;
   // The version is the ?v= number on shell.js in index.html. The build sets every ?v= by itself (tools/versions.py).
   var SHELL_VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
@@ -20,9 +20,7 @@
   var bar = $("bar"), home = $("home"), frames = $("frames");
   var current = null, onHome = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
 
-  // Old links and already scheduled notifications keep working after the rename.
-  var oldIds = { reader: "notes", bookmarks: "shops", goals: "aims" };
-  function find(id) { id = oldIds[id] || id; for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
+  function find(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
 
   // One compact, keyboard-accessible list, using the same rows as the apps.
   function buildHome() {
@@ -422,6 +420,9 @@
   // Frame height = what's left of the screen under the bar (the whole screen without the bar).
   // Wide screens: Desk in a box in the middle (720 wide, lines at its sides); phones and tablets upright: full width.
   var deskBox = $("deskBox");
+  // Old versions' service workers and saved copies (Notes and Routine had them): removed, so pages always come fresh.
+  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+  if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
   function boxIn() { var wide = window.innerWidth > 820, w = wide ? "720" : "100%", f = wide ? "vsides" : "void"; if (deskBox.getAttribute("width") !== w) deskBox.setAttribute("width", w); if (deskBox.getAttribute("frame") !== f) deskBox.setAttribute("frame", f); }
   boxIn();
   function fit() {
