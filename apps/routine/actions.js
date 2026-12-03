@@ -67,7 +67,7 @@ function mergeItem(mine, theirs) {
 // Open Routine on any device and your tasks, bills and settings are there. They're saved as data.json in the
 // Desk repository (DATA_FILE), on the "data" branch, so saving never rebuilds the site.
 // The way to GitHub and the repository come from keys.js: Keys.api() is GitHub's API through Reader's worker,
-// which adds the GitHub token (it's never on a device or in the code; Desk > Apps > Sync). Without a worker, sync is off.
+// which adds the GitHub token (it's never on a device or in the code; Desk > Sync). Without a worker, sync is off.
 // Each sync: download data.json, merge (newest change wins, see mergeData), upload if this device has
 // anything newer. Uploads send the file's last version (sha); if another device saved first, GitHub
 // refuses (409) and we merge again. Every save is a commit, so the branch keeps the full history.
@@ -204,7 +204,7 @@ async function syncNow() {
     if (syncAgain) { syncAgain = false; scheduleSync(500); }
   }
 }
-// What each problem says (in Desk > Apps > Sync).
+// What each problem says (in Desk > Sync).
 const SYNC_PROBLEMS = {
   offline: () => "Offline. Changes will sync when you're back online.",
   worker: () => "Couldn't reach the worker. Trying again later.",
@@ -230,7 +230,7 @@ function syncStatusText() {
 }
 // ok, syncing, off, offline or bad (a problem the user may need to fix).
 function syncStateName() { return !syncOn() ? "off" : syncState === "syncing" || syncState === "offline" ? syncState : SYNC_PROBLEMS[syncState] ? "bad" : "ok"; }
-// The status goes to Desk (Apps > Sync), which shows it with Try Again after a problem.
+// The status goes to Desk (Sync), which shows it with Try Again after a problem.
 // Try Again there sends { consigliere: "sync-now" } back.
 function renderSync() {
   if (window.parent === window) return;
@@ -387,7 +387,7 @@ function renderTabs() {
     markTab(a, t === prefs.tab, a.dataset.label + (t === "today" && n ? " (" + n + ")" : ""));
   }
 }
-// Without ../../font.js (a page opened alone): the current tab just bold.
+// Without ../../look.js (a page opened alone): the current tab just bold.
 const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); } else { a.textContent = label; a.href = href; a.removeAttribute("aria-current"); } };
 function markTab(a, on, label) {
   (window.DeskTab || plainTab)(a, on, label, "#" + a.dataset.tab);
