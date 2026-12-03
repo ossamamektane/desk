@@ -109,7 +109,7 @@
     $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : 'Keep Desk open for reminders in a browser.';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
   }
-  // Shops follows a simple bookmarks list; opening is never tracked.
+  // Shops: folders of sites (the data calls a folder a category), each folder's count beside its name; opening is never tracked.
   function renderShops() {
     const all = alive(), q = $('search').value.trim().toLocaleLowerCase();
     const browsing = category !== null || favoritesView;
@@ -119,7 +119,7 @@
     const view = favoritesView ? '*' : category; if (view !== shopView) { shopView = view; shopMenu = null; }
     folders.sort((a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
-    $('listBack').hidden = !browsing; $('listBack').textContent = 'Bookmarks';
+    $('listBack').hidden = !browsing; $('listBack').textContent = 'Shops';
     $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '');
     $('sortRow').hidden = true; // Shops lists folders and sites by name; no sorting to manage
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
@@ -136,12 +136,12 @@
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
     let html = '';
     if (!browsing) {
-      html += section('BOOKMARKS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
+      html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
-      html += '<tr data-favorites><td width="100%"><span role="link" tabindex="0" data-favorites>Favorites</span></td><td align="right" nowrap><small>'+all.filter(r=>r.favorite).length+' &nbsp; ›</small></td></tr>';
+      html += '<tr data-favorites><td width="100%"><span role="link" tabindex="0" data-favorites>Favorites</span> <small>· '+all.filter(r=>r.favorite).length+'</small></td><td align="right" nowrap><small>›</small></td></tr>';
       for (const name of folders) {
         const count=all.filter(r=>r.category===name).length;
-        html += '<tr data-category="'+escape(name)+'"><td width="100%"><span role="link" tabindex="0" data-category="'+escape(name)+'">'+breakText(name,16)+'</span></td><td align="right" nowrap><small>'+count+' &nbsp; ›</small></td></tr>';
+        html += '<tr data-category="'+escape(name)+'"><td width="100%"><span role="link" tabindex="0" data-category="'+escape(name)+'">'+breakText(name,16)+'</span> <small>· '+count+'</small></td><td align="right" nowrap><small>›</small></td></tr>';
       }
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
@@ -153,7 +153,7 @@
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
-    $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
+    if ($('categories')) $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
   }
   function render() {
     if (shops) return renderShops();
@@ -251,7 +251,7 @@
     if (addButton) addButton.remove();
     $('list').innerHTML = h + '</table>';
     if (addButton) { $('addSlot').appendChild(addButton); if (addHadFocus) addButton.focus(); }
-    $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
+    if ($('categories')) $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
     renderSettings();
   }
   if (shops) addEventListener('resize', () => { if (!$('tab-list').hidden) renderShops(); });
@@ -267,7 +267,7 @@
     if (corrupt) { alert('Saved data could not be read. Changes are disabled to protect it.'); return; }
     editing = r ? r.id : null; editVersion = r ? JSON.stringify(r) : null;
     $('form').reset(); $('name').value = r ? r.name : ''; fitGoalName(); $('kind').value = r ? r.kind || 'exact' : 'exact'; $('brand').value = r ? r.brand || '' : '';
-    $('category').value = r ? r.category || '' : category || ''; $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
+    setCategory(r ? r.category || '' : category || ''); $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
     for (const field of ['costMin','costMax','timeMin','timeMax']) $(field).value = r && r[field] != null ? r[field] : ''; $('timeUnit').value = r && r.timeUnit || 'days';
     if (!shops && !aims) { $('quantity').value = r && r.quantity > 1 ? r.quantity : ''; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
     $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + ' · ' + config(data).currency; $('nameRow').hidden = shops; $('name').required = !shops;
@@ -286,6 +286,17 @@
     const tidy = () => { const v = $('url').value, t = siteField(v); if (t !== v) $('url').value = t; };
     $('url').addEventListener('paste', () => setTimeout(tidy)); $('url').addEventListener('change', tidy); $('url').addEventListener('blur', tidy);
   }
+  // Shops: the site's category is picked from every category (a list, so all of them always show), or New Category.
+  const NEW_CATEGORY = ' new';
+  function setCategory(value) {
+    const box = $('category'); if (box.tagName !== 'SELECT') { box.value = value; return; }
+    const names = categories(); if (value && !names.includes(value)) names.push(value);
+    box.innerHTML = names.map(n => '<option value="'+escape(n)+'">'+escape(n)+'</option>').join('') + '<option value="'+NEW_CATEGORY+'">New Folder…</option>';
+    box.value = value || (names.length ? names[0] : NEW_CATEGORY); $('categoryNew').value = ''; showNewCategory();
+  }
+  function showNewCategory() { $('categoryNewRow').hidden = $('category').value !== NEW_CATEGORY; }
+  const categoryValue = () => ($('category').value === NEW_CATEGORY ? $('categoryNew').value : $('category').value).trim();
+  if ($('category').tagName === 'SELECT') $('category').onchange = () => { showNewCategory(); if (!$('categoryNewRow').hidden) $('categoryNew').focus(); };
   function updateFields() { $('brandRow').hidden = shops || aims || $('kind').value !== 'exact'; $('brand').required = false; $('category').required = shops; $('url').required = shops; }
   function warn(t) { $('problem').textContent = t; $('problem').hidden = false; }
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
@@ -326,7 +337,7 @@
       Object.assign(r,{costMin,costMax}); if (aims) Object.assign(r,{timeMin,timeMax,timeUnit:$('timeUnit').value});
     }
     if (aims) { const existing = editing && data.items.find(x => x.id === editing); r.done = !!(existing && existing.done); }
-    else if (shops) { const url = siteURL($('url').value); if (!url) return warn('Enter a valid website address.'); const entered = $('category').value.trim(); if (!entered) return warn('Enter a category.'); const category = categories().find(c => c.toLocaleLowerCase() === entered.toLocaleLowerCase()) || entered; Object.assign(r,{category,url,name:domain(url)}); }
+    else if (shops) { const url = siteURL($('url').value); if (!url) return warn('Enter a valid website address.'); const entered = categoryValue(); if (!entered) return warn('Enter a folder.'); const category = categories().find(c => c.toLocaleLowerCase() === entered.toLocaleLowerCase()) || entered; Object.assign(r,{category,url,name:domain(url)}); }
     else {
       const kind = $('kind').value, brand = kind === 'exact' ? $('brand').value.trim() : '', owned = $('status').value === 'owned';
       const q = $('quantity').value.trim(), qty = q ? Number(q) : 1, paidText = $('paid').value.trim(), paid = paidText ? Number(paidText.replace(',','.')) : null;
@@ -399,7 +410,7 @@
   function snapshotCategory(name) { return JSON.stringify(data.items.filter(r => !r.deletedAt && (r.type === 'category' ? r.name === name : r.category === name)).sort((a,b)=>a.id.localeCompare(b.id))); }
   function openCategory(name) {
     if (corrupt) return; editingCategory = name; categorySnapshot = name ? snapshotCategory(name) : '';
-    $('categoryForm').reset(); $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryName').value = name || ''; $('categoryTitle').textContent = name ? 'Edit Category' : 'New Category'; $('categorySave').textContent = name ? 'Save' : 'Add'; $('categoryDeleteRow').hidden = !name; $('categoryProblem').hidden = true;
+    $('categoryForm').reset(); $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryName').value = name || ''; $('categoryTitle').textContent = name ? 'Edit Folder' : 'New Folder'; $('categorySave').textContent = name ? 'Save' : 'Add'; $('categoryDeleteRow').hidden = !name; $('categoryProblem').hidden = true;
     document.querySelector('header').hidden = true; if (!DeskModal.supported) $('tab-list').hidden = true; $('categoryEditor').hidden = false; DeskModal.open($('categoryEditor')); $('categoryName').focus();
   }
   if ($('editCategory')) $('editCategory').onclick = () => openCategory(category);
@@ -407,8 +418,8 @@
   $('categoryForm').onsubmit = e => {
     e.preventDefault(); if (!shops || corrupt) return;
     const name = $('categoryName').value.trim(); if (!name) return;
-    if (editingCategory && snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This category changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
-    if (categories().some(c => c !== editingCategory && c.toLocaleLowerCase() === name.toLocaleLowerCase())) { $('categoryProblem').textContent = 'That category already exists.'; $('categoryProblem').hidden = false; return; }
+    if (editingCategory && snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This folder changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
+    if (categories().some(c => c !== editingCategory && c.toLocaleLowerCase() === name.toLocaleLowerCase())) { $('categoryProblem').textContent = 'That folder already exists.'; $('categoryProblem').hidden = false; return; }
     if (!editingCategory) {
       const entry = {id:uid(),type:'category',name,notes:'',modifiedAt:nextStamp(),deletedAt:0};
       if (!saveLocal({...data,version:2,items:[...data.items,entry]})) return;
@@ -426,11 +437,11 @@
   };
   function deleteCategory(destination) {
     if (!editingCategory || corrupt) return;
-    if (snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This category changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
+    if (snapshotCategory(editingCategory) !== categorySnapshot) { $('categoryProblem').textContent = 'This folder changed on another device. Cancel and open it again.'; $('categoryProblem').hidden = false; return; }
     const count=alive().filter(r=>r.category===editingCategory).length;
     if (count) {
       destination = (destination || '').trim();
-      if (!destination || destination.toLocaleLowerCase() === editingCategory.toLocaleLowerCase()) { $('categoryProblem').textContent = 'Choose a different category for the sites.'; $('categoryProblem').hidden = false; return; }
+      if (!destination || destination.toLocaleLowerCase() === editingCategory.toLocaleLowerCase()) { $('categoryProblem').textContent = 'Choose a different folder for the sites.'; $('categoryProblem').hidden = false; return; }
       destination = categories().find(c=>c.toLocaleLowerCase()===destination.toLocaleLowerCase()) || destination;
     }
     let stamp=nextStamp(); const items=data.items.map(r=>{
@@ -445,7 +456,7 @@
   $('categoryDelete').onclick = () => {
     if (!editingCategory || corrupt) return;
     if (alive().some(r=>r.category===editingCategory)) { $('categoryMove').value = 'Uncategorized'; $('categoryMoveRow').hidden = false; $('categoryMoveActions').hidden = false; $('categorySave').hidden = true; $('categoryDeleteRow').hidden = true; $('categoryMove').focus(); }
-    else if (confirm('Delete this empty category?')) deleteCategory('');
+    else if (confirm('Delete this empty folder?')) deleteCategory('');
   };
   $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; $('categoryProblem').hidden = true; };
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
