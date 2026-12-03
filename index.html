@@ -9,12 +9,12 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<link rel="preload" as="script" href="catalog.js?v=34">
+<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=35"><link rel="preload" as="script" href="modal.js?v=12">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Desk</title>
 </head>
-<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0">
+<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><!-- On a wide screen Desk sits in a box in the middle (lines at its sides), phone-width like the apps are made for; shell.js sets its width. --><table id="deskBox" align="center" width="100%" cellpadding="0" cellspacing="0" frame="void" bordercolor="#c6c6c8"><tr><td valign="top">
 <!-- Desk: the bar, the Apps page and one frame per app. Each app is its own page in apps/NAME/
      (own code, storage and sync); nothing here reaches into an app. Plain HTML only (see README.md).
      One look everywhere, like iOS: a light gray page, white groups (white tables), small section names above them.
@@ -47,10 +47,10 @@
 <nav id="fixedTabs" aria-label="App navigation" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedTabsContent"></td></tr></table></nav>
 <div id="fixedPage" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedPageContent"></td></tr></table></div>
 <div id="frames"></div>
-<noscript><p align="center">Desk needs JavaScript.</p></noscript>
+</td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=2"></script>
 <script src="keys.js?v=10"></script>
-<script src="apps.js?v=76"></script>
-<script src="shell.js?v=35"></script>
+<script src="apps.js?v=80"></script>
+<script src="shell.js?v=36"></script>
 </body>
 </html>
