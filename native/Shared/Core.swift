@@ -22,7 +22,7 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 11
+let SHELL = 12
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
 
@@ -417,7 +417,7 @@ final class SiteFetcher {
             var v = ns.substring(with: m.range(at: 2)).trimmingCharacters(in: .whitespaces)
             if let i = v.firstIndex(where: { $0 == "?" || $0 == "#" }) { v = String(v[..<i]) }
             if v.hasPrefix("./") { v = String(v.dropFirst(2)) }
-            if v.isEmpty || v.contains(":") || v.hasPrefix("/") || v.contains("..") || v.hasSuffix("/") || seen.contains(v) { continue }
+            if v.isEmpty || v.contains(":") || v.hasPrefix("/") || v.hasSuffix("/") || seen.contains(v) { continue }
             seen.insert(v)
             out.append((v, attr == "src"))
         }
@@ -428,11 +428,23 @@ final class SiteFetcher {
     private func page(_ site: String, _ folder: String) -> [String: Data]? {
         guard let index = get(site, folder + "index.html"), let html = String(data: index, encoding: .utf8), html.lowercased().contains("<html") else { return nil }
         var files: [String: Data] = [folder + "index.html": index]
+        // A shared file (../../modal.js) is the site's own file: its path from the top, never above it.
         for (path, needed) in SiteFetcher.references(html) {
-            if let d = get(site, folder + path) { files[folder + path] = d } else if needed { return nil }
+            guard let full = SiteFetcher.resolve(folder, path) else { continue }
+            if files[full] != nil { continue }
+            if let d = get(site, full) { files[full] = d } else if needed { return nil }
         }
         for extra in ["manifest.json", "icon.png"] where files[folder + extra] == nil { if let d = get(site, folder + extra) { files[folder + extra] = d } }
         return files
+    }
+    // folder + path with ".." and "." worked out; nil when it would leave the site.
+    static func resolve(_ folder: String, _ path: String) -> String? {
+        var parts: [String] = folder.split(separator: "/").map(String.init)
+        for p in path.split(separator: "/").map(String.init) {
+            if p == "." || p.isEmpty { continue }
+            if p == ".." { if parts.isEmpty { return nil }; parts.removeLast() } else { parts.append(p) }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: "/")
     }
     // The app folders in apps.js: path: "apps/NAME/".
     static func appFolders(_ js: String) -> [String] {
