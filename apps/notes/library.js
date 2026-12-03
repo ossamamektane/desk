@@ -153,7 +153,7 @@ async function pollSync() {
     if (r.status === 200) { const tag = r.headers.get("etag") || ""; if (!tag || tag !== pollTag) { pollTag = tag; syncNow(); } }
   } catch (e) {}
 }
-// Sync is automatic: this only says how it went, in Desk (Apps > Sync), which shows Try Again after a problem
+// Sync is automatic: this only says how it went, in Desk (Sync), which shows Try Again after a problem
 // (it also retries by itself after 30 seconds). Try Again there sends { consigliere: "sync-now" } back.
 // State: ok, syncing, off, offline or bad (a problem the user may need to fix).
 let syncRetry = 0, syncShown = { text: "", bad: false, state: "" }, syncProblem = "";
@@ -465,7 +465,7 @@ function showTab(name) {
   for (const a of document.querySelectorAll("[data-tab]")) { if (!a.dataset.label) a.dataset.label = a.textContent; markTab(a, a.dataset.tab === name, a.dataset.label); }
   if (name === "library") { renderLibrary(); } else renderVoices();
 }
-// Without ../../font.js (a page opened alone): the current tab just bold.
+// Without ../../look.js (a page opened alone): the current tab just bold.
 const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); } else { a.textContent = label; a.href = href; a.removeAttribute("aria-current"); } };
 function markTab(a, on, label) {
   (window.DeskTab || plainTab)(a, on, label, "#" + a.dataset.tab);
