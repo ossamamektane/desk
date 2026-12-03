@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<link rel="preload" as="script" href="catalog.js?v=24">
+<link rel="preload" as="script" href="catalog.js?v=31">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Desk</title>
@@ -27,6 +27,8 @@
 <td width="20%" align="right"></td>
 </tr></table>
 </div>
+<div id="deskNetStatus"></div>
+<div id="appState" hidden></div>
 <div id="home" hidden>
 <table align="center" width="100%" cellpadding="0" cellspacing="8" id="appsGrid"></table>
 <p align="center"><small id="appsCount"></small></p>
@@ -46,8 +48,9 @@
 <div id="fixedPage" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedPageContent"></td></tr></table></div>
 <div id="frames"></div>
 <noscript><p align="center">Desk needs JavaScript.</p></noscript>
+<script src="connection.js?v=2"></script>
 <script src="keys.js?v=10"></script>
-<script src="apps.js?v=58"></script>
-<script src="shell.js?v=33"></script>
+<script src="apps.js?v=67"></script>
+<script src="shell.js?v=35"></script>
 </body>
 </html>

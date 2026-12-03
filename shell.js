@@ -116,11 +116,63 @@
     // comes at once, and an unchanged one may come from the browser's cache (faster). Its files have ?v= numbers too.
     f.src = address(a); f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
     f.setAttribute("allow", "autoplay; clipboard-read; clipboard-write");
-    f.hidden = true; made[a.id] = f;
-    f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
+    f.hidden = true; made[a.id] = f; loading(a);
+    f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!arrived(a, f)) return; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
     frames.appendChild(f);
     return f;
   }
+
+  // ---------- Opening an app ----------
+  // Until its page arrives, the app's place says what's happening instead of staying blank:
+  // "Opening..." after a moment, a note when there's no internet (it opens by itself once there is),
+  // or Try Again when it takes too long or fails. Apps that already opened keep working offline.
+  var loadState = {}, loadTimers = {}, LOAD_TEXT = {
+    loading: function (a) { return ["Opening " + a.name + "...", ""]; },
+    slow: function (a) { return [a.name + " Is Taking a While", "Check your internet connection, or try again."]; },
+    offline: function (a) { return [(window.DeskNet && DeskNet.title) || "No Internet Connection", a.name + " will open by itself when you're back online."]; },
+    failed: function (a) { return [a.name + " Couldn't Open", "Something went wrong while loading it."]; }
+  };
+  function setLoad(id, state) { if (loadState[id] === state) return; loadState[id] = state; if (id === current) render(); }
+  function loading(a) {
+    clearTimeout(loadTimers[a.id]); loadState[a.id] = "starting";
+    loadTimers[a.id] = setTimeout(function () {
+      if (loadState[a.id] !== "starting") return; setLoad(a.id, navigator.onLine === false ? "offline" : "loading");
+      loadTimers[a.id] = setTimeout(function () { if (loadState[a.id] === "loading") setLoad(a.id, "slow"); }, 15000);
+    }, 400);
+  }
+  function retry(a) { var f = made[a.id]; if (!f) return; loading(a); f.src = address(a, true); render(); }
+  // A browser's own error page (no internet, server down) can't be read from here: that counts as not arrived.
+  // A readable but empty page is a missing folder, which missing() explains.
+  function arrived(a, f) {
+    clearTimeout(loadTimers[a.id]);
+    var d = null, readable = true; try { d = f.contentDocument; } catch (e) { readable = false; }
+    var web = /^https?:$/.test(location.protocol);
+    if (web && (!readable || !d)) {
+      setLoad(a.id, navigator.onLine === false ? "offline" : "failed"); return false;
+    }
+    setLoad(a.id, "ready"); return true;
+  }
+  function showLoad(a) {
+    var box = $("appState"), state = a && !onHome ? loadState[a.id] : "ready", text = LOAD_TEXT[state];
+    if (!text) { if (!box.hidden) box.hidden = true; return false; }
+    var t = text(a), key = state + a.id;
+    if (box.getAttribute("data-state") !== key) {
+      box.setAttribute("data-state", key);
+      box.innerHTML = '<p>&nbsp;</p><p align="center"><b><font size="4"></font></b><br><small></small></p><p align="center"></p>';
+      box.querySelector("font").textContent = t[0]; box.querySelector("small").textContent = t[1];
+      if (state !== "loading") {
+        var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
+        again.addEventListener("click", function () { retry(a); }); box.lastChild.appendChild(again);
+      }
+    }
+    box.hidden = false; return true;
+  }
+  // The offline notice would repeat what an app that couldn't open already says.
+  function showNet(state) { var slot = $("deskNetStatus"); if (slot) slot.hidden = state === "offline"; }
+  // Back online: apps that couldn't open try again by themselves.
+  window.addEventListener("online", function () { APPS.forEach(function (a) { var st = loadState[a.id]; if (st === "offline" || st === "failed" || st === "slow") retry(a); }); });
+  window.addEventListener("offline", function () { APPS.forEach(function (a) { var st = loadState[a.id]; if (st === "loading" || st === "slow") setLoad(a.id, "offline"); }); });
+  window.addEventListener("desknet", fit);
 
   function address(a, fresh) { return a.path + (/^https?:$/.test(location.protocol) ? "?v=" + (fresh || !a.v ? Date.now() : a.v) : ""); }
   // The app's page didn't come (its folder isn't on the site, or "Page not found"): says so in its place.
@@ -132,7 +184,7 @@
     d.body.innerHTML = '<p align="center"><b></b><br><small></small></p><p align="center"><button type="button">Try Again</button></p>';
     d.querySelector("b").textContent = a.name + " Didn't Open";
     d.querySelector("small").textContent = "Its folder (" + a.path + ") isn't on the site yet. Upload it to GitHub, then tap Try Again.";
-    d.querySelector("button").addEventListener("click", function () { f.src = address(a, true); });
+    d.querySelector("button").addEventListener("click", function () { retry(a); });
     headerHidden[a.id] = false; render();
     return true;
   }
@@ -159,14 +211,15 @@
         pageDocs[id] = doc;
         // Track user edits in forms so leaving cannot silently discard a draft. Notes
         // write directly and do not use a form, so their editor saves normally.
-        ["input", "change"].forEach(function (type) { doc.addEventListener(type, function (e) {
+        var modalDoc = f.contentWindow.DeskModal && f.contentWindow.DeskModal.document;
+        ["input", "change"].forEach(function (type) { var track = function (e) {
           var section = e.target.closest && e.target.closest("main > section");
           if (e.isTrusted && section && !section.hidden && section.querySelector("form") && h && h.hidden) dirtySection[id] = section;
-        }, true); });
-        doc.addEventListener("click", function (e) {
+        }; doc.addEventListener(type, track, true); if (modalDoc) modalDoc.addEventListener(type, track, true); });
+        var trackClick = function (e) {
           var action = e.target.closest && e.target.closest('[data-e="addTime"], [data-e="removeTime"], [data-quick]' );
           var section = action && action.closest("main > section"); if (e.isTrusted && section) dirtySection[id] = section;
-        }, true);
+        }; doc.addEventListener("click", trackClick, true); if (modalDoc) modalDoc.addEventListener("click", trackClick, true);
         // Editors can rebuild their heading; observe both screen changes and control states.
         new MutationObserver(function () { if (current === id && !onHome) syncPage(); }).observe(main, { attributes: true, childList: true, characterData: true, subtree: true });
       }
@@ -298,6 +351,8 @@
   // (including form submitters), and forward clicks to them from the fixed copy.
   var fixedPage = $("fixedPage"), fixedPageContent = $("fixedPageContent"), shownPage = "";
   function syncPage() {
+    var popup = null; try { popup = !onHome && made[current] && made[current].contentWindow.DeskModal; } catch (e) {} // an error page can't be read
+    if (popup && popup.isOpen && popup.isOpen()) { pageSources[current] = null; if (!fixedPage.hidden) { fixedPage.hidden = true; fit(); } return; }
     var doc = !onHome && pageDocs[current], main = doc && doc.querySelector("main"), source = null;
     if (main) {
       var sections = main.children;
@@ -353,7 +408,8 @@
     $("appsButton").textContent = label("Apps", others);
     for (var j = 0; j < APPS.length; j++) { var bt = document.querySelector('#appsGrid a[data-app="' + APPS[j].id + '"] b'); if (bt) bt.textContent = label(APPS[j].name, counts[APPS[j].id] || 0); }
     home.hidden = !onHome; frames.hidden = onHome;
-    for (var k in made) made[k].hidden = onHome || k !== current;
+    var waiting = showLoad(a); showNet(a && !onHome ? loadState[a.id] : "");
+    for (var k in made) made[k].hidden = onHome || k !== current || waiting;
     $("appsButton").hidden = onHome;
     $("barTitle").textContent = onHome || !a ? NAME : a.name;
     document.title = onHome || !a ? NAME : a.name;
