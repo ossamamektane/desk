@@ -1,0 +1,181 @@
+// Desk's look, at the owner's request (the 2005 web: thefacebook, Windows XP): every page, popup and frame
+// loads it (pages first, in <head>; popups and Notes's frames put DeskLook.style in their own <head>).
+// - One font: modern browsers smooth fonts, so the pixels themselves are the font: each letter is drawn from
+//   the 13px bitmaps of Wine's free Tahoma (LGPL), one square per pixel (tools/font.py makes R and B). It stays
+//   sharp only at 13px (or exactly twice or four times as big), so every text is 13px, the biggest titles
+//   (<font size="5">) 26px and Desk's name beside it on a wide screen (<font size="7">) 52px. Characters it lacks
+//   come from Tahoma, Verdana or the system font.
+// - Desk's own controls, the same on every browser and device: square, white, a thin black line, the pixel
+//   font; checkboxes, radio buttons and menu arrows drawn in pixels; a pressed button turns black.
+// - Menus (<select>) open Desk's own list (a white box with a popup's black border), not the device's.
+// - Tabs: DeskTab() (below).
+(function () {
+  var R = "data:font/woff;base64,@@R@@";
+  var B = "data:font/woff;base64,@@B@@";
+  var CHECK = "@@check@@", RADIO = "@@radioOff@@", RADIO_ON = "@@radioOn@@", ARROW = "@@arrow@@", ARROW_OFF = "@@arrowGray@@";
+  var LINE = "#000000", OFF = "#8e8e93", SOFT = "#c6c6c8";
+  var css =
+    "@font-face{font-family:'Desk 2005';src:url(" + R + ") format('woff')}" +
+    "@font-face{font-family:'Desk 2005';font-weight:bold;src:url(" + B + ") format('woff')}" +
+    "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
+    "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
+    "::selection{background:#000000;color:#ffffff}" +
+    "a[data-tab]{color:#000000;text-decoration:none}" +
+    // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs.
+    "#appLinks a{color:#000000;text-decoration:none}" +
+    // Controls.
+    "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + ";-webkit-tap-highlight-color:transparent}" +
+    "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
+    "button:active:not(:disabled),::file-selector-button:active{background:#000000;color:#ffffff}" +
+    "button:disabled,input:disabled,select:disabled,textarea:disabled{color:" + OFF + ";border-color:" + SOFT + ";cursor:default;opacity:1;-webkit-text-fill-color:" + OFF + "}" +
+    "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}input::placeholder,textarea::placeholder{color:" + OFF + ";opacity:1}" +
+    "input::-webkit-search-decoration,input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}" +
+    "input[type=date]{min-height:1.5em}input::-webkit-date-and-time-value{text-align:left}" +
+    "select{padding:2px 21px 2px 4px;background:#ffffff url(\"" + ARROW + "\") no-repeat right 6px center;cursor:pointer}" +
+    "select:disabled{background-image:url(\"" + ARROW_OFF + "\")}" +
+    "input[type=checkbox]{width:13px;height:13px;padding:0;margin:0 3px 0 0;vertical-align:-2px;background:#ffffff no-repeat center;cursor:pointer}" +
+    "input[type=checkbox]:checked{background-image:url(\"" + CHECK + "\")}" +
+    "input[type=radio]{width:13px;height:13px;padding:0;margin:0 3px 0 0;vertical-align:-2px;border:none;background:url(\"" + RADIO + "\") no-repeat;cursor:pointer}" +
+    "input[type=radio]:checked{background-image:url(\"" + RADIO_ON + "\")}" +
+    "input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.4}" +
+    "input[type=range]{height:17px;padding:0;border:none;background:transparent;cursor:pointer}" +
+    "input[type=range]::-webkit-slider-runnable-track{height:3px;background:#000000}" +
+    "input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:15px;margin-top:-6px;border:1px solid #000000;border-radius:0;background:#ffffff}" +
+    "input[type=range]::-moz-range-track{height:3px;background:#000000}input[type=range]::-moz-range-thumb{width:7px;height:13px;border:1px solid #000000;border-radius:0;background:#ffffff}" +
+    "progress{-webkit-appearance:none;appearance:none;height:11px;border:1px solid #000000;background:#ffffff}progress::-webkit-progress-bar{background:#ffffff}" +
+    "progress::-webkit-progress-value{background:#000000}progress::-moz-progress-bar{background:#000000}" +
+    ":focus{outline:none}:focus-visible{outline:1px dotted #000000;outline-offset:1px}" +
+    // Desk's menu list.
+    "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
+    "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    "#deskList [data-hot]{background:#000000;color:#ffffff}#deskList [aria-disabled=true]{color:" + OFF + "}" +
+    "#deskList [role=presentation]{padding:4px 6px 2px;font-weight:bold}";
+  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
+
+  // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a white box with a
+  // black 3px border, like a popup's (a one-cell table); the others get the same room without the box, so nothing
+  // moves. Tabs are black, not blue or underlined (a[data-tab], above).
+  window.DeskTab = function (a, on, label, href) {
+    var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", on ? "2" : "5");
+    if (on) { t.setAttribute("border", "3"); t.setAttribute("frame", "box"); t.setAttribute("rules", "none"); t.setAttribute("bordercolor", "#000000"); t.setAttribute("bgcolor", "#ffffff"); }
+    td = t.insertRow().insertCell();
+    if (on) { var b = document.createElement("b"); b.textContent = label; td.appendChild(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); }
+    else { td.textContent = label; a.href = href; a.removeAttribute("aria-current"); }
+    a.replaceChildren(t);
+  };
+
+  // Menus: a click, tap or key on a <select> opens Desk's list instead of the device's. The <select> stays the
+  // real control (its value, change events, labels and forms work as before); the list only picks an option.
+  // wire(doc, box): listens in doc (a page, or a popup's frame); the list is drawn in box (the popup itself,
+  // so it can reach past the frame's edge) or else in the page, over everything.
+  var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
+  function wire(doc, box) {
+    if (!doc || doc.deskWired) return; doc.deskWired = true;
+    var start = null;
+    var pick = function (e) { var s = e.target && e.target.closest && e.target.closest("select"); return s && !s.disabled && !s.multiple && !(s.size > 1) ? s : null; };
+    doc.addEventListener("mousedown", function (e) {
+      if (list && !list.contains(e.target)) close();
+      var s = pick(e); if (!s || e.button) return;
+      e.preventDefault(); if (owner === s) return; s.focus({ preventScroll: true }); open(s, box);
+    }, true);
+    doc.addEventListener("touchstart", function (e) {
+      if (list && !list.contains(e.target)) close();
+      var s = pick(e); if (!s) return;
+      e.preventDefault(); start = { s: s, x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { capture: true, passive: false });
+    doc.addEventListener("touchend", function (e) {
+      var t = start; start = null; if (!t || pick(e) !== t.s) return;
+      var c = e.changedTouches[0]; if (Math.abs(c.clientX - t.x) > 10 || Math.abs(c.clientY - t.y) > 10) return;
+      e.preventDefault(); t.s.focus({ preventScroll: true }); open(t.s, box);
+    }, { capture: true, passive: false });
+    doc.addEventListener("keydown", function (e) {
+      var s = e.target; if (!s || s.tagName !== "SELECT" || s.disabled || s.multiple) return;
+      if (owner === s) { key(e); return; }
+      if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4") { e.preventDefault(); open(s, box); }
+    }, true);
+    var away = function (e) { if (list && !(e.target && list.contains && list.contains(e.target))) close(); };
+    doc.addEventListener("scroll", away, true);
+    (doc.defaultView || window).addEventListener("resize", function () { close(); });
+    (doc.defaultView || window).addEventListener("blur", function () { setTimeout(function () { if (list && !list.ownerDocument.hasFocus() && !owner.ownerDocument.hasFocus()) close(); }, 0); });
+  }
+  function open(s, box) {
+    close();
+    var doc = document, host = box || (s.ownerDocument === doc && s.closest("dialog[open]")) || doc.body;
+    owner = s; rows = [];
+    list = doc.createElement("div"); list.id = "deskList"; list.setAttribute("role", "listbox");
+    if (s.getAttribute("aria-label")) list.setAttribute("aria-label", s.getAttribute("aria-label"));
+    var add = function (o) {
+      if (o.hidden) return;
+      var r = doc.createElement("div"); r.setAttribute("role", "option"); r.textContent = o.label || o.text || "\u00a0";
+      if (o.disabled || (o.parentNode && o.parentNode.disabled)) r.setAttribute("aria-disabled", "true");
+      r.setAttribute("aria-selected", o.selected ? "true" : "false");
+      r.deskIndex = o.index; rows.push(r); list.appendChild(r);
+    };
+    for (var i = 0; i < s.children.length; i++) {
+      var c = s.children[i];
+      if (c.tagName === "OPTGROUP") { var g = doc.createElement("div"); g.setAttribute("role", "presentation"); g.textContent = c.label; list.appendChild(g); for (var j = 0; j < c.children.length; j++) add(c.children[j]); }
+      else if (c.tagName === "OPTION") add(c);
+    }
+    list.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    list.addEventListener("mousemove", function (e) { var r = e.target.closest("[role=option]"); if (r) light(rows.indexOf(r), false); });
+    list.addEventListener("click", function (e) { var r = e.target.closest("[role=option]"); if (r && r.getAttribute("aria-disabled") !== "true") choose(r.deskIndex); });
+    list.addEventListener("touchmove", function (e) { e.stopPropagation(); }, { passive: true });
+    host.appendChild(list);
+    place(s);
+    var cur = -1; for (var k = 0; k < rows.length; k++) if (rows[k].deskIndex === s.selectedIndex) cur = k;
+    light(cur, true);
+    s.setAttribute("aria-expanded", "true");
+  }
+  // Under the menu (or above it when there's more room there), never past the window's edge.
+  function place(s) {
+    var r = s.getBoundingClientRect(), x = r.left, y = r.top, win = s.ownerDocument.defaultView;
+    while (win && win !== window && win.frameElement) { var f = win.frameElement.getBoundingClientRect(); x += f.left; y += f.top; win = win.parent; }
+    var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    list.style.minWidth = Math.round(r.width - 6) + "px"; list.style.maxWidth = (W - 8) + "px";
+    var below = H - (y + r.height) - 6, above = y - 6, h = list.scrollHeight + 6;
+    var down = below >= Math.min(h, 160) || below >= above, room = Math.max(60, down ? below : above);
+    list.style.maxHeight = room + "px";
+    var lh = Math.min(h, room), lw = list.offsetWidth;
+    list.style.left = Math.max(4, Math.min(x, W - lw - 4)) + "px";
+    list.style.top = (down ? y + r.height + 1 : y - lh - 1) + "px";
+  }
+  function light(k, scroll) {
+    if (hot >= 0 && rows[hot]) rows[hot].removeAttribute("data-hot");
+    hot = k; if (k < 0 || !rows[k]) return;
+    rows[k].setAttribute("data-hot", ""); if (scroll) rows[k].scrollIntoView({ block: "nearest" });
+  }
+  function move(step) {
+    var k = hot;
+    for (var n = 0; n < rows.length; n++) { k += step; if (k < 0 || k >= rows.length) return; if (rows[k].getAttribute("aria-disabled") !== "true") { light(k, true); return; } }
+  }
+  function key(e) {
+    var k = e.key;
+    if (k === "ArrowDown") move(1); else if (k === "ArrowUp") move(-1);
+    else if (k === "Home") { hot = -1; move(1); } else if (k === "End") { hot = rows.length; move(-1); }
+    else if (k === "PageDown") { for (var i = 0; i < 8; i++) move(1); } else if (k === "PageUp") { for (var j = 0; j < 8; j++) move(-1); }
+    else if (k === "Enter" || k === " ") { if (hot >= 0) choose(rows[hot].deskIndex); else close(); }
+    else if (k === "Escape") close();
+    else if (k === "Tab") { if (hot >= 0) choose(rows[hot].deskIndex); return; }
+    else if (k.length === 1) {
+      var now = Date.now(); typed = (now - typedAt < 800 ? typed : "") + k.toLowerCase(); typedAt = now;
+      for (var m = 0; m < rows.length; m++) if (rows[m].textContent.toLowerCase().indexOf(typed) === 0 && rows[m].getAttribute("aria-disabled") !== "true") { light(m, true); break; }
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  }
+  function choose(index) {
+    var s = owner; close(); if (!s || !s.isConnected) return;
+    s.focus({ preventScroll: true });
+    if (s.selectedIndex === index) return;
+    s.selectedIndex = index;
+    s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function close() {
+    if (owner) owner.removeAttribute("aria-expanded");
+    if (list) list.remove();
+    list = null; owner = null; hot = -1; rows = [];
+  }
+
+  var s = document.createElement("style"); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  wire(document);
+})();
