@@ -1266,7 +1266,7 @@
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
-    "afterWaking": 5,
+    "afterWaking": 50,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": true,
@@ -1281,7 +1281,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-03",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -1772,7 +1772,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796276813540,
+   "modifiedAt": 1796312868481,
    "deletedAt": null
   },
   {
