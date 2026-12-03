@@ -5,7 +5,7 @@
 if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
 // The version is the ?v= number on app.js in index.html, set by the build whenever the file changes (tools/versions.py).
 const VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
-// The app's name: the page's title (tools/names.py writes it there from manifest.json).
+// The app's name: the page's title.
 const PAGE_TITLE = document.title;
 const $ = (id) => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -24,9 +24,9 @@ const DOCS = "reader-docs", PREFS = "reader-prefs", SHARED = "reader-shared";
 let docs = [], prefs = { tab: "library" }, shared = { rate: 1, follow: true, mix: false, voice: "ai:en-US-AvaMultilingualNeural", modifiedAt: 0 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS)) || {}); } catch (e) {}
 try { Object.assign(shared, JSON.parse(localStorage.getItem(SHARED)) || {}); } catch (e) {}
-// Notes kept the worker's address in its settings before (version 3 called it notionProxy). Desk keeps it now:
-// keys.js takes it from here once, then it's dropped here.
-function fixShared() { if (shared.notionProxy) shared.worker = shared.notionProxy; delete shared.notionProxy; if (Keys.worker()) delete shared.worker; }
+// Notes kept the worker's address in its settings before. Desk keeps it now: keys.js takes it from here once,
+// then it's dropped here.
+function fixShared() { if (Keys.worker()) delete shared.worker; }
 fixShared();
 // Play With Other Audio was this device's only (prefs.mix) before: moved into shared once, so it syncs.
 if ("mix" in prefs) { shared.mix = !!prefs.mix; delete prefs.mix; try { localStorage.setItem(SHARED, JSON.stringify(shared)); localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }
@@ -44,9 +44,10 @@ const saveDocs = (sync) => { if (!booted) return; DB.set("docs", docs).catch(() 
 const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} };
 const saveShared = () => { shared.modifiedAt = Date.now(); try { localStorage.setItem(SHARED, JSON.stringify(shared)); } catch (e) {} scheduleSync(); };
 // Keep unsupported older records in sync without showing or deleting them.
-const supported = (d) => !d.notion;
-const findDoc = (id) => docs.find((d) => d.id === id && !d.deletedAt && supported(d));
-const live = () => docs.filter((d) => !d.deletedAt && supported(d));
+const findDoc = (id) => docs.find((d) => d.id === id && !d.deletedAt);
+const live = () => docs.filter((d) => !d.deletedAt);
+// Pages imported by an old version from another service are dropped (they can't be read here).
+const usable = (d) => d && d.id && typeof d.text === "string" && !d.notion;
 
 // ---------- Text ----------
 const wordCount = (t) => (t.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
@@ -544,7 +545,7 @@ const renderLibraryIfShown = () => { if (!$("tab-library").hidden) renderLibrary
 function media() {
   if (!("mediaSession" in navigator) || !doc) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: "icon.png", sizes: "512x512", type: "image/png" }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: "../../icon.png", sizes: "1024x1024", type: "image/png" }] });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
     on("play", () => play()); on("pause", () => stop()); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
   } catch (e) {}
