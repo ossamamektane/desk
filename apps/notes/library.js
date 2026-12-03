@@ -187,12 +187,12 @@ function progressOf(d) {
 // One row: title link, the small line, the bar.
 // The text that's open (Now Reading) is bold in its list too, so you always see where you are.
 // A row: the title (black, like Shops' sites) reads it; Edit on the right opens it in the editor popup.
-const libraryRow = (key, link, title, small, bar, now) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '"><font color="#000000">' + (now ? "<b>" + esc(title) + "</b>" : esc(title)) + "</font></a>" + (small ? "<br><small>" + (now ? "Now Reading · " : "") + esc(small) + "</small>" : "") + bar + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
+const libraryRow = (key, link, title, small, bar, now) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '">' + (now ? "<b>" + esc(title) + "</b>" : esc(title)) + "</a>" + (small ? "<br><small>" + (now ? "Now Reading · " : "") + esc(small) + "</small>" : "") + bar + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
 // Now Reading (top of the Library): the open text, with Play/Pause, like the player bar in Apple Music.
 const nowDoc = () => (doc && fdoc && findDoc(doc.id) && $("readPanel").hidden ? doc : null);
 function nowSection() {
   const d = nowDoc(); if (!d) return "";
-  return heading("Now Reading") + '<tr><td width="100%"><a href="#" data-resume="1"><font color="#000000"><b>' + esc(d.title) + '</b></font></a><br><small id="nowLine"></small></td><td align="right" nowrap><button type="button" id="nowPlay">Play</button></td></tr>';
+  return heading("Now Reading") + '<tr><td width="100%"><a href="#" data-resume="1"><b>' + esc(d.title) + '</b></a><br><small id="nowLine"></small></td><td align="right" nowrap><button type="button" id="nowPlay">Play</button></td></tr>';
 }
 // Keeps Now Reading's button and line up to date (called with the player's own updates).
 function showNow() {
@@ -237,7 +237,10 @@ $("libraryBody").addEventListener("click", (ev) => {
 
 // ---------- Notes: title and content save automatically ----------
 let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
-function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value || "Title"; el.dataset.placeholder = value ? "" : "yes"; screenTitle("noteScreenTitle", value || "New Note"); }
+let noteIsNew = true;
+function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value || "Title"; el.dataset.placeholder = value ? "" : "yes"; noteHeading(value); }
+// The popup's top says what it is, like the other apps: New Note, or Edit Note with the note's title under it.
+function noteHeading(title) { $("noteHeading").textContent = noteIsNew ? "New Note" : "Edit Note"; $("noteScreenWrap").hidden = !title; screenTitle("noteScreenTitle", title); }
 function noteTitleText() { const el = $("noteTitle"); return el.dataset.placeholder ? "" : el.textContent.trim(); }
 function fitNote() {
   if ($("notePanel").hidden) return;
@@ -328,7 +331,7 @@ function finishNoteList(e, n) {
   saveNote();
 }
 function openNote(d) {
-  stop(true); noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
+  stop(true); noteIsNew = !d; noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
   setNoteTitle(d && d.title !== "Untitled" ? d.title : "");
   $("noteRead").disabled = !d || !readingText(d).trim(); $("noteDelete").disabled = !d;
   noteMessage("");
@@ -368,7 +371,7 @@ function saveNote() {
   DB.set("docs", docs).then(() => { if (seq === noteSeq && $("noteSaved").textContent.startsWith("Couldn't save")) noteMessage(""); }).catch(() => { if (seq === noteSeq) noteMessage("Couldn't save. Check device storage."); });
   scheduleSync();
 }
-$("noteTitle").addEventListener("input", () => { screenTitle("noteScreenTitle", noteTitleText() || "New Note"); saveNote(); });
+$("noteTitle").addEventListener("input", () => { saveNote(); noteHeading(noteTitleText()); });
 $("noteBack").addEventListener("click", () => { saveNote(); if (doc && noteEditing && doc.id === noteEditing.id) forget(); noteEditing = null; noteReady = false; closePanel(); });
 $("noteRead").addEventListener("click", () => { saveNote(); if (!noteEditing || !readingText(noteEditing).trim()) return; const id = noteEditing.id; noteEditing = null; noteReady = false; openDoc(id, true); });
 $("noteDelete").addEventListener("click", () => { if (!noteEditing || !confirm("Delete this note?")) return; const n = Date.now(); Object.assign(noteEditing, { deletedAt: n, updatedAt: Math.max(n, (noteEditing.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); });
