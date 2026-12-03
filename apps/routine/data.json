@@ -3765,12 +3765,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "37799A7E-964C-425E-A009-C700B9903DBC",
+     "kind": "done",
+     "at": 1796339587238,
+     "day": "2026-12-03",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796254116949,
-   "modifiedAt": 1796323941341,
+   "modifiedAt": 1796339587239,
    "deletedAt": null
   }
  ],
