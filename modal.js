@@ -23,7 +23,7 @@
       var max=Math.max(8,Math.floor((w-40)/8)), fields=active.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=url],textarea');
       for(var i=0;i<fields.length;i++){var el=fields[i], attr=el.tagName==='TEXTAREA'?'cols':'size'; if(!widths.has(el))widths.set(el,{attr:attr,original:el.getAttribute(attr),value:Number(el.getAttribute(attr)) || (attr==='cols'?20:20)}); var base=widths.get(el), value=String(Math.min(base.value,max));if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
       // A writing surface (data-modal-tall) takes the full height and sizes its own text area to fit.
-      var room=window.innerHeight-145-foot.offsetHeight;frame.height=String(tall?Math.max(120,room):Math.max(40,Math.min(650,room,active.scrollHeight)));
+      var room=window.innerHeight-145-foot.offsetHeight;frame.height=String(tall?Math.max(120,room):Math.max(Math.min(320,room),Math.min(650,room,active.scrollHeight))); // short content (Later, Done At) still gets a roomy popup
     }
   }
   function sync(){
@@ -74,8 +74,10 @@
   function mark(){
     var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement, row=from&&from.closest?from.closest('tr'):null;
     if(!row)return;var list=row.closest('table');if(!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff')return;
-    var rows=[row];if(row.hasAttribute('data-shop-menu')&&row.previousElementSibling)rows.unshift(row.previousElementSibling);
-    rows.forEach(function(r){marked.push({el:r,was:r.getAttribute('bgcolor')});r.setAttribute('bgcolor','#d1d1d6');});
+    // From a More row (its buttons): only the item above it turns gray, and the More row closes (its choice is made).
+    var more=(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))&&row.previousElementSibling;
+    if(more){row=more;var open=row.querySelector('[aria-expanded="true"]');if(open)setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
+    marked.push({el:row,was:row.getAttribute('bgcolor')});row.setAttribute('bgcolor','#d1d1d6');
   }
   function unmark(){marked.forEach(function(m){if(m.was==null)m.el.removeAttribute('bgcolor');else m.el.setAttribute('bgcolor',m.was);});marked=[];lastDown=null;}
   window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};

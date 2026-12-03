@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=37"><link rel="preload" as="script" href="modal.js?v=12">
+<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=39"><link rel="preload" as="script" href="modal.js?v=14">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Desk</title>
@@ -31,17 +31,13 @@
 <div id="appState" hidden></div>
 <div id="home" hidden>
 <table align="center" width="100%" cellpadding="0" cellspacing="8" id="appsGrid"></table>
-<p align="center"><small id="appsCount"></small></p>
-<!-- Sync (like a group in iOS Settings): the worker (Notes's Cloudflare worker: entered once, keys.js saves it for every
-     device), its GitHub token (kept in the worker, never on a device: this row says if it works, and what to do if not),
-     the repository (found by itself), a row for an app only while its sync has a problem (with Try Again), and a
-     footer that says how it works. -->
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="void" rules="rows" bordercolor="#c6c6c8" id="syncTable">
+<!-- Sync: shown only to set it up (the worker: Notes's Cloudflare worker, entered once, keys.js saves it for every
+     device) or when something needs fixing (the token in the worker, the repository, an app's sync, with Try Again). -->
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8" id="syncTable">
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>SYNC</small></td></tr>
 <tr><td width="100%"><label for="workerInput">Worker</label><br>https://<input type="text" id="workerInput" size="22" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="worker.NAME.workers.dev"><br><small id="workerNote"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button></td></tr>
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
 <tr><td width="100%">Repository</td><td align="right" nowrap><small id="repoText"></small></td></tr>
-<tr id="syncEnd"><td colspan="2" bgcolor="#f2f2f7"><small>Your tasks, bills, texts and settings are saved in this GitHub repository, so every device shows the same. The token stays in the worker, never on a device, and a new device finds the worker by itself.</small></td></tr>
 </table>
 </div>
 <nav id="fixedTabs" aria-label="App navigation" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedTabsContent"></td></tr></table></nav>
@@ -50,7 +46,7 @@
 </td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=2"></script>
 <script src="keys.js?v=11"></script>
-<script src="apps.js?v=83"></script>
-<script src="shell.js?v=38"></script>
+<script src="apps.js?v=88"></script>
+<script src="shell.js?v=39"></script>
 </body>
 </html>

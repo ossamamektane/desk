@@ -28,29 +28,25 @@
     grid.cellSpacing = "0"; grid.cellPadding = "8"; grid.bgColor = "#ffffff";
     grid.frame = "below"; grid.rules = "rows"; grid.setAttribute("bordercolor", "#c6c6c8");
     // Match the Sync section: a neutral heading with a divider above the first row.
-    var heading = grid.insertRow().insertCell(); heading.colSpan = 2; heading.bgColor = "#f2f2f7"; heading.vAlign = "bottom"; heading.height = "40";
+    var heading = grid.insertRow().insertCell(); heading.bgColor = "#f2f2f7"; heading.vAlign = "bottom"; heading.height = "40";
     var headingLabel = document.createElement("small"); headingLabel.textContent = "APPS"; heading.appendChild(headingLabel);
     APPS.forEach(function (a) {
-      var row = grid.insertRow(), name = row.insertCell(), status = row.insertCell();
-      name.width = "100%"; status.align = "right"; status.noWrap = true;
+      var row = grid.insertRow(), name = row.insertCell(); name.width = "100%";
       var link = document.createElement("a"); link.href = "#" + a.id; link.dataset.app = a.id;
       link.appendChild(document.createElement("b")); name.appendChild(link);
-      var line = document.createElement("small"); line.dataset.tile = a.id; status.appendChild(line);
       link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); show(a.id); } });
     });
     if (!APPS.length) grid.insertRow().insertCell().textContent = "No apps.";
-    $("appsCount").textContent = APPS.length + (APPS.length === 1 ? " App" : " Apps");
     buildSync();
   }
 
-  // ---------- Sync (Apps page) ----------
+  // ---------- Sync (Apps page: only while it needs setting up or fixing) ----------
   // The worker's address is entered here once, for every device (keys.js saves it in Desk's file). The GitHub token
   // is in the worker, never on a device: its row says if it works, and what to do if not. The repository is found by
   // itself (keys.js). Each app sends how its sync is going: { consigliere: "sync", state, text }, state = ok | syncing |
-  // off | offline | bad. Its box says it in a few words; a problem also gets a row here with the whole sentence and
+  // off | offline | bad. A problem gets a row here with the whole sentence and
   // Try Again, which asks that app to sync now ({ consigliere: "sync-now" }).
   var syncInfo = {};
-  var SHORT = { syncing: "Syncing...", off: "Sync Off", offline: "Offline", bad: "Not Syncing" };
   var REPO_PROBLEM = { finding: "Looking...", token: "Check the worker's token", none: "None the token can save to", offline: "Offline", worker: "Can't reach the worker", server: "Couldn't reach GitHub" };
   // The token's row (keys.js: Keys.tokenState()): [right side, what to do]. NAME: the worker's name in Cloudflare
   // (its address's first part), REPO: the repository.
@@ -65,7 +61,6 @@
     offline: ["Offline"], unreached: ["Not reached", "Check the worker's address above."], server: ["Couldn't reach GitHub"]
   };
   function buildSync() {
-    var end = $("syncEnd");
     APPS.forEach(function (a) {
       var row = document.createElement("tr"), left = row.insertCell(), right = row.insertCell();
       row.hidden = true; row.dataset.problem = a.id;
@@ -75,7 +70,7 @@
       var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
       again.addEventListener("click", function () { var f = made[a.id]; if (f) try { f.contentWindow.postMessage({ consigliere: "sync-now" }, "*"); } catch (e) {} });
       right.appendChild(again);
-      end.parentNode.insertBefore(row, end);
+      $("syncTable").tBodies[0].appendChild(row);
     });
     var input = $("workerInput"), button = $("workerSave");
     var workerAddress = function () { return Keys.worker().replace(/^https?:\/\//i, ""); };
@@ -90,18 +85,22 @@
     var w = Keys.worker(), t = TOKEN[Keys.tokenState()] || TOKEN.server, name = w.replace(/^https?:\/\//, "").split(".")[0];
     var fill = function (x) { return x.replace(/NAME/g, name).replace(/REPO/g, Keys.repo()); };
     $("tokenText").textContent = fill(t[0]); $("tokenNote").textContent = t[1] ? fill(t[1]) : ""; $("tokenHelp").hidden = !t[1];
+    var bad = false;
     $("repoText").textContent = !w ? "Needs the worker" : Keys.repo() || REPO_PROBLEM[Keys.problem()] || "Looking...";
     APPS.forEach(function (a) {
-      var i = syncInfo[a.id] || {}, tile = document.querySelector('[data-tile="' + a.id + '"]'), row = document.querySelector('[data-problem="' + a.id + '"]');
-      if (tile) tile.textContent = i.short || "\u00a0";
-      if (row) { row.hidden = i.state !== "bad"; row.querySelector("small").textContent = i.text || ""; }
+      var i = syncInfo[a.id] || {}, row = document.querySelector('[data-problem="' + a.id + '"]');
+      if (row) { row.hidden = i.state !== "bad"; if (!row.hidden) bad = true; row.querySelector("small").textContent = i.text || ""; }
     });
+    // Nothing to read while it all works: Sync shows only to set it up (the worker) or when something needs fixing.
+    var tokenOk = Keys.tokenState() === "ok", typing = document.activeElement === $("workerInput");
+    $("tokenText").closest("tr").hidden = !w || tokenOk || Keys.tokenState() === "checking";
+    $("repoText").closest("tr").hidden = !w || !tokenOk || !!Keys.repo() || Keys.problem() === "finding" || !Keys.problem();
+    $("syncTable").hidden = !!w && tokenOk && !!Keys.repo() && !bad && !typing;
   }
   // A message from an app's frame about its sync. "Syncing..." doesn't replace "Synced just now" (no flicker every minute).
   function syncMessage(id, m) {
     var before = syncInfo[id] || {}, state = String(m.state || ""), text = String(m.text || "");
-    var short = state === "ok" ? text.replace(/\.$/, "") : state === "syncing" && before.state === "ok" ? before.short : SHORT[state] || "";
-    syncInfo[id] = { state: state === "syncing" && before.state === "ok" ? "ok" : state, text: text, short: short };
+    syncInfo[id] = { state: state === "syncing" && before.state === "ok" ? "ok" : state, text: text };
     if (state === "bad" && before.state !== "bad") Keys.check(); // the worker may have changed (another device), or its token
     showSync();
   }
