@@ -16,7 +16,7 @@ const WPM = 170;
 
 // ---------- Storage ----------
 // docs: the library (synced). shared: every setting (speed, follow along, skips, play with other audio, voice):
-// they sync. The worker's address is Desk's (Keys.worker(), Desk > Apps > Sync). prefs: what this device remembers for itself (open tab, last sync). The voice syncs too:
+// they sync. The worker's address is Desk's (Keys.worker(), Desk > Sync). prefs: what this device remembers for itself (open tab, last sync). The voice syncs too:
 // AI voices are the same on every device.
 // Each text: { id, title, text, updatedAt (title/text/deleted), pos {s, c}, posAt, openedAt, deletedAt }.
 // Storage identifiers remain unchanged so existing notes and settings stay available.
@@ -151,7 +151,7 @@ function wordLength(t, c) { const m = t.slice(c).match(/^\S+/); return m ? m[0].
 // ---------- Voices ----------
 // Microsoft's neural voices through your worker: free, sound like a person, the same on every device,
 // selected word by word, and they keep playing with the screen locked.
-const NO_WORKER = "Voices need the worker (Desk > Apps > Sync).";
+const NO_WORKER = "Voices need the worker (Desk > Sync).";
 const AI_VOICES = [["en-US-AvaMultilingualNeural", "Ava"], ["en-US-AndrewMultilingualNeural", "Andrew"], ["en-US-EmmaMultilingualNeural", "Emma"], ["en-US-BrianMultilingualNeural", "Brian"],
   ["en-GB-SoniaNeural", "Sonia (British)"], ["en-GB-RyanNeural", "Ryan (British)"], ["fr-FR-VivienneMultilingualNeural", "Vivienne (French)"], ["fr-FR-RemyMultilingualNeural", "Rémy (French)"],
   ["ar-MA-MounaNeural", "Mouna (Moroccan Arabic)"], ["ar-MA-JamalNeural", "Jamal (Moroccan Arabic)"]];
@@ -167,8 +167,8 @@ function renderVoices() {
 // ---------- Text frame ----------
 // The text scrolls inside a frame under the player, so the player stays at the top (no CSS needed).
 let fdoc = null, fwin = null;
-// Frames use Desk's font (../../font.js).
-const FONT = () => (window.DeskFont ? DeskFont.style : "");
+// Frames use Desk's look (../../look.js).
+const FONT = () => (window.DeskLook ? DeskLook.style : "");
 function frameReady(html, after) {
   const f = $("textFrame");
   f.onload = () => {
