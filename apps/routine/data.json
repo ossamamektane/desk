@@ -1812,6 +1812,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "0E8CC2C6-C619-4B2A-8EB2-02AD3849A0B6",
+     "kind": "done",
+     "at": 1796323940124,
+     "day": "2026-12-03",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1822,7 +1832,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796315438433,
+   "modifiedAt": 1796323940124,
    "deletedAt": null
   },
   {
@@ -3665,12 +3675,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "71B46D12-5E14-436E-AC12-5BF7C98CD81F",
+     "kind": "done",
+     "at": 1796323941341,
+     "day": "2026-12-03",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796254116949,
-   "modifiedAt": 1796278345665,
+   "modifiedAt": 1796323941341,
    "deletedAt": null
   }
  ],
