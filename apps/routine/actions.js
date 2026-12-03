@@ -423,13 +423,6 @@ document.addEventListener("visibilitychange", () => { if (reloadWhenIdle && docu
 // A bigger number in the site's index.html = a newer Routine. VERSION: app.js's number.
 const scriptNumbers = (html) => { const n = {}, re = /src="([^"?]+)\?v=(\d+)"/g; let m; while ((m = re.exec(html))) n[m[1]] = +m[2]; return n; };
 const MY_NUMBERS = scriptNumbers(document.documentElement.innerHTML), VERSION = MY_NUMBERS["app.js"] || 0;
-// Removes the service worker and saved copies left by older versions: only Routine's own
-// (other apps on the same site, like Reader, keep theirs).
-function dropOldCaches() {
-  const here = new URL("./", location.href).href;
-  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => { if (r.scope === here) r.unregister(); })).catch(() => {});
-  if (window.caches) caches.keys().then((ks) => ks.forEach((k) => { if (/routine/i.test(k)) caches.delete(k); })).catch(() => {});
-}
 // If the browser showed an older copy of the page, reloads once to get the new one.
 // Runs at start, every 2 minutes and whenever Routine comes back: a newer version reloads by itself
 // (right away at start, otherwise as soon as nothing is being edited). The apps download the new copy first.
@@ -512,7 +505,6 @@ addEventListener("orientationchange", fitPage);
   scheduleSync(0);
   setInterval(() => { if (document.visibilityState === "visible" || (NATIVE && prefs.syncDirty)) syncNow(); }, 60e3);
   setInterval(() => { if (document.visibilityState === "visible" || NATIVE) pollSync(); }, 5e3);
-  dropOldCaches();
   checkForUpdate(true);
   setInterval(() => checkForUpdate(false), 120e3);
   // Tells the app this copy of the site started fine (otherwise it goes back to the previous copy).
