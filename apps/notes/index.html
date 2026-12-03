@@ -62,7 +62,7 @@
 
 
 <section id="notePanel" data-modal-tall hidden>
-<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Library</button></td><td width="50%" align="center"><b id="noteScreenTitle"></b></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Library</button></td><td width="50%" align="center"><b><font size="4" id="noteHeading">New Note</font></b><span id="noteScreenWrap" hidden><br><small id="noteScreenTitle"></small></span></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
 <!-- The note: one white sheet, title then text (no line between), a step below the title row. -->
 <table data-desk-gap width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
 <table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8">
@@ -75,7 +75,7 @@
 </section>
 
 <section id="readPanel" data-modal-tall hidden>
-<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="backBtn">Library</button></td><td width="60%" align="center"><b id="readScreenTitle"></b></td><td width="20%" align="right"><button type="button" id="editBtn">Edit</button></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="backBtn">Library</button></td><td width="60%" align="center"><b><font size="4">Read Note</font></b><br><small id="readScreenTitle"></small></td><td width="20%" align="right"><button type="button" id="editBtn">Edit</button></td></tr></table>
 <!-- Title and reading status. -->
 <p align="center"><b><font size="5" id="readTitle"></font></b><br><small id="readLine"></small></p>
 <!-- The player: one line, the same order as every music app: Previous · Play · Next, then Speed and Timer.
@@ -88,13 +88,13 @@
 <td nowrap><select id="timer" aria-label="Sleep Timer"><option value="0">No Timer</option><option value="para">Paragraph</option><option value="5">5 Min</option><option value="15">15 Min</option><option value="30">30 Min</option><option value="60">1 Hour</option></select></td>
 </tr></table>
 <!-- A line under the player keeps it apart from the text. -->
-<table width="100%" cellspacing="0" cellpadding="8" frame="below" bordercolor="#c6c6c8"><tr><td width="20%" align="left"><small id="elapsed"></small></td><td width="60%" align="center"><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position"></td><td width="20%" align="right"><small id="remaining"></small></td></tr></table>
+<table width="100%" cellspacing="0" cellpadding="8" frame="below" bordercolor="#c6c6c8"><tr><td align="left" nowrap><small id="elapsed"></small></td><td width="100%" align="center"><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position" style="width:100%"></td><td align="right" nowrap><small id="remaining"></small></td></tr></table>
 <iframe id="textFrame" width="100%" frameborder="0" aria-label="Text"></iframe>
 </section>
 </main>
 </td></tr></table>
-<script src="../../modal.js?v=12"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=11"></script>
+<script src="../../modal.js?v=14"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=11"></script>
 <script src="app.js?v=41"></script>
-<script src="library.js?v=13"></script>
+<script src="library.js?v=15"></script>
 </body>
 </html>
