@@ -3830,11 +3830,22 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-03",
-   "log": [],
+   "log": [
+    {
+     "id": "4A51799F-A533-48E2-82D8-0C74FB3F43E2",
+     "kind": "done",
+     "at": 1796341284130,
+     "day": "2026-12-03",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796341280304,
+   "modifiedAt": 1796341284130,
    "deletedAt": null
   }
  ],
