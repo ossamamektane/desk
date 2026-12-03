@@ -22,7 +22,7 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 12
+let SHELL = 13
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
 
@@ -434,7 +434,7 @@ final class SiteFetcher {
             if files[full] != nil { continue }
             if let d = get(site, full) { files[full] = d } else if needed { return nil }
         }
-        for extra in ["manifest.json", "icon.png"] where files[folder + extra] == nil { if let d = get(site, folder + extra) { files[folder + extra] = d } }
+        for extra in ["manifest.json", "icon.png"] where folder.isEmpty && files[extra] == nil { if let d = get(site, extra) { files[extra] = d } }
         return files
     }
     // folder + path with ".." and "." worked out; nil when it would leave the site.

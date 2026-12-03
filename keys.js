@@ -222,7 +222,7 @@
   }
   // Before Desk's file had it, Notes kept the worker's address in its own settings (synced in apps/reader/data.json):
   // taken from there once, then saved in Desk's file.
-  function legacyNotesWorker(s) { return s && typeof s === "object" ? clean(s.worker || s.notionProxy) : ""; }
+  function legacyNotesWorker(s) { return s && typeof s === "object" ? clean(s.worker) : ""; }
   function fromLocal() {
     var all = []; try { all.push(localStorage); } catch (e) {}
     for (var i = 0; i < window.frames.length; i++) try { all.push(window.frames[i].localStorage); } catch (e) {}
