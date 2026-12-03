@@ -167,6 +167,8 @@ function renderVoices() {
 // ---------- Text frame ----------
 // The text scrolls inside a frame under the player, so the player stays at the top (no CSS needed).
 let fdoc = null, fwin = null;
+// Frames use Desk's font (../../font.js).
+const FONT = () => (window.DeskFont ? DeskFont.style : "");
 function frameReady(html, after) {
   const f = $("textFrame");
   f.onload = () => {
@@ -175,7 +177,7 @@ function frameReady(html, after) {
     fdoc.addEventListener("keydown", onKey);
     fitFrame(); if (after) after();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body marginwidth="8" marginheight="8" leftmargin="8" topmargin="8"><font size="4">' + html + "</font><br><br><br></body></html>";
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + '</head><body marginwidth="8" marginheight="8" leftmargin="8" topmargin="8"><font size="4">' + html + "</font><br><br><br></body></html>";
 }
 // Frame height = the rest of the screen (an HTML attribute, set when the screen size changes).
 function fitFrame() {
