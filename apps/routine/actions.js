@@ -387,9 +387,10 @@ function renderTabs() {
     markTab(a, t === prefs.tab, a.dataset.label + (t === "today" && n ? " (" + n + ")" : ""));
   }
 }
+// Without ../../font.js (a page opened alone): the current tab just bold.
+const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); } else { a.textContent = label; a.href = href; a.removeAttribute("aria-current"); } };
 function markTab(a, on, label) {
-  if (on) { const b = document.createElement("b"); b.textContent = label; a.replaceChildren(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); }
-  else { a.textContent = label; a.href = "#" + a.dataset.tab; a.removeAttribute("aria-current"); }
+  (window.DeskTab || plainTab)(a, on, label, "#" + a.dataset.tab);
 }
 for (const a of document.querySelectorAll("[data-tab]")) a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.tab); });
 // Keyboard: 1-4 switch tabs, n adds a task (a bill on the Bills tab), / searches.
