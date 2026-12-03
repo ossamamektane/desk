@@ -169,7 +169,7 @@ function setSync(problem) {
   const text = !SYNC_API ? "Off: no worker." : !SYNC_REPO ? "Waiting for the repository." : problem || (prefs.syncAt ? "Synced " + agoText(prefs.syncAt) + "." : "Not synced yet.");
   syncShown = { text, bad: state === "bad", state };
   const warning = state === "bad" || state === "offline" || state === "off" ? text : "";
-  $("noteSync").textContent = warning; $("noteSync").hidden = !warning; fitNote();
+  $("noteSync").textContent = warning; $("noteSyncRow").hidden = !warning; fitNote();
   if (window.parent !== window) try { window.parent.postMessage({ consigliere: "sync", state, text }, "*"); } catch (e) {}
   clearTimeout(syncRetry); if (state === "bad") syncRetry = setTimeout(() => scheduleSync(0), 30000);
 }
@@ -186,12 +186,13 @@ function progressOf(d) {
 }
 // One row: title link, the small line, the bar.
 // The text that's open (Now Reading) is bold in its list too, so you always see where you are.
-const libraryRow = (key, link, title, small, bar, now) => '<tr><td colspan="2"><a href="#" ' + link + '="' + esc(key) + '">' + (now ? "<b>" + esc(title) + "</b>" : esc(title)) + "</a>" + (small ? "<br><small>" + (now ? "Now Reading · " : "") + esc(small) + "</small>" : "") + bar + "</td></tr>";
+// A row: the title (black, like Shops' sites) reads it; Edit on the right opens it in the editor popup.
+const libraryRow = (key, link, title, small, bar, now) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '"><font color="#000000">' + (now ? "<b>" + esc(title) + "</b>" : esc(title)) + "</font></a>" + (small ? "<br><small>" + (now ? "Now Reading · " : "") + esc(small) + "</small>" : "") + bar + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
 // Now Reading (top of the Library): the open text, with Play/Pause, like the player bar in Apple Music.
 const nowDoc = () => (doc && fdoc && findDoc(doc.id) && $("readPanel").hidden ? doc : null);
 function nowSection() {
   const d = nowDoc(); if (!d) return "";
-  return heading("Now Reading") + '<tr><td width="100%"><a href="#" data-resume="1"><b>' + esc(d.title) + '</b></a><br><small id="nowLine"></small></td><td align="right" nowrap><button type="button" id="nowPlay">Play</button></td></tr>';
+  return heading("Now Reading") + '<tr><td width="100%"><a href="#" data-resume="1"><font color="#000000"><b>' + esc(d.title) + '</b></font></a><br><small id="nowLine"></small></td><td align="right" nowrap><button type="button" id="nowPlay">Play</button></td></tr>';
 }
 // Keeps Now Reading's button and line up to date (called with the player's own updates).
 function showNow() {
@@ -228,7 +229,10 @@ $("libraryBody").addEventListener("click", (ev) => {
   if (ev.target.id === "addNoteBtn") { openNote(null); return; }
   if (ev.target.closest("[data-resume]")) { ev.preventDefault(); resume(); return; }
   if (ev.target.id === "nowPlay") { $("playBtn").click(); return; }
-  if (o) { ev.preventDefault(); const d = findDoc(o.dataset.open); if (d && d.isNote) openNote(d); else openDoc(o.dataset.open); }
+  const ed = ev.target.closest("[data-edit-doc]");
+  if (ed) { const d = findDoc(ed.dataset.editDoc); if (d && d.isNote) openNote(d); else if (d) openAdd(d); return; }
+  // Reading is the tap; a note with nothing to read yet opens to write.
+  if (o) { ev.preventDefault(); const d = findDoc(o.dataset.open); if (d && d.isNote && !readingText(d).trim()) openNote(d); else openDoc(o.dataset.open); }
 });
 
 // ---------- Notes: title and content save automatically ----------
@@ -237,21 +241,30 @@ function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value
 function noteTitleText() { const el = $("noteTitle"); return el.dataset.placeholder ? "" : el.textContent.trim(); }
 function fitNote() {
   if ($("notePanel").hidden) return;
-  const f = $("noteFrame"), bottom = $("noteDelete").parentElement.offsetHeight + 32 + [$("noteSaved"), $("noteSync")].reduce((n, el) => n + (el.hidden ? 0 : el.offsetHeight + 32), 0);
-  // The page or the popup it's in, whichever holds the note.
-  const doc = f.ownerDocument, view = doc.defaultView;
-  let height = Math.max(160, Math.floor(view.innerHeight - f.getBoundingClientRect().top - bottom));
-  f.height = height;
-  // One scroll only (the note's own): if the page still overflows, take the difference off the note.
-  const over = doc.documentElement.scrollHeight - view.innerHeight;
-  if (over > 0 && height > 160) f.height = Math.max(160, height - over);
+  // One sheet that scrolls as a whole (title with the text): the note's frame is as tall as its text, and at
+  // least tall enough that the white sheet reaches the bottom (no gray under it).
+  const f = $("noteFrame"), doc = f.ownerDocument, view = doc.defaultView, sheet = f.closest("table");
+  let below = doc === document ? 8 : 0; // the page's own margin (a popup has none)
+  for (let el = sheet.nextElementSibling; el; el = el.nextElementSibling) if (!el.hidden && el.offsetHeight) below += el.offsetHeight + 32;
+  const above = sheet.getBoundingClientRect().bottom + view.scrollY - f.offsetHeight;
+  const n = f.contentDocument, text = n && n.body ? n.body.scrollHeight + 16 : 0;
+  const height = String(Math.max(160, Math.floor(view.innerHeight - above - below), Math.ceil(text)));
+  if (f.height !== height) f.height = height;
+}
+// Typing at the end of a long note: keep the caret on screen (the sheet scrolls, not the note's frame).
+function keepCaret(n) {
+  const f = $("noteFrame"), view = f.ownerDocument.defaultView, sel = n.getSelection(); if (!sel || !sel.rangeCount) return;
+  const node = sel.focusNode, r = sel.getRangeAt(0).getClientRects()[0] || (node && (node.nodeType === 1 ? node : node.parentElement).getBoundingClientRect()); if (!r) return;
+  const top = f.getBoundingClientRect().top;
+  if (top + r.bottom > view.innerHeight - 16) view.scrollBy(0, top + r.bottom - view.innerHeight + 32);
+  else if (top + r.top < 0) view.scrollBy(0, top + r.top - 16);
 }
 addEventListener("resize", fitNote);
 $("noteTitle").addEventListener("focus", () => { if ($("noteTitle").dataset.placeholder) { $("noteTitle").innerHTML = "<br>"; $("noteTitle").dataset.placeholder = ""; } });
 $("noteTitle").addEventListener("blur", () => { if (!$("noteTitle").textContent.trim()) setNoteTitle(""); });
 $("noteTitle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const field = $("noteFrame").contentDocument?.body; if (field) field.focus(); } });
 $("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/[\r\n]+/g, " ")); });
-function noteMessage(text) { const el = $("noteSaved"); el.textContent = text; el.hidden = !text; fitNote(); }
+function noteMessage(text) { const el = $("noteSaved"); el.textContent = text; $("noteSavedRow").hidden = !text; fitNote(); }
 // Continue plain-text list markers without changing the user's formatting or document model.
 // Native lists are left to the browser. An empty item ends the list.
 // Keep the browser responsible for line breaks; insert one marker only after its input event.
@@ -322,7 +335,7 @@ function openNote(d) {
   const f = $("noteFrame"), html = editableHTML(d);
   f.onload = () => {
     const n = f.contentDocument, body = n.body; noteReady = true; fitNote(); body.addEventListener("beforeinput", e => continueNoteList(e, n));
-    body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); });
+    body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); fitNote(); keepCaret(n); });
     body.addEventListener("paste", (e) => { e.preventDefault(); n.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
     n.addEventListener("click", (e) => { if (e.target === n.documentElement) { body.focus(); const sel = n.getSelection(), range = n.createRange(); range.selectNodeContents(body); range.collapse(false); sel.removeAllRanges(); sel.addRange(range); } });
     n.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); $("noteBack").click(); } });
@@ -423,11 +436,10 @@ function htmlToText(html) {
 const TABS = ["library", "settings"], PANELS = ["addPanel", "readPanel", "notePanel"];
 const panelOpen = () => PANELS.some((p) => !$(p).hidden);
 function openPanel(id) {
-  DeskModal.close();
-  document.querySelector("header").hidden = true;
-  // Adding and writing are popups like every app's editors; reading takes the whole screen, like Books.
-  const popup = DeskModal.supported && id !== "readPanel";
-  if (!popup) for (const t of TABS) $("tab-" + t).hidden = true;
+  // Adding, writing and reading are all popups, like every app's editors; going from one to another (Read,
+  // Edit) stays in the same popup. Without popups, each takes the whole screen.
+  const popup = DeskModal.supported;
+  if (!popup) { DeskModal.close(); document.querySelector("header").hidden = true; for (const t of TABS) $("tab-" + t).hidden = true; }
   for (const p of PANELS) $(p).hidden = p !== id;
   if (popup) DeskModal.open($(id)); else window.scrollTo(0, 0);
 }

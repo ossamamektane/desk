@@ -34,7 +34,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   await p.click('[data-tab="library"]');
   const y=await setup(); await y.p.waitForTimeout(2300);
   ok(await y.p.evaluate(()=>live().some(d=>d.isNote && d.title==='Ideas' && d.text==='For tomorrow')), 'second device receives note');
-  await p.click('[data-open]'); await y.p.click('[data-open]'); const ybody=y.p.frameLocator('#noteFrame').locator('body'); await ybody.waitFor();
+  await p.click('[data-edit-doc]'); await y.p.click('[data-edit-doc]'); const ybody=y.p.frameLocator('#noteFrame').locator('body'); await ybody.waitFor();
   await a.c.setOffline(true); await y.c.setOffline(true);
   await p.evaluate(()=>syncNow()); ok(await p.isVisible('#noteSync') && /Offline/.test(await p.textContent('#noteSync')), 'sync problems are visible while writing');
   await body.fill('Device A offline'); await ybody.fill('Device B offline'); await p.waitForTimeout(250);

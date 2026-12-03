@@ -27,7 +27,7 @@ let failures = 0; const ok = (v, label) => { console.log((v ? 'PASS ' : 'FAIL ')
   // Simulate WebViews that fire beforeinput from execCommand. This must not recurse.
   await frame.evaluate(()=>{const real=document.execCommand.bind(document);window.paragraphCommands=0;document.execCommand=(name,ui,value)=>{if(name==='insertParagraph')window.paragraphCommands++;if(name==='insertText')document.body.dispatchEvent(new InputEvent('beforeinput',{inputType:'insertParagraph',bubbles:true,cancelable:true}));return real(name,ui,value)};});
   await body.fill('- nested'); await body.press('End'); await body.press('Enter'); await page.keyboard.type('next'); ok(await visible()==='- nested\n- next' && await frame.evaluate(()=>window.paragraphCommands)===0,'nested beforeinput cannot duplicate markers or insert another paragraph');
-  await page.waitForTimeout(200); await page.click('#noteBack'); await page.click('[data-open]'); await body.waitFor(); ok((await visible()).includes('- nested\n- next'),'continued list survives save and reopen');
+  await page.waitForTimeout(200); await page.click('#noteBack'); await page.click('[data-edit-doc]'); await body.waitFor(); ok((await visible()).includes('- nested\n- next'),'continued list survives save and reopen');
   ok(errors.length===0,'no editor errors: '+errors.join('; ')); await ctx.close();
  }
  await browser.close(); console.log(failures ? `${failures} FAILED` : 'ALL PASSED'); if(failures)process.exitCode=1;
