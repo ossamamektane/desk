@@ -1,131 +1,131 @@
-Builds the apps and puts them in Releases ("apps"): Mac, iPhone and iPad on GitHub's free Macs (native/build.sh),
-Android on its Linux computers (native/android). GitHub only reads workflows from this hidden folder, .github:
-when uploading the repository on github.com, include it (in Finder, Cmd+Shift+. shows hidden folders).
-Runs when native/ (with the icon, native/icon.txt), icon.png, manifest.json or this file change, or by hand:
-Actions > Apps > Run workflow. Site changes never need a new build: the apps download the site by themselves.
+# Builds the apps and puts them in Releases ("apps"): Mac, iPhone and iPad on GitHub's free Macs (native/build.sh),
+# Android on its Linux computers (native/android). GitHub only reads workflows from this hidden folder, .github:
+# when uploading the repository on github.com, include it (in Finder, Cmd+Shift+. shows hidden folders).
+# Runs when native/ (with the icon, native/icon.txt), icon.png, manifest.json or this file change, or by hand:
+# Actions > Apps > Run workflow. Site changes never need a new build: the apps download the site by themselves.
 name: Apps
 on:
-push:
-branches: [main]
-paths: ["native/**", "icon.png", "manifest.json", ".github/workflows/apps.yml"]
-workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["native/**", "icon.png", "manifest.json", ".github/workflows/apps.yml"]
+  workflow_dispatch:
 permissions:
-contents: write
-A newer push stops the build still running for the one before.
+  contents: write
+# A newer push stops the build still running for the one before.
 concurrency:
-group: apps
-cancel-in-progress: true
-gh, GitHub's command line (on all its computers), works on this repository with the workflow's own key.
+  group: apps
+  cancel-in-progress: true
+# gh, GitHub's command line (on all its computers), works on this repository with the workflow's own key.
 env:
-GH_TOKEN: ${{ github.token }}
-GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 jobs:
-In seconds, before any build: native/ is as new as this file, the site's icon.png is drawn from native/icon.txt,
-and the release is there to take the files.
-check:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v5
-- name: native/
-run: |
-for f in native/name.sh native/build.sh native/publish.sh native/make_icons.py native/android/build.gradle; do
-if [ ! -f "$f" ]; then
-echo "::error::$f is missing: native/ is older than this workflow. Upload the whole native folder from desk.zip."
-exit 1
-fi
-done
-# The icon is kept as text (native/icon.txt): GitHub's file tools can't upload pictures. The site's icon.png (its
-# tab and Home Screen icon) is drawn from it, and saved here when it changed. (A save by the workflow itself
-# never starts the workflow again.)
-- name: Icon
-run: |
-if [ ! -f native/icon.txt ]; then exit 0; fi
-python3 -m venv /tmp/py
-/tmp/py/bin/pip install --quiet pillow
-/tmp/py/bin/python native/make_icons.py native/icon.txt picture
-if [ -z "$(git status --porcelain -- icon.png)" ]; then echo "icon.png is up to date."; exit 0; fi
-git config user.name "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add icon.png
-git commit --quiet -m "icon.png, drawn from native/icon.txt"
-if git pull --quiet --rebase origin "$GITHUB_REF_NAME" && git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
-echo "Saved the new icon.png."
-else
-echo "::warning::Couldn't save icon.png (the branch changed meanwhile); the next run saves it. The apps get the new icon anyway."
-fi
-- name: Release
-run: |
-NAMES="$(bash native/name.sh)"
-NAME="$(sed -n 1p <<< "$NAMES")"; FILE="$(sed -n 2p <<< "$NAMES")"
-NOTES="Mac: $FILE-mac.zip. Open it, then drag $NAME to Applications.
-iPhone and iPad: $FILE-ios.ipa. In AltStore: My Apps › +.
-Android: $FILE.apk. Open it on the phone, then Install."
-if gh release view apps > /dev/null 2>&1; then
-gh release edit apps --title "$NAME" --notes "$NOTES"
-else
-gh release create apps --title "$NAME" --notes "$NOTES" --target "$GITHUB_SHA"
-fi
-Each side publishes its own files when they're built. If one side fails, its files from before stay.
-apple:
-needs: check
-runs-on: macos-15
-steps:
-- uses: actions/checkout@v5
-- name: Build
-run: bash native/build.sh
-- name: Publish
-run: bash native/publish.sh
-android:
-needs: check
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v5
-with:
-fetch-depth: 0
-- uses: actions/setup-java@v5
-with:
-distribution: temurin
-java-version: "17"
-# From native/icon.txt (else the top icon.png), every size drawn sharp.
-- name: Icons
-run: |
-python3 -m venv /tmp/py
-/tmp/py/bin/pip install --quiet pillow
-if [ -f native/icon.txt ]; then ICON=native/icon.txt; else ICON=icon.png; fi
-/tmp/py/bin/python native/make_icons.py "$ICON" android
-# Never replace an existing Android signing key: a different key prevents updates
-# and uninstalling the old app can delete local data. Recover a matching key from
-# repository history if the current checkout no longer has it.
-- name: Signing key
-shell: bash
-run: |
-set -euo pipefail
-KEY=native/android/release.keystore
-if [ -f "$KEY" ]; then exit 0; fi
-mkdir -p /tmp/previous-apk
-if ! gh release download apps --pattern '.apk' --dir /tmp/previous-apk; then
-echo "::error::No existing APK or signing key. Restore the original signing key before publishing Android."
-exit 1
-fi
-APK=$(find /tmp/previous-apk -name '.apk' -type f -print -quit)
-EXPECTED=$(keytool -printcert -jarfile "$APK" | sed -n 's/.*SHA256: //p' | head -1)
-if [ -z "$EXPECTED" ]; then echo "::error::Could not verify the existing APK signing certificate."; exit 1; fi
-found=false
-while IFS= read -r revision; do
-if git show "$revision:$KEY" > "$KEY" 2>/dev/null; then
-actual=$(keytool -list -v -keystore "$KEY" -storepass desk-android -alias desk 2>/dev/null | sed -n 's/.SHA256: //p' | head -1 || true)
-if [ "$actual" = "$EXPECTED" ]; then found=true; break; fi
-fi
-done < <(git log --all --format=%H -- "$KEY")
-if [ "$found" != true ]; then rm -f "$KEY"; echo "::error::No matching Android signing key was found; the previous APK remains available."; exit 1; fi
-echo "Recovered the signing key that matches the existing APK."
-- name: Build
-run: |
-GRADLE=8.9
-curl -sSfL "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip" -o /tmp/gradle.zip
-unzip -q /tmp/gradle.zip -d /tmp
-"/tmp/gradle-$GRADLE/bin/gradle" assembleRelease -p native/android --no-daemon
-mkdir -p release
-cp native/android/build/outputs/apk/release/-release.apk "release/$(bash native/name.sh | tail -1).apk"
-- name: Publish
-run: bash native/publish.sh
+  # In seconds, before any build: native/ is as new as this file, the site's icon.png is drawn from native/icon.txt,
+  # and the release is there to take the files.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: native/
+        run: |
+          for f in native/name.sh native/build.sh native/publish.sh native/make_icons.py native/android/build.gradle; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f is missing: native/ is older than this workflow. Upload the whole native folder from desk.zip."
+              exit 1
+            fi
+          done
+      # The icon is kept as text (native/icon.txt): GitHub's file tools can't upload pictures. The site's icon.png (its
+      # tab and Home Screen icon) is drawn from it, and saved here when it changed. (A save by the workflow itself
+      # never starts the workflow again.)
+      - name: Icon
+        run: |
+          if [ ! -f native/icon.txt ]; then exit 0; fi
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install --quiet pillow
+          /tmp/py/bin/python native/make_icons.py native/icon.txt picture
+          if [ -z "$(git status --porcelain -- icon.png)" ]; then echo "icon.png is up to date."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon.png
+          git commit --quiet -m "icon.png, drawn from native/icon.txt"
+          if git pull --quiet --rebase origin "$GITHUB_REF_NAME" && git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
+            echo "Saved the new icon.png."
+          else
+            echo "::warning::Couldn't save icon.png (the branch changed meanwhile); the next run saves it. The apps get the new icon anyway."
+          fi
+      - name: Release
+        run: |
+          NAMES="$(bash native/name.sh)"
+          NAME="$(sed -n 1p <<< "$NAMES")"; FILE="$(sed -n 2p <<< "$NAMES")"
+          NOTES="Mac: $FILE-mac.zip. Open it, then drag $NAME to Applications.
+          iPhone and iPad: $FILE-ios.ipa. In AltStore: My Apps › +.
+          Android: $FILE.apk. Open it on the phone, then Install."
+          if gh release view apps > /dev/null 2>&1; then
+            gh release edit apps --title "$NAME" --notes "$NOTES"
+          else
+            gh release create apps --title "$NAME" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+  # Each side publishes its own files when they're built. If one side fails, its files from before stay.
+  apple:
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: bash native/build.sh
+      - name: Publish
+        run: bash native/publish.sh
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      # From native/icon.txt (else the top icon.png), every size drawn sharp.
+      - name: Icons
+        run: |
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install --quiet pillow
+          if [ -f native/icon.txt ]; then ICON=native/icon.txt; else ICON=icon.png; fi
+          /tmp/py/bin/python native/make_icons.py "$ICON" android
+      # Never replace an existing Android signing key: a different key prevents updates
+      # and uninstalling the old app can delete local data. Recover a matching key from
+      # repository history if the current checkout no longer has it.
+      - name: Signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY=native/android/release.keystore
+          if [ -f "$KEY" ]; then exit 0; fi
+          mkdir -p /tmp/previous-apk
+          if ! gh release download apps --pattern '*.apk' --dir /tmp/previous-apk; then
+            echo "::error::No existing APK or signing key. Restore the original signing key before publishing Android."
+            exit 1
+          fi
+          APK=$(find /tmp/previous-apk -name '*.apk' -type f -print -quit)
+          EXPECTED=$(keytool -printcert -jarfile "$APK" | sed -n 's/.*SHA256: //p' | head -1)
+          if [ -z "$EXPECTED" ]; then echo "::error::Could not verify the existing APK signing certificate."; exit 1; fi
+          found=false
+          while IFS= read -r revision; do
+            if git show "$revision:$KEY" > "$KEY" 2>/dev/null; then
+              actual=$(keytool -list -v -keystore "$KEY" -storepass desk-android -alias desk 2>/dev/null | sed -n 's/.*SHA256: //p' | head -1 || true)
+              if [ "$actual" = "$EXPECTED" ]; then found=true; break; fi
+            fi
+          done < <(git log --all --format=%H -- "$KEY")
+          if [ "$found" != true ]; then rm -f "$KEY"; echo "::error::No matching Android signing key was found; the previous APK remains available."; exit 1; fi
+          echo "Recovered the signing key that matches the existing APK."
+      - name: Build
+        run: |
+          GRADLE=8.9
+          curl -sSfL "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          "/tmp/gradle-$GRADLE/bin/gradle" assembleRelease -p native/android --no-daemon
+          mkdir -p release
+          cp native/android/build/outputs/apk/release/*-release.apk "release/$(bash native/name.sh | tail -1).apk"
+      - name: Publish
+        run: bash native/publish.sh
