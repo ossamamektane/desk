@@ -238,8 +238,13 @@ function noteTitleText() { const el = $("noteTitle"); return el.dataset.placehol
 function fitNote() {
   if ($("notePanel").hidden) return;
   const f = $("noteFrame"), bottom = $("noteDelete").parentElement.offsetHeight + 32 + [$("noteSaved"), $("noteSync")].reduce((n, el) => n + (el.hidden ? 0 : el.offsetHeight + 32), 0);
-  const height = Math.max(160, Math.floor(innerHeight - f.getBoundingClientRect().top - bottom));
+  // The page or the popup it's in, whichever holds the note.
+  const doc = f.ownerDocument, view = doc.defaultView;
+  let height = Math.max(160, Math.floor(view.innerHeight - f.getBoundingClientRect().top - bottom));
   f.height = height;
+  // One scroll only (the note's own): if the page still overflows, take the difference off the note.
+  const over = doc.documentElement.scrollHeight - view.innerHeight;
+  if (over > 0 && height > 160) f.height = Math.max(160, height - over);
 }
 addEventListener("resize", fitNote);
 $("noteTitle").addEventListener("focus", () => { if ($("noteTitle").dataset.placeholder) { $("noteTitle").innerHTML = "<br>"; $("noteTitle").dataset.placeholder = ""; } });
@@ -324,7 +329,7 @@ function openNote(d) {
     if (d) body.focus(); else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body bgcolor="#ffffff" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
 function saveNote() {
@@ -418,16 +423,20 @@ function htmlToText(html) {
 const TABS = ["library", "settings"], PANELS = ["addPanel", "readPanel", "notePanel"];
 const panelOpen = () => PANELS.some((p) => !$(p).hidden);
 function openPanel(id) {
+  DeskModal.close();
   document.querySelector("header").hidden = true;
-  for (const t of TABS) $("tab-" + t).hidden = true;
+  // Adding and writing are popups like every app's editors; reading takes the whole screen, like Books.
+  const popup = DeskModal.supported && id !== "readPanel";
+  if (!popup) for (const t of TABS) $("tab-" + t).hidden = true;
   for (const p of PANELS) $(p).hidden = p !== id;
-  window.scrollTo(0, 0);
+  if (popup) DeskModal.open($(id)); else window.scrollTo(0, 0);
 }
 // Back to the Library (keep): the text stays open behind it, still playing, like Apple Books and Podcasts;
 // the Library shows it on top (Now Reading). forget() closes it for good.
 function forget() { stop(true); doc = null; fdoc = null; statusText = ""; $("textFrame").srcdoc = ""; }
 function resume() { openPanel("readPanel"); fitFrame(); if (cur.s < sents.length) scrollTo(cur.s, true); }
 function closePanel(keep) {
+  DeskModal.close();
   if (!$("readPanel").hidden && !keep) forget();
   for (const p of PANELS) $(p).hidden = true;
   document.querySelector("header").hidden = false;
@@ -504,7 +513,7 @@ function onKey(ev) {
   else if (ev.key === "ArrowLeft") { ev.preventDefault(); prev(); }
   else if (ev.key === "ArrowRight") { ev.preventDefault(); next(); }
 }
-document.addEventListener("keydown", onKey);
+DeskModal.listen("keydown", onKey);
 // Coming back to the page: carry on if the device stopped the voice meanwhile.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") savePos(true);

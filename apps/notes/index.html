@@ -61,9 +61,11 @@
 </section>
 
 
-<section id="notePanel" hidden>
+<section id="notePanel" data-modal-tall hidden>
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Library</button></td><td width="50%" align="center"><b id="noteScreenTitle"></b></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0">
+<!-- The note: one white group with lines above, between and below (title, then text), a step below the title row. -->
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">
 <tr><td><font size="4"><b><div id="noteTitle" contenteditable="true" role="textbox" aria-label="Title" aria-placeholder="Title" tabindex="0">Title</div></b></font></td></tr>
 <tr><td><iframe id="noteFrame" width="100%" height="380" frameborder="0" title="Write your note"></iframe></td></tr>
 </table>
@@ -90,8 +92,8 @@
 </section>
 </main>
 </td></tr></table>
-<script src="../../keys.js?v=10"></script>
-<script src="app.js?v=37"></script>
-<script src="library.js?v=7"></script>
+<script src="../../modal.js?v=3"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=10"></script>
+<script src="app.js?v=38"></script>
+<script src="library.js?v=10"></script>
 </body>
 </html>
