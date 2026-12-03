@@ -1,30 +1,30 @@
 {
  "apps": {
   "aims": {
-   "hash": "3927173526a94cc9",
-   "v": 47
-  },
-  "belongings": {
-   "hash": "5b64f15fbc395d3c",
+   "hash": "b4e78851ee771f19",
    "v": 52
   },
+  "belongings": {
+   "hash": "6d638dfd0d8f9023",
+   "v": 57
+  },
   "notes": {
-   "hash": "4f6d2b44cc628d24",
-   "v": 47
+   "hash": "270fae39bef2bf57",
+   "v": 52
   },
   "routine": {
-   "hash": "2ff5f406bd973f56",
-   "v": 48
+   "hash": "b51fd0b69d4b583f",
+   "v": 53
   },
   "shops": {
-   "hash": "55eb498683a52f10",
-   "v": 50
+   "hash": "ce553e0103c2bc29",
+   "v": 55
   }
  },
  "files": {
   "apps.js": {
-   "hash": "be5a045bf696dddf",
-   "v": 89
+   "hash": "7065ee15b87e4aba",
+   "v": 94
   },
   "apps/aims/config.js": {
    "hash": "df621efd00ed77e0",
@@ -35,24 +35,24 @@
    "v": 3
   },
   "apps/notes/app.js": {
-   "hash": "7296a38d556fa766",
-   "v": 41
+   "hash": "ba4cde7f263803ef",
+   "v": 43
   },
   "apps/notes/library.js": {
-   "hash": "516f714afbc89f40",
-   "v": 15
+   "hash": "33c573bdcc35f815",
+   "v": 18
   },
   "apps/routine/actions.js": {
-   "hash": "c9c9e3cbc58d0b81",
-   "v": 5
+   "hash": "822ea8e7b17c027b",
+   "v": 7
   },
   "apps/routine/app.js": {
-   "hash": "ba82d7641e6ff0ad",
-   "v": 72
+   "hash": "b39a913aa21f5fe9",
+   "v": 73
   },
   "apps/routine/editor.js": {
-   "hash": "8c10e7f3d4cee626",
-   "v": 4
+   "hash": "15326bdf068d42a6",
+   "v": 5
   },
   "apps/routine/model.js": {
    "hash": "05b9e39e3db1e4d0",
@@ -63,28 +63,32 @@
    "v": 2
   },
   "apps/routine/screens.js": {
-   "hash": "618f20ffc4acb69d",
-   "v": 8
+   "hash": "ceca055c1c3456e0",
+   "v": 9
   },
   "apps/shops/config.js": {
    "hash": "641eb73f94ff7fae",
    "v": 3
   },
   "catalog.js": {
-   "hash": "d92aa0bdc6eb5ea9",
-   "v": 40
+   "hash": "01dc37dc4cbae19c",
+   "v": 43
   },
   "connection.js": {
    "hash": "af668c00664b45d1",
    "v": 2
+  },
+  "font.js": {
+   "hash": "17b7820f95865da3",
+   "v": 3
   },
   "keys.js": {
    "hash": "0c8ec25d8e79c722",
    "v": 11
   },
   "modal.js": {
-   "hash": "b63e02f2fc7874ea",
-   "v": 14
+   "hash": "ade26690c8ff62c0",
+   "v": 16
   },
   "shell.js": {
    "hash": "4bfe47f6a56b49da",
