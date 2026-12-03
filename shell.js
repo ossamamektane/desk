@@ -420,7 +420,12 @@
   }
 
   // Frame height = what's left of the screen under the bar (the whole screen without the bar).
+  // Wide screens: Desk in a box in the middle (720 wide, lines at its sides); phones and tablets upright: full width.
+  var deskBox = $("deskBox");
+  function boxIn() { var wide = window.innerWidth > 820, w = wide ? "720" : "100%", f = wide ? "vsides" : "void"; if (deskBox.getAttribute("width") !== w) deskBox.setAttribute("width", w); if (deskBox.getAttribute("frame") !== f) deskBox.setAttribute("frame", f); }
+  boxIn();
   function fit() {
+    boxIn();
     var top = frames.getBoundingClientRect().top + window.scrollY;
     var h = Math.max(100, window.innerHeight - top - 4);
     for (var id in made) made[id].height = String(h);
