@@ -60,13 +60,24 @@ final class WebController: UIViewController, WKUIDelegate {
     }
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    // The site starts under the status bar, whose strip stays white like Desk's bar; it reaches the bottom.
     override func loadView() {
         let web = core.makeWebView()
         web.uiDelegate = self
         web.backgroundColor = .white
         web.scrollView.backgroundColor = .white
         web.allowsBackForwardNavigationGestures = false
-        view = web
+        let box = UIView()
+        box.backgroundColor = .white
+        web.translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(web)
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: box.safeAreaLayoutGuide.topAnchor),
+            web.bottomAnchor.constraint(equalTo: box.bottomAnchor),
+            web.leadingAnchor.constraint(equalTo: box.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: box.trailingAnchor)
+        ])
+        view = box
     }
     override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
 

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The page's light gray everywhere (#f2f2f7), so the app opens without a white flash. Android 5 and 6 can't show
-     dark status bar icons, so their status bar stays black. -->
+<!-- The page's light gray everywhere (#f2f2f7), so the app opens without a white flash, and a white status bar over
+     Desk's white bar (values-v23). Android 5 and 6 can't show dark status bar icons, so their status bar stays black. -->
 <resources>
     <color name="page">#fff2f2f7</color>
+    <color name="bar">#ffffffff</color>
     <style name="Desk" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
         <item name="android:colorPrimaryDark">#ff000000</item>

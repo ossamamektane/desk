@@ -6,7 +6,7 @@
 //   SHELL         "let SHELL = N" in native/Shared/Core.swift (Routine compares it and offers the newer app in Settings)
 //   version       the workflow's run number (shown in Settings > Apps); inside, the minutes since 1970, so each
 //                 build installs over the one before, even if GitHub's count starts again
-//   icons         from the top icon.png (native/make_icons.py, run by the workflow before this)
+//   icons         from native/icon.txt, else the top icon.png (native/make_icons.py, run by the workflow before this)
 //   signing key   release.keystore here, made by the workflow the first time (the same key every time, or
 //                 Android won't install an update over the app)
 plugins { id "com.android.application" version "8.5.2" }

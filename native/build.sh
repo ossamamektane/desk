@@ -4,7 +4,7 @@
 #   name          "name" in the top manifest.json (the files are named after it, in lowercase)
 #   site address  from the repository's name: GitHub's workflow gives it, else git's remote "origin"
 #   version       the workflow's run number, so each build installs over the one before
-#   icons         from the top icon.png
+#   icons         from native/icon.txt (Desk's icon as text), else the top icon.png
 # Makes release/NAME-mac.zip and release/NAME-ios.ipa at the top of the repo. Run from anywhere: bash native/build.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,10 +26,13 @@ if [ "$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')" = "$OWNER.github
 printf '// Written by build.sh (from the repository'"'"'s name): where the site is.\nlet SITE = "%s"\n' "$SITE" > Shared/Site.swift
 echo "$NAME ($FILE), build $BUILD, site $SITE"
 
-# Icons from the top icon.png
+# Icons from icon.txt, else the top icon.png. From icon.txt the top icon.png is drawn first, so the site copy inside
+# the apps has it too.
 python3 -m venv /tmp/py
 /tmp/py/bin/pip install --quiet pillow
-/tmp/py/bin/python make_icons.py "$TOP/icon.png" apple
+ICON="$TOP/icon.png"
+if [ -f icon.txt ]; then ICON=icon.txt; /tmp/py/bin/python make_icons.py icon.txt picture; fi
+/tmp/py/bin/python make_icons.py "$ICON" apple
 
 # The site copy inside the apps: the top files and every app folder (no tests, notes, workers or build ledger)
 rm -rf web && mkdir -p web

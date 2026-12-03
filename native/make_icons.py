@@ -1,6 +1,9 @@
-# Makes the app icons from the site's icon.png (square, any size). Run by the GitHub workflow.
-#   python3 make_icons.py ../icon.png apple     iPhone/iPad and Mac
-#   python3 make_icons.py ../icon.png android   Android
+# Makes the app icons from icon.txt (Desk's icon as text, one character per pixel) or a square picture of any size
+# (icon.png). Run by the GitHub workflow.
+#   python3 make_icons.py icon.txt apple       iPhone/iPad and Mac
+#   python3 make_icons.py icon.txt android     Android
+#   python3 make_icons.py icon.txt picture     the site's icon.png (1024 by 1024), drawn from icon.txt
+#   From icon.txt every size is drawn on its own, whole pixels only, so even the smallest stays sharp.
 #   iPhone/iPad: the picture as it is (iOS rounds the corners itself).
 #   Mac: the picture on a rounded white tile with a soft shadow, like other Mac apps.
 #   Android: the picture as it is (old phones), and for Android 8 and newer the same picture on a layer the phone
@@ -9,11 +12,25 @@
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
-src = Image.open(sys.argv[1] if len(sys.argv) > 1 else "icon.png").convert("RGBA")
+path = sys.argv[1] if len(sys.argv) > 1 else "icon.png"
 which = sys.argv[2] if len(sys.argv) > 2 else "apple"
 here = os.path.dirname(os.path.abspath(__file__))
+# icon.txt: its rows of # and . (lines starting with "# " are notes). The letter is 568 of 1024 tall, in the middle.
+rows = [l.rstrip("\n") for l in open(path) if l.strip() and not l.startswith("# ")] if path.endswith(".txt") else None
+src = None if rows else Image.open(path).convert("RGBA")
+
+def pixels(img, size, height, at=(0, 0), color="black"):
+    # The letter drawn on img in a size-by-size square at at, about height tall, each pixel a whole number of pixels.
+    n = max(1, round(height / len(rows))); w = max(len(r) for r in rows) * n
+    x0, y0 = at[0] + (size - w) // 2, at[1] + (size - n * len(rows)) // 2
+    d = ImageDraw.Draw(img)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch == "#": d.rectangle((x0 + x * n, y0 + y * n, x0 + (x + 1) * n - 1, y0 + (y + 1) * n - 1), fill=color)
+    return img
 
 def flat(size):
+    if rows: return pixels(Image.new("RGB", (size, size), "white"), size, size * 568 / 1024)
     bg = Image.new("RGBA", src.size, "white")
     bg.alpha_composite(src)
     return bg.convert("RGB").resize((size, size), Image.LANCZOS)
@@ -28,9 +45,12 @@ def mac(size):
     mask = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mask).rounded_rectangle(box, radius, fill=255)
     tile = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    tile.paste(flat(824).convert("RGBA"), (100, 100))
+    tile.paste(Image.new("RGBA", (824, 824), "white") if rows else flat(824).convert("RGBA"), (100, 100))
     out.paste(tile, (0, 0), mask)
-    return out.resize((size, size), Image.LANCZOS)
+    out = out.resize((size, size), Image.LANCZOS)
+    # From icon.txt the letter goes on after, drawn at this size, so it stays sharp.
+    if rows: inner = round(824 * size / S); pixels(out, inner, inner * 568 / 1024, (round(100 * size / S),) * 2)
+    return out
 
 def write(folder, images):
     d = os.path.join(here, folder, "Assets.xcassets", "AppIcon.appiconset")
@@ -45,6 +65,10 @@ def write(folder, images):
         json.dump({"images": entries, "info": {"version": 1, "author": "xcode"}}, f, indent=1)
 
 def letter(size):
+    if rows:  # the letter as big as fits in 84% (20 of 24 dp), whole pixels, white on clear
+        img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+        n = max(1, int(size * 0.84 // max(len(rows), max(len(r) for r in rows))))
+        return pixels(img, size, n * len(rows), color=(255, 255, 255, 255))
     alpha = flat(1024).convert("L").point(lambda v: 255 - v)  # the dark letter opaque, the white clear
     box = alpha.getbbox() or (0, 0, 1024, 1024)
     half = max(box[2] - box[0], box[3] - box[1]) / 2 / 0.84  # the letter fills 84% (20 of 24 dp)
@@ -72,7 +96,9 @@ def android():
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
                 '    <background android:drawable="@android:color/white" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>\n')
 
-if which == "android":
+if which == "picture":
+    flat(1024).save(os.path.join(here, "..", "icon.png"), optimize=True)
+elif which == "android":
     android()
 else:
     write("iOS", [("icon-1024.png", flat(1024), {"idiom": "universal", "platform": "ios", "size": "1024x1024"})])
