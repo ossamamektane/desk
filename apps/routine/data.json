@@ -3802,6 +3802,40 @@
    "createdAt": 1796254116949,
    "modifiedAt": 1796339587239,
    "deletedAt": null
+  },
+  {
+   "id": "189104A3-F0F0-4919-A391-5BB4D447A897",
+   "title": "Picture You’re Ideal Solo Life",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "hour",
+    "start": "2026-12-03",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 10,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": true,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-03",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796341280265,
+   "modifiedAt": 1796341280304,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -4039,7 +4073,7 @@
   },
   {
    "start": 1796340540000,
-   "end": 1796341200000
+   "end": 1796341260000
   }
  ]
 }
