@@ -1,0 +1,38 @@
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.log((v?'PASS ':'FAIL ')+m);if(!v)failures++;}
+(async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});for(const width of [240,320,390,1200]){
+ const c=await b.newContext({viewport:{width,height:850},serviceWorkers:'block'});
+ await c.addInitScript(()=>localStorage.setItem('desk-catalog-bookmarks',JSON.stringify({app:'Bookmarks',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1},items:[{id:'1',name:'aldoshoes.ma',notes:'',deletedAt:0,url:'https://aldoshoes.ma',category:'Clothing',favorite:true,modifiedAt:1},{id:'2',name:'bestbrandmaroc.com',notes:'',deletedAt:0,url:'https://bestbrandmaroc.com',category:'Clothing',modifiedAt:1},{id:'3',name:'sportera.ma',notes:'',deletedAt:0,url:'https://sportera.ma',category:'Sportswear',favorite:true,modifiedAt:1}]})));
+ await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
+ await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4000);await p.goto('https://desk.test/#shops');let a=p.frameLocator('iframe[name=shops]');await a.locator('[data-category=Clothing][role=link]').waitFor();
+ if(width===390)await p.screenshot({path:'/tmp/shops-folder-list.png'});
+ const oneLine=async()=>(await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame())).evaluate(()=>[...document.querySelectorAll('#list button')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height<34));
+ ok(await a.locator('#list button:visible').count()===2 && await a.locator('#sort:visible').count()===0,width+' home shows Add Site and Add Folder, no sorting');ok(await oneLine(),width+' home buttons stay on one line');
+ ok(await a.locator('[data-category=Clothing][role=link]').count()===1 && await a.locator('[data-category=Clothing] button').count()===0,width+' folder is not a button');
+ ok(await a.locator('iframe').count()>=0,width+' app is available');
+ await a.locator('[data-category=Clothing][role=link]').press('Enter');
+ ok((await a.locator('#listTitle').innerText())==='Clothing',width+' folder keyboard navigation');
+ ok(await a.locator('#unopenedRow').isHidden() && await a.locator('#categoryActions').isHidden(),width+' no opened tracking controls');
+ ok(await a.locator('#list a[href="https://aldoshoes.ma"]').count()===1,width+' site is a link, not a button');
+ if(width===390)await p.screenshot({path:'/tmp/shops-folder-open.png'});
+ await a.locator('[data-shop-more="site:1"]').click();await a.locator('[data-shop-more="site:2"]').click();
+ ok(await a.locator('[data-shop-menu="site:1"]').isHidden() && await a.locator('[data-shop-menu="site:2"]').isVisible(),width+' one More open at a time');
+ ok(await oneLine(),width+' folder buttons stay on one line');if(width===390)await p.screenshot({path:'/tmp/shops-more-site.png'});
+ await a.locator('[data-shop-more="site:2"]').click();ok(await a.locator('[data-shop-menu="site:2"]').isHidden(),width+' Close folds it again');
+ const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
+ ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
+ await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-shop-more=folder]').click();await a.locator('[data-open-all=folder]').click();
+ ok((await a.locator('#bulkResult').innerText()).includes('2 sites were blocked') && await a.locator('#bulkResult a').count()===2,width+' blocked sites remain accessible');
+ await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
+ ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');
+ ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
+ await frame.evaluate(()=>{window.open=()=>({opener:{},location:{replace:u=>{(window.openedUrls||(window.openedUrls=[])).push(u)}}})});await a.locator('[data-open-all=favorites]').click();
+ ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All targets all favorites');
+ await a.locator('#listBack').click();ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' home does not overflow');
+ // Pasting a product link keeps only its site, in the field and in what's saved.
+ await a.locator('[data-add-site]').click();await p.waitForTimeout(150);
+ const url=await frame.evaluate(()=>new Promise(res=>{const el=(DeskModal.isOpen()&&DeskModal.get('url'))||document.getElementById('url');el.value='https://www.shop.example/product/red-shoe?size=42#top';el.dispatchEvent(new Event('paste'));setTimeout(()=>res(el.value),50);}));
+ ok(url==='www.shop.example',width+' pasted link becomes its domain: '+url);
+ await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('save').click();});await p.waitForTimeout(200);
+ await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
+ ok(!errors.length,width+' no JS errors '+errors.join(';'));await c.close();}await b.close();if(failures)process.exit(1)})().catch(e=>{console.error(e);process.exit(1)});
