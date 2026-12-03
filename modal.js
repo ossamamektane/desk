@@ -14,7 +14,7 @@
   var stack=document.createElement('table');stack.setAttribute('cellpadding','0');stack.setAttribute('cellspacing','0');
   [bar,frame,foot].forEach(function(el){var tr=stack.insertRow(),td=tr.insertCell();td.appendChild(el);});
   foot.parentNode.parentNode.hidden=true; dialog.appendChild(stack); document.body.appendChild(dialog);
-  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">'+(window.DeskFont?DeskFont.style:'')+'</head><body bgcolor="#ffffff" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
+  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">'+(window.DeskLook?DeskLook.style:'')+'</head><body bgcolor="#ffffff" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close(); if(window.DeskLook)DeskLook.wire(inner,dialog); // Desk's menus (look.js), drawn in the popup so they can reach past the frame
   var area=inner.querySelector('main'), hold=inner.getElementById('deskModalHold'), held=[], lastFoot='', active=null, marker=null, observer=null, source=null, last='', widths=new WeakMap();
   // The popup's size, in one place: as wide as 92% of the window (at most 650, or 900 for a writing surface), and as
   // tall as its content, up to 88% of the window (then the content scrolls). A writing surface (data-modal-tall) takes

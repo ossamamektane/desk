@@ -1,7 +1,7 @@
 // Desk's keys, in one place for Desk and every app (each app loads ../../keys.js first).
 // - The worker: Notes's free Cloudflare worker (apps/notes/worker.js). It keeps the GitHub token (its secret
 //   GITHUB_TOKEN: never on a device, never in the code) and every app syncs through it: Keys.api() is GitHub's API
-//   with the token added. Its address is entered once, in Desk > Apps > Sync, and saved in Desk's own data file,
+//   with the token added. Its address is entered once, in Desk > Sync, and saved in Desk's own data file,
 //   which anyone can read like the repository: a new device reads it there and needs nothing (see Desk's file below).
 // - The repository the apps save their data in (owner/name): read from the site's address
 //   (OWNER.github.io/NAME/ = OWNER/NAME; the Mac, iPhone and Android apps tell it in ROUTINE_APP.site). Where there's no
@@ -122,7 +122,7 @@
   }
 
   // ---------- The worker's GitHub token ----------
-  // What the worker says about it (Desk > Apps > Sync shows it): "" (no worker) | "checking" | "ok" | "missing" |
+  // What the worker says about it (Desk > Sync shows it): "" (no worker) | "checking" | "ok" | "missing" |
   // "wrong" (or expired) | "access" (it can't open the repository) | "private" (the worker syncs public repositories only) |
   // "old" (the worker is older than this file: no sync in it) | "offline" | "unreached" (no worker at that address) | "server".
   // Asked at start, when Desk comes back (at most every 10 minutes) and when the worker or the repository changes.
