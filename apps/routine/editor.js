@@ -316,8 +316,9 @@ function renderEditor() {
       for (const e of recent) history += "<tr><td>" + (e.kind === "done" ? (editor.isBill ? "Paid" : "Done") : "Skipped") + "</td><td>" + esc(new Date(e.at).toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" })) + "</td><td align=\"right\">" + (editor.isBill && e.amount != null ? esc(Format.money(e.amount, code)) : "") + "</td></tr>";
       history = disclosure("History", history + "</table>");
     }
-    // History and Delete, a paragraph space apart from the groups above and from each other.
-    h += spaced([history, '<button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button>"]);
+    // History, a paragraph space apart from the groups above. Delete (data-desk-delete) stays fixed at the bottom of a popup.
+    if (history) h += spaced([history]);
+    h += '<p align="center" data-desk-delete><button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button></p>";
   }
   $("editorBody").innerHTML = h;
   editor.shape = editorShape();

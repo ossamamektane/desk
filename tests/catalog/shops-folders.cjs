@@ -21,7 +21,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  await a.locator('[data-shop-more="site:2"]').click();ok(await a.locator('[data-shop-menu="site:2"]').isHidden(),width+' Close folds it again');
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
- await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-shop-more=folder]').click();await a.locator('[data-open-all=folder]').click();
+ await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
  ok((await a.locator('#bulkResult').innerText()).includes('2 sites were blocked') && await a.locator('#bulkResult a').count()===2,width+' blocked sites remain accessible');
  await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');
