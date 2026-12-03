@@ -329,9 +329,9 @@
   },
   {
    "id": "mx7qd6eiqgf33l",
-   "title": "fff",
-   "text": "fbdfb\nuikj*uyndfb g\nyujt 1.\nyuuj\n1.\niuh",
-   "html": "fbdfb<div>uikj*uyndfb g</div><div>yujt 1.</div><div>yuuj</div><div>1.</div><div>iuh</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -340,7 +340,8 @@
    "posAt": 1796312992763,
    "openedAt": 1796312992763,
    "createdAt": 1796312975274,
-   "updatedAt": 1796312992763
+   "updatedAt": 1796312997552,
+   "deletedAt": 1796312997552
   }
  ],
  "shared": {
