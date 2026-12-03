@@ -123,6 +123,7 @@
     $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '');
     $('sortRow').hidden = true; // Shops lists folders and sites by name; no sorting to manage
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
+    $('editFolder').hidden = !browsing || favoritesView;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
       const extra = [favoritesView ? r.category : '',r.notes].filter(Boolean);
@@ -131,7 +132,7 @@
     // More works like Routine's Tasks: one open at a time, its actions on a row below, Close to hide them.
     const more = (key, what) => '<button type="button" data-shop-more="'+escape(key)+'" aria-expanded="'+(shopMenu === key)+'"'+(what ? ' aria-label="'+(shopMenu === key ? 'Close' : 'More')+' for '+escape(what)+'"' : '')+'>'+(shopMenu === key ? 'Close' : 'More')+'</button>';
     const menu = (key, buttons, colspan) => '<tr data-shop-menu="'+escape(key)+'"'+(shopMenu === key ? '' : ' hidden')+'><td colspan="'+(colspan || 2)+'" align="right">'+buttons+'</td></tr>';
-    const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td width="100%" valign="bottom" height="40"><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
+    const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td valign="bottom" height="40" nowrap><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
     let html = '';
     if (!browsing) {
@@ -146,10 +147,9 @@
       html += '</table>';
     } else {
       const scoped = all.filter(r=>favoritesView ? r.favorite : r.category===category), rows = scoped.filter(matches).sort(byName);
-      // Favorites has one action; a folder shows Add Site and keeps the rest under More.
+      // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
       const open = bulk(favoritesView ? 'favorites' : 'folder',scoped.length);
-      html += favoritesView ? section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open)
-        : section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),'<button type="button" data-add-site>Add&nbsp;Site</button> '+more('folder'),menu('folder',open+'<button type="button" data-edit-folder>Edit&nbsp;Folder</button>'));
+      html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'));
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
@@ -290,7 +290,7 @@
   function warn(t) { $('problem').textContent = t; $('problem').hidden = false; }
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
-  if (shops) $('newCategory').onclick = () => openCategory(null);
+  if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
   $('list').onclick = e => {
     const toggle = shops && e.target.closest('[data-shop-more]'); if (toggle) { showShopMenu(shopMenu === toggle.dataset.shopMore ? null : toggle.dataset.shopMore); return; }
     if (shops && e.target.closest('[data-add-folder]')) { openCategory(null); return; }
