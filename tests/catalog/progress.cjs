@@ -22,7 +22,7 @@ function ok(x,m){console.log((x?'PASS ':'FAIL ')+m);if(!x)fails++;}
  await b.locator('[data-edit="o"]').click(); await b.fill('#paid','900'); await b.click('#save');
  ok(!(await b.locator('#list').innerText()).includes('Estimated · 1,000–1,200 MAD') && (await b.locator('#list').innerText()).includes('Paid 900 MAD'),'one owned item does not repeat its estimate');
  await b.locator('[data-check="w"]').check(); ok((await b.locator('#list').innerText()).includes('Estimated · 1,400–2,400 MAD') && !(await b.locator('#list').innerText()).includes('without an amount'),'owned estimates include quantity without implying actual spend');
- ok((await b.locator('#list tr').filter({has: b.locator('[data-check]')}).first().innerText()).includes('Backpack'),'newly owned first in default sort');
+ ok((await b.locator('#list tr').filter({has: b.locator('[data-check]:checked')}).last().innerText()).includes('Backpack'),'newly owned goes to the bottom of Owned, whatever the sort');
  await b.selectOption('#sort','high'); await wait(()=>Promise.resolve(remote['apps/belongings/data.json'] && JSON.parse(Buffer.from(remote['apps/belongings/data.json'].content,'base64')).settings.sort==='high'));
  const bOther=await page('belongings'); ok(await wait(async()=>await bOther.locator('#sort').inputValue()==='high'),'belongings sort syncs to second device');
  const shopRecord=(id,name,category)=>record(id,name,{category,url:'https://'+name,notes:''});
@@ -31,7 +31,7 @@ function ok(x,m){console.log((x?'PASS ':'FAIL ')+m);if(!x)fails++;}
  ok(await sh.locator('#sort:visible').count()===0,'Shops has no sorting');
  await sh.click('[data-category="Clothes"][role=link]'); ok((await sh.locator('#listTitle').innerText())==='Clothes' && await sh.locator('#openNext:visible').count()===0 && !(await sh.locator('#list').innerText()).includes('Opened'),'folder shows sites without opening progress');
  await sh.click('[data-shop-more="site:s1"]'); await sh.click('[data-favorite="s1"]'); await sh.click('#listBack'); ok(await sh.locator('[data-category="Other"][role=link]').isVisible() && await sh.locator('[data-favorites][role=link]').isVisible(),'favorites row and folders on home');
-  await sh.context().close(); await sh2.context().close();
+  await sh.context().close();
  const localCopy={app:'Bookmarks',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1,browseSessions:{Merged:{generation:'0',opened:['https://a.example']}}},items:[{...shopRecord('con','same.example','Merged'),openCounts:{first:2},openedAt:50}]};
  remote['apps/bookmarks/data.json']={sha:'merge0',content:Buffer.from(JSON.stringify({app:'Bookmarks',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1,browseSessions:{Merged:{generation:'0',opened:['https://b.example']}}},items:[{...shopRecord('con','same.example','Merged'),name:'edited.example',url:'https://edited.example',modifiedAt:5,openCounts:{second:3},openedAt:80}]})).toString('base64')};
  const mergePage=await page('shops',localCopy); await wait(()=>Promise.resolve(remote['apps/bookmarks/data.json']?.sha!=='merge0'));
