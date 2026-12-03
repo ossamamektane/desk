@@ -329,7 +329,7 @@ function openNote(d) {
     if (d) body.focus(); else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
 function saveNote() {

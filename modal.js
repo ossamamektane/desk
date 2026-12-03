@@ -5,11 +5,17 @@
   var dialog=document.createElement('dialog');
   if (typeof dialog.showModal !== 'function') { window.DeskModal={supported:false,get:function(){return null;},listen:function(t,f){document.addEventListener(t,f);},open:function(){return false;},close:function(){},isOpen:function(){return false;}}; return; }
   dialog.setAttribute('aria-label','Editor');
-  var bar=document.createElement('div'), frame=document.createElement('iframe');
-  frame.setAttribute('title','Editor fields'); frame.setAttribute('frameborder','0');
-  dialog.appendChild(bar); dialog.appendChild(frame); document.body.appendChild(dialog);
-  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main></body></html>'); inner.close();
-  var area=inner.querySelector('main'), active=null, marker=null, observer=null, source=null, last='', widths=new WeakMap();
+  // The one style in Desk, at the owner's request: no built-in padding, so the white top and bottom bars and the
+  // gray content reach the popup's edge.
+  dialog.style.padding='0';
+  var bar=document.createElement('div'), frame=document.createElement('iframe'), foot=document.createElement('div');
+  frame.setAttribute('title','Editor fields'); frame.setAttribute('frameborder','0'); frame.setAttribute('align','left'); // floated, so no text-line gap opens under it
+  // Top row · fields · Delete row, stacked in one table so nothing (no stray line gap) shows between them.
+  var stack=document.createElement('table');stack.setAttribute('cellpadding','0');stack.setAttribute('cellspacing','0');
+  [bar,frame,foot].forEach(function(el){var tr=stack.insertRow(),td=tr.insertCell();td.appendChild(el);});
+  foot.parentNode.parentNode.hidden=true; dialog.appendChild(stack); document.body.appendChild(dialog);
+  var inner=frame.contentDocument; inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"></head><body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><main></main><div id="deskModalHold" hidden></div></body></html>'); inner.close();
+  var area=inner.querySelector('main'), hold=inner.getElementById('deskModalHold'), held=[], lastFoot='', active=null, marker=null, observer=null, source=null, last='', widths=new WeakMap();
   function size(){
     var tall=active&&active.hasAttribute('data-modal-tall'), w=Math.max(120,Math.min(tall?900:650,window.innerWidth-70));frame.width=String(w);var row=bar.firstElementChild;if(row)row.setAttribute('width',String(w));
     if(active) {
@@ -17,21 +23,38 @@
       var max=Math.max(8,Math.floor((w-40)/8)), fields=active.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=url],textarea');
       for(var i=0;i<fields.length;i++){var el=fields[i], attr=el.tagName==='TEXTAREA'?'cols':'size'; if(!widths.has(el))widths.set(el,{attr:attr,original:el.getAttribute(attr),value:Number(el.getAttribute(attr)) || (attr==='cols'?20:20)}); var base=widths.get(el), value=String(Math.min(base.value,max));if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
       // A writing surface (data-modal-tall) takes the full height and sizes its own text area to fit.
-      frame.height=String(Math.max(120,tall?window.innerHeight-145:Math.min(650,window.innerHeight-145,active.scrollHeight+4)));
+      var room=window.innerHeight-145-foot.offsetHeight;frame.height=String(tall?Math.max(120,room):Math.max(40,Math.min(650,room,active.scrollHeight)));
     }
   }
   function sync(){
     if(!active)return;
     var found=active.querySelector('[data-desk-heading]'); if(!found)return;
     if(found!==source){source=found;source.hidden=true;}
-    var copy=source.cloneNode(true);copy.hidden=false;copy.removeAttribute('data-desk-pinned');copy.setAttribute('width',frame.width); // the action row spans exactly the fields below it
+    var copy=source.cloneNode(true);copy.hidden=false;copy.removeAttribute('data-desk-pinned');copy.setAttribute('width',frame.width);copy.setAttribute('frame','below');copy.setAttribute('bordercolor','#c6c6c8'); // a line under the fixed top, like the app header
+     // the action row spans exactly the fields below it
     var controls=copy.querySelectorAll('button,a');for(var i=0;i<controls.length;i++)controls[i].setAttribute('data-modal-action',i);
+    // Delete (data-desk-delete) stays fixed at the bottom, like the action row at the top. The app keeps
+    // showing/hiding the original (moved into a hidden holder); the footer shows a copy while it's shown.
+    var del=active.querySelectorAll('[data-desk-delete]');for(var d=0;d<del.length;d++){var m=document.createComment('Delete returns here');del[d].parentNode.replaceChild(m,del[d]);hold.appendChild(del[d]);held.push({el:del[d],marker:m});}
+    held=held.filter(function(h){if(h.marker.isConnected)return true;h.el.remove();return false;}); // its part of the page was redrawn
+    var fhtml='', n=0;held.forEach(function(h){if(h.el.hidden)return;var b=h.el.querySelectorAll('button');for(var k=0;k<b.length;k++){if(b[k].hidden)continue;var c=b[k].cloneNode(true);c.removeAttribute('id');c.setAttribute('data-modal-delete',n++);fhtml+=(fhtml?' ':'')+c.outerHTML;}});
+    if(fhtml)fhtml='<table width="'+frame.width+'" cellpadding="8" cellspacing="0" frame="above" bordercolor="#c6c6c8"><tr><td align="center">'+fhtml+'</td></tr></table>';
+    if(fhtml!==lastFoot){lastFoot=fhtml;foot.innerHTML=fhtml;foot.parentNode.parentNode.hidden=!fhtml;}
+    // No doubled lines: the fixed rows draw the lines at the popup's top and bottom, so the content's own first
+    // top line and (with Delete below) last bottom line go, and a gap kept under a page header isn't needed.
+    var first=edge(active,false);if(first&&first.hasAttribute('data-desk-gap')){first.setAttribute('data-modal-hid','');first.hidden=true;first=edge(active,false);}
+    trim(first,{hsides:'below',above:'void',box:'below'});if(fhtml)trim(edge(active,true),{hsides:'above',below:'void',box:'above'});
     size();
     var html=copy.outerHTML;if(html!==last){var focus=document.activeElement && document.activeElement.getAttribute('data-modal-action');last=html;bar.innerHTML=html;if(focus!=null){var c=bar.querySelector('[data-modal-action="'+focus+'"]');if(c&&!c.disabled&&!c.hidden)c.focus();}}
   }
   bar.addEventListener('click',function(e){var b=e.target.closest('[data-modal-action]');if(!b||!source)return;e.preventDefault();var original=source.querySelectorAll('button,a')[Number(b.getAttribute('data-modal-action'))];if(original&&!original.disabled&&!original.hidden)original.click();});
-  function close(){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(dialog.open)dialog.close();}
-  function open(section){if(active===section)return true;close();active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});dialog.showModal();size();var note=section.querySelector('#noteFrame');if(note&&note.hasAttribute('srcdoc'))note.srcdoc=note.getAttribute('srcdoc');return true;}
+  foot.addEventListener('click',function(e){var b=e.target.closest('[data-modal-delete]');if(!b)return;e.preventDefault();var all=[];held.forEach(function(h){if(!h.el.hidden)all=all.concat([].filter.call(h.el.querySelectorAll('button'),function(x){return !x.hidden;}));});var o=all[Number(b.getAttribute('data-modal-delete'))];if(o&&!o.disabled&&!o.hidden)o.click();});
+  function edge(el,end){
+    for(;;){var k=[].filter.call(el.children,function(c){return !c.hidden&&!c.hasAttribute('data-desk-heading')&&c.tagName!=='SCRIPT';});if(!k.length)return null;var c=end?k[k.length-1]:k[0];if(/^(DIV|FORM|SECTION)$/.test(c.tagName))el=c;else return c;}
+  }
+  function trim(el,map){if(!el||el.tagName!=='TABLE')return;var f=(el.getAttribute('frame')||'').toLowerCase();if(!map[f])return;if(!el.hasAttribute('data-modal-frame'))el.setAttribute('data-modal-frame',f);el.setAttribute('frame',map[f]);}
+  function close(){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(dialog.open)dialog.close();}
+  function open(section){if(active===section)return true;close();active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});dialog.showModal();size();var note=section.querySelector('#noteFrame');if(note&&note.hasAttribute('srcdoc'))note.srcdoc=note.getAttribute('srcdoc');return true;}
   function cancel(){if(!source)return;var b=source.querySelector('#cancel,#categoryCancel,#addCancel,#noteBack,[data-e="cancel"],button[value="cancel"]');if(b)b.click();}
   dialog.addEventListener('cancel',function(e){e.preventDefault();cancel();});
   // Escape and Android Back can arrive in either document.
