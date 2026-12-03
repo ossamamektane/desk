@@ -47,7 +47,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   ok(await y.p.evaluate(()=>live().some(d=>d.text==='Other version') && live().some(d=>d.text==='My version') && live().filter(d=>d.isNote).length>=2), 'simultaneous remote edit preserves both versions');
   const safe=await p.evaluate(()=>{const h=cleanNoteHTML('<p>Okay<script>alert(1)</script><a href="javascript:alert(1)">link</a><img src=x onerror=alert(1)></p>'); return !/script|javascript|img|onerror/i.test(h) && /Okay/.test(richView(h).text);});
   ok(safe, 'unsafe pasted HTML is stripped');
-  ok(await p.evaluate(()=>{docs.push({id:'legacy',title:'Hidden legacy page',text:'old',notion:'old-id',updatedAt:1});renderLibrary();return !document.getElementById('libraryBody').innerText.includes('Hidden legacy page') && payload().docs.some(d=>d.id==='legacy');}), 'legacy records are hidden without erasing existing data');
+  ok(await p.evaluate(()=>!usable({id:'legacy',title:'Old page',text:'old',notion:'old-id'}) && usable({id:'n',title:'A',text:'a'})), 'pages from an old import are dropped');
   await p.waitForTimeout(2000); const previousFile=file, previousPuts=puts; file={sha:'bad',content:Buffer.from('{bad json').toString('base64')};
   await p.evaluate(()=>syncNow()); await p.waitForTimeout(300);
   ok(puts===previousPuts && /Nothing was overwritten/.test(await p.evaluate(()=>syncShown.text)), 'invalid remote data is never overwritten'); file=previousFile;

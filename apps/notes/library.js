@@ -20,7 +20,7 @@ Keys.onChange(() => {
 });
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
-const DOC_KEYS = ["id", "title", "text", "html", "isNote", "importedFrom", "notion", "edited", "pos", "posAt", "openedAt", "createdAt", "updatedAt", "deletedAt"];
+const DOC_KEYS = ["id", "title", "text", "html", "isNote", "importedFrom", "edited", "pos", "posAt", "openedAt", "createdAt", "updatedAt", "deletedAt"];
 const pick = (d) => DOC_KEYS.reduce((o, k) => (d[k] !== undefined && (o[k] = d[k]), o), {});
 let extraData = {};
 // The old data marker lets older devices read and sync the same library.
@@ -34,7 +34,7 @@ const noteValue = (d) => JSON.stringify([d.title || "", d.text || "", d.html == 
 const bases = () => noteBaselines[SYNC_REPO] || (noteBaselines[SYNC_REPO] = {});
 function rememberNotes(rows) {
   let changed = false; const base = bases();
-  for (const d of rows || []) if (d && d.id && d.isNote && supported(d)) { const value = noteValue(d); if (base[d.id] !== value) { base[d.id] = value; changed = true; } }
+  for (const d of rows || []) if (d && d.id && d.isNote && usable(d)) { const value = noteValue(d); if (base[d.id] !== value) { base[d.id] = value; changed = true; } }
   if (changed && booted) DB.set("noteBaselines", noteBaselines).catch(() => {});
 }
 
@@ -70,11 +70,11 @@ function merge(remote) {
   let changed = false;
   extraData = Object.fromEntries(Object.entries(remote).filter(([k]) => !["app", "version", "docs", "shared"].includes(k)));
   for (const r of remote.docs || []) {
-    if (!r || !r.id) continue;
+    if (!usable(r)) continue;
     const l = docs.find((d) => d.id === r.id);
     if (!l) { docs.push(pick(r)); changed = true; continue; }
     let takeRemote = (r.updatedAt || 0) > (l.updatedAt || 0);
-    if ((l.isNote || r.isNote) && supported(l) && supported(r)) {
+    if (l.isNote || r.isNote) {
       const local = noteValue(l), incoming = noteValue(r), base = bases()[r.id];
       if (local === incoming) takeRemote = false;
       else if (base && local === base) takeRemote = true;
@@ -89,7 +89,7 @@ function merge(remote) {
         takeRemote = true; changed = true;
       }
     }
-    if (takeRemote) { for (const k of ["title", "text", "html", "isNote", "importedFrom", "notion", "edited", "updatedAt", "deletedAt"]) l[k] = r[k]; changed = true; }
+    if (takeRemote) { for (const k of ["title", "text", "html", "isNote", "importedFrom", "edited", "updatedAt", "deletedAt"]) l[k] = r[k]; changed = true; }
     if ((r.posAt || 0) > (l.posAt || 0)) { l.pos = r.pos; l.posAt = r.posAt; l.openedAt = Math.max(l.openedAt || 0, r.openedAt || 0); changed = true; }
   }
   rememberNotes(remote.docs);
@@ -511,7 +511,6 @@ $("testVoice").addEventListener("click", async () => {
   $("testVoice").disabled = false;
 });
 
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 $("keysRow").hidden = !matchMedia("(pointer: fine)").matches;
 
 // Keyboard: Space plays/pauses, arrows move by sentence, Esc goes back.
@@ -541,12 +540,12 @@ async function boot() {
   try {
     let d = await DB.get("docs");
     if (!Array.isArray(d)) { try { d = JSON.parse(localStorage.getItem(DOCS)) || []; } catch (e) { d = []; } }
-    docs = d.filter((x) => x && x.id && typeof x.text === "string").concat(docs.filter((x) => !d.some((y) => y.id === x.id)));
+    docs = d.filter(usable).concat(docs.filter((x) => !d.some((y) => y.id === x.id)));
     noteBaselines = await DB.get("noteBaselines") || {};
     booted = true; DB.set("docs", docs).catch(() => {}); localStorage.removeItem(DOCS);
   } catch (e) {
     // No IndexedDB (rare, private mode on old browsers): keep using localStorage.
-    try { docs = JSON.parse(localStorage.getItem(DOCS)) || []; } catch (x) { docs = []; }
+    try { docs = (JSON.parse(localStorage.getItem(DOCS)) || []).filter(usable); } catch (x) { docs = []; }
     booted = true; DB.set = (k, v) => { if (k === "docs") localStorage.setItem(DOCS, JSON.stringify(v)); return Promise.resolve(); };
   }
   showTab(prefs.tab);
