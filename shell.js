@@ -1,11 +1,13 @@
-// Desk's shell: the bar, the Apps page, and one frame per app.
+// Desk's shell: the bar, Sync, and one frame per app.
 // Apps stay separate: each runs in its own frame from its own folder, with its own storage and sync.
 // The shell never calls app code. The bar always stays on top (also in an editor or while reading), so you
-// always see which app you're in: bar = the app, the heading under it = where you are in the app.
+// always see which app you're in: the bar's second line = the app, and its tabs on the right = where you are in it.
 // The shell only watches an app's <header>: hidden there = an editor or a text is open, so no update reload then.
 //
-// Bar in an app: Apps (left) · the app's name (big: the biggest words on screen). On Apps: Desk.
-// Apps lists every app; tapping one opens it (the open one too). Desk always opens on Apps.
+// The bar, laid out like thefacebook's in 2005, in Desk's black and white: Desk on the left, a link to every app on the
+// right ("Routine (3)": what needs you there), Sync after them only while it needs you; a black line, then the page's
+// name with the app's tabs on its right. Every app is one tap away, so there's no page of apps: Desk opens on the
+// first app (Routine), or on the one its address names (#notes, a notification).
 // The frame has no title (Mac shows titles as a floating tip); aria-label names it for VoiceOver.
 (function () {
   "use strict";
@@ -14,33 +16,31 @@
   // The version is the ?v= number on shell.js in index.html. The build sets every ?v= by itself (tools/versions.py).
   var SHELL_VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
   var APPS = window.CONSIGLIERE_APPS || [], PRELOAD_MS = 1500;
-  // Desk always opens on Apps now (no "Open at Start", no last app): the old saved choices are removed.
+  // There's no "Open at Start" or last app to remember (see above): old versions' saved choices are removed.
   ["righthand-app", "righthand-prev", "righthand-start", "consigliere-app", "consigliere-prev", "consigliere-start"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   var $ = function (id) { return document.getElementById(id); };
-  var bar = $("bar"), home = $("home"), frames = $("frames");
-  var current = null, onHome = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
+  var bar = $("bar"), syncView = $("syncView"), frames = $("frames");
+  var current = null, onSync = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
 
   function find(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
 
-  // One compact, keyboard-accessible list, using the same rows as the apps.
-  function buildHome() {
-    var grid = $("appsGrid"); grid.textContent = "";
-    grid.cellSpacing = "0"; grid.cellPadding = "8"; grid.bgColor = "#ffffff";
-    grid.frame = "below"; grid.rules = "rows"; grid.setAttribute("bordercolor", "#c6c6c8");
-    // Match the Sync section: a neutral heading with a divider above the first row.
-    var heading = grid.insertRow().insertCell(); heading.bgColor = "#f2f2f7"; heading.vAlign = "bottom"; heading.height = "40";
-    var headingLabel = document.createElement("small"); headingLabel.textContent = "APPS"; heading.appendChild(headingLabel);
-    APPS.forEach(function (a) {
-      var row = grid.insertRow(), name = row.insertCell(); name.width = "100%";
-      var link = document.createElement("a"); link.href = "#" + a.id; link.dataset.app = a.id;
-      link.appendChild(document.createElement("b")); name.appendChild(link);
-      link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); show(a.id); } });
-    });
-    if (!APPS.length) grid.insertRow().insertCell().textContent = "No apps.";
+  // The bar's links: one per app (black, like the tabs), then Sync (hidden until it needs you, see showSync).
+  // Spaces between them can wrap on a narrow phone; a name and its count stay together.
+  function buildBar() {
+    var nav = $("appLinks"); nav.textContent = "";
+    var add = function (href, text, open) {
+      if (nav.firstChild) nav.appendChild(document.createTextNode("\u00a0\u00a0 "));
+      var link = document.createElement("a"); link.href = href; link.textContent = text; nav.appendChild(link);
+      link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); open(); } });
+      return link;
+    };
+    // The app you're in: back to its start, as when you leave it (asking first about unsaved changes).
+    APPS.forEach(function (a) { add("#" + a.id, a.name, function () { if (a.id !== current || onSync) show(a.id); else if (leaveCurrent()) render(); }).dataset.app = a.id; });
+    var sync = add("#sync", "Sync", openSync); sync.id = "syncLink"; sync.hidden = true;
     buildSync();
   }
 
-  // ---------- Sync (Apps page: only while it needs setting up or fixing) ----------
+  // ---------- Sync (a link in the bar: only while it needs setting up or fixing) ----------
   // The worker's address is entered here once, for every device (keys.js saves it in Desk's file). The GitHub token
   // is in the worker, never on a device: its row says if it works, and what to do if not. The repository is found by
   // itself (keys.js). Each app sends how its sync is going: { consigliere: "sync", state, text }, state = ok | syncing |
@@ -91,11 +91,13 @@
       var i = syncInfo[a.id] || {}, row = document.querySelector('[data-problem="' + a.id + '"]');
       if (row) { row.hidden = i.state !== "bad"; if (!row.hidden) bad = true; row.querySelector("small").textContent = i.text || ""; }
     });
-    // Nothing to read while it all works: Sync shows only to set it up (the worker) or when something needs fixing.
-    var tokenOk = Keys.tokenState() === "ok", typing = document.activeElement === $("workerInput");
-    $("tokenText").closest("tr").hidden = !w || tokenOk || Keys.tokenState() === "checking";
-    $("repoText").closest("tr").hidden = !w || !tokenOk || !!Keys.repo() || Keys.problem() === "finding" || !Keys.problem();
-    $("syncTable").hidden = !!w && tokenOk && !!Keys.repo() && !bad && !typing;
+    var state = Keys.tokenState(), problem = Keys.problem(), tokenOk = state === "ok";
+    $("tokenText").closest("tr").hidden = !w || tokenOk || state === "checking";
+    $("repoText").closest("tr").hidden = !w || !tokenOk || !!Keys.repo() || problem === "finding" || !problem;
+    // Nothing to read while it all works: the bar shows Sync only to set it up (the worker) or when something needs
+    // fixing (not while it's still checking, or offline: Desk already says that), and while you're on it.
+    var needed = !w || bad || !/^(ok|checking|offline)$/.test(state) || (tokenOk && !Keys.repo() && !!problem && !/^(finding|offline)$/.test(problem));
+    $("syncLink").hidden = !needed && !onSync;
   }
   // A message from an app's frame about its sync. "Syncing..." doesn't replace "Synced just now" (no flicker every minute).
   function syncMessage(id, m) {
@@ -150,7 +152,7 @@
     setLoad(a.id, "ready"); return true;
   }
   function showLoad(a) {
-    var box = $("appState"), state = a && !onHome ? loadState[a.id] : "ready", text = LOAD_TEXT[state];
+    var box = $("appState"), state = a && !onSync ? loadState[a.id] : "ready", text = LOAD_TEXT[state];
     if (!text) { if (!box.hidden) box.hidden = true; return false; }
     var t = text(a), key = state + a.id;
     if (box.getAttribute("data-state") !== key) {
@@ -197,7 +199,7 @@
           // The app retains its real tabs and their handlers; the shell mirrors them outside
           // the scrolling frame. Standalone apps and inaccessible frames remain unchanged.
           tabSources[id] = source; source.hidden = true;
-          new MutationObserver(function () { if (current === id && !onHome) syncTabs(); }).observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
+          new MutationObserver(function () { if (current === id && !onSync) syncTabs(); }).observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
         } else delete tabSources[id];
         var check = function () { headerHidden[id] = !!h.hidden; render(); };
         new MutationObserver(check).observe(h, { attributes: true, attributeFilter: ["hidden"] });
@@ -218,7 +220,7 @@
           var section = action && action.closest("main > section"); if (e.isTrusted && section) dirtySection[id] = section;
         }; doc.addEventListener("click", trackClick, true); if (modalDoc) modalDoc.addEventListener("click", trackClick, true);
         // Editors can rebuild their heading; observe both screen changes and control states.
-        new MutationObserver(function () { if (current === id && !onHome) syncPage(); }).observe(main, { attributes: true, childList: true, characterData: true, subtree: true });
+        new MutationObserver(function () { if (current === id && !onSync) syncPage(); }).observe(main, { attributes: true, childList: true, characterData: true, subtree: true });
       }
     } catch (e) {}
     render();
@@ -248,7 +250,7 @@
   function idle() {
     if (playing()) return false;
     if (document.visibilityState !== "visible") return true;
-    return Date.now() - lastInput > IDLE_MS && !(current && headerHidden[current] && !onHome);
+    return Date.now() - lastInput > IDLE_MS && !(current && headerHidden[current] && !onSync);
   }
   function reloadIfIdle() { if (reloadWhenIdle && idle()) location.reload(); }
   // The ?v= number of each script in index.html (keys.js, apps.js, shell.js): a bigger one = a newer Desk.
@@ -264,16 +266,19 @@
       reloadWhenIdle = true; reloadIfIdle();
     }).catch(function () {});
   }
-  // Android's Back button (the Android app calls back()): what Escape does in the app (closes an editor or a text;
-  // the app says it did by preventDefault), else Apps. False on Apps: then the app goes to the background.
+  // Android's Back button (the Android app calls back()): Sync goes back to the app; in an app, what Escape does there
+  // (closes an editor or a text; the app says it did by preventDefault), else the first app, where Desk opens.
+  // False there: then the app goes to the background.
   function back() {
-    if (onHome || !current) return false;
+    if (onSync) { closeSync(); return true; }
+    if (!current) return false;
     var f = made[current];
     try {
       var d = f.contentDocument, w = f.contentWindow, target = d.activeElement || d.body;
       if (!target.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))) return true;
     } catch (e) {}
-    openHome(); return true;
+    if (current === APPS[0].id) return false;
+    show(APPS[0].id); return true;
   }
   window.consigliere = { updateReady: function () { reloadWhenIdle = true; reloadIfIdle(); }, version: SHELL_VERSION, back: back };
   setInterval(reloadIfIdle, 5000);
@@ -284,8 +289,8 @@
   window.addEventListener("focus", checkSoon);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkSoon(); else reloadIfIdle(); });
 
-  // What needs you in each app (an app sends { consigliere: "badge", count } to this page; "sync": see Sync above). Shown as
-  // "Apps (3)" for the apps you're not in, and "Routine (3)" on the Apps page, so nothing waits unseen.
+  // What needs you in each app (an app sends { consigliere: "badge", count } to this page; "sync": see Sync above). Shown
+  // on its link in the bar, "Routine (3)" (in it too, like a mail app's Inbox (3)), so nothing waits unseen.
   var counts = {}, permissionState = "";
   window.addEventListener("message", function (e) {
     var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission")) return;
@@ -308,13 +313,13 @@
   function native() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.routine); }
   function tell(m) { try { window.webkit.messageHandlers.routine.postMessage(m); } catch (e) {} }
   if (native()) tell({ type: "apps", apps: APPS.map(function (a) { return { id: a.id, name: a.name, path: a.path }; }) });
-  function label(name, n) { return n > 0 ? name + " (" + n + ")" : name; }
+  function label(name, n) { return n > 0 ? name + "\u00a0(" + n + ")" : name; }
   // Keep the copy in step with the app's selected tab and badge, without replacing
   // focused links on unrelated redraws. Tabs stay visible while a separate page bar
   // provides the editor title and actions.
   var fixedTabs = $("fixedTabs"), fixedTabsContent = $("fixedTabsContent"), shownTabs = "";
   function syncTabs() {
-    var source = !onHome && tabSources[current];
+    var source = !onSync && tabSources[current];
     var visible = !!source;
     if (visible && shownTabs !== source.innerHTML) {
       var active = fixedTabs.contains(document.activeElement) ? document.activeElement.closest("[data-tab]") : null;
@@ -329,8 +334,20 @@
       }
     }
     if (fixedTabs.hidden === visible) { fixedTabs.hidden = !visible; fit(); }
-    // One divider below the complete header: below tabs when present, otherwise below the app bar.
-    $("barTable").setAttribute("frame", visible ? "void" : "below");
+  }
+  // The tabs go on the right of the page's name; on a phone too narrow for both, on a line of their own under it.
+  // The name's line is as tall as the tabs, so the bar is as tall in every app, with tabs or without (index.html).
+  var tabsBeside = $("tabsBeside"), tabsUnder = $("tabsUnder"), nameCell = $("barTitle").parentNode;
+  function placeTabs() {
+    var tabs = fixedTabsContent.firstElementChild;
+    var under = !fixedTabs.hidden && $("barTitle").offsetWidth + (tabs ? tabs.offsetWidth : 0) + 24 > bar.clientWidth;
+    var where = under ? tabsUnder.cells[0] : tabsBeside;
+    if (fixedTabs.parentNode !== where) {
+      var focused = fixedTabs.contains(document.activeElement) ? document.activeElement : null;
+      where.appendChild(fixedTabs); // the cell it goes in sets the side: right of the title, or the middle under it
+      if (focused) focused.focus();
+    }
+    tabsUnder.hidden = !under; nameCell.height = under ? "" : "31";
   }
   fixedTabs.addEventListener("click", function (event) {
     var a = event.target.closest("[data-tab]"), source = tabSources[current];
@@ -348,9 +365,9 @@
   // (including form submitters), and forward clicks to them from the fixed copy.
   var fixedPage = $("fixedPage"), fixedPageContent = $("fixedPageContent"), shownPage = "";
   function syncPage() {
-    var popup = null; try { popup = !onHome && made[current] && made[current].contentWindow.DeskModal; } catch (e) {} // an error page can't be read
+    var popup = null; try { popup = !onSync && made[current] && made[current].contentWindow.DeskModal; } catch (e) {} // an error page can't be read
     if (popup && popup.isOpen && popup.isOpen()) { pageSources[current] = null; if (!fixedPage.hidden) { fixedPage.hidden = true; fit(); } return; }
-    var doc = !onHome && pageDocs[current], main = doc && doc.querySelector("main"), source = null;
+    var doc = !onSync && pageDocs[current], main = doc && doc.querySelector("main"), source = null;
     if (main) {
       var sections = main.children;
       for (var i = 0; i < sections.length; i++) if (sections[i].tagName === "SECTION" && !sections[i].hidden) {
@@ -400,16 +417,13 @@
   });
   // Shows the bar for what's open.
   function render() {
-    var a = find(current), others = 0;
-    for (var k2 in counts) if (k2 !== current) others += counts[k2];
-    $("appsButton").textContent = label("Apps", others);
-    for (var j = 0; j < APPS.length; j++) { var bt = document.querySelector('#appsGrid a[data-app="' + APPS[j].id + '"] b'); if (bt) bt.textContent = label(APPS[j].name, counts[APPS[j].id] || 0); }
-    home.hidden = !onHome; frames.hidden = onHome;
-    var waiting = showLoad(a); showNet(a && !onHome ? loadState[a.id] : "");
-    for (var k in made) made[k].hidden = onHome || k !== current || waiting;
-    $("appsButton").hidden = onHome;
-    $("barTitle").textContent = onHome || !a ? NAME : a.name;
-    document.title = onHome || !a ? NAME : a.name;
+    var a = find(current);
+    for (var j = 0; j < APPS.length; j++) { var link = document.querySelector('#appLinks a[data-app="' + APPS[j].id + '"]'), text = label(APPS[j].name, counts[APPS[j].id] || 0); if (link && link.textContent !== text) link.textContent = text; }
+    syncView.hidden = !onSync; frames.hidden = onSync;
+    var waiting = showLoad(a); showNet(a && !onSync ? loadState[a.id] : "");
+    for (var k in made) made[k].hidden = onSync || k !== current || waiting;
+    $("barTitle").textContent = onSync ? "Sync" : a ? a.name : NAME;
+    document.title = onSync || !a ? NAME : a.name;
     showSync();
     syncTabs();
     syncPage();
@@ -417,30 +431,54 @@
   }
 
   // Frame height = what's left of the screen under the bar (the whole screen without the bar).
-  // Wide screens: Desk in a box in the middle (see boxIn); phones and tablets upright: full width.
+  // Wide screens: Desk in a column right of the middle (see boxIn); phones and tablets upright: full width.
   var deskBox = $("deskBox");
   // Old versions' service workers and saved copies (Notes and Routine had them): removed, so pages always come fresh.
   if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
   if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
-  // Wide: a white page with space above and below, and Desk in a 720-wide box with a line all around, as tall as the window.
-  var GAP = 24, boxTd = deskBox.rows[0].cells[0];
+  // Wide screens (over 820): a white page and Desk in a 720-wide column as tall as the window, between two black lines
+  // (3px, a popup's border), right of the middle like SodaGift's site: of the room left over, 65% goes on its left and
+  // 35% on its right. On the left, when that's 320 or more: Desk's name, its apps and a code to open it on a phone
+  // (sideFill); with less, the column sits in the middle. Phones and tablets upright: the whole screen.
+  var BOX = 720, LINE = 3, SIDE = 320, page = $("deskPage"), cells = page.rows[0].cells, side = $("deskSide"), end = $("deskEnd");
   function boxIn() {
-    var wide = window.innerWidth > 820, b = document.body, set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
-    set(deskBox, "width", wide ? "720" : "100%"); set(deskBox, "frame", wide ? "box" : "void");
-    set(deskBox, "height", wide ? String(window.innerHeight - 2 * GAP - 2) : "0");
-    set(b, "bgcolor", wide ? "#ffffff" : "#f2f2f7"); set(boxTd, "bgcolor", "#f2f2f7");
-    var m = wide ? String(GAP) : "0"; set(b, "topmargin", m); set(b, "marginheight", m);
+    var w = document.documentElement.clientWidth || window.innerWidth, wide = w > 820, room = wide ? w - BOX - 2 * LINE : 0, left = Math.round(room * 0.65);
+    var set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+    if (left < SIDE) left = Math.floor(room / 2);
+    for (var i = 0; i < cells.length; i++) if (cells[i] !== deskBox) cells[i].hidden = !wide;
+    set(side, "width", String(left)); set(end, "width", String(room - left)); set(deskBox, "width", wide ? String(BOX) : "100%");
+    set(page, "height", wide ? String(window.innerHeight) : "0");
+    sideFill(wide && left >= SIDE);
+    set(document.body, "bgcolor", wide ? "#ffffff" : "#f2f2f7");
+  }
+  // Desk's name (52px), its apps, and a code (qr.js) for the address it's open at (the site's, in the Mac app).
+  function sideFill(show) {
+    if (show && !side.firstChild) {
+      var names = APPS.map(function (a) { return a.name; }), last = names.pop();
+      var t = document.createElement("table"), td = t.insertRow().insertCell(), line = function () { td.appendChild(document.createElement("br")); };
+      t.cellPadding = "16"; t.cellSpacing = "0"; td.align = "center";
+      var big = document.createElement("font"); big.size = "7"; big.appendChild(document.createElement("b")).textContent = NAME; td.appendChild(big);
+      if (last) { line(); line(); td.appendChild(document.createTextNode((names.length ? names.join(", ") + " and " + last : last) + ",")); line(); td.appendChild(document.createTextNode("in one place.")); }
+      var url = /^https?:$/.test(location.protocol) ? Keys.root : (window.ROUTINE_APP || {}).site || Keys.site(), src = url && window.DeskQR ? DeskQR(url) : "";
+      if (src) {
+        var img = document.createElement("img"), n = String(DeskQR.modules(url) * 4);
+        img.src = src; img.width = n; img.height = n; img.alt = "Code to open " + NAME + " on a phone";
+        line(); line(); td.appendChild(img); line(); td.appendChild(document.createTextNode("Open " + NAME + " on your phone: point its camera here."));
+      }
+      side.appendChild(t);
+    }
+    if (side.firstChild) side.firstChild.hidden = !show;
   }
   boxIn();
   function fit() {
-    boxIn();
+    boxIn(); placeTabs();
     var top = frames.getBoundingClientRect().top + window.scrollY;
-    var h = Math.max(100, window.innerHeight - top - 4 - (window.innerWidth > 820 ? GAP + 3 : 0));
+    var h = Math.max(100, window.innerHeight - top - 4);
     for (var id in made) made[id].height = String(h);
   }
 
   function leaveCurrent() {
-    if (!current || onHome || !made[current]) return true;
+    if (!current || onSync || !made[current]) return true;
     var dirty = dirtySection[current];
     if (dirty && !dirty.hidden && !window.confirm("Discard unsaved changes?")) {
       history.replaceState(null, "", "#" + current); return false;
@@ -452,30 +490,35 @@
   function show(id) {
     var a = find(id); if (!a) return;
     if (current !== a.id && !leaveCurrent()) return;
-    current = a.id; onHome = false;
+    current = a.id; onSync = false;
     if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
     var f = frameFor(a);
     render();
     try { f.contentWindow.focus(); } catch (e) {}
   }
-  function openHome() {
+  function openSync() {
     if (!leaveCurrent()) return;
-    onHome = true; Keys.check(); // Sync shows what's true now
-    if (location.hash !== "#apps") history.replaceState(null, "", "#apps");
+    onSync = true; Keys.check(); // Sync shows what's true now
+    if (location.hash !== "#sync") history.replaceState(null, "", "#sync");
     render();
   }
-  function closeHome() { if (current) show(current); }
+  function closeSync() { if (current || APPS.length) show(current || APPS[0].id); }
+  // The first app: where Desk opens, and where an old address (#apps, the page of apps there used to be) goes.
+  function first() { if (APPS.length) show(current || APPS[0].id); else openSync(); }
 
-  $("appsButton").addEventListener("click", function (e) { e.preventDefault(); openHome(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onHome && current) closeHome(); });
-  window.addEventListener("hashchange", function () { var id = location.hash.slice(1); if (id === "apps") { if (!onHome) openHome(); } else if (find(id) && (id !== current || onHome)) show(id); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onSync) closeSync(); });
+  window.addEventListener("hashchange", function () {
+    var id = location.hash.slice(1);
+    if (id === "sync") { if (!onSync) openSync(); } else if (find(id)) { if (id !== current || onSync) show(id); } else if (id === "apps") first();
+  });
   window.addEventListener("resize", fit);
   window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
 
-  // Start: Apps, always (you pick where to go). Only an address naming an app (#notes, or a notification's tap) opens that app.
-  buildHome();
+  // Start: the app the address names (#notes, or a notification's tap), Sync (#sync), else the first app.
+  buildBar();
   lastCheck = Date.now(); checkForUpdate(true);
-  if (find(location.hash.slice(1))) show(location.hash.slice(1)); else openHome();
+  var start = location.hash.slice(1);
+  if (find(start)) show(start); else if (start === "sync") openSync(); else first();
   // The other apps open quietly in the background, so their reminders and syncing run too.
   setTimeout(function () { APPS.forEach(frameFor); render(); }, PRELOAD_MS);
 })();

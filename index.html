@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="font.js?v=3"></script>
+<meta charset="utf-8"><script src="look.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9,44 +9,51 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=43"><link rel="preload" as="script" href="modal.js?v=16">
+<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=45"><link rel="preload" as="script" href="modal.js?v=17">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Desk</title>
 </head>
-<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><!-- On a wide screen Desk sits in a box in the middle (a line all around, space above and below, white page), phone-width like the apps are made for; shell.js sets it. --><table id="deskBox" align="center" width="100%" cellpadding="0" cellspacing="0" frame="void" bordercolor="#c6c6c8"><tr><td valign="top">
-<!-- Desk: the bar, the Apps page and one frame per app. Each app is its own page in apps/NAME/
+<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
+     as tall as the window between two black lines (3px, like a popup's border), right of the middle like SodaGift's
+     site, and on its left (when there's room) Desk's name, its apps and a code to open it on a phone (#deskSide). --><table id="deskPage" width="100%" cellpadding="0" cellspacing="0"><tr><td id="deskSide" align="center" valign="middle" hidden></td><td width="3" bgcolor="#000000" hidden></td><td id="deskBox" valign="top" bgcolor="#f2f2f7">
+<!-- Desk: the bar, Sync and one frame per app. Each app is its own page in apps/NAME/
      (own code, storage and sync); nothing here reaches into an app. Plain HTML only (see README.md).
-     One look everywhere, like iOS: a light gray page, white groups (white tables), small section names above them.
-     Bar in an app:   [Apps]  App Name
-     Bar on Apps:              Desk              -->
+     The bar is laid out like thefacebook's from 2005, in Desk's black and white: Desk where its name was, every app
+     where its links were (with what needs you in it, "Routine (3)"), a black line, then the page you're on with the
+     app's own tabs on its right (#fixedTabs; on a line under it when a phone is too narrow for both, see shell.js).
+     [Desk                    Routine  Notes  Belongings  Shops  Aims]
+     -----------------------------------------------------------------
+     [Routine                           [Today]  Tasks  Bills  Settings] -->
 <div id="bar">
-<table id="barTable" width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr>
-<td width="20%" align="left"><a href="#apps" id="appsButton">Apps</a></td>
-<td width="60%" align="center"><font size="5"><b id="barTitle">Desk</b></font></td>
-<td width="20%" align="right"></td>
+<table id="barTable" width="100%" bgcolor="#ffffff" cellpadding="6" cellspacing="0" frame="below" bordercolor="#000000"><tr>
+<td nowrap><font size="5"><b>Desk</b></font></td>
+<td width="100%" align="right"><nav id="appLinks" aria-label="Apps"></nav></td>
 </tr></table>
+<table id="titleBar" width="100%" bgcolor="#ffffff" cellpadding="4" cellspacing="0" frame="below" bordercolor="#c6c6c8">
+<tr><td nowrap height="31"><b id="barTitle">Desk</b></td><td id="tabsBeside" width="100%" align="right"><nav id="fixedTabs" aria-label="App navigation" hidden><table cellpadding="0" cellspacing="0"><tr><td id="fixedTabsContent"></td></tr></table></nav></td></tr>
+<tr id="tabsUnder" hidden><td colspan="2" align="center"></td></tr>
+</table>
 </div>
 <div id="deskNetStatus"></div>
 <div id="appState" hidden></div>
-<div id="home" hidden>
-<table align="center" width="100%" cellpadding="0" cellspacing="8" id="appsGrid"></table>
-<!-- Sync: shown only to set it up (the worker: Notes's Cloudflare worker, entered once, keys.js saves it for every
-     device) or when something needs fixing (the token in the worker, the repository, an app's sync, with Try Again). -->
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8" id="syncTable">
-<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>SYNC</small></td></tr>
+<!-- Sync: a link in the bar while it needs setting up (the worker: Notes's Cloudflare worker, entered once, keys.js saves
+     it for every device) or something needs fixing (the token in the worker, the repository, an app's sync, with Try Again). -->
+<div id="syncView" hidden>
+<p></p>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8" id="syncTable">
 <tr><td width="100%"><label for="workerInput">Worker</label><br>https://<input type="text" id="workerInput" size="22" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="worker.NAME.workers.dev"><br><small id="workerNote"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button></td></tr>
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
 <tr><td width="100%">Repository</td><td align="right" nowrap><small id="repoText"></small></td></tr>
 </table>
 </div>
-<nav id="fixedTabs" aria-label="App navigation" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedTabsContent"></td></tr></table></nav>
 <div id="fixedPage" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td id="fixedPageContent"></td></tr></table></div>
 <div id="frames"></div>
-</td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
+</td><td width="3" bgcolor="#000000" hidden></td><td id="deskEnd" hidden></td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=2"></script>
-<script src="keys.js?v=11"></script>
-<script src="apps.js?v=94"></script>
-<script src="shell.js?v=39"></script>
+<script src="keys.js?v=12"></script>
+<script src="apps.js?v=96"></script>
+<script src="qr.js?v=1"></script>
+<script src="shell.js?v=41"></script>
 </body>
 </html>
