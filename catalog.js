@@ -126,8 +126,8 @@
     $('editFolder').hidden = !browsing || favoritesView;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
-      const extra = [favoritesView ? r.category : '',r.notes].filter(Boolean);
-      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(extra.length ? '<br><small>'+extra.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
+      // In Favorites, the folder it's from sits beside the site (Name · Folder, like the folder list); notes go under it.
+      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(favoritesView && r.category ? ' <small>· '+escape(r.category)+'</small>' : '')+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
     };
     // More works like Routine's Tasks: one open at a time, its actions on a row below, Close to hide them.
     const more = (key, what) => '<button type="button" data-shop-more="'+escape(key)+'" aria-expanded="'+(shopMenu === key)+'"'+(what ? ' aria-label="'+(shopMenu === key ? 'Close' : 'More')+' for '+escape(what)+'"' : '')+'>'+(shopMenu === key ? 'Close' : 'More')+'</button>';
@@ -255,7 +255,9 @@
     renderSettings();
   }
   if (shops) addEventListener('resize', () => { if (!$('tab-list').hidden) renderShops(); });
-  function tab(name) { $('tab-list').hidden = name !== 'list'; $('tab-settings').hidden = name !== 'settings'; document.querySelectorAll('[data-tab]').forEach(a => { const current = a.dataset.tab === name && (!a.dataset.view || a.dataset.view === view), label = a.dataset.label || (a.dataset.label = a.textContent); if (current) { const b = document.createElement('b'); b.textContent = label; a.replaceChildren(b); a.removeAttribute('href'); a.setAttribute('aria-current','page'); } else { a.textContent = label; a.href = a.dataset.view === 'owned' ? '#owned' : '#' + a.dataset.tab; a.removeAttribute('aria-current'); } }); }
+  // Without ../../font.js (a page opened alone): the current tab just bold.
+  const plainTab = (a, on, label, href) => { if (on) { const b = document.createElement('b'); b.textContent = label; a.replaceChildren(b); a.removeAttribute('href'); a.setAttribute('aria-current', 'page'); } else { a.textContent = label; a.href = href; a.removeAttribute('aria-current'); } };
+  function tab(name) { $('tab-list').hidden = name !== 'list'; $('tab-settings').hidden = name !== 'settings'; document.querySelectorAll('[data-tab]').forEach(a => { const current = a.dataset.tab === name && (!a.dataset.view || a.dataset.view === view), label = a.dataset.label || (a.dataset.label = a.textContent); (window.DeskTab || plainTab)(a, current, label, a.dataset.view === 'owned' ? '#owned' : '#' + a.dataset.tab); }); }
   function closeEditor() { DeskModal.close(); $('editor').hidden = true; $('categoryEditor').hidden = true; document.querySelector('header').hidden = false; tab('list'); if (reloadPending) setTimeout(reloadIfIdle, 1000); }
   function fitGoalName() {
     if (!aims) return;
