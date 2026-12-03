@@ -18,41 +18,47 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message));
   p.on('frameattached', (fr) => {}); ctx.on('page', () => {});
   const st = () => p.evaluate(() => ({ name: document.getElementById('barTitle').textContent, bar: document.getElementById('bar').hidden, hash: location.hash,
-    other: document.getElementById('otherButton') ? 'there' : '', done: !!document.getElementById('doneButton'), apps: !document.getElementById('appsButton').hidden,
-    frames: [...document.querySelectorAll('iframe')].map((f) => ({ n: f.name, hidden: f.hidden, h: +f.height })), scroll: document.documentElement.scrollHeight - innerHeight, home: !document.getElementById('home').hidden }));
+    other: document.getElementById('otherButton') ? 'there' : '', done: !!document.getElementById('doneButton'),
+    frames: [...document.querySelectorAll('iframe')].map((f) => ({ n: f.name, hidden: f.hidden, h: +f.height })), scroll: document.documentElement.scrollHeight - innerHeight, sync: !document.getElementById('syncView').hidden }));
+  const links = () => p.$$eval('#appLinks a', (as) => as.filter((a) => !a.hidden).map((a) => a.textContent.replace(/\u00a0/g, ' ')));
   await p.goto(SITE); await p.waitForTimeout(800);
   let s = await st();
-  ok(s.home && s.name === 'Desk' && s.hash === '#apps' && !s.apps && !s.done, 'opens on Apps (no Done, no Apps button): ' + s.name);
-  ok(!(await p.$('#startMenu')) && !(await p.$('#aboutText')) && !(await p.$('#home hr')), 'no Open at Start, no version line, no line');
-  ok((await p.locator('#appsGrid tr').first().innerText()) === 'APPS' && (await p.locator('#appsGrid').getAttribute('rules')) === 'rows', 'Apps heading and divider match Sync');
-  ok(await p.locator('#appsGrid a[data-app]').count() === configured.length && !(await p.$('#appsCount')), 'Apps list follows configured apps, with no count');
-  const btns = await p.$$eval('#appsGrid a', (bs) => bs.map((b) => b.textContent + (b.getAttribute('href') === '#' + b.dataset.app ? '' : '?')));
-  ok(btns.join() === configured.map(a => a.name).join(), 'list of links, no descriptions: ' + btns.join() + ' / ' + await p.textContent('#appsGrid'));
+  // The bar, laid out like thefacebook's from 2005, in black and white: Desk on the left, every app on the right, a
+  // black line, then the page's name with the app's tabs on its right.
+  ok(s.name === 'Routine' && s.hash === '#routine' && !s.sync && !s.done, 'opens on the first app, Routine (no page of apps): ' + s.name + ' ' + s.hash);
+  ok(!(await p.$('#startMenu')) && !(await p.$('#aboutText')) && !(await p.$('#home')) && !(await p.$('#appsButton')), 'no Open at Start, no version line, no Apps page or button');
+  ok(await p.$eval('#barTable', (t) => t.getAttribute('bgcolor') === '#ffffff' && t.getAttribute('frame') === 'below' && t.getAttribute('bordercolor') === '#000000' && t.rows[0].cells[0].textContent === 'Desk'
+    && getComputedStyle(t.querySelector('font[size="5"] b')).color === 'rgb(0, 0, 0)' && getComputedStyle(t).borderBottomColor === 'rgb(0, 0, 0)'), 'bar: white, Desk in big black letters on the left, a black line under it');
+  const hrefs = await p.$$eval('#appLinks a[data-app]', (as) => as.map((a) => a.textContent + (a.getAttribute('href') === '#' + a.dataset.app ? '' : '?')));
+  ok(hrefs.join() === configured.map(a => a.name).join(), 'a link per configured app, in order, to its address: ' + hrefs.join());
+  ok(await p.$eval('#appLinks a', (a) => getComputedStyle(a).color === 'rgb(0, 0, 0)' && getComputedStyle(a).textDecorationLine === 'none'), 'links black, not underlined');
+  ok(await p.$eval('#titleBar', (t) => t.contains(document.getElementById('barTitle')) && t.getAttribute('bgcolor') === '#ffffff' && t.rows[0].cells[1].contains(document.getElementById('fixedTabs'))
+    && document.getElementById('fixedTabs').getBoundingClientRect().top < document.getElementById('barTitle').getBoundingClientRect().bottom), 'the page\'s name under it, the app\'s tabs on its right, in the same line');
   await p.waitForTimeout(1500); s = await st();
-  ok(s.frames.length === configured.length && s.frames.every((f) => f.hidden), 'apps preload hidden behind Apps');
-  await p.click('#appsGrid a[data-app="routine"]'); s = await st();
-  ok(s.name === 'Routine' && s.hash === '#routine' && !s.home && s.apps, 'tap Routine: Routine, with Apps');
+  ok(s.frames.length === configured.length && s.frames.every((f) => f.hidden === (f.n !== 'routine')), 'the other apps preload hidden');
   ok(s.scroll <= 0, 'shell page itself never scrolls (' + s.scroll + ')');
   ok(s.frames.find((f) => f.n === 'routine').h > 700 && s.frames.find((f) => f.n === 'routine').h < 844, 'frame fills the rest of the screen: ' + s.frames.find((f) => f.n === 'routine').h);
   const routine = p.frame({ name: 'routine' }), reader = p.frame({ name: 'notes' });
   ok(!!(await routine.$('#tabs')), 'Routine runs inside');
   ok(!!(await p.frame({name:'belongings'}).$('#list')) && !!(await p.frame({name:'shops'}).$('#list')), 'new catalogs run inside Desk');
   ok(!!(await reader.$('header')), 'Notes runs inside');
-  await p.click('#appsButton'); s = await st(); ok(s.home && s.hash === '#apps', 'Apps link opens Apps');
-  await p.click('#appsGrid a[data-app="routine"]'); s = await st(); ok(!s.home && s.name === 'Routine', 'tapping the open app returns to it');
-  await p.click('#appsButton'); await p.keyboard.press('Escape'); s = await st(); ok(!s.home, 'Escape returns too');
-  await p.click('#appsButton'); await p.click('#appsGrid a[data-app="notes"]'); s = await st();
+  await p.click('#appLinks a[data-app="routine"]'); s = await st(); ok(!s.sync && s.name === 'Routine' && s.hash === '#routine', 'tapping the open app keeps it');
+  await p.click('#appLinks a[data-app="notes"]'); s = await st();
   ok(s.name === 'Notes' && s.hash === '#notes' && !s.frames.find((f) => f.n === 'notes').hidden && s.frames.find((f) => f.n === 'routine').hidden, 'switch to Notes');
-  ok(!s.other, 'bar: only Apps and the app name (no other app button)');
+  ok(!s.other, 'bar: Desk, the apps and the page name (no other button)');
   ok((await p.title()) === 'Notes', 'title follows the app');
-  await p.click('#appsButton'); await p.click('#appsGrid a[data-app="routine"]'); s = await st(); ok(s.name === 'Routine', 'back to Routine through Apps');
-  await p.click('#appsButton'); await p.click('#appsGrid a[data-app="notes"]'); s = await st(); ok(s.name === 'Notes', 'and to Notes');
-  // Another app needs you: its count shows on Apps (and on its button in Apps), not on its own screen.
+  await p.click('#appLinks a[data-app="routine"]'); s = await st(); ok(s.name === 'Routine', 'back to Routine');
+  await p.click('#appLinks a[data-app="notes"]'); s = await st(); ok(s.name === 'Notes', 'and to Notes');
+  // What needs you shows on its app's link, "Routine (3)", in that app too (like a mail app's Inbox (3)); name and count never part.
   await routine.evaluate(() => { badgeSent = -1; window.parent.postMessage({ consigliere: 'badge', count: 0 }, '*'); window.parent.postMessage({ consigliere: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
-  ok((await p.textContent('#appsButton')) === 'Apps (3)', 'in Notes: Apps (3) for Routine: ' + await p.textContent('#appsButton'));
-  await p.click('#appsButton'); ok((await p.textContent('#appsGrid a[data-app="routine"]')) === 'Routine (3)' && (await p.textContent('#appsGrid a[data-app="notes"]')) === 'Notes', 'Apps page: Routine (3), Reader');
-  await p.click('#appsGrid a[data-app="routine"]'); ok((await p.textContent('#appsButton')) === 'Apps', 'in Routine: just Apps');
-  await p.click('#appsButton'); await p.click('#appsGrid a[data-app="notes"]');
+  let ls = await links(); ok(ls[0] === 'Routine (3)' && ls[1] === 'Notes', 'in Notes: Routine (3): ' + ls.join(' | '));
+  ok(/^Routine\u00a0\(3\)$/.test(await p.textContent('#appLinks a[data-app="routine"]')), 'name and count stay together (no break between)');
+  // (Shown again, Routine sends its own count first: none here.)
+  await p.click('#appLinks a[data-app="routine"]'); await p.waitForTimeout(400); await routine.evaluate(() => { window.parent.postMessage({ consigliere: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
+  ls = await links(); ok(ls[0] === 'Routine (3)', 'in Routine too: ' + ls[0]);
+  await routine.evaluate(() => { window.parent.postMessage({ consigliere: 'badge', count: 0 }, '*'); }); await p.waitForTimeout(150);
+  ls = await links(); ok(ls[0] === 'Routine', 'nothing waiting: just Routine');
+  await p.click('#appLinks a[data-app="notes"]');
   // The bar always stays: in an editor or a text you still see which app you're in.
   await reader.locator('button:visible', { hasText: 'Add' }).first().click(); await p.waitForTimeout(200); s = await st();
   ok(!s.bar && s.name === 'Notes', 'bar stays (Notes) while the app shows a panel');
@@ -62,9 +68,11 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.frameLocator('iframe[name=routine]').locator('#addTask2').click(); await p.waitForTimeout(200); s = await st(); ok(!s.bar && s.name === 'Routine', 'Routine editor: bar still says Routine');
   await p.evaluate(() => { location.hash = '#notes'; }); await p.waitForTimeout(100); await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(100);
   ok(!(await routine.evaluate(() => editor.open)) && await routine.locator('#tab-today').isVisible(), 'Routine returns to Today after switching apps');
-  // Sync on the Apps page: the worker's address (shown, saved for every device), whether its GitHub token works, the
-  // repository, and each app's status.
-  await p.click('#appsButton'); await p.waitForTimeout(300);
+  // Sync: a link in the bar while something needs fixing (here GitHub answers nothing, so every app's sync fails). Its page:
+  // the worker's address (shown, saved for every device), whether its GitHub token works, the repository, each app's problem.
+  ok((await links()).slice(-1)[0] === 'Sync', 'Sync link in the bar while something needs fixing: ' + (await links()).join(' | '));
+  await p.click('#syncLink'); await p.waitForTimeout(300); s = await st();
+  ok(s.sync && s.name === 'Sync' && s.hash === '#sync' && s.frames.every((f) => f.hidden), 'Sync link opens Sync: ' + s.name + ' ' + s.hash);
   const sy = await p.evaluate(() => ({ type: document.getElementById('workerInput').type, val: document.getElementById('workerInput').value, note: document.getElementById('workerNote').textContent,
     token: document.getElementById('tokenText').textContent, help: document.getElementById('tokenHelp').hidden, repo: document.getElementById('repoText').textContent,
     tiles: [...document.querySelectorAll('[data-tile]')].map((e) => e.dataset.tile + ': ' + e.textContent), rows: [...document.querySelectorAll('[data-problem]')].filter((e) => !e.hidden).map((e) => e.dataset.problem + ': ' + e.textContent) }));
@@ -73,7 +81,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(!(await p.$('input[type="password"], #tokenInput, #passInput')), 'no token or password box');
   ok(sy.repo === 'ossamamektane/desk', 'repository shown, from the site address: ' + sy.repo);
   ok(sy.tiles.length === 0, 'no sync status beside the apps');
-  ok(await p.evaluate(() => !document.getElementById('syncTable').hidden), 'Sync shows while something needs fixing');
+  ok(await p.evaluate(() => !document.getElementById('syncTable').hidden && !document.getElementById('syncView').hidden), 'Sync shows what needs fixing');
   ok(sy.rows.length === configured.length && sy.rows.every((r) => /Try Again$/.test(r)), 'a problem row per app with Try Again: ' + sy.rows.join(' | '));
   await routine.evaluate(() => { window.__tries = 0; const real = syncNow; syncNow = () => { window.__tries++; return real(); }; });
   await p.click('[data-problem="routine"] button'); await p.waitForTimeout(300);
@@ -90,17 +98,35 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await setWorker('https://reader.ossamamektane.workers.dev'); await p.waitForTimeout(600);
   const back = await p.evaluate(() => [document.getElementById('workerNote').textContent, document.getElementById('tokenText').textContent, document.getElementById('repoText').textContent]);
   ok(back[0] === '' && back[1] === 'In the worker' && back[2] === 'ossamamektane/desk', 'the right worker again: every device, token in the worker: ' + back.join(' | '));
-  await p.click('#appsGrid a[data-app="routine"]');
-  // Start: always Apps; only an address naming an app opens it.
-  await p.goto(SITE); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.home, 'start again: Apps');
-  await p.goto(SITE + '#routine'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && !s.home, 'address #routine opens Routine');
-  await p.goto(SITE + '#nothing'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.home, 'unknown address: Apps');
-  await p.click('#appsGrid a[data-app="routine"]');
+  await p.keyboard.press('Escape'); s = await st(); ok(!s.sync && s.name === 'Routine', 'Escape goes back to the app: ' + s.name);
+  await p.click('#syncLink'); await p.click('#appLinks a[data-app="notes"]'); s = await st(); ok(!s.sync && s.name === 'Notes', 'and so does an app\'s link');
+  // Start: the first app; an address naming an app opens it, #sync opens Sync; old #apps (the page of apps) the first app.
+  await p.goto(SITE); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && s.hash === '#routine', 'start again: Routine');
+  await p.goto(SITE + '#notes'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Notes' && !s.sync, 'address #notes opens Notes');
+  await p.goto(SITE + '#sync'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.sync && s.name === 'Sync', 'address #sync opens Sync');
+  await p.goto(SITE + '#apps'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && s.hash === '#routine', 'old address #apps: Routine');
+  await p.goto(SITE + '#nothing'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && !s.sync, 'unknown address: Routine');
   await p.setViewportSize({ width: 1200, height: 700 }); await p.waitForTimeout(300); s = await st();
   ok(s.frames.every((f) => f.h < 700 && f.h > 500) && s.scroll <= 0, 'fits after resize: ' + s.frames.map((f) => f.h));
+  // Wide: Desk in a 720-wide column as tall as the window between 3px black lines (a popup's border); right of the
+  // middle with Desk's name, its apps and a code to open it on a phone on the left when there's room, else in the middle.
+  const wide = () => p.evaluate(() => {
+    const box = document.getElementById('deskBox').getBoundingClientRect(), side = document.getElementById('deskSide');
+    const lines = [...document.getElementById('deskPage').rows[0].cells].filter((c) => c.getAttribute('bgcolor') === '#000000').map((c) => !c.hidden && Math.round(c.getBoundingClientRect().width) + ':' + Math.round(c.getBoundingClientRect().height));
+    return { left: box.left, right: innerWidth - box.right, w: box.width, top: box.top, lines, bg: document.body.getAttribute('bgcolor'),
+      side: !side.hidden && side.firstChild && !side.firstChild.hidden ? side.textContent : '', code: !!side.querySelector('img[src^="data:image/svg+xml"]') };
+  });
+  let lay = await wide();
+  ok(Math.abs(lay.left - lay.right) <= 1 && lay.w === 720 && lay.top === 0 && lay.lines.join() === '3:700,3:700' && !lay.side && lay.bg === '#ffffff', '1200 wide: 720 column in the middle, the window\'s height, between 3px black lines: ' + JSON.stringify(lay));
+  await p.setViewportSize({ width: 1400, height: 700 }); await p.waitForTimeout(300); lay = await wide(); s = await st();
+  ok(lay.w === 720 && Math.abs(lay.left / (lay.left + lay.right) - 0.65) < 0.01 && lay.lines.join() === '3:700,3:700', '1400 wide: right of the middle, 65% of the room on its left: ' + Math.round(lay.left) + '/' + Math.round(lay.right));
+  ok(lay.side.startsWith('Desk') && configured.every((a) => lay.side.includes(a.name)) && lay.code, 'and there: Desk\'s name, its apps, a code to open it on a phone: ' + lay.side);
+  ok(s.frames.every((f) => f.h < 700 && f.h > 500) && s.scroll <= 0, '1400: fits, nothing scrolls');
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); lay = await wide();
+  ok(lay.w === 390 && lay.lines.every((l) => l === false) && !lay.side && lay.bg === '#f2f2f7', 'phone: the whole width, no lines, no side');
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   ok(!keys.includes('consigliere-app') && keys.every((k) => /^(consigliere|routine|reader)-|^keys-test$/.test(k)), 'keys (the shell saves none): ' + keys.join(' '));
-  ok((await p.$$eval('#appsGrid[bgcolor="#ffffff"] > tbody > tr', (f) => f.length)) === configured.length + 1 && (await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'apps use shared white list rows and a section heading; frames have no title (no Mac tooltip)');
+  ok((await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'frames have no title (no Mac tooltip)');
   // Updates: a newer shell reloads once at start; when idle later; never while something plays
   { const c = await b.newContext({ serviceWorkers: 'block' }); let loads = 0, bump = 0;
     await c.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, body: '{}' }));

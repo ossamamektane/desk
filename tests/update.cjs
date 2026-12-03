@@ -32,7 +32,7 @@ let bump = 0, loads = 0;
   ok(loads === 2 && await p.evaluate((n) => document.querySelector('script[src^="shell.js"]').getAttribute('src') === 'shell.js?v=' + n, N + 1), 'newer site, idle: reloads once, with the newer page');
   await look(); await look(); ok(loads === 2, 'then stays (no loop)');
   await p.waitForTimeout(2000);
-  await p.click('#appsGrid a[data-app="routine"]'); const routine = p.frame({ name: 'routine' });
+  await p.click('#appLinks a[data-app="routine"]'); const routine = p.frame({ name: 'routine' });
   await routine.evaluate(() => { location.hash = '#tasks'; }); await p.waitForTimeout(200); await routine.click('#addTask2'); await p.waitForTimeout(300);
   bump = 2; await look(); await look();
   ok(loads === 2 && await routine.evaluate(() => (window.DeskModal && DeskModal.isOpen() || !(document.getElementById('editor')||{hidden:true}).hidden)), 'editor open: waits (nothing lost)');
