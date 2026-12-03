@@ -1,8 +1,8 @@
 "use strict";
-// Routine: import, sync, events and startup. See app.js for the required script order.
+// Routine: sync, events and startup. See app.js for the required script order.
 // ---------- Import and sync ----------
 // Merges a backup file into this browser. Same item in both: the newer modifiedAt wins. Returns a short result text.
-// Merges another copy of the data (an imported file or the synced copy) into this one. Doesn't save.
+// Merges another copy of the data (the synced copy) into this one. Doesn't save.
 // - Tasks and bills: the most recently changed version wins (modifiedAt). Check-offs are combined, so
 //   marking something done on one device and editing it on another (both offline) keeps both;
 //   undone check-offs (logGone) stay undone. Deleted stays deleted.
@@ -62,14 +62,6 @@ function mergeItem(mine, theirs) {
   if (extra.length && ns.kind === "afterDone" && os.kind === "afterDone" && os.nextDue && (!ns.nextDue || os.nextDue > ns.nextDue)) { ns.nextDue = os.nextDue; ns.nextDueTime = os.nextDueTime; }
   return out;
 }
-// Reads an exported file and merges it in.
-function importData(text) {
-  const d = JSON.parse(text);
-  if (!d || !Array.isArray(d.items)) throw new Error("This file isn't a Routine backup.");
-  const r = mergeData(d);
-  commit();
-  return r.added + " added, " + r.updated + " updated.";
-}
 
 // ---------- Sync (GitHub, through the worker) ----------
 // Open Routine on any device and your tasks, bills and settings are there. They're saved as data.json in the
@@ -89,7 +81,7 @@ Keys.onChange(() => { useKeys(); renderSync(); scheduleSync(0); });
 // UTF-8 text <-> base64 (GitHub sends file contents as base64).
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
-// The part of the data that syncs: the same as an export, so data.json can also be imported.
+// The part of the data that syncs: the same shape as an export.
 const syncPayload = () => ({ app: "Routine", version: 5, items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings, activity: activityToSync() });
 // When you used Routine on any device (last 4 days, to the minute): spans of use { start, end }.
 let activitySent = "";
@@ -279,7 +271,7 @@ function onItemMenu(sel) {
   else if (v === "undoPay") { const l = I.lastDone(item); if (l) undo(item.id, l.id); }
   else if (v === "delete" && confirm("Delete “" + I.title(item) + "”?\n" + (I.hasCost(item) ? "This bill" : "This task") + " and its history will be deleted.")) deleteItem(item.id);
 }
-document.addEventListener("change", (ev) => {
+DeskModal.listen("change", (ev) => {
   const t = ev.target;
   if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "amount") editorChange(t); return; }
   if (t.dataset.check != null) {
@@ -289,7 +281,7 @@ document.addEventListener("change", (ev) => {
     if (isFinishedEntry(e)) undoRow(e); else if (canComplete(e)) complete(e.itemID, e.day, e.slot, false); else render();
   }
 });
-document.addEventListener("input", (ev) => {
+DeskModal.listen("input", (ev) => {
   const t = ev.target, f = t.dataset && t.dataset.f;
   if (!$("editor").contains(t)) return;
   if (f === "title") editor.draft.title = t.value;
@@ -307,7 +299,7 @@ document.addEventListener("input", (ev) => {
   else return;
   const b = $("saveBtn"); if (b) b.disabled = !canSave();
 });
-document.addEventListener("click", (ev) => {
+DeskModal.listen("click", (ev) => {
   const t = ev.target.closest("button");
   if (!t) return;
   const act = t.dataset.do, e = t.dataset.e;
@@ -326,7 +318,7 @@ document.addEventListener("click", (ev) => {
   else if (e === "delete") { if (confirm("Delete “" + I.title(editor.draft) + "”?\n" + (editor.isBill ? "This bill" : "This task") + " and its history will be deleted.")) { const id = editor.draft.id; closeEditor(); deleteItem(id); } }
 });
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); saveEditor(); });
-document.addEventListener("keydown", (ev) => {
+DeskModal.listen("keydown", (ev) => {
   if (ev.key === "Escape" && !panelOpen() && openMenu) { ev.preventDefault(); showMenu(null); return; }
   if (ev.key !== "Escape" || !panelOpen()) return;
   ev.preventDefault();
@@ -373,6 +365,7 @@ function showTab(name) {
   prefs.tab = name; savePrefs();
   if (editor.open) { editor.open = false; render(); }
   atTarget = null;
+  DeskModal.close();
   for (const p of PANELS) $(p).hidden = true;
   document.querySelector("header").hidden = false;
   for (const t of TABS) $("tab-" + t).hidden = t !== name;
@@ -413,12 +406,6 @@ $("allow").addEventListener("click", () => NATIVE ? toNative({ type: "askPermiss
 addEventListener("online", () => scheduleSync(0));
 addEventListener("offline", () => setSyncState("offline"));
 $("updateBtn").addEventListener("click", () => toNative({ type: "open", url: appDownload() }));
-$("importBtn").addEventListener("click", (ev) => { ev.preventDefault(); $("import").click(); });
-$("import").addEventListener("change", (ev) => {
-  const file = ev.target.files[0];
-  if (!file) return;
-  file.text().then((t) => { try { alert("Import Complete\n" + importData(t)); } catch (err) { alert(err.message || "Couldn't read this file."); } ev.target.value = ""; });
-});
 // Settings change: stamped and saved like any change, so they sync (commit redraws, plans reminders, updates the badge).
 const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); };
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") Notification.requestPermission().then(planReminders); else planReminders(); renderNotify(); });
