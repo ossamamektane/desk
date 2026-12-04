@@ -1,19 +1,23 @@
-// Shared, plain-HTML catalog for Desk. Each app provides its identity in config.js.
+// Shared, plain-HTML catalog for Desk. The app's folder is its identity: apps/aims/ is "aims", named "Aims"
+// (rename the folder and everything follows). config.js says only which kind of list it is.
 (() => {
   'use strict';
+  const ID = decodeURIComponent(location.pathname.replace(/\/[^/]*\.html?$/i, '').replace(/\/+$/, '').split('/').pop());
+  const NAME = ID.charAt(0).toUpperCase() + ID.slice(1), KIND = CATALOG.kind || 'things';
+  document.title = NAME; document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', NAME);
   // A cached older page may not have loaded the popup helper yet: keep the full-page editors.
   if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
-  const $ = id => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id), shops = CATALOG.id === 'shops', aims = CATALOG.id === 'aims';
+  const $ = id => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id), shops = KIND === 'sites', aims = KIND === 'tasks';
   const native = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.routine);
   const toNative = m => { try { window.webkit.messageHandlers.routine.postMessage(m); } catch (_) {} };
   let nativePermission = '', nativeSent = null;
-  // Where the data is kept, named after the app's id (config.js): this device's copy (localStorage ID-data, and
+  // Where the data is kept, named after the app's folder (ID): this device's copy (localStorage ID-data, and
   // ID-reminder for the daily reminder) and the synced one (apps/ID/data.json on the "data" branch), marked with the
   // app's name. Moving in (see Former names, below): this device's copy under the former key (desk-catalog-ID) and
-  // under a former name (CATALOG.was: [{ id, name }]), here and on GitHub, joins the data once and the former copy goes.
-  const key = CATALOG.id + '-data', file = 'apps/' + CATALOG.id + '/data.json', branch = 'data';
-  const formerKeys = [{id:CATALOG.id, name:CATALOG.name}, ...(CATALOG.was || [])].map(w => ({key:'desk-catalog-' + w.id, name:w.name}));
-  const former = (CATALOG.was || []).map(w => ({file:'apps/' + w.id + '/data.json', name:w.name}));
+  // under a former name (CATALOG.was: [{ id }]), here and on GitHub, joins the data once and the former copy goes.
+  const key = ID + '-data', file = 'apps/' + ID + '/data.json', branch = 'data';
+  const formerKeys = [{id:ID}, ...(CATALOG.was || [])].map(w => ({key:'desk-catalog-' + w.id}));
+  const former = (CATALOG.was || []).map(w => ({file:'apps/' + w.id + '/data.json'}));
   const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const breakText = (value, width=16) => { const chars = Array.from(String(value)); const chunks = []; for (let i=0; i<chars.length; i+=width) chunks.push(escape(chars.slice(i,i+width).join(''))); return chunks.join('<wbr>'); };
   const siteURL = value => { try { let text = String(value).trim(); if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = 'https://' + text; if (!validURL(text)) return ''; return new URL(text).origin; } catch (_) { return ''; } };
@@ -24,8 +28,8 @@
   const optionalNumber = n => n == null || (typeof n === 'number' && Number.isFinite(n) && n >= 0);
   const validRecord = r => r && typeof r.id === 'string' && r.id && typeof r.name === 'string' && typeof r.notes === 'string' && Number.isFinite(r.modifiedAt) && Number.isFinite(r.deletedAt) && (r.type === 'category' ? shops : aims ? typeof r.done === 'boolean' : shops ? typeof r.category === 'string' && typeof r.url === 'string' && validURL(r.url) : ['exact','any'].includes(r.kind) && typeof r.brand === 'string' && (r.owned === undefined || typeof r.owned === 'boolean')) && ['costMin','costMax','timeMin','timeMax'].every(k => optionalNumber(r[k]));
   const validSettings = s => s == null || (typeof s.currency === 'string' && (!s.currency || /^[A-Z]{3}$/.test(s.currency)) && typeof s.reminders === 'boolean' && Number.isFinite(s.modifiedAt));
-  const validData = (d, name=CATALOG.name) => d && d.app === name && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
-  const fresh = () => ({app: CATALOG.name, version: 2, items: []});
+  const validData = d => d && (d.app == null || typeof d.app === 'string') && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
+  const fresh = () => ({app: NAME, version: 2, items: []});
   let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', favoritesView = false, unopenedOnly = false;
   // Shops: the open More row (one at a time) and the screen it belongs to.
   let shopMenu = null, shopView;
@@ -38,8 +42,8 @@
   const openedHere = new Set();
   try { const raw = localStorage.getItem(key); data = raw == null ? fresh() : JSON.parse(raw); if (!validData(data)) throw Error('invalid'); }
   catch (_) { data = fresh(); corrupt = true; }
-  const payload = () => ({app:data.app, version:2, settings:config(data), items:[...data.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
-  const serialize = d => JSON.stringify({app:d.app,version:d.version,settings:config(d),items:[...d.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
+  const payload = () => ({app:NAME, version:2, settings:config(data), items:[...data.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
+  const serialize = d => JSON.stringify({app:NAME,version:d.version,settings:config(d),items:[...d.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
   const saveLocal = next => { try { localStorage.setItem(key, JSON.stringify(next)); data = next; return true; } catch (_) { alert('Could not save on this device. Free some storage and try again.'); return false; } };
   const nextStamp = () => data.items.reduce((t,r) => Math.max(t,r.modifiedAt + 1), Math.max(Date.now(), config(data).modifiedAt + 1));
   const alive = () => data.items.filter(x => !x.deletedAt && x.type !== 'category');
@@ -88,7 +92,7 @@
   if (!corrupt) for (const f of formerKeys) {
     try {
       const raw = localStorage.getItem(f.key); if (raw == null) continue;
-      const old = JSON.parse(raw); if (!validData(old, f.name)) continue;
+      const old = JSON.parse(raw); if (!validData(old)) continue;
       const moved = {...old, app:data.app};
       if (!saveLocal(localStorage.getItem(key) == null ? moved : merge(moved))) break;
       localStorage.removeItem(f.key);
@@ -138,8 +142,8 @@
     const view = favoritesView ? '*' : category; if (view !== shopView) { shopView = view; shopMenu = null; }
     folders.sort((a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
-    $('listBack').hidden = !browsing; $('listBack').textContent = 'Shops';
-    $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '');
+    $('listBack').hidden = !browsing; $('listBack').textContent = NAME;
+    $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '');
     $('sortRow').hidden = true; // Shops lists folders and sites by name; no sorting to manage
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
     $('editFolder').hidden = !browsing || favoritesView;
@@ -206,7 +210,7 @@
     if (!shops && $('listHead')) $('listHead').hidden = window.parent !== window;
     if (shops) $('shopViewHeading').hidden = category === null && !favoritesView && window.parent !== window;
     $('listBack').hidden = !shops || (category === null && !favoritesView);
-    $('listTitle').innerHTML = breakText(shops ? (favoritesView ? 'Favorites' : category || (window.parent === window ? 'Shops' : '')) : (window.parent === window ? (aims ? 'Aims' : 'Belongings') : ''));
+    $('listTitle').innerHTML = breakText(shops ? (favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '')) : (window.parent === window ? NAME : ''));
     $('add').hidden = shops && favoritesView;
     $('sortRow').hidden = false;
     $('categoryActions').hidden = !shops || (category === null && !favoritesView); if (shops) { $('unopenedRow').hidden = category === null && !favoritesView; $('unopenedOnly').checked = unopenedOnly; }
@@ -407,7 +411,7 @@
           const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i, 9), day = [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
           let hash = 2166136261; for (const c of key + day) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
           const date = d.getTime() + (hash >>> 0) % 720 * 60000;
-          if (date > Date.now()) items.push({id:'review-'+day,date,title:aims?'Aims':'Belongings',body:aims?'Take a moment to check your aims.':'Take a moment to check what you want to get.'});
+          if (date > Date.now()) items.push({id:'review-'+day,date,title:NAME,body:aims?'Take a moment to check your ' + NAME.toLowerCase() + '.':'Take a moment to check what you want to get.'});
         }
       }
       const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
@@ -423,7 +427,7 @@
     }
     if (!state.sent && Date.now() >= state.at) {
       state.sent = true; try { localStorage.setItem(k,JSON.stringify(state)); } catch (_) { return; }
-      try { const n = new Notification(aims ? 'Aims' : 'Belongings', {body:aims ? 'Take a moment to check your aims.' : 'Take a moment to check what you want to get.'}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:CATALOG.id},'*'); }; } catch (_) {}
+      try { const n = new Notification(NAME, {body:aims ? 'Take a moment to check your ' + NAME.toLowerCase() + '.' : 'Take a moment to check what you want to get.'}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
     }
     const nextDay = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,9).getTime();
     const next = state.sent ? nextDay : state.at;
@@ -557,7 +561,7 @@
       const got = await gh('GET','/repos/'+repo+'/contents/'+f.file+'?ref='+branch);
       if (got.status === 404) continue; if (got.status !== 200 || !got.body?.sha) return null;
       let old; try { old = JSON.parse(unb64(got.body.content || '')); } catch (_) { continue; }
-      if (!validData(old, f.name)) continue;
+      if (!validData(old)) continue;
       const merged = merge({...old, app:data.app});
       if (serialize(merged) !== serialize(data)) { if (!saveLocal(merged)) throw Error('Could not save on this device.'); render(); planDaily(); }
       found.push({file:f.file, sha:got.body.sha});

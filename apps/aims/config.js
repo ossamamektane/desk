@@ -1,2 +1,2 @@
-// Aims's identity (catalog.js). was: its former names, whose saved data joins Aims once (catalog.js, Former names).
-const CATALOG = { id: "aims", name: "Aims", was: [{ id: "goals", name: "Goals" }] };
+// Aims is a list of things to do (catalog.js; its name comes from its folder). was: its former folder names, whose saved data joins it once (catalog.js, Former names).
+const CATALOG = { kind: "tasks", was: [{ id: "goals" }] };
