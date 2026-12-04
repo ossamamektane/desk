@@ -17,8 +17,6 @@
   var SHELL_VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
   // Each app is a folder (apps.js): its ID is the folder's name, its name the same with a capital first letter.
   var APPS = (window.APPS || []).map(function (a) { a.id = a.path.split("/").filter(Boolean).pop(); a.name = a.name || a.id.charAt(0).toUpperCase() + a.id.slice(1); return a; }), PRELOAD_MS = 1500;
-  // There's no "Open at Start" or last app to remember (see above): old versions' saved choices are removed.
-  ["righthand-app", "righthand-prev", "righthand-start", "consigliere-app", "consigliere-prev", "consigliere-start"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   var $ = function (id) { return document.getElementById(id); };
   var bar = $("bar"), syncView = $("syncView"), frames = $("frames");
   var current = null, onSync = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
@@ -263,7 +261,7 @@
     fetch("index.html?check=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
       var n = numbers(html), tag = JSON.stringify(n);
       if (!newer(n)) return;
-      if (atStart) try { if (sessionStorage.getItem("consigliere-reloaded") !== tag) { sessionStorage.setItem("consigliere-reloaded", tag); location.reload(); return; } } catch (e) {}
+      if (atStart) try { if (sessionStorage.getItem("shell-reloaded") !== tag) { sessionStorage.setItem("shell-reloaded", tag); location.reload(); return; } } catch (e) {}
       reloadWhenIdle = true; reloadIfIdle();
     }).catch(function () {});
   }

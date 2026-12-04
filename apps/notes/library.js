@@ -6,10 +6,10 @@
 // worker, which adds the GitHub token (never on a device or in the code). Newest change wins, per text:
 // title/text/deleted (updatedAt) and reading position (posAt) separately, so reading on the phone never undoes an edit on the Mac.
 const DATA_BRANCH = "data", DATA_FILE = "apps/" + NOTES.id + "/data.json";
-let SYNC_API = "", SYNC_REPO = "", fileURL = "", pollTag = "", workerNow = Keys.worker(), formerDone = false, carried = {};
+let SYNC_API = "", SYNC_REPO = "", fileURL = "", pollTag = "", workerNow = Keys.worker();
 const syncOn = () => !!(SYNC_API && SYNC_REPO);
 // Reads the keys; again when they change in Desk (sync then starts over with them, voices use the new worker).
-function useKeys() { SYNC_API = Keys.api(); SYNC_REPO = Keys.repo(); fileURL = "/repos/" + SYNC_REPO + "/contents/" + DATA_FILE; pollTag = ""; formerDone = false; }
+function useKeys() { SYNC_API = Keys.api(); SYNC_REPO = Keys.repo(); fileURL = "/repos/" + SYNC_REPO + "/contents/" + DATA_FILE; pollTag = ""; }
 useKeys();
 Keys.onChange(() => {
   const was = SYNC_API + " " + SYNC_REPO; useKeys();
@@ -67,7 +67,7 @@ async function ensureBranch() {
 // Brings in what another device changed. Returns true if anything here changed.
 function merge(remote) {
   let changed = false;
-  extraData = { ...carried, ...Object.fromEntries(Object.entries(remote).filter(([k]) => !["app", "version", "docs", "shared"].includes(k))) };
+  extraData = { ...Object.fromEntries(Object.entries(remote).filter(([k]) => !["app", "version", "docs", "shared"].includes(k))) };
   for (const r of remote.docs || []) {
     if (!usable(r)) continue;
     const l = docs.find((d) => d.id === r.id);
@@ -111,36 +111,6 @@ function applyRemote() {
   }
   if ($("readPanel").hidden) renderLibraryIfShown();
 }
-// ---------- Former names (NOTES.was) ----------
-// GitHub: a file under a former name (an older copy of Notes on another device may still save there) joins the library
-// at the first sync after opening, by its times only (joinDocs: it says nothing about this device's last sync, so it
-// never undoes a newer edit). Once the library is saved, it's removed with the sha it was read with, so a newer save
-// there is never lost (it's read again next time). null: GitHub couldn't be asked (again at the next sync).
-const FORMER = NOTES.was.map((w) => ({ file: "apps/" + w.id + "/data.json", name: w.name }));
-async function readFormer() {
-  const found = [];
-  for (const f of FORMER) {
-    const got = await gh("GET", "/repos/" + SYNC_REPO + "/contents/" + f.file + "?ref=" + DATA_BRANCH);
-    if (got.status === 404) continue;
-    if (got.status !== 200 || !got.body || !got.body.sha) return null;
-    let old = null; try { old = JSON.parse(b64Text(got.body.content || "")); } catch (e) {}
-    if (!old || !Array.isArray(old.docs) || (old.app && old.app !== f.name)) continue; // can't be read: left as it is
-    absorb(old); found.push({ file: f.file, sha: got.body.sha });
-  }
-  return found;
-}
-function absorb(old) {
-  const before = JSON.stringify([docs, shared]);
-  docs = joinDocs(docs, old.docs.filter(usable));
-  // Any other field it has is kept, but notionList (the list from the old Notion feature): deleted, as the owner asked.
-  for (const [k, v] of Object.entries(old)) if (!["app", "version", "docs", "shared", "notionList"].includes(k) && !(k in extraData)) carried[k] = extraData[k] = v;
-  if (old.shared && (old.shared.modifiedAt || 0) > (shared.modifiedAt || 0)) { shared = Object.assign({}, shared, old.shared); fixShared(); }
-  if (JSON.stringify([docs, shared]) !== before) { DB.set("docs", docs).catch(() => {}); try { localStorage.setItem(SHARED, JSON.stringify(shared)); } catch (e) {} applyRemote(); }
-}
-async function removeFormer(found) {
-  for (const f of found) await gh("DELETE", "/repos/" + SYNC_REPO + "/contents/" + f.file, { message: "Remove " + f.file + " (now in " + DATA_FILE + ")", branch: DATA_BRANCH, sha: f.sha });
-  formerDone = true;
-}
 let syncBusy = false, syncAgain = false, syncTimer = 0;
 function scheduleSync(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms == null ? 1500 : ms); }
 async function syncNow() {
@@ -151,8 +121,6 @@ async function syncNow() {
   syncBusy = true; setSync("Syncing...");
   try {
     let saved = false;
-    const found = formerDone ? [] : await readFormer();
-    if (found && !found.length) formerDone = true;
     for (let tries = 0; tries < 5 && !saved; tries++) {
       const got = await gh("GET", fileURL + "?ref=" + DATA_BRANCH);
       let sha = null;
@@ -171,7 +139,6 @@ async function syncNow() {
       if (put.status === 409 || put.status === 422) { await new Promise((ok) => setTimeout(ok, 300 + Math.random() * 1200)); continue; }
       throw new Error(ghProblem(put));
     }
-    if (saved && found && found.length) await removeFormer(found);
     prefs.syncAt = Date.now(); savePrefs();
     setSync(saved ? "" : "Couldn't save. Will try again.");
   } catch (e) { setSync(e.message); }
@@ -572,30 +539,8 @@ addEventListener("online", () => scheduleSync(0));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(0); });
 setInterval(pollSync, 10000);
 setSync("");
-// This device's library under a former id (its database) becomes the library, or joins it, then it goes. One that
-// can't be read is left as it is (tried again next time). Its saved voices (ID-voice) only save time: Desk removes them.
-function openFormer(name) {
-  return new Promise((ok) => {
-    let r; try { r = indexedDB.open(name); } catch (e) { ok(null); return; }
-    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} }; // not there: none is made
-    r.onsuccess = () => ok(r.result); r.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); ok(null); }; r.onblocked = () => ok(null);
-  });
-}
-async function moveFormer() {
-  for (const w of NOTES.was) {
-    const old = await openFormer(w.id);
-    if (old) try {
-      const read = (k) => new Promise((ok, no) => { const t = old.transaction("kv", "readonly"), q = t.objectStore("kv").get(k); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
-      const has = old.objectStoreNames.contains("kv"), was = has ? await read("docs") : null, bases = has ? await read("noteBaselines") : null;
-      if (Array.isArray(was)) { const now = await DB.get("docs"); await DB.set("docs", Array.isArray(now) ? joinDocs(now, was) : was); }
-      if (bases && typeof bases === "object") await DB.set("noteBaselines", Object.assign({}, bases, await DB.get("noteBaselines") || {}));
-      old.close(); indexedDB.deleteDatabase(w.id);
-    } catch (e) { try { old.close(); } catch (x) {} }
-  }
-}
 async function boot() {
   try {
-    await moveFormer();
     let d = await DB.get("docs");
     if (!Array.isArray(d)) { try { d = JSON.parse(localStorage.getItem(DOCS)) || []; } catch (e) { d = []; } }
     docs = d.filter(usable).concat(docs.filter((x) => !d.some((y) => y.id === x.id)));

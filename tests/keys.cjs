@@ -66,15 +66,14 @@ const setWorker = (p, v) => p.evaluate((v) => { const i = document.getElementByI
 const app = (p, id) => p.frame({ name: id });
 (async () => {
   b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
-  // The first device after the update: its keys under their former names (consigliere-: the worker, and the old token
-  // with its password key from before the worker kept it), and Desk's file has only the locked token (the password).
-  branch = { 'data.json': { sha: 's0', text: JSON.stringify({ app: 'Desk', token: { kdf: 'pbkdf2-sha256', salt: 'c2FsdA==', data: 'eA==' } }) } };
-  const A = await device('A', { 'consigliere-worker': W, 'consigliere-github-token': 'ghp_old', 'consigliere-token-lock': '{"salt":"c2FsdA==","key":"a2V5"}', 'consigliere-token-at': '5', 'consigliere-app': 'notes' });
+  // The first device: its worker was entered here, and Desk's file doesn't have it yet.
+  branch = { 'data.json': { sha: 's0', text: JSON.stringify({ app: 'Desk' }) } };
+  const A = await device('A', { 'shell-worker': W });
   await A.p.goto(SITE); await A.p.waitForTimeout(2500);
   let file = deskFile();
-  ok(await A.p.evaluate(() => Keys.worker()) === W && file.worker === W && file.workerAt > 0 && !('token' in file) && file.app === 'Desk', 'first device: its worker (saved under the former name), saved in Desk\'s file; the locked token gone from it: ' + JSON.stringify(file));
-  const keysA = await A.p.evaluate(() => Object.keys(localStorage).filter((k) => /^(consigliere|shell)-/.test(k)).sort().join() + ' ' + localStorage.getItem('shell-worker'));
-  ok(keysA === 'shell-worker,shell-worker-at ' + W, 'its keys under the current names, nothing left under the former ones (the old token and the password key gone too): ' + keysA);
+  ok(await A.p.evaluate(() => Keys.worker()) === W && file.worker === W && file.workerAt > 0 && file.app === 'Desk', 'first device: its worker, saved in Desk\'s file: ' + JSON.stringify(file));
+  const keysA = await A.p.evaluate(() => Object.keys(localStorage).filter((k) => /^shell-/.test(k)).sort().join() + ' ' + localStorage.getItem('shell-worker'));
+  ok(keysA === 'shell-worker,shell-worker-at ' + W, 'its keys: the worker and when it was set: ' + keysA);
   let s = await sync(A.p);
   ok(s.worker === W.replace(/^https:\/\//, '') && s.note === '' && s.token === 'In the worker' && !s.help && s.repo === 'ossamamektane/desk', 'Sync: ' + JSON.stringify(s));
   ok(await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()) === W + '/github Synced just now.', 'the apps sync through the worker: ' + await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()));
@@ -115,7 +114,7 @@ const app = (p, id) => p.frame({ name: id });
   await C.p.reload(); await C.p.waitForTimeout(1000);
   ok(await C.p.evaluate(() => Keys.worker()) === W && deskFile().worker === W, 'the newer one wins over the one that was never saved');
   // No site address (older Mac and iPhone apps): the repository is found through the worker, once.
-  const D = await device('D', { 'consigliere-worker': W }); await D.p.goto('https://desk.test/'); await D.p.waitForTimeout(1500);
+  const D = await device('D', { 'shell-worker': W }); await D.p.goto('https://desk.test/'); await D.p.waitForTimeout(1500);
   ok(await D.p.evaluate(() => Keys.repo()) === 'ossamamektane/desk' && asked.repos === 1 && (await sync(D.p)).repo === 'ossamamektane/desk', 'no site address: repository found through the worker (named like the app)');
   await D.p.reload(); await D.p.waitForTimeout(600); ok(asked.repos === 1, 'found once, remembered');
   await D.p.route('https://nothing.workers.dev/**', (r) => r.abort());

@@ -20,41 +20,9 @@ const WPM = 170;
 // AI voices are the same on every device.
 // Each text: { id, title, text, updatedAt (title/text/deleted), pos {s, c}, posAt, openedAt, deletedAt }.
 // Every name Notes saves under comes from its folder (NOTES.id, from keys.js): ID-docs, ID-prefs and ID-shared on this device, the ID
-// database (the library), the ID-voice cache, and apps/ID/data.json on GitHub (marked with NOTES.name). NOTES.was: its
-// former ids and names. What was saved under them joins once and the former copy goes (settings below; the library:
-// moveFormer and readFormer in library.js). Once every device has opened the renamed Notes, its was entry can go.
-const NOTES = { id: Keys.app.id, name: Keys.app.name, was: [{ id: "reader", name: "Reader" }] };
+// database (the library), the ID-voice cache, and apps/ID/data.json on GitHub (marked with NOTES.name).
+const NOTES = { id: Keys.app.id, name: Keys.app.name };
 const DOCS = NOTES.id + "-docs", PREFS = NOTES.id + "-prefs", SHARED = NOTES.id + "-shared";
-// Two copies of the library joined by their times only: per text, the newest edit (updatedAt: title, text, deleted)
-// and the newest reading position (posAt). For copies under a former name, which say nothing about the last sync.
-function joinDocs(mine, theirs) {
-  const out = mine.slice();
-  for (const t of theirs || []) {
-    if (!t || !t.id) continue;
-    const i = out.findIndex((d) => d.id === t.id);
-    if (i < 0) { out.push(t); continue; }
-    const d = { ...out[i] };
-    if ((t.updatedAt || 0) > (d.updatedAt || 0)) for (const k of ["title", "text", "html", "isNote", "importedFrom", "edited", "updatedAt", "deletedAt"]) d[k] = t[k];
-    if ((t.posAt || 0) > (d.posAt || 0)) { d.pos = t.pos; d.posAt = t.posAt; }
-    if (t.openedAt > (d.openedAt || 0)) d.openedAt = t.openedAt;
-    out[i] = d;
-  }
-  return out;
-}
-// This device's settings (and a library from before the database) under a former id: they become the current ones,
-// or join them (settings: the newest change; this device's own choices: the current ones), then they go.
-for (const w of NOTES.was) for (const part of ["docs", "prefs", "shared"]) {
-  try {
-    const from = w.id + "-" + part, to = NOTES.id + "-" + part, old = localStorage.getItem(from), now = localStorage.getItem(to);
-    if (old == null) continue;
-    if (now == null) localStorage.setItem(to, old);
-    else {
-      const a = JSON.parse(now), b = JSON.parse(old);
-      localStorage.setItem(to, JSON.stringify(part === "docs" ? joinDocs(a, b) : part === "shared" && (b.modifiedAt || 0) > (a.modifiedAt || 0) ? { ...a, ...b } : { ...b, ...a }));
-    }
-    localStorage.removeItem(from);
-  } catch (e) {}
-}
 let docs = [], prefs = { tab: "library" }, shared = { rate: 1, follow: true, mix: false, voice: "ai:en-US-AvaMultilingualNeural", modifiedAt: 0 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS)) || {}); } catch (e) {}
 try { Object.assign(shared, JSON.parse(localStorage.getItem(SHARED)) || {}); } catch (e) {}

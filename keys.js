@@ -24,13 +24,6 @@
   var isTop = window.parent === window, isDesk = isTop && new URL("./", location.href).href === root.href;
   // Very old browsers have no fetch: nothing is asked there (the apps then say sync is off or can't reach the worker).
   var net = typeof fetch === "function" && typeof Promise === "function";
-  // Moving in: this device's keys under their former names (consigliere-) become the current ones once, then
-  // everything left under that name goes (the token from before the worker kept it too).
-  try {
-    var FORMER = { repo: "consigliere-github-repo", worker: "consigliere-worker", at: "consigliere-worker-at" };
-    for (var n in FORMER) { var v = localStorage.getItem(FORMER[n]); if (v != null && localStorage.getItem(NAMES[n]) == null) localStorage.setItem(NAMES[n], v); }
-    for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("consigliere-") === 0) localStorage.removeItem(k); }
-  } catch (e) {}
   function stored(name) { try { return (localStorage.getItem(NAMES[name]) || "").trim(); } catch (e) { return ""; } }
   // An address as typed or pasted: https:// added, only the site part (a pasted /tts or / is dropped).
   function clean(t) { t = String(t || "").trim(); if (!t) return ""; if (!/^https?:\/\//i.test(t)) t = "https://" + t; try { return new URL(t).origin; } catch (e) { return t.replace(/\/+$/, ""); } }
@@ -182,7 +175,7 @@
     readRaw(FILE).then(function (file) {
       var theirs = dated(file), mine = worker(), myAt = +stored("at") || 0;
       if (theirs.worker && theirs.worker !== mine && theirs.at > myAt) { take(theirs.worker, theirs.at); return seen(true); }
-      if (mine && mine === theirs.worker && !(file && "token" in file)) { if (myAt !== theirs.at) keep("at", String(theirs.at)); return seen(true); }
+      if (mine && mine === theirs.worker) { if (myAt !== theirs.at) keep("at", String(theirs.at)); return seen(true); }
       if (mine) { seen(mine === theirs.worker); return isDesk ? write(mine, myAt || Date.now()) : null; }
     }).then(done, done);
     function done() { sharing = false; if (again) { again = false; share(true); } }
@@ -195,7 +188,6 @@
         function () { return { status: 0, body: {} }; });
   }
   // Saves the address in Desk's file through the worker (and makes the data branch the first time, from the main one).
-  // An older file kept the token locked there (the password): it goes.
   function write(address, at) {
     var r = repo(), path = "/repos/" + r + "/contents/" + FILE;
     return call("GET", path + "?ref=" + BRANCH).then(function (got) {
@@ -203,8 +195,7 @@
       var file = got.status === 200 ? object((function () { try { return unb64(got.body.content); } catch (e) { return ""; } })()) : {}, now = dated(file);
       // The file is newer than what was read a moment ago (raw.githubusercontent.com can be a little behind).
       if (now.worker && now.worker !== address && now.at > at) { take(now.worker, now.at); return seen(true); }
-      if (now.worker === address && !("token" in file)) { keep("at", String(now.at)); return seen(true); }
-      delete file.token;
+      if (now.worker === address) { keep("at", String(now.at)); return seen(true); }
       file.app = file.app || (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || document.title;
       file.worker = address; file.workerAt = at;
       var body = { message: "Update " + FILE, branch: BRANCH, content: b64(JSON.stringify(file, null, 1) + "\n") };
@@ -265,9 +256,7 @@
     onChange: function (fn) { listeners.push(fn); },
     // tokenState(): see above. everywhere(): every device uses this worker (it's in Desk's file). check(): ask again now.
     tokenState: function () { return tokenState; }, everywhere: function () { return everywhere !== false; },
-    check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); },
-    // Apps older than this file asked for the token: there's none on a device now.
-    token: function () { return ""; }
+    check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);
 })();
