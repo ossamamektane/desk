@@ -3939,12 +3939,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "C2555E55-254D-40EA-87B3-66D2BDFAC141",
+     "kind": "done",
+     "at": 1796353148629,
+     "day": "2026-12-03",
+     "slot": 3,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796349575932,
+   "modifiedAt": 1796353148632,
    "deletedAt": null
   }
  ],
