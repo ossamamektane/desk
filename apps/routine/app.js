@@ -4,7 +4,8 @@
 "use strict";
 // A cached older page may not have loaded the popup helper yet: keep the full-page editors.
 if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
-const KEY = "routine-data", SLEEP_KEY = "routine-sleep", PREF_KEY = "routine-prefs";
+// Every name Routine saves under comes from its folder (ID, from keys.js): ID-data, ID-sleep, ID-prefs, apps/ID/data.json.
+const ID = Keys.app.id, KEY = ID + "-data", SLEEP_KEY = ID + "-sleep", PREF_KEY = ID + "-prefs";
 const $ = (id) => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id);
 // True inside the Routine apps (the Desk apps: native/ at the top of the desk repo; Routine runs in a frame there): the same page in a native window.
 // Reminders, the badge, notification permission and saving files then go through the app (toNative),

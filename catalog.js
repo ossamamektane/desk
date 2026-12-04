@@ -2,9 +2,7 @@
 // (rename the folder and everything follows). config.js says only which kind of list it is.
 (() => {
   'use strict';
-  const ID = decodeURIComponent(location.pathname.replace(/\/[^/]*\.html?$/i, '').replace(/\/+$/, '').split('/').pop());
-  const NAME = ID.charAt(0).toUpperCase() + ID.slice(1), KIND = CATALOG.kind || 'things';
-  document.title = NAME; document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', NAME);
+  const ID = Keys.app.id, NAME = Keys.app.name, KIND = CATALOG.kind || 'things'; // from the folder (keys.js)
   // A cached older page may not have loaded the popup helper yet: keep the full-page editors.
   if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
   const $ = id => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id), shops = KIND === 'sites', aims = KIND === 'tasks';

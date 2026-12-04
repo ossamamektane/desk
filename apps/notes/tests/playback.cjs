@@ -17,7 +17,7 @@ const FAKE = () => {
       const re = /\S+/g; let m; while ((m = re.exec(u.text))) { const i = m.index, l = m[0].length; t += step; timers.push(setTimeout(() => u.onboundary && u.onboundary({ name: 'word', charIndex: i, charLength: l }), t)); }
       timers.push(setTimeout(() => { if (cur === u) { cur = null; this.speaking = false; u.onend && u.onend({}); } }, t + step)); } } });
 };
-const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html'; const fp = path.join(WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
+const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new URL(r.request().url()).pathname.replace(/^\/apps\/notes\//, '/').slice(1) || 'index.html'; const fp = path.join(WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(ctx);
@@ -40,7 +40,7 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
   const fsel = () => p.evaluate(() => fdoc ? fdoc.getSelection().toString() : '');
   const frameText = () => p.evaluate(() => fdoc ? fdoc.body.innerText : '');
-  await p.goto('https://notes.test/'); await p.waitForTimeout(300);
+  await p.goto('https://notes.test/apps/notes/'); await p.waitForTimeout(300);
   ok((await p.textContent('#libraryBody')).includes('No notes yet'), 'empty library');
   await p.evaluate(() => openAdd(null, false)); ok(await p.evaluate(() => document.querySelector('header').hidden), 'tab bar hidden while adding');
   ok(await p.evaluate(() => document.getElementById('addSave').disabled), 'Add disabled without text');
@@ -116,20 +116,20 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   const c2 = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(c2);
   await c2.route('https://api.github.com/**', (r) => { const H = { 'access-control-allow-origin': '*' }; if (r.request().method() === 'GET') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ sha: ghFile.sha, content: ghFile.content }) }); r.fulfill({ status: 200, headers: H, body: '{}' }); });
   await c2.addInitScript(() => { if (!localStorage.getItem('notes-shared')) localStorage.setItem('notes-shared', JSON.stringify({ rate: 1, follow: true, modifiedAt: 1 })); });
-  await c2.addInitScript(FAKE); const q = await c2.newPage(); await q.goto('https://notes.test/'); await q.waitForTimeout(1500);
+  await c2.addInitScript(FAKE); const q = await c2.newPage(); await q.goto('https://notes.test/apps/notes/'); await q.waitForTimeout(1500);
   ok((await q.textContent('#libraryBody')).includes('One two three.') && await q.evaluate(() => shared.rate === 1.5 && shared.voice === 'en-GB-SoniaNeural' && !shared.worker && Keys.worker() === 'https://worker.ossamamektane.workers.dev'), 'second device gets the library and settings');
   await c2.close();
   // A worker address kept in Notes's own settings (from before Desk had it) is dropped: the worker is Desk's only.
   const c3 = await b.newContext(); await serve(c3); await c3.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
   await c3.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '404: Not Found' }));
   await c3.addInitScript(() => { localStorage.removeItem('shell-worker'); localStorage.setItem('notes-shared', JSON.stringify({ rate: 1.25, worker: 'https://old.workers.dev', modifiedAt: 5 })); });
-  const q3 = await c3.newPage(); await q3.goto('https://notes.test/'); await q3.waitForTimeout(300);
+  const q3 = await c3.newPage(); await q3.goto('https://notes.test/apps/notes/'); await q3.waitForTimeout(300);
   ok(await q3.evaluate(() => Keys.worker() === '' && !shared.worker && shared.rate === 1.25 && !$('workerState') && aiVoice() === 'en-US-AvaMultilingualNeural'), "a worker in Notes's old settings: dropped, the settings kept");
   await c3.close();
   // A device with the old Play With Other Audio (this device's only, in prefs): moved into shared once, and it stays.
   const c4 = await b.newContext(); await serve(c4); await c4.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
   await c4.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('notes-prefs', JSON.stringify({ tab: 'library', mix: true })); } });
-  const q4 = await c4.newPage(); await q4.goto('https://notes.test/'); await q4.waitForTimeout(300);
+  const q4 = await c4.newPage(); await q4.goto('https://notes.test/apps/notes/'); await q4.waitForTimeout(300);
   const mixed = () => q4.evaluate(() => shared.mix === true && $('mix').checked && !('mix' in prefs) && !('mix' in JSON.parse(localStorage.getItem('notes-prefs'))) && JSON.parse(localStorage.getItem('notes-shared')).mix === true);
   const first = await mixed(); await q4.reload(); await q4.waitForTimeout(300);
   ok(first && await mixed(), 'old Play With Other Audio: moved into shared settings, still on after a reload');

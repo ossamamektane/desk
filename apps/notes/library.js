@@ -251,7 +251,7 @@ function renderLibrary() {
   const list = live().filter((d) => !q || (d.title + "\n" + d.text).toLowerCase().includes(q))
     .sort((a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0));
   const rows = (arr) => arr.map((d) => { const pr = progressOf(d); return libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + pr.state, pr.bar, nowDoc() === d); }).join("");
-  let h = listOpen + nowSection() + heading(counted("Notes", list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
+  let h = listOpen + nowSection() + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
   h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : "No notes yet.");
   $("libraryBody").innerHTML = h + listClose; showNow();
 }

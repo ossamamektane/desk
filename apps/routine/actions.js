@@ -71,7 +71,7 @@ function mergeItem(mine, theirs) {
 // Each sync: download data.json, merge (newest change wins, see mergeData), upload if this device has
 // anything newer. Uploads send the file's last version (sha); if another device saved first, GitHub
 // refuses (409) and we merge again. Every save is a commit, so the branch keeps the full history.
-const DATA_BRANCH = "data", DATA_FILE = "apps/routine/data.json"; // each app keeps its data in its own folder
+const DATA_BRANCH = "data", DATA_FILE = "apps/" + ID + "/data.json"; // each app keeps its data in its own folder
 let SYNC_API = "", SYNC_REPO = "", fileURL = "", pollTag = "", syncState = "";
 const syncOn = () => !!(SYNC_API && SYNC_REPO);
 // Reads the keys; again when they change in Desk (sync then starts over with them).
@@ -82,7 +82,7 @@ Keys.onChange(() => { useKeys(); renderSync(); scheduleSync(0); });
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 // The part of the data that syncs: the same shape as an export.
-const syncPayload = () => ({ app: "Routine", version: 5, items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings, activity: activityToSync() });
+const syncPayload = () => ({ app: Keys.app.name, version: 5, items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings, activity: activityToSync() });
 // When you used Routine on any device (last 4 days, to the minute): spans of use { start, end }.
 let activitySent = "";
 // Sends when you used Routine if that changed since the last save (on leaving Routine and every 15 minutes).
@@ -446,7 +446,7 @@ function checkForUpdate(atStart) {
     const n = scriptNumbers(html), latest = JSON.stringify(n);
     if (!Object.keys(n).some((k) => n[k] > (MY_NUMBERS[k] || 0))) return;
     if (NATIVE) { if (Date.now() - updateAsked > 60e3) { updateAsked = Date.now(); toNative({ type: "checkSite" }); } return; }
-    if (atStart && sessionStorage.getItem("routine-reloaded") !== String(latest)) { sessionStorage.setItem("routine-reloaded", String(latest)); location.reload(); return; }
+    if (atStart && sessionStorage.getItem(ID + "-reloaded") !== String(latest)) { sessionStorage.setItem(ID + "-reloaded", String(latest)); location.reload(); return; }
     reloadWhenIdle = true; reloadIfIdle();
   }).catch(() => {});
 }

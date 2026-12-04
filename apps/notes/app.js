@@ -19,11 +19,11 @@ const WPM = 170;
 // they sync. The worker's address is Desk's (Keys.worker(), Desk > Sync). prefs: what this device remembers for itself (open tab, last sync). The voice syncs too:
 // AI voices are the same on every device.
 // Each text: { id, title, text, updatedAt (title/text/deleted), pos {s, c}, posAt, openedAt, deletedAt }.
-// Every name Notes saves under comes from its id (NOTES.id): ID-docs, ID-prefs and ID-shared on this device, the ID
+// Every name Notes saves under comes from its folder (NOTES.id, from keys.js): ID-docs, ID-prefs and ID-shared on this device, the ID
 // database (the library), the ID-voice cache, and apps/ID/data.json on GitHub (marked with NOTES.name). NOTES.was: its
 // former ids and names. What was saved under them joins once and the former copy goes (settings below; the library:
 // moveFormer and readFormer in library.js). Once every device has opened the renamed Notes, its was entry can go.
-const NOTES = { id: "notes", name: "Notes", was: [{ id: "reader", name: "Reader" }] };
+const NOTES = { id: Keys.app.id, name: Keys.app.name, was: [{ id: "reader", name: "Reader" }] };
 const DOCS = NOTES.id + "-docs", PREFS = NOTES.id + "-prefs", SHARED = NOTES.id + "-shared";
 // Two copies of the library joined by their times only: per text, the newest edit (updatedAt: title, text, deleted)
 // and the newest reading position (posAt). For copies under a former name, which say nothing about the last sync.

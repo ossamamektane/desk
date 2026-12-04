@@ -8,6 +8,8 @@
 //   site address (older Mac and iPhone apps), it's found through the worker: the public repository the token can
 //   save to (the one named like Desk if there are several). Nothing to type.
 // Keys.onChange(fn) runs fn when a key changes, also when it was changed in another frame or tab.
+// Keys.app: the app this page is, from its folder: apps/notes/ = { id: "notes", name: "Notes" } (null for Desk itself).
+//   Everything an app saves is named after its id, and its title is its name: rename the folder and it all follows.
 (function () {
   "use strict";
   // Saved under "shell-" (Desk's own keys; each app's are named after its id).
@@ -252,7 +254,13 @@
     window.deskMedia = function (a) { var f = actions[a]; if (f) try { f({ action: a }); } catch (e) {} };
   }
 
+  var folder = /\/apps\/([^/]+)(\/|$)/.exec(location.pathname), app = null;
+  if (folder) {
+    folder = decodeURIComponent(folder[1]); app = { id: folder, name: folder.charAt(0).toUpperCase() + folder.slice(1) };
+    document.title = app.name; var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (meta) meta.setAttribute("content", app.name);
+  }
   window.Keys = {
+    app: app,
     worker: worker, api: api, repo: repo, problem: function () { return problem; }, site: site, root: root.href, save: save, field: field,
     onChange: function (fn) { listeners.push(fn); },
     // tokenState(): see above. everywhere(): every device uses this worker (it's in Desk's file). check(): ask again now.

@@ -338,7 +338,7 @@ function renderNotify() {
   const has = typeof Notification !== "undefined";
   const p = has ? Notification.permission : "unsupported";
   $("allow").hidden = !(has && p === "default");
-  $("notifyText").textContent = !has ? "Not available. On iPhone, add Routine to the Home Screen first." :
+  $("notifyText").textContent = !has ? "Not available. On iPhone, add " + Keys.app.name + " to the Home Screen first." :
     p === "denied" ? "Turned off in browser settings." : p === "default" ? "Not allowed yet." : "";
   $("notifyLine").hidden = !$("notifyText").textContent && $("allow").hidden;
 }
