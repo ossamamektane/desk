@@ -2,7 +2,7 @@
 // (Workers Builds: worker/README.md). Its address is https://NAME.ACCOUNT.workers.dev, NAME being "name" here
 // (the worker in Cloudflare has the same name). Its secret, GITHUB_TOKEN, is kept only in Cloudflare, never here.
 {
-  "name": "worker",
+  "name": "desk",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true
