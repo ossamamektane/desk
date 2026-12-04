@@ -77,17 +77,17 @@
   // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
   function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
   inner.addEventListener('touchmove',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});
-  // Where it came from: the list row you tapped stays selected (gray, like iOS) until the popup closes.
+  // Where it came from: the list row you tapped stays selected (data-picked: boxed in black, look.js) until the popup closes.
   var lastDown=null, marked=[];
   document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
   function mark(){
     var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement, row=from&&from.closest?from.closest('tr'):null;
     if(!row)return;var list=row.closest('table');if(!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff')return;
-    // From a More row (its buttons): only the item above it turns gray, and the More row closes (its choice is made).
+    // From a More row (its buttons): only the item above it is selected, and the More row closes (its choice is made).
     var more=(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))&&row.previousElementSibling;
     if(more){row=more;var open=row.querySelector('[aria-expanded="true"]');if(open)setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
-    marked.push({el:row,was:row.getAttribute('bgcolor')});row.setAttribute('bgcolor','#d1d1d6');
+    marked.push({el:row});row.setAttribute('data-picked','');
   }
-  function unmark(){marked.forEach(function(m){if(m.was==null)m.el.removeAttribute('bgcolor');else m.el.setAttribute('bgcolor',m.was);});marked=[];lastDown=null;}
+  function unmark(){marked.forEach(function(m){m.el.removeAttribute('data-picked');});marked=[];lastDown=null;}
   window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
 })();
