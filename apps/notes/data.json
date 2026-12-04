@@ -266,8 +266,8 @@
     "s": 4,
     "c": 0
    },
-   "posAt": 1796353675173,
-   "openedAt": 1796352147480,
+   "posAt": 1796361434949,
+   "openedAt": 1796361434949,
    "createdAt": 1796263499068,
    "updatedAt": 1796318969562
   },
@@ -353,10 +353,10 @@
   }
  ],
  "shared": {
-  "rate": 1.5,
+  "rate": 1.25,
   "follow": true,
   "mix": true,
   "voice": "en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1796361425397
+  "modifiedAt": 1796361436699
  }
 }
