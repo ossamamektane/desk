@@ -3644,7 +3644,7 @@
   },
   {
    "id": "7C547C13-7D37-4204-8063-EAD1DA5BD202",
-   "title": "Smoke a Cigarette",
+   "title": "Smoke half a Cigarette",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -3784,7 +3784,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796349586328,
+   "modifiedAt": 1796353304007,
    "deletedAt": null
   },
   {
