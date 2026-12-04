@@ -1872,6 +1872,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "26A31645-FFE3-44D7-AAB8-50AD23967E5E",
+     "kind": "done",
+     "at": 1796346950589,
+     "day": "2026-12-03",
+     "slot": 4,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1882,7 +1892,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796339594770,
+   "modifiedAt": 1796346950590,
    "deletedAt": null
   },
   {
@@ -2074,14 +2084,19 @@
    "cost": 0.5,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-04",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-27",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843053,
-   "modifiedAt": 1795813639925,
+   "modifiedAt": 1796348417393,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -2146,8 +2161,13 @@
    "cost": 300,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-04",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-20",
    "log": [
     {
@@ -2174,7 +2194,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796083282124,
+   "modifiedAt": 1796348439131,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -2202,14 +2222,19 @@
    "cost": 500,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-04",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-26",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843056,
-   "modifiedAt": 1795732806039,
+   "modifiedAt": 1796348445598,
    "deletedAt": null
   },
   {
@@ -2306,14 +2331,19 @@
    "cost": 10,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-04",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-27",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843059,
-   "modifiedAt": 1795813094876,
+   "modifiedAt": 1796348406529,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -2375,14 +2405,19 @@
    "cost": 10,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-04",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-11-27",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843061,
-   "modifiedAt": 1795812571578,
+   "modifiedAt": 1796348414149,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -2646,11 +2681,15 @@
    "cost": 10,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-11-26",
      "end": "2026-11-27"
+    },
+    {
+     "start": "2026-12-04",
+     "end": null
     }
    ],
    "trackFrom": "2026-11-27",
@@ -2658,7 +2697,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843068,
-   "modifiedAt": 1795813402473,
+   "modifiedAt": 1796348424745,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -3840,12 +3879,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "BD13CD90-EC07-4F28-9ED3-0FD3B6B7677D",
+     "kind": "done",
+     "at": 1796344857445,
+     "day": "2026-12-03",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796341284130,
+   "modifiedAt": 1796344857447,
    "deletedAt": null
   }
  ],
@@ -3878,14 +3927,6 @@
   "modifiedAt": 1795896126975
  },
  "activity": [
-  {
-   "start": 1795998960000,
-   "end": 1796000340000
-  },
-  {
-   "start": 1796001300000,
-   "end": 1796001300000
-  },
   {
    "start": 1796004180000,
    "end": 1796004180000
@@ -4092,7 +4133,7 @@
   },
   {
    "start": 1796344380000,
-   "end": 1796344380000
+   "end": 1796348460000
   }
  ]
 }
