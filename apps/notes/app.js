@@ -197,10 +197,8 @@ const spanOf = (s) => (fdoc ? fdoc.getElementById("s" + s) : null);
 // each fetched while the one before plays.
 const AI_CHUNK = 900, sizeFor = (n) => (n === 0 ? 1 : n === 1 ? 400 : AI_CHUNK);
 let doc = null, sents = [], cur = { s: 0, c: 0 }, playing = false, token = 0, lastSave = 0, ourSelection = "";
-// fresh: open it again at its saved place (after an edit). Otherwise the text that's already open
-// (left playing or paused from the Library) just comes back, still playing.
-function openDoc(id, fresh) {
-  if (!fresh && doc && doc.id === id && fdoc && findDoc(id)) { resume(); return; }
+// Opens a text at its saved place (also after an edit).
+function openDoc(id) {
   stop(true); statusText = "";
   doc = findDoc(id); if (!doc) return;
   doc.openedAt = Date.now(); doc.posAt = Date.now(); saveDocs(false);
@@ -273,15 +271,14 @@ function updateControls() {
   if (!seeking) $("seek").value = String(Math.min(cur.s, Math.max(0, n - 1)));
   $("seek").disabled = n < 2;
   if (document.activeElement !== $("speed") && $("speed").value !== String(shared.rate)) $("speed").value = String(shared.rate);
-  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-  showNow();
+  mediaState();
 }
 const renderControls = updateControls;
 // Time read and time left, like a music player: from the characters, at this voice's real speed (cps: characters
 // per second at 1×, learned from every stretch played), and while playing from the audio itself, so the
 // seconds run steadily and don't jump when the next line starts.
-let cps = +prefs.cps || 15, startsFor = null, starts = [], readShare = 0;
-// How far into a text (0 to 1), by characters like the times, so the Library's % always matches the player.
+let cps = +prefs.cps || 15, startsFor = null, starts = [];
+// How far into a text (0 to 1), by characters like the times, so the Library's % matches the player.
 function shareOf(list, s, c) {
   let done = 0, all = 0;
   list.forEach((x, i) => { all += x.text.length; if (i < s) done += x.text.length; else if (i === s) done += Math.min(c || 0, x.text.length); });
@@ -299,7 +296,6 @@ function updateTimes() {
     const ch = aiChunk.ch, a = charIndex(ch.s, ch.c) / cps, b = charIndex(ch.last + 1, 0) / cps;
     done = a + (b - a) * Math.min(1, audio.currentTime / audio.duration); // this stretch: by the audio's own clock
   }
-  readShare = total ? done / total : 0;
   const r = shared.rate || 1, e = n ? clock(done / r / 60) : "0:00", l = n ? "-" + clock(Math.max(0, total - done) / r / 60) : "0:00";
   if ($("elapsed").textContent !== e) $("elapsed").textContent = e;
   if ($("remaining").textContent !== l) $("remaining").textContent = l;
@@ -347,7 +343,9 @@ const otherPlayer = () => (audio === players[0] ? players[1] : players[0]);
 // A delayed play() belongs to the player and request that started it, not the current global player.
 // Invalidate pending starts before reusing a player so two stretches cannot speak at once.
 const playEpoch = new WeakMap();
-function quiet(p) { playEpoch.set(p, (playEpoch.get(p) || 0) + 1); p.pause(); }
+// ours: players Notes paused itself, so their pause isn't taken for someone else's (see "pause" below).
+const ours = new WeakSet();
+function quiet(p) { playEpoch.set(p, (playEpoch.get(p) || 0) + 1); if (!p.paused) ours.add(p); p.pause(); }
 async function startPlayer(p, my) {
   for (const other of players) if (other !== p) quiet(other);
   const epoch = (playEpoch.get(p) || 0) + 1; playEpoch.set(p, epoch);
@@ -478,6 +476,7 @@ function follow() {
 function tick() { cancelAnimationFrame(raf); follow(); updateTimes(); if (playing && aiChunk && !audio.paused) raf = requestAnimationFrame(tick); }
 for (const p of players) {
   p.addEventListener("timeupdate", () => { if (p === audio) { follow(); updateTimes(); } });
+  p.addEventListener("playing", () => { if (p === audio && playing) mediaState(); });
   p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) nextStretch(); });
 }
 
@@ -498,10 +497,13 @@ function setTimer(v) {
   clearTimeout(timerId); timerAt = 0; timerPara = v === "para";
   if (+v > 0) { timerAt = Date.now() + +v * 60e3; timerId = setTimeout(() => { if (playing) { stop(); setStatus("Timer ended."); } $("timer").value = "0"; timerAt = 0; }, +v * 60e3); }
 }
-// Something else took the sound (a video, music, a call): with "Play With Other Audio", Notes carries on.
-// In the iPhone app the sound itself is shared (the app is told); in a browser Notes tries again.
+// Something else stopped the sound (a video, music, a call, headphones out, the Mac's own pause key): with
+// "Play With Other Audio", Notes carries on (in the iPhone app the sound itself is shared; in a browser Notes
+// tries again); otherwise Notes pauses too, so its button and the Mac/lock screen player never disagree.
 for (const p of players) p.addEventListener("pause", () => {
-  if (p !== audio || !playing || p.ended || p.src === SILENT || !shared.mix || !aiChunk || p.src !== aiChunk.data.url) return;
+  if (ours.delete(p)) return;
+  if (p !== audio || !playing || p.ended || p.src === SILENT || !aiChunk || p.src !== aiChunk.data.url) return;
+  if (!shared.mix) { stop(); return; }
   const my = token, chunk = aiChunk; let tries = 0; const again = () => { if (my !== token || chunk !== aiChunk || !playing || p !== audio || !p.paused || tries++ > 10) return; startPlayer(p, my).catch(() => setTimeout(again, 1500)); };
   setTimeout(again, 400);
 });
@@ -558,8 +560,23 @@ function media() {
   try {
     navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
-    on("play", () => play()); on("pause", () => stop()); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
+    // Play while already reading (the Mac's player can lag a moment) just says so again, instead of restarting.
+    on("play", () => { if (playing) mediaState(); else play(); }); on("pause", () => { if (playing) stop(); }); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
   } catch (e) {}
+}
+// What the Mac and lock screen show: reading or paused (also through the short wait for the next stretch,
+// when no sound is playing), and how far, so their bar and times match Notes'.
+function mediaState() {
+  if (!("mediaSession" in navigator) || !doc) return;
+  try {
+    navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+    const n = sents.length, total = n ? charIndex(n, 0) / cps : 0;
+    if (total > 0) navigator.mediaSession.setPositionState({ duration: total, playbackRate: shared.rate || 1, position: Math.min(total, charIndex(cur.s, cur.c) / cps) });
+  } catch (e) {}
+}
+function mediaOff() {
+  if (!("mediaSession" in navigator)) return;
+  try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; navigator.mediaSession.setPositionState(); } catch (e) {}
 }
 // The player's small status line.
 let statusText = "";

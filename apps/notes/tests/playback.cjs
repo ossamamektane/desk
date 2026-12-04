@@ -88,7 +88,7 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   await p.click('#playBtn');
   await p.screenshot({ path: '/data/notes-read.png' });
   await p.click('#backBtn'); await p.waitForTimeout(50);
-  ok(await p.evaluate(() => !!document.querySelector('#libraryBody progress')) && !(await p.evaluate(() => document.querySelector('header').hidden)), 'library shows progress, tabs back');
+  ok(await p.evaluate(() => /\d+%/.test($('libraryBody').innerText) && !document.querySelector('#libraryBody progress') && !document.querySelector('header').hidden), 'library shows how far (one %, no bar), tabs back');
   await p.screenshot({ path: '/data/notes-lib.png' });
   const callsBefore = ttsCalls.length; await p.evaluate(async () => { aiCache.clear(); const d = await fetchTTS('A second paragraph starts here. ', 'en-US-AvaMultilingualNeural'); window.__w = d.words.length; });
   ok(ttsCalls.length === callsBefore && await p.evaluate(() => __w === 5), 'heard before: comes from this device, word times kept, no request');
@@ -189,24 +189,33 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   ok(await p.evaluate(() => typeof $('mix').checked === 'boolean' && $('skipLinks').checked && $('skipCitations').checked), 'settings: Skip Links, Skip Citations on; Play With Other Audio there');
   ok(await p.evaluate(() => { const before = shared.modifiedAt; $('mix').click(); const r = shared.mix === true && shared.modifiedAt > before && !('mix' in prefs); $('mix').click(); return r; }), 'Play With Other Audio syncs (in shared settings)');
   await p.click('#backBtn');
-  // Library: one list; Add sits in the Texts group's name row (not under the page title, where it read as Now Reading's).
+  // Library: one list; Add sits in the Texts group's name row (not under the page title).
   ok(await p.evaluate(() => { closePanel(); showTab('library'); const add = $('addNoteBtn'), row = add && add.closest('tr'); return !!row && /^NOTES/.test(row.innerText.trim()) && !$('addBtn') && !/TEXTS/.test($('libraryBody').innerText) && $('libraryBody').querySelectorAll('table').length === 1 && !document.querySelector('#tab-library > table button'); }), 'Library: one notes list and one Add');
-  // Now Reading: Back keeps the text playing; the Library shows it on top; its title goes back to it.
-  const nr = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live()[0]; openDoc(d.id); await w(300); jump(0, 0); if (!playing) $('playBtn').click(); await w(300); $('backBtn').click(); await w(300);
-    const link = document.querySelector('[data-resume]'), r = { playing, label: $('nowPlay') && $('nowPlay').textContent, line: $('nowLine') && $('nowLine').textContent, title: !!link && link.textContent === d.title, bold: /Now Reading · /.test($('libraryBody').innerText) };
-    $('nowPlay').click(); await w(100); r.paused = !playing && $('nowPlay').textContent === 'Play' && /^Paused/.test($('nowLine').textContent);
-    document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = playing; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = r.space && !playing;
-    link.click(); await w(300); r.back = !$('readPanel').hidden && doc.id === d.id; $('backBtn').click(); await w(100); return r; });
-  ok(nr.playing && nr.label === 'Pause' && /^Reading/.test(nr.line) && nr.title && nr.bold && nr.paused && nr.space && nr.back, 'Now Reading: Back keeps playing, shown on top of the Library, Play/Pause there, title goes back: ' + JSON.stringify(nr));
-  // One %: Now Reading, the text's row and the player's times all say the same (by characters, not sentences).
-  const pc = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); if (playing) $('playBtn').click(); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
-    jump(Math.floor(sents.length / 2), 0); savePos(true); await w(100); const time = Math.round((charIndex(cur.s, cur.c) / charIndex(sents.length, 0)) * 100); // what the times are made of
-    $('backBtn').click(); await w(300); const now = ($('nowLine').textContent.match(/(\d+)%/) || [])[1], row = (progressOf(findDoc(d.id)).state.match(/(\d+)%/) || [])[1];
-    return { now: +now, row: +row, time }; });
-  ok(pc.now && pc.now === pc.row && pc.now === pc.time, 'one %: Now Reading, Library row and player times match: ' + JSON.stringify(pc));
+  // Back to the Library stops reading and keeps the place (no Now Reading); the row's % is the player's;
+  // opening it again carries on from there.
+  const lib = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
+    jump(Math.floor(sents.length / 2), 0); if (!playing) $('playBtn').click(); await w(300); const at = { ...cur }, time = Math.round((charIndex(cur.s, cur.c) / charIndex(sents.length, 0)) * 100); // what the times are made of
+    $('backBtn').click(); await w(300); const row = [...$('libraryBody').querySelectorAll('[data-open]')].find((a) => a.dataset.open === d.id).closest('td').innerText;
+    const r = { stopped: !playing && !doc, noNow: !/Now Reading/i.test($('libraryBody').innerText) && !$('nowPlay'), row: +(row.match(/(\d+)%/) || [])[1], time, media: navigator.mediaSession.playbackState };
+    const s0 = findDoc(d.id).pos; r.saved = s0.s === at.s || s0.s === at.s + 1;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.spaceIdle = !playing;
+    openDoc(d.id); await w(300); r.back = !$('readPanel').hidden && cur.s === s0.s; $('backBtn').click(); await w(100); return r; });
+  ok(lib.stopped && lib.noNow && lib.row && Math.abs(lib.row - lib.time) <= 1 && lib.saved && lib.spaceIdle && lib.back && lib.media === 'none', 'Back stops reading, keeps the place, one % (the player\'s), no Now Reading, opens where it was: ' + JSON.stringify(lib));
+  // Mac / lock screen player: says Reading while it reads, Paused when paused,
+  // and a pause from outside (the Mac's key, headphones out) pauses Notes too.
+  const ms = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
+    shared.mix = false; $('playBtn').click(); await w(600); const r = { playing: navigator.mediaSession.playbackState === 'playing' }; 
+    audio.pause(); await w(200); r.outside = !playing && $('playBtn').textContent === 'Play' && navigator.mediaSession.playbackState === 'paused';
+    $('playBtn').click(); await w(600); r.again = playing && navigator.mediaSession.playbackState === 'playing'; $('playBtn').click(); await w(100); r.paused = navigator.mediaSession.playbackState === 'paused';
+    $('backBtn').click(); await w(100); return r; });
+  ok(ms.playing && ms.outside && ms.again && ms.paused, 'Mac/lock screen player follows Notes, a pause from outside pauses Notes: ' + JSON.stringify(ms));
+  // Leaving Notes for another Desk app while it reads keeps it reading and open; paused, it goes back to the Library.
+  const lv = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const d = live()[0]; openDoc(d.id); await w(300); $('playBtn').click(); await w(400);
+    deskReset(); await w(100); const r = { keeps: playing && !$('readPanel').hidden }; $('playBtn').click(); await w(100); deskReset(); await w(100); r.closes = !playing && $('readPanel').hidden && !doc; return r; });
+  ok(lv.keeps && lv.closes, 'leaving Notes: keeps reading if reading, else back to the Library: ' + JSON.stringify(lv));
   // Library rows: only the title link and one line (no buttons); Edit has Delete.
   await p.evaluate(() => { closePanel(); showTab('library'); });
-  ok(await p.evaluate(() => [...$('libraryBody').querySelectorAll('button')].every((x) => x.id === 'nowPlay' || x.id === 'addBtn' || x.id === 'addNoteBtn' || x.hasAttribute('data-edit-doc')) && $('libraryBody').querySelectorAll('a[data-open]').length > 0 && $('libraryBody').querySelectorAll('a[data-open]').length === $('libraryBody').querySelectorAll('[data-edit-doc]').length), 'Library: each row reads from its title and has Edit on the right (no More, no Refresh)');
+  ok(await p.evaluate(() => [...$('libraryBody').querySelectorAll('button')].every((x) => x.id === 'addBtn' || x.id === 'addNoteBtn' || x.hasAttribute('data-edit-doc')) && $('libraryBody').querySelectorAll('a[data-open]').length > 0 && $('libraryBody').querySelectorAll('a[data-open]').length === $('libraryBody').querySelectorAll('[data-edit-doc]').length), 'Library: each row reads from its title and has Edit on the right (no More, no Refresh)');
   const del = await p.evaluate(async () => { const id = live()[0].id; openDoc(id); const edit = !$('editBtn').hidden; $('editBtn').click();
     const shown = !$('deleteRow').hidden; $('deleteBtn').click(); await new Promise((r) => setTimeout(r, 100)); return { edit, shown, gone: !live().some((d) => d.id === id), back: !$('tab-library').hidden }; });
   ok(del.edit && del.shown && del.gone && del.back, 'own text: Edit, Delete inside Edit, back in the Library: ' + JSON.stringify(del));

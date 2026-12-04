@@ -177,31 +177,14 @@ addEventListener("message", (e) => { if (e.source === window.parent && e.source 
 
 // ---------- Library ----------
 // Like Apple Books: each row is the title (a link: it opens the text) and one small line: words, minutes and
-// New, how far you are, or Finished. A bar only once you've started. Nothing else in the row: what you do with a
-// text is in the text (Edit, and Delete inside Edit).
+// New, how far you are (the same % as the player's times), or Finished. Nothing else in the row: what you do
+// with a text is in the text (Edit, and Delete inside Edit). Nothing plays in the Library, so it needs no player.
 function progressOf(d) {
-  const list = sentences(readingText(d)), ss = list.length, at = d.pos ? d.pos.s : 0, f = shareOf(list, at, d.pos && d.pos.c);
-  return { state: !at || !ss ? "New" : at >= ss ? "Finished" : percent(f), bar: at && at < ss ? '<br><progress value="' + Math.round(f * 1000) + '" max="1000"></progress>' : "", at };
+  const list = sentences(readingText(d)), ss = list.length, at = d.pos ? d.pos.s : 0;
+  return !at || !ss ? "New" : at >= ss ? "Finished" : percent(shareOf(list, at, d.pos.c));
 }
-// One row: title link, the small line, the bar.
-// The text that's open (Now Reading) is bold in its list too, so you always see where you are.
 // A row: the title (black, like Shops' sites) reads it; Edit on the right opens it in the editor popup.
-const libraryRow = (key, link, title, small, bar, now) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '">' + (now ? "<b>" + esc(title) + "</b>" : esc(title)) + "</a>" + (small ? "<br><small>" + (now ? "Now Reading · " : "") + esc(small) + "</small>" : "") + bar + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
-// Now Reading (top of the Library): the open text, with Play/Pause, like the player bar in Apple Music.
-const nowDoc = () => (doc && fdoc && findDoc(doc.id) && $("readPanel").hidden ? doc : null);
-function nowSection() {
-  const d = nowDoc(); if (!d) return "";
-  return heading("Now Reading") + '<tr><td width="100%"><a href="#" data-resume="1"><b>' + esc(d.title) + '</b></a><br><small id="nowLine"></small></td><td align="right" nowrap><button type="button" id="nowPlay">Play</button></td></tr>';
-}
-// Keeps Now Reading's button and line up to date (called with the player's own updates).
-function showNow() {
-  const b = $("nowPlay"); if (!b) return;
-  const label = $("playBtn").textContent; if (b.textContent !== label) b.textContent = label;
-  // The player's own share (the same as its times), so no recounting while it plays.
-  const n = sents.length, at = Math.min(cur.s, n), state = !n || !at ? "" : at >= n ? "Finished" : percent(readShare);
-  const t = doc ? [playing ? "Reading" : at >= n ? "" : "Paused", doc.isNote ? "Note" : "", state].filter(Boolean).join(" · ") : "";
-  if ($("nowLine").textContent !== t) $("nowLine").textContent = t;
-}
+const libraryRow = (key, link, title, small) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '">' + esc(title) + "</a>" + (small ? "<br><small>" + esc(small) + "</small>" : "") + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
 const wordsLine = (words) => words.toLocaleString() + (words === 1 ? " word · " : " words · ") + fmtMin(minutes(words, shared.rate));
 // One look (like iOS, the same in Desk and every app): a group is a white table on the gray page, its name
 // small on the gray above it (heading), lines between rows; listClose ends it with its line. Padding 8 everywhere.
@@ -217,17 +200,15 @@ function renderLibrary() {
   const q = $("librarySearch").value.trim().toLowerCase();
   const list = live().filter((d) => !q || (d.title + "\n" + d.text).toLowerCase().includes(q))
     .sort((a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0));
-  const rows = (arr) => arr.map((d) => { const pr = progressOf(d); return libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + pr.state, pr.bar, nowDoc() === d); }).join("");
-  let h = listOpen + nowSection() + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
+  const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + progressOf(d))).join("");
+  let h = listOpen + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
   h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : "No notes yet.");
-  $("libraryBody").innerHTML = h + listClose; showNow();
+  $("libraryBody").innerHTML = h + listClose;
 }
 $("librarySearch").addEventListener("input", renderLibrary);
 $("libraryBody").addEventListener("click", (ev) => {
   const o = ev.target.closest("[data-open]");
   if (ev.target.id === "addNoteBtn") { openNote(null); return; }
-  if (ev.target.closest("[data-resume]")) { ev.preventDefault(); resume(); return; }
-  if (ev.target.id === "nowPlay") { $("playBtn").click(); return; }
   const ed = ev.target.closest("[data-edit-doc]");
   if (ed) { const d = findDoc(ed.dataset.editDoc); if (d && d.isNote) openNote(d); else if (d) openAdd(d); return; }
   // Reading is the tap; a note with nothing to read yet opens to write.
@@ -374,7 +355,7 @@ function saveNote() {
 }
 $("noteTitle").addEventListener("input", () => { saveNote(); noteHeading(noteTitleText()); });
 $("noteBack").addEventListener("click", () => { saveNote(); if (doc && noteEditing && doc.id === noteEditing.id) forget(); noteEditing = null; noteReady = false; closePanel(); });
-$("noteRead").addEventListener("click", () => { saveNote(); if (!noteEditing || !readingText(noteEditing).trim()) return; const id = noteEditing.id; noteEditing = null; noteReady = false; openDoc(id, true); });
+$("noteRead").addEventListener("click", () => { saveNote(); if (!noteEditing || !readingText(noteEditing).trim()) return; const id = noteEditing.id; noteEditing = null; noteReady = false; openDoc(id); });
 $("noteDelete").addEventListener("click", () => { if (!noteEditing || !confirm("Delete this note?")) return; const n = Date.now(); Object.assign(noteEditing, { deletedAt: n, updatedAt: Math.max(n, (noteEditing.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); });
 
 // ---------- Add / Edit ----------
@@ -406,7 +387,7 @@ $("addForm").addEventListener("submit", (ev) => {
   else docs.push({ id: uid(), title, text, isNote: editingNote, pos: { s: 0, c: 0 }, createdAt: n, openedAt: n, updatedAt: n, posAt: n });
   const back = editing && doc && doc.id === editing.id ? editing.id : null;
   saveDocs(); editing = null; closePanel();
-  if (back) openDoc(back, true);
+  if (back) openDoc(back);
 });
 $("addCancel").addEventListener("click", () => { if (($("docTitle").value !== initialTitle || $("docText").value !== initialText) && !confirm("Discard your unsaved changes?")) return; const back = editing && doc && doc.id === editing.id ? editing.id : null; editing = null; closePanel(); if (back) openDoc(back); });
 // Delete (in Edit): leaves a marker (no text), so other devices delete it too instead of bringing it back.
@@ -447,13 +428,15 @@ function openPanel(id) {
   for (const p of PANELS) $(p).hidden = p !== id;
   if (popup) DeskModal.open($(id)); else window.scrollTo(0, 0);
 }
-// Back to the Library (keep): the text stays open behind it, still playing, like Apple Books and Podcasts;
-// the Library shows it on top (Now Reading). forget() closes it for good.
-function forget() { stop(true); doc = null; fdoc = null; statusText = ""; $("textFrame").srcdoc = ""; }
-function resume() { openPanel("readPanel"); fitFrame(); if (cur.s < sents.length) scrollTo(cur.s, true); }
-function closePanel(keep) {
+// Back to the Library stops reading and keeps the place (like Speechify and Apple Books); opening the text
+// again carries on from there. forget() closes the text (and the lock screen's player).
+function forget() {
+  if (doc && sents.length && (!doc.pos || doc.pos.s !== cur.s || doc.pos.c !== cur.c)) savePos(true);
+  stop(true); mediaOff(); doc = null; fdoc = null; statusText = ""; $("textFrame").srcdoc = "";
+}
+function closePanel() {
   DeskModal.close();
-  if (!$("readPanel").hidden && !keep) forget();
+  if (!$("readPanel").hidden) forget();
   for (const p of PANELS) $(p).hidden = true;
   document.querySelector("header").hidden = false;
   showTab(prefs.tab);
@@ -472,7 +455,7 @@ function markTab(a, on, label) {
   (window.DeskTab || plainTab)(a, on, label, "#" + a.dataset.tab);
 }
 for (const a of document.querySelectorAll("[data-tab]")) a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.tab); });
-$("backBtn").addEventListener("click", (e) => { e.preventDefault(); closePanel(true); });
+$("backBtn").addEventListener("click", (e) => { e.preventDefault(); closePanel(); });
 $("editBtn").addEventListener("click", () => { stop(true); if (doc && doc.isNote) openNote(doc); else openAdd(doc); });
 
 // The player.
@@ -522,9 +505,8 @@ $("keysRow").hidden = !matchMedia("(pointer: fine)").matches;
 function onKey(ev) {
   const tag = (ev.target.tagName || "").toLowerCase();
   if (ev.ctrlKey || ev.metaKey || ev.altKey || tag === "input" || tag === "textarea" || tag === "select") return;
-  if (ev.key === "Escape" && panelOpen()) { ev.preventDefault(); if (!$("addPanel").hidden) $("addCancel").click(); else if (!$("notePanel").hidden) $("noteBack").click(); else closePanel(true); return; }
-  // In the Library, Space plays or pauses what's under Now Reading (as in a music app).
-  if ($("readPanel").hidden) { if (ev.key === " " && !panelOpen() && $("nowPlay") && !/^(button|a)$/.test(tag)) { ev.preventDefault(); $("nowPlay").click(); } return; }
+  if (ev.key === "Escape" && panelOpen()) { ev.preventDefault(); if (!$("addPanel").hidden) $("addCancel").click(); else if (!$("notePanel").hidden) $("noteBack").click(); else closePanel(); return; }
+  if ($("readPanel").hidden) return;
   if (ev.key === " ") { ev.preventDefault(); if (playing) stop(); else play(); }
   else if (ev.key === "ArrowLeft") { ev.preventDefault(); prev(); }
   else if (ev.key === "ArrowRight") { ev.preventDefault(); next(); }
@@ -558,11 +540,13 @@ async function boot() {
 }
 boot();
 
-// Return to Library on leaving. A text being read keeps playing; a note saves on return.
+// Return to Library on leaving; a note saves on return. A text that's reading stays open and keeps reading
+// (like switching apps on a phone: the lock screen and Mac controls still pause it), so coming back shows it.
 window.deskReset = () => {
+  if (!$("readPanel").hidden && playing) return;
   if (!$("notePanel").hidden) $("noteBack").click();
   else if (!$("addPanel").hidden) $("addCancel").click();
-  else if (!$("readPanel").hidden) closePanel(true);
+  else if (!$("readPanel").hidden) closePanel();
   $("librarySearch").value = "";
   showTab("library"); window.scrollTo(0, 0);
 };
