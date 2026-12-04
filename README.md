@@ -35,7 +35,7 @@ Do not confuse a local edit or a ZIP with a published GitHub commit. Website cod
 An app is its folder: its name in `apps/` is its ID (where it saves, its address `#ID`) and, with a capital first letter, its name and title. Nothing else names it.
 
 - **Add one:** copy the closest app's folder under the new name (for a list like Shops, Aims or Belongings, set its kind in `config.js`: `sites`, `tasks` or `things`, and `item`, what one is called: "Add Aim"), run `python3 tools/versions.py .` (it adds the line to `apps.js`) and push to main. It syncs to `apps/NAME/data.json` on the data branch by itself.
-- **Rename one:** see Data and updates above (sync every device, then rename the folder, its `apps.js` line and its data file together).
+- **Rename one:** let every device sync, then `tools/rename.sh OLD NEW --push` (on main): it moves the folder, its `apps.js` line and its data file on the data branch together, and lists anything else that still says the old name (tests, native apps).
 - **Remove one:** delete its folder (`tools/versions.py` drops its line in `apps.js`). Its data file stays on the data branch until you delete it; the worker won't let an old copy save there again.
 
 ## Testing

@@ -1,4 +1,6 @@
 # Builds look.js (Desk's look: the pixel font, controls and menus) from tools/look.src.js.
+# Edit look.src.js, never look.js (this script rewrites it). The pixel pictures (check, radio, arrows) are in
+# look.src.js as they are; the ones below only fill @@...@@ marks if a picture is put back as one.
 # The font: the 13px bitmaps of Wine's free Tahoma (LGPL), each pixel a square. Download them first:
 #   https://gitlab.winehq.org/wine/wine/-/raw/master/fonts/tahoma.sfd   -> /tmp/wtahoma.sfd
 #   https://gitlab.winehq.org/wine/wine/-/raw/master/fonts/tahomabd.sfd -> /tmp/wtahomabd.sfd

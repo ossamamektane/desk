@@ -1,0 +1,18 @@
+# Tests failing at 63455a5 (checked with tools/test.sh before the rename tool was added). Causes not looked into yet:
+# several expect older layouts (full-page editors instead of popups) or reach the live site. Fix one, then remove its line.
+apps/routine/tests/act.cjs
+apps/routine/tests/rare.cjs
+apps/routine/tests/sq.cjs
+apps/routine/tests/u.cjs
+apps/notes/tests/lists.cjs
+tests/app-reset.cjs
+tests/catalog/layout-controls.cjs
+tests/catalog/add-placement.cjs
+tests/catalog/next.cjs
+tests/fixed-page.cjs
+tests/fixed-tabs.cjs
+tests/sections-navigation.cjs
+tests/routine-daily-ui.cjs
+tests/workflow.cjs
+tests/catalog/brands.cjs
+tests/catalog/progress.cjs
