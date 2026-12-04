@@ -414,7 +414,7 @@
     }
     if (!state.sent && Date.now() >= state.at) {
       state.sent = true; try { localStorage.setItem(k,JSON.stringify(state)); } catch (_) { return; }
-      try { const n = new Notification(NAME, {body:aims ? 'Take a moment to check your ' + NAME.toLowerCase() + '.' : 'Take a moment to check what you want to get.'}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
+      try { const n = new Notification(NAME, {icon:Keys.icon, body:aims ? 'Take a moment to check your ' + NAME.toLowerCase() + '.' : 'Take a moment to check what you want to get.'}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
     }
     const nextDay = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,9).getTime();
     const next = state.sent ? nextDay : state.at;

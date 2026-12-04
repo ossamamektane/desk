@@ -250,8 +250,12 @@
     folder = decodeURIComponent(folder[1]); app = { id: folder, name: folder.charAt(0).toUpperCase() + folder.slice(1) };
     document.title = app.name; var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (meta) meta.setAttribute("content", app.name);
   }
+  // Desk's icon (icon.png, drawn from native/icon.txt), with its version so a new one shows at once everywhere.
+  var iconLink = document.querySelector('link[rel="icon"]'), icon = iconLink ? iconLink.href : root.href + "icon.png";
   window.Keys = {
-    app: app,
+    app: app, icon: icon,
+    // Where the Mac, iPhone and Android apps are downloaded: the repository's releases.
+    download: function () { return repo() ? "https://github.com/" + repo() + "/releases/tag/apps" : ""; },
     worker: worker, api: api, repo: repo, problem: function () { return problem; }, site: site, root: root.href, save: save, field: field,
     onChange: function (fn) { listeners.push(fn); },
     // tokenState(): see above. everywhere(): every device uses this worker (it's in Desk's file). check(): ask again now.

@@ -43,6 +43,12 @@ for page in pages:
     for m in REF.finditer(open(page).read()):
         sp = site_path(page, m.group(2))
         if sp and sp != "apps.js": floors[sp] = max(floors.get(sp, 0), int(m.group(3)))
+# manifest.json (the installed web app's icon) names icon.png with its number, so a new icon shows there too.
+MANIFEST = os.path.join(root, "manifest.json")
+if "icon.png" in floors and os.path.isfile(MANIFEST):
+    icon_v = number(ledger["files"], "icon.png", digest(read(os.path.join(root, "icon.png"))), floors["icon.png"])
+    t = open(MANIFEST).read(); n = re.sub(r'("src":\s*"icon\.png)(\?v=\d+)?"', r'\g<1>?v=' + str(icon_v) + '"', t)
+    if n != t: open(MANIFEST, "w").write(n)
 versions = {sp: number(ledger["files"], sp, digest(read(os.path.join(root, sp))), floors[sp]) for sp in sorted(floors)}
 
 def rewrite(page, versions):

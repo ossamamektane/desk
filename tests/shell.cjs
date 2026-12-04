@@ -46,7 +46,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.click('#appLinks a[data-app="notes"]'); s = await st();
   ok(s.name === 'Notes' && s.hash === '#notes' && !s.frames.find((f) => f.n === 'notes').hidden && s.frames.find((f) => f.n === 'routine').hidden, 'switch to Notes');
   ok(!s.other, 'bar: Desk, the apps and the page name (no other button)');
-  ok((await p.title()) === 'Notes', 'title follows the app');
+  ok((await p.title()) === 'Notes - Desk', 'title follows the app: App - Desk');
   await p.click('#appLinks a[data-app="routine"]'); s = await st(); ok(s.name === 'Routine', 'back to Routine');
   await p.click('#appLinks a[data-app="notes"]'); s = await st(); ok(s.name === 'Notes', 'and to Notes');
   // What needs you shows on its app's link, "Routine (3)", in that app too (like a mail app's Inbox (3)); name and count never part.

@@ -19,7 +19,7 @@ const toNative = (m) => { try { window.webkit.messageHandlers.routine.postMessag
 // The newest app build is read from the site itself (let SHELL = N in native/Shared/Core.swift), so it's never
 // written twice. Older apps show "Update Available".
 // Where the apps (Mac, iPhone, Android) are downloaded: the releases of the repository (keys.js).
-const appDownload = () => "https://github.com/" + Keys.repo() + "/releases/tag/apps";
+const appDownload = () => Keys.download();
 let nativePermission = "default", nativeSent = "", reloadWhenIdle = false;
 // Called by the apps.
 window.routineNative = {
@@ -415,7 +415,7 @@ function planReminders() {
 }
 // Shows one notification (through the service worker when possible, so tapping it opens the app).
 function show(p) {
-  const opts = { body: p.body, tag: p.id };
+  const opts = { body: p.body, tag: p.id, icon: Keys.icon };
   try { new Notification(p.title, opts); } catch (e) {}
 }
 // Every reminder from now on: [{ key, at, title, body }]. Same rules as the app's reminders.

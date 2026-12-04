@@ -548,7 +548,7 @@ const renderLibraryIfShown = () => { if (!$("tab-library").hidden) renderLibrary
 function media() {
   if (!("mediaSession" in navigator) || !doc) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: "../../icon.png", sizes: "1024x1024", type: "image/png" }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
     on("play", () => play()); on("pause", () => stop()); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
   } catch (e) {}

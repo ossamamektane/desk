@@ -422,7 +422,7 @@
     var waiting = showLoad(a); showNet(a && !onSync ? loadState[a.id] : "");
     for (var k in made) made[k].hidden = onSync || k !== current || waiting;
     $("barTitle").textContent = onSync ? "Sync" : a ? a.name : NAME;
-    document.title = onSync || !a ? NAME : a.name;
+    document.title = onSync || !a ? NAME : a.name + " - " + NAME;
     showSync();
     syncTabs();
     syncPage();
@@ -452,7 +452,7 @@
     sideFill(wide && left >= SIDE);
     set(document.body, "bgcolor", wide ? "#ffffff" : "#f2f2f7");
   }
-  // Desk's name (52px), its apps, and a code (qr.js) for the address it's open at (the site's, in the Mac app).
+  // Desk's name (52px), its apps, and a code (qr.js) for the apps' download page (Keys.download()).
   function sideFill(show) {
     if (show && !side.firstChild) {
       var names = APPS.map(function (a) { return a.name; }), last = names.pop();
@@ -460,11 +460,11 @@
       t.cellPadding = "16"; t.cellSpacing = "0"; td.align = "center";
       var big = document.createElement("font"); big.size = "7"; big.appendChild(document.createElement("b")).textContent = NAME; td.appendChild(big);
       if (last) { line(); line(); td.appendChild(document.createTextNode((names.length ? names.join(", ") + " and " + last : last) + ",")); line(); td.appendChild(document.createTextNode("in one place.")); }
-      var url = /^https?:$/.test(location.protocol) ? Keys.root : (window.ROUTINE_APP || {}).site || Keys.site(), src = url && window.DeskQR ? DeskQR(url) : "";
+      var url = Keys.download(), src = url && window.DeskQR ? DeskQR(url) : "";
       if (src) {
         var img = document.createElement("img"), n = String(DeskQR.modules(url) * 4);
-        img.src = src; img.width = n; img.height = n; img.alt = "Code to open " + NAME + " on a phone";
-        line(); line(); td.appendChild(img); line(); td.appendChild(document.createTextNode("Open " + NAME + " on your phone: point its camera here."));
+        img.src = src; img.width = n; img.height = n; img.alt = "Code to get the " + NAME + " app";
+        line(); line(); td.appendChild(img); line(); td.appendChild(document.createTextNode("Get the " + NAME + " app: point your phone's camera here."));
       }
       side.appendChild(t);
     }
