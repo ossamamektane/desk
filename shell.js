@@ -28,7 +28,7 @@
   function buildBar() {
     var nav = $("appLinks"); nav.textContent = "";
     var add = function (href, text, open) {
-      if (nav.firstChild) nav.appendChild(document.createTextNode("\u00a0\u00a0 "));
+      if (nav.firstChild) nav.appendChild(document.createTextNode(" ")); // each link has room around it, like the tabs (DeskTab)
       var link = document.createElement("a"); link.href = href; link.textContent = text; nav.appendChild(link);
       link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); open(); } });
       return link;
@@ -414,10 +414,18 @@
     var original = source.querySelectorAll("button,a")[Number(action.getAttribute("data-desk-action"))];
     if (original && !original.disabled && !original.hidden) original.click();
   });
+  function mark(link, text, on, href) {
+    if (!link || (link.dataset.label === text && link.dataset.on === String(on))) return;
+    link.dataset.label = text; link.dataset.on = String(on);
+    if (window.DeskTab) DeskTab(link, on, text, href); else link.textContent = text;
+    link.href = href; // still a link: the app you're in goes back to its start
+  }
   // Shows the bar for what's open.
   function render() {
     var a = find(current);
-    for (var j = 0; j < APPS.length; j++) { var link = document.querySelector('#appLinks a[data-app="' + APPS[j].id + '"]'), text = label(APPS[j].name, counts[APPS[j].id] || 0); if (link && link.textContent !== text) link.textContent = text; }
+    // The app you're in (or Sync) is marked like the current tab: bold, in a box (look.js, DeskTab).
+    for (var j = 0; j < APPS.length; j++) mark(document.querySelector('#appLinks a[data-app="' + APPS[j].id + '"]'), label(APPS[j].name, counts[APPS[j].id] || 0), !onSync && APPS[j].id === current, "#" + APPS[j].id);
+    mark($("syncLink"), "Sync", onSync, "#sync");
     syncView.hidden = !onSync; frames.hidden = onSync;
     var waiting = showLoad(a); showNet(a && !onSync ? loadState[a.id] : "");
     for (var k in made) made[k].hidden = onSync || k !== current || waiting;
