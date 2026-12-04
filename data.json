@@ -1,5 +1,5 @@
 {
  "app": "Desk",
- "worker": "https://reader.ossamamektane.workers.dev",
- "workerAt": 1795956395603
+ "worker": "https://desk.ossamamektane.workers.dev",
+ "workerAt": 1796348356347
 }
