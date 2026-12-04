@@ -3,12 +3,13 @@
 // with a capital first letter, its name in the bar (add name: "..." only to show something else).
 // v: its version, set by the build when anything in the folder changed (tools/versions.py): Desk then reloads when
 // idle with the app's newest page.
-// To add an app: put its folder in apps/ (a page that works alone) and add a line here (the build adds v).
-// To take an app out: delete its line (and its folder). The others don't change.
+// To add an app: put its folder in apps/ (a page that works alone); the build (tools/versions.py) adds its line.
+// To take an app out: delete its folder; the build drops its line. The others don't change. Desk's intro
+// ("Routine, Notes, ... in one place") and its bar are made from this list.
 var APPS = [
-  { path: "apps/routine/", v: 64 },
-  { path: "apps/notes/", v: 69 },
-  { path: "apps/belongings/", v: 70 },
-  { path: "apps/shops/", v: 68 },
-  { path: "apps/aims/", v: 65 }
+  { path: "apps/routine/", v: 65 },
+  { path: "apps/notes/", v: 70 },
+  { path: "apps/belongings/", v: 71 },
+  { path: "apps/shops/", v: 69 },
+  { path: "apps/aims/", v: 66 }
 ];

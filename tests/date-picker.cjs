@@ -16,6 +16,7 @@ const root = path.resolve(process.env.DESK_ROOT || path.join(__dirname, '..')); 
     await field.click(); const list = a.locator('#deskList');
     ok(await list.isVisible() && await list.locator('[data-day]').count() === 31 && /December 2026/.test(await list.innerText()), width + ' a tap opens Desk\'s calendar (December 2026, 31 days)');
     ok(await list.locator('[data-day="2026-12-04"]').getAttribute('aria-selected') === 'true', width + ' the date set is marked');
+    ok(await field.evaluate((d) => d.ownerDocument.activeElement !== d), width + ' the tap doesn\'t focus the field (Safari would open its own calendar)');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + width + '.png' });
     await list.locator('[data-step="1"]').click(); ok(/January 2027/.test(await list.innerText()), width + ' › goes to the next month');
     await list.locator('[data-day="2027-01-15"]').click();

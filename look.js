@@ -56,7 +56,7 @@
     // The calendar (a date field's list): a month a page, the day picked black like a menu's.
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
-    "#deskList [data-step]{padding:0 8px;cursor:pointer}";
+    "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
   window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
 
   // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a white box with a
@@ -86,8 +86,10 @@
     doc.addEventListener("mousedown", function (e) {
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s || e.button) return;
-      e.preventDefault(); if (owner === s) return; s.focus({ preventScroll: true }); open(s, box);
+      e.preventDefault(); if (owner === s) return; if (s.type !== "date") s.focus({ preventScroll: true }); open(s, box);
     }, true);
+    // A date field isn't focused by a tap (Safari opens its own calendar on focus); a click on it does nothing else.
+    doc.addEventListener("click", function (e) { var s = pick(e); if (s && s.type === "date") e.preventDefault(); }, true);
     doc.addEventListener("touchstart", function (e) {
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s) return;
@@ -96,9 +98,10 @@
     doc.addEventListener("touchend", function (e) {
       var t = start; start = null; if (!t || pick(e) !== t.s) return;
       var c = e.changedTouches[0]; if (Math.abs(c.clientX - t.x) > 10 || Math.abs(c.clientY - t.y) > 10) return;
-      e.preventDefault(); t.s.focus({ preventScroll: true }); open(t.s, box);
+      e.preventDefault(); if (t.s.type !== "date") t.s.focus({ preventScroll: true }); open(t.s, box);
     }, { capture: true, passive: false });
     doc.addEventListener("keydown", function (e) {
+      if (cal) { key(e); return; } // the calendar has the keys while open (its field isn't focused)
       var s = e.target; if (!s || !(s.tagName === "SELECT" || s.type === "date") || s.disabled || s.multiple) return;
       if (owner === s) { key(e); return; }
       // A date field keeps its own arrows (they change the day, month or year typed in it).
@@ -211,11 +214,14 @@
     var doc = list.ownerDocument, s = cal.s, y = cal.at.getFullYear(), m = cal.at.getMonth(), today = ymd(new Date());
     var lo = s.min || "", hi = s.max || "", el = function (t, text) { var x = doc.createElement(t); if (text != null) x.textContent = text; return x; };
     list.textContent = "";
-    var head = el("div"); head.setAttribute("role", "presentation");
-    var back = el("span", "\u2039"), next = el("span", "\u203a"); back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
-    back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
-    head.append(back, el("span", cal.at.toLocaleDateString(undefined, { month: "long", year: "numeric" })), next); list.appendChild(head);
-    var t = el("table"), r = t.insertRow();
+    // The month between its two arrows, like a popup's title between its buttons.
+    var t = el("table"), r = t.insertRow(), head = r.insertCell(); head.colSpan = 7; head.setAttribute("role", "presentation");
+    var row = head.appendChild(el("table")); row.width = "100%"; row.setAttribute("data-head", "");
+    var hr = row.insertRow(), back = hr.insertCell(), mid = hr.insertCell(), next = hr.insertCell();
+    back.textContent = "\u25c0"; next.textContent = "\u25b6"; back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
+    back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month"); back.align = "left"; next.align = "right";
+    mid.align = "center"; mid.appendChild(el("b", cal.at.toLocaleDateString(undefined, { month: "long", year: "numeric" })));
+    r = t.insertRow();
     for (var i = 0; i < 7; i++) r.appendChild(el("th", new Date(2023, 0, 1 + ((cal.first + i) % 7)).toLocaleDateString(undefined, { weekday: "narrow" })));
     var start = (new Date(y, m, 1).getDay() - cal.first + 7) % 7, days = new Date(y, m + 1, 0).getDate();
     for (var k = 0; k < 42; k++) {
@@ -243,8 +249,7 @@
   }
   function pickDay(v) {
     var s = cal.s; if ((s.min && v < s.min) || (s.max && v > s.max)) return;
-    close(); if (!s.isConnected) return; s.focus({ preventScroll: true });
-    if (s.value === v) return;
+    close(); if (!s.isConnected || s.value === v) return;
     s.value = v; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true }));
   }
   function close() {

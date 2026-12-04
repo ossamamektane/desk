@@ -1,5 +1,6 @@
 # Gives every changed file a new ?v= number, so browsers and the apps never use an old copy. Nothing to bump by hand.
 # Run on the site's folder (index.html, apps.js, apps/): python3 tools/versions.py .
+# It also keeps apps.js's list in step with the folders in apps/ (adding or removing an app is just its folder).
 # - versions.json remembers each file's content (a short hash) and its number.
 # - Each file with ?v= in index.html or in an app's index.html: a new number when its content changed
 #   (keys.js, used by every page, has one number everywhere).
@@ -33,7 +34,21 @@ def site_path(page, ref):
     return os.path.relpath(p, root).replace(os.sep, "/") if p.startswith(root + os.sep) and os.path.isfile(p) else None
 
 apps_js = os.path.join(root, "apps.js")
-apps = ENTRY.findall(open(apps_js).read())
+# The list follows the folders: an app folder (apps/NAME/index.html) without a line gets one at the end; a line
+# whose folder is gone is dropped. Lines that stay keep their order and anything else in them (a name: "...").
+def sync_list(text):
+    m = re.search(r'(var APPS = \[)(.*?)(\n?\];)', text, re.S)
+    if not m: return text
+    have = [(e.group(0), e.group(2)) for e in ENTRY.finditer(m.group(2))]
+    ids = [i for _, i in have]
+    kept = [e for e, i in have if os.path.isfile(os.path.join(root, "apps", i, "index.html"))]
+    base = os.path.join(root, "apps")
+    added = ['{ path: "apps/' + d + '/" }' for d in sorted(os.listdir(base)) if d not in ids and os.path.isfile(os.path.join(base, d, "index.html"))] if os.path.isdir(base) else []
+    if len(kept) == len(have) and not added: return text
+    return text[:m.start()] + m.group(1) + "\n  " + ",\n  ".join(kept + added) + "\n];" + text[m.end():]
+listed = open(apps_js).read(); synced = sync_list(listed)
+if synced != listed: open(apps_js, "w").write(synced)
+apps = ENTRY.findall(synced)
 pages = [os.path.join(root, "index.html")] + [os.path.join(root, path, "index.html") for path, _ in apps]
 pages = [p for p in pages if os.path.isfile(p)]
 

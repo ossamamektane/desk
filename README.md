@@ -11,7 +11,7 @@ App names and feature requests can evolve. Check the current source and live ver
 ## Project structure
 
 - `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration. The shell keeps app identity and tabs visible above the scrolling frame. List actions stay in their sections; editor actions are currently in a separate fixed bar. Switching tabs protects unsaved form edits and saves Notes normally. It mirrors live controls and forwards actions to the originals; standalone pages retain their own navigation. Leaving an app returns it to its main page, protects unsaved form edits, and preserves Notes playback. If a frame cannot be accessed, its original navigation remains available.
-- `apps.js`: the apps, one line each: its folder (whose name is the app's ID and, capitalized, its name) and its site version.
+- `apps.js`: the apps, one line each (kept in step with the folders in `apps/` by `tools/versions.py`): its folder (whose name is the app's ID and, capitalized, its name) and its site version.
 - `keys.js`: shared worker and repository configuration.
 - `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders. Its classic scripts load in order: `model.js`, `planner.js`, `app.js` (storage and actions), `screens.js`, `editor.js`, then `actions.js` (sync, events and startup). They share global bindings; keep that order when editing.
 - `apps/notes/`: notes and reading aloud.
@@ -34,9 +34,9 @@ Do not confuse a local edit or a ZIP with a published GitHub commit. Website cod
 
 An app is its folder: its name in `apps/` is its ID (where it saves, its address `#ID`) and, with a capital first letter, its name and title. Nothing else names it.
 
-- **Add one:** copy the closest app's folder under the new name (for a list like Shops, Aims or Belongings, set its kind in `config.js`: `sites`, `tasks` or `things`, and `item`, what one is called: "Add Aim"), add its line to `apps.js` (`{ path: "apps/NAME/" }`), run `python3 tools/versions.py .` and push to main. It syncs to `apps/NAME/data.json` on the data branch by itself.
+- **Add one:** copy the closest app's folder under the new name (for a list like Shops, Aims or Belongings, set its kind in `config.js`: `sites`, `tasks` or `things`, and `item`, what one is called: "Add Aim"), run `python3 tools/versions.py .` (it adds the line to `apps.js`) and push to main. It syncs to `apps/NAME/data.json` on the data branch by itself.
 - **Rename one:** see Data and updates above (sync every device, then rename the folder, its `apps.js` line and its data file together).
-- **Remove one:** delete its line in `apps.js` and its folder. Its data file stays on the data branch until you delete it; the worker won't let an old copy save there again.
+- **Remove one:** delete its folder (`tools/versions.py` drops its line in `apps.js`). Its data file stays on the data branch until you delete it; the worker won't let an old copy save there again.
 
 ## Testing
 
