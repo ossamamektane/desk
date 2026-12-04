@@ -263,11 +263,11 @@
    "html": "- Rebbi y3tek kolchi<div>- MA3NDI MA N3ML</div>",
    "isNote": true,
    "pos": {
-    "s": 3,
-    "c": 0
+    "s": 1,
+    "c": 12
    },
-   "posAt": 1796361440397,
-   "openedAt": 1796361434949,
+   "posAt": 1796386414832,
+   "openedAt": 1796386410672,
    "createdAt": 1796263499068,
    "updatedAt": 1796318969562
   },
