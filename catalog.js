@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   const ID = Keys.app.id, NAME = Keys.app.name, KIND = CATALOG.kind || 'things'; // from the folder (keys.js)
+  const ITEM = CATALOG.item || 'Item'; // what one is called (config.js): "Add Aim", "New Aim"
   // A cached older page may not have loaded the popup helper yet: keep the full-page editors.
   if (!window.DeskModal) window.DeskModal = { supported: false, get: function () { return null; }, listen: function (t, f) { document.addEventListener(t, f); }, open: function () { return false; }, close: function () {}, isOpen: function () { return false; } };
   const $ = id => (DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || DeskModal.get(id), shops = KIND === 'sites', aims = KIND === 'tasks';
@@ -281,7 +282,7 @@
     for (const field of ['costMin','costMax','timeMin','timeMax']) $(field).value = r && r[field] != null ? r[field] : ''; $('timeUnit').value = r && r.timeUnit || 'days';
     if (!shops && !aims) { $('quantity').value = r && r.quantity > 1 ? r.quantity : ''; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
     $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + (config(data).currency ? ' · ' + config(data).currency : '') + (aims ? '' : ' *'); $('nameRow').hidden = shops; $('name').required = !shops;
-    const kindName = aims ? 'Aim' : shops ? 'Site' : 'Belonging';
+    const kindName = ITEM;
     $('formTitle').textContent = (r ? 'Edit ' : 'New ') + kindName;
     const context = r ? (shops ? domain(r.url) : r.name) : '';
     $('formContextWrap').hidden = !context;
@@ -314,6 +315,7 @@
   function clearWarn(form) { form.querySelectorAll('input,select,textarea').forEach(el => el.setCustomValidity('')); }
   ['form','categoryForm'].forEach(id => ['input','change'].forEach(ev => $(id).addEventListener(ev, () => clearWarn($(id)))));
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
+  $('add').textContent = 'Add ' + ITEM; if (aims) $('name').labels[0].textContent = ITEM + ' *';
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
   if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
   $('list').onclick = e => {
