@@ -69,12 +69,14 @@
   addEventListener('resize',size);
   // While a popup is open the page under it stays still (a solid feel): no scrolling behind it.
   var lockY=0;
-  function still(e){if(active)e.preventDefault();}
+  // But a list that scrolls by itself (a menu's list, or anything else that scrolls inside the popup) still scrolls.
+  function scrolls(e){for(var n=e.target;n&&n.nodeType===1&&n!==n.ownerDocument.body&&n!==n.ownerDocument.documentElement;n=n.parentNode){var o=n.ownerDocument.defaultView.getComputedStyle(n).overflowY;if((o==='auto'||o==='scroll')&&n.scrollHeight>n.clientHeight+1)return true;}return false;}
+  function still(e){if(active&&!scrolls(e))e.preventDefault();}
   document.addEventListener('touchmove',still,{passive:false});document.addEventListener('wheel',still,{passive:false});
   addEventListener('scroll',function(){if(active&&window.scrollY!==lockY)window.scrollTo(window.scrollX,lockY);});
   // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
   function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
-  inner.addEventListener('touchmove',function(e){if(active&&fits())e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits())e.preventDefault();},{passive:false});
+  inner.addEventListener('touchmove',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});
   // Where it came from: the list row you tapped stays selected (gray, like iOS) until the popup closes.
   var lastDown=null, marked=[];
   document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
