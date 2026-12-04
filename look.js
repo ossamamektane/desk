@@ -52,7 +52,11 @@
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
     "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
     "#deskList [data-hot]{background:#000000;color:#ffffff}#deskList [aria-disabled=true]{color:" + OFF + "}" +
-    "#deskList [role=presentation]{padding:4px 6px 2px;font-weight:bold}";
+    "#deskList [role=presentation]{padding:4px 6px 2px;font-weight:bold}" +
+    // The calendar (a date field's list): a month a page, the day picked black like a menu's.
+    "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
+    "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
+    "#deskList [data-step]{padding:0 8px;cursor:pointer}";
   window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
 
   // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a white box with a
@@ -67,7 +71,7 @@
     a.replaceChildren(t);
   };
 
-  // Menus: a click, tap or key on a <select> opens Desk's list instead of the device's. The <select> stays the
+  // Menus: a click, tap or key on a <select> (or a date field: a calendar) opens Desk's list instead of the device's. The <select> stays the
   // real control (its value, change events, labels and forms work as before); the list only picks an option.
   // wire(doc, box): listens in doc (a page, or a popup's frame); the list is drawn in box (the popup itself,
   // so it can reach past the frame's edge) or else in the page, over everything.
@@ -75,7 +79,10 @@
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
     var start = null;
-    var pick = function (e) { var s = e.target && e.target.closest && e.target.closest("select"); return s && !s.disabled && !s.multiple && !(s.size > 1) ? s : null; };
+    var pick = function (e) {
+      var s = e.target && e.target.closest && e.target.closest("select,input[type=date]");
+      return s && !s.disabled && !s.readOnly && !(s.tagName === "SELECT" && (s.multiple || s.size > 1)) ? s : null;
+    };
     doc.addEventListener("mousedown", function (e) {
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s || e.button) return;
@@ -92,9 +99,11 @@
       e.preventDefault(); t.s.focus({ preventScroll: true }); open(t.s, box);
     }, { capture: true, passive: false });
     doc.addEventListener("keydown", function (e) {
-      var s = e.target; if (!s || s.tagName !== "SELECT" || s.disabled || s.multiple) return;
+      var s = e.target; if (!s || !(s.tagName === "SELECT" || s.type === "date") || s.disabled || s.multiple) return;
       if (owner === s) { key(e); return; }
-      if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4") { e.preventDefault(); open(s, box); }
+      // A date field keeps its own arrows (they change the day, month or year typed in it).
+      var opens = s.type === "date" ? e.key === " " || e.key === "Enter" || e.key === "F4" || (e.altKey && e.key === "ArrowDown") : e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4";
+      if (opens) { e.preventDefault(); open(s, box); }
     }, true);
     var away = function (e) { if (list && !(e.target && list.contains && list.contains(e.target))) close(); };
     doc.addEventListener("scroll", away, true);
@@ -106,6 +115,7 @@
     var doc = document, host = box || (s.ownerDocument === doc && s.closest("dialog[open]")) || doc.body;
     owner = s; rows = [];
     list = doc.createElement("div"); list.id = "deskList"; list.setAttribute("role", "listbox");
+    if (s.type === "date") { calendar(s, host); return; }
     if (s.getAttribute("aria-label")) list.setAttribute("aria-label", s.getAttribute("aria-label"));
     var add = function (o) {
       if (o.hidden) return;
@@ -153,6 +163,7 @@
   }
   function key(e) {
     var k = e.key;
+    if (cal) { calKey(e); return; }
     if (k === "ArrowDown") move(1); else if (k === "ArrowUp") move(-1);
     else if (k === "Home") { hot = -1; move(1); } else if (k === "End") { hot = rows.length; move(-1); }
     else if (k === "PageDown") { for (var i = 0; i < 8; i++) move(1); } else if (k === "PageUp") { for (var j = 0; j < 8; j++) move(-1); }
@@ -173,7 +184,71 @@
     s.dispatchEvent(new Event("input", { bubbles: true }));
     s.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  // The calendar: the input stays the real field (its value, min and max, change events); this only picks a day.
+  // Weeks start as the device's region does; always six rows, so the box keeps its size from month to month.
+  var cal = null;
+  var ymd = function (d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
+  var day = function (v) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  function calendar(s, host) {
+    var first = 0; try { var wi = new Intl.Locale(navigator.language); wi = wi.getWeekInfo ? wi.getWeekInfo() : wi.weekInfo; if (wi) first = wi.firstDay % 7; } catch (e) {}
+    var now = day(s.value) || new Date();
+    cal = { s: s, host: host, first: first, at: new Date(now.getFullYear(), now.getMonth(), now.getDate()) };
+    list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "Choose a date");
+    list.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    list.addEventListener("mousemove", function (e) {
+      var c = e.target.closest("[data-day]"); if (!c || c.getAttribute("aria-disabled") === "true" || c.hasAttribute("data-hot")) return;
+      var was = list.querySelector("[data-hot]"); if (was) was.removeAttribute("data-hot"); c.setAttribute("data-hot", ""); cal.at = day(c.getAttribute("data-day"));
+    });
+    list.addEventListener("click", function (e) {
+      var st = e.target.closest("[data-step]"), c = e.target.closest("[data-day]");
+      if (st) { cal.at = new Date(cal.at.getFullYear(), cal.at.getMonth() + +st.getAttribute("data-step"), 1); draw(); }
+      else if (c && c.getAttribute("aria-disabled") !== "true") pickDay(c.getAttribute("data-day"));
+    });
+    list.addEventListener("touchmove", function (e) { e.stopPropagation(); }, { passive: true });
+    host.appendChild(list); draw(); s.setAttribute("aria-expanded", "true");
+  }
+  function draw() {
+    var doc = list.ownerDocument, s = cal.s, y = cal.at.getFullYear(), m = cal.at.getMonth(), today = ymd(new Date());
+    var lo = s.min || "", hi = s.max || "", el = function (t, text) { var x = doc.createElement(t); if (text != null) x.textContent = text; return x; };
+    list.textContent = "";
+    var head = el("div"); head.setAttribute("role", "presentation");
+    var back = el("span", "\u2039"), next = el("span", "\u203a"); back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
+    back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
+    head.append(back, el("span", cal.at.toLocaleDateString(undefined, { month: "long", year: "numeric" })), next); list.appendChild(head);
+    var t = el("table"), r = t.insertRow();
+    for (var i = 0; i < 7; i++) r.appendChild(el("th", new Date(2023, 0, 1 + ((cal.first + i) % 7)).toLocaleDateString(undefined, { weekday: "narrow" })));
+    var start = (new Date(y, m, 1).getDay() - cal.first + 7) % 7, days = new Date(y, m + 1, 0).getDate();
+    for (var k = 0; k < 42; k++) {
+      if (k % 7 === 0) r = t.insertRow();
+      var c = r.insertCell(), n = k - start + 1; if (n < 1 || n > days) continue;
+      var v = ymd(new Date(y, m, n)); c.textContent = n; c.setAttribute("data-day", v);
+      if ((lo && v < lo) || (hi && v > hi)) c.setAttribute("aria-disabled", "true");
+      if (v === ymd(cal.at)) c.setAttribute("data-hot", "");
+      if (v === s.value) c.setAttribute("aria-selected", "true");
+      if (v === today) c.style.fontWeight = "bold";
+    }
+    list.appendChild(t); place(s);
+  }
+  function calKey(e) {
+    var k = e.key, a = cal.at, d = a.getDate(), m = a.getMonth(), y = a.getFullYear(), go = null;
+    if (k === "ArrowLeft") go = new Date(y, m, d - 1); else if (k === "ArrowRight") go = new Date(y, m, d + 1);
+    else if (k === "ArrowUp") go = new Date(y, m, d - 7); else if (k === "ArrowDown") go = new Date(y, m, d + 7);
+    else if (k === "PageUp") go = new Date(y, m - 1, Math.min(d, new Date(y, m, 0).getDate()));
+    else if (k === "PageDown") go = new Date(y, m + 1, Math.min(d, new Date(y, m + 2, 0).getDate()));
+    else if (k === "Enter" || k === " ") { pickDay(ymd(a)); }
+    else if (k === "Escape" || k === "Tab") { close(); if (k === "Tab") return; }
+    else return;
+    if (go) { cal.at = go; draw(); }
+    e.preventDefault(); e.stopPropagation();
+  }
+  function pickDay(v) {
+    var s = cal.s; if ((s.min && v < s.min) || (s.max && v > s.max)) return;
+    close(); if (!s.isConnected) return; s.focus({ preventScroll: true });
+    if (s.value === v) return;
+    s.value = v; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true }));
+  }
   function close() {
+    cal = null;
     if (owner) owner.removeAttribute("aria-expanded");
     if (list) list.remove();
     list = null; owner = null; hot = -1; rows = [];
