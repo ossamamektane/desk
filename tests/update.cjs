@@ -44,7 +44,7 @@ let bump = 0, loads = 0;
   await p.goto('about:blank'); loads = 0; await p.goto(SITE + '#apps'); await p.waitForTimeout(2500);
   ok(await p.evaluate((n) => document.querySelector('script[src^="shell.js"]').getAttribute('src') === 'shell.js?v=' + n, N + 3), 'opened from an old copy: the newer page right away');
   ok(loads === 1, 'once (' + loads + ')');
-  const srcs = await p.evaluate(() => CONSIGLIERE_APPS.map((a) => [a.v, (document.querySelector('iframe[name="' + a.id + '"]') || {}).getAttribute ? document.querySelector('iframe[name="' + a.id + '"]').getAttribute('src') : '']));
+  const srcs = await p.evaluate(() => APPS.map((a) => [a.v, (document.querySelector('iframe[name="' + a.id + '"]') || {}).getAttribute ? document.querySelector('iframe[name="' + a.id + '"]').getAttribute('src') : '']));
   ok(srcs.every(([v, s]) => v > 0 && s === 'apps/' + s.split('/')[1] + '/?v=' + v), 'frames: apps/ID/?v=N ' + srcs.map((x) => x[1]).join(' '));
   ok(errors.length === 0, 'no JS errors ' + errors.join('; '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); await b.close();

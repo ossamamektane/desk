@@ -65,7 +65,7 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   ok(back === true && await p.evaluate(() => location.hash) === '#routine', 'Back on Sync: the app');
 
   // Each app's frame has its version in the address, so a changed app loads its newest page.
-  const srcs = await p.evaluate(() => CONSIGLIERE_APPS.map((a) => [a.v, document.querySelector('iframe[name="' + a.id + '"]').getAttribute('src')]));
+  const srcs = await p.evaluate(() => APPS.map((a) => [a.v, document.querySelector('iframe[name="' + a.id + '"]').getAttribute('src')]));
   ok(srcs.every(([v, s]) => v > 0 && s.endsWith('?v=' + v)), 'frames load apps/ID/?v=N: ' + srcs.map((x) => x[1]).join(' '));
   ok(errors.length === 0, 'no JS errors ' + errors.join('; '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); await b.close();

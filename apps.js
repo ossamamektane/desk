@@ -1,13 +1,14 @@
 // Read README.md and AGENTS.md before changing Desk’s behavior or design.
-// Desk's apps: one line each. The shell (shell.js) only reads this list.
-// id: used in the address (#routine) · name: shown in the bar · path: the app's folder · v: its version, set by the
-// build when anything in the folder changed (tools/versions.py): Desk then reloads when idle with the app's newest page.
+// Desk's apps: one line each, the app's folder. The folder's name is the app: its ID (the address, #routine) and,
+// with a capital first letter, its name in the bar (add name: "..." only to show something else).
+// v: its version, set by the build when anything in the folder changed (tools/versions.py): Desk then reloads when
+// idle with the app's newest page.
 // To add an app: put its folder in apps/ (a page that works alone) and add a line here (the build adds v).
 // To take an app out: delete its line (and its folder). The others don't change.
-var CONSIGLIERE_APPS = [
-  { id: "routine", name: "Routine", path: "apps/routine/", v: 56 },
-  { id: "notes", name: "Notes", path: "apps/notes/", v: 56 },
-  { id: "belongings", name: "Belongings", path: "apps/belongings/", v: 60 },
-  { id: "shops", name: "Shops", path: "apps/shops/", v: 58 },
-  { id: "aims", name: "Aims", path: "apps/aims/", v: 55 }
+var APPS = [
+  { path: "apps/routine/", v: 56 },
+  { path: "apps/notes/", v: 56 },
+  { path: "apps/belongings/", v: 60 },
+  { path: "apps/shops/", v: 58 },
+  { path: "apps/aims/", v: 55 }
 ];

@@ -15,7 +15,8 @@
   var NAME = document.title;
   // The version is the ?v= number on shell.js in index.html. The build sets every ?v= by itself (tools/versions.py).
   var SHELL_VERSION = +((/[?&]v=(\d+)/.exec((document.currentScript || {}).src || "") || [])[1] || 0);
-  var APPS = window.CONSIGLIERE_APPS || [], PRELOAD_MS = 1500;
+  // Each app is a folder (apps.js): its ID is the folder's name, its name the same with a capital first letter.
+  var APPS = (window.APPS || []).map(function (a) { a.id = a.path.split("/").filter(Boolean).pop(); a.name = a.name || a.id.charAt(0).toUpperCase() + a.id.slice(1); return a; }), PRELOAD_MS = 1500;
   // There's no "Open at Start" or last app to remember (see above): old versions' saved choices are removed.
   ["righthand-app", "righthand-prev", "righthand-start", "consigliere-app", "consigliere-prev", "consigliere-start"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   var $ = function (id) { return document.getElementById(id); };

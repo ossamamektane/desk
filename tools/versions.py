@@ -16,7 +16,7 @@ LEDGER = os.path.join(root, "versions.json")
 ledger = json.load(open(LEDGER)) if os.path.exists(LEDGER) else {}
 ledger.setdefault("files", {}); ledger.setdefault("apps", {})
 REF = re.compile(r'((?:src|href)=")([^"?#]+)\?v=(\d+)(")')
-ENTRY = re.compile(r'\{[^{}]*?\bid:\s*"([^"]+)"[^{}]*?\bpath:\s*"([^"]+)"[^{}]*?\}')
+ENTRY = re.compile(r'\{[^{}]*?\bpath:\s*"(apps/([^"/]+)/)"[^{}]*?\}')  # an app's line: its folder, whose name is its ID
 SKIP_DIRS, SKIP_FILES = {"tests", ".git"}, {".DS_Store"}
 changed = []
 
@@ -34,7 +34,7 @@ def site_path(page, ref):
 
 apps_js = os.path.join(root, "apps.js")
 apps = ENTRY.findall(open(apps_js).read())
-pages = [os.path.join(root, "index.html")] + [os.path.join(root, path, "index.html") for _, path in apps]
+pages = [os.path.join(root, "index.html")] + [os.path.join(root, path, "index.html") for path, _ in apps]
 pages = [p for p in pages if os.path.isfile(p)]
 
 # Every file a page loads with ?v= (but apps.js: it changes below), with the biggest number it has now.
@@ -65,14 +65,14 @@ def folder_hash(folder):
             p = os.path.join(d, f); h.update(os.path.relpath(p, folder).encode() + b"\0" + read(p))
     return h.hexdigest()[:16]
 app_v = {}
-for app_id, path in apps:
+for path, app_id in apps:
     folder = os.path.join(root, path)
     if os.path.isdir(folder): app_v[app_id] = number(ledger["apps"], app_id, folder_hash(folder), 0)
 
 # apps.js: "v: N" in each app's line.
 text = open(apps_js).read()
 def put_v(m):
-    entry, app_id = m.group(0), m.group(1)
+    entry, app_id = m.group(0), m.group(2)
     if app_id not in app_v: return entry
     if re.search(r'\bv:\s*\d+', entry): return re.sub(r'\bv:\s*\d+', "v: " + str(app_v[app_id]), entry)
     return re.sub(r'\s*\}$', ", v: " + str(app_v[app_id]) + " }", entry)

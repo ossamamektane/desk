@@ -2,7 +2,7 @@
 let pw; try { pw = require('playwright'); } catch (e) { pw = require('/vercel/sandbox/node_modules/playwright'); } const { chromium } = pw; const fs = require('fs'), path = require('path');
 require('./keys-env.cjs')(chromium, 'test-token');
 const ROOT = process.env.RH || path.join(__dirname, '..'), SITE = 'https://ossamamektane.github.io/desk/';
-const configured = require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8') + '; CONSIGLIERE_APPS');
+const configured = require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8') + '; APPS').map((a) => { const id = a.path.split('/').filter(Boolean).pop(); return { ...a, id, name: a.name || id[0].toUpperCase() + id.slice(1) }; });
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.png') ? 'image/png' : 'text/html';
 (async () => {
@@ -146,7 +146,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
     await c.close(); }
   // A broken app doesn't break the others
   const p2 = await ctx.newPage(); const e2 = []; p2.on('pageerror', (e) => e2.push(e.message));
-  await p2.route(SITE + 'apps.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8').replace('];', ', { id: "gone", name: "Gone", path: "apps/gone/", about: "Missing." }];') }));
+  await p2.route(SITE + 'apps.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8').replace('];', ', { path: "apps/gone/" }];') }));
   await p2.route(SITE + 'apps/notes/app.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error("notes broken")' }));
   // The library depends on app.js; omit it when deliberately replacing that script.
   await p2.route(SITE + 'apps/notes/library.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
