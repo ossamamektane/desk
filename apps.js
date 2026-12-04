@@ -6,9 +6,9 @@
 // To add an app: put its folder in apps/ (a page that works alone) and add a line here (the build adds v).
 // To take an app out: delete its line (and its folder). The others don't change.
 var APPS = [
-  { path: "apps/routine/", v: 59 },
-  { path: "apps/notes/", v: 59 },
-  { path: "apps/belongings/", v: 65 },
-  { path: "apps/shops/", v: 63 },
-  { path: "apps/aims/", v: 60 }
+  { path: "apps/routine/", v: 60 },
+  { path: "apps/notes/", v: 60 },
+  { path: "apps/belongings/", v: 66 },
+  { path: "apps/shops/", v: 64 },
+  { path: "apps/aims/", v: 61 }
 ];
