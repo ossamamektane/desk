@@ -3730,14 +3730,19 @@
    "cost": null,
    "autopay": false,
    "reminder": "whenBehind",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-03",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-02",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796241532039,
+   "modifiedAt": 1796386558465,
    "deletedAt": null
   },
   {
