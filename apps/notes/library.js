@@ -180,8 +180,8 @@ addEventListener("message", (e) => { if (e.source === window.parent && e.source 
 // New, how far you are, or Finished. A bar only once you've started. Nothing else in the row: what you do with a
 // text is in the text (Edit, and Delete inside Edit).
 function progressOf(d) {
-  const ss = sentences(readingText(d)).length, at = d.pos ? d.pos.s : 0;
-  return { state: !at || !ss ? "New" : at >= ss ? "Finished" : Math.max(1, Math.round((at / ss) * 100)) + "%", bar: at && at < ss ? '<br><progress value="' + at + '" max="' + ss + '"></progress>' : "", at };
+  const list = sentences(readingText(d)), ss = list.length, at = d.pos ? d.pos.s : 0, f = shareOf(list, at, d.pos && d.pos.c);
+  return { state: !at || !ss ? "New" : at >= ss ? "Finished" : percent(f), bar: at && at < ss ? '<br><progress value="' + Math.round(f * 1000) + '" max="1000"></progress>' : "", at };
 }
 // One row: title link, the small line, the bar.
 // The text that's open (Now Reading) is bold in its list too, so you always see where you are.
@@ -197,8 +197,8 @@ function nowSection() {
 function showNow() {
   const b = $("nowPlay"); if (!b) return;
   const label = $("playBtn").textContent; if (b.textContent !== label) b.textContent = label;
-  // From the open text's own sentences (no recounting while it plays).
-  const n = sents.length, at = Math.min(cur.s, n), state = !n || !at ? "" : at >= n ? "Finished" : Math.round((at / n) * 100) + "%";
+  // The player's own share (the same as its times), so no recounting while it plays.
+  const n = sents.length, at = Math.min(cur.s, n), state = !n || !at ? "" : at >= n ? "Finished" : percent(readShare);
   const t = doc ? [playing ? "Reading" : at >= n ? "" : "Paused", doc.isNote ? "Note" : "", state].filter(Boolean).join(" · ") : "";
   if ($("nowLine").textContent !== t) $("nowLine").textContent = t;
 }

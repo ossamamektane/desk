@@ -198,6 +198,12 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
     document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = playing; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.space = r.space && !playing;
     link.click(); await w(300); r.back = !$('readPanel').hidden && doc.id === d.id; $('backBtn').click(); await w(100); return r; });
   ok(nr.playing && nr.label === 'Pause' && /^Reading/.test(nr.line) && nr.title && nr.bold && nr.paused && nr.space && nr.back, 'Now Reading: Back keeps playing, shown on top of the Library, Play/Pause there, title goes back: ' + JSON.stringify(nr));
+  // One %: Now Reading, the text's row and the player's times all say the same (by characters, not sentences).
+  const pc = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); if (playing) $('playBtn').click(); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
+    jump(Math.floor(sents.length / 2), 0); savePos(true); await w(100); const time = Math.round((charIndex(cur.s, cur.c) / charIndex(sents.length, 0)) * 100); // what the times are made of
+    $('backBtn').click(); await w(300); const now = ($('nowLine').textContent.match(/(\d+)%/) || [])[1], row = (progressOf(findDoc(d.id)).state.match(/(\d+)%/) || [])[1];
+    return { now: +now, row: +row, time }; });
+  ok(pc.now && pc.now === pc.row && pc.now === pc.time, 'one %: Now Reading, Library row and player times match: ' + JSON.stringify(pc));
   // Library rows: only the title link and one line (no buttons); Edit has Delete.
   await p.evaluate(() => { closePanel(); showTab('library'); });
   ok(await p.evaluate(() => [...$('libraryBody').querySelectorAll('button')].every((x) => x.id === 'nowPlay' || x.id === 'addBtn' || x.id === 'addNoteBtn' || x.hasAttribute('data-edit-doc')) && $('libraryBody').querySelectorAll('a[data-open]').length > 0 && $('libraryBody').querySelectorAll('a[data-open]').length === $('libraryBody').querySelectorAll('[data-edit-doc]').length), 'Library: each row reads from its title and has Edit on the right (no More, no Refresh)');

@@ -280,7 +280,14 @@ const renderControls = updateControls;
 // Time read and time left, like a music player: from the characters, at this voice's real speed (cps: characters
 // per second at 1×, learned from every stretch played), and while playing from the audio itself, so the
 // seconds run steadily and don't jump when the next line starts.
-let cps = +prefs.cps || 15, startsFor = null, starts = [];
+let cps = +prefs.cps || 15, startsFor = null, starts = [], readShare = 0;
+// How far into a text (0 to 1), by characters like the times, so the Library's % always matches the player.
+function shareOf(list, s, c) {
+  let done = 0, all = 0;
+  list.forEach((x, i) => { all += x.text.length; if (i < s) done += x.text.length; else if (i === s) done += Math.min(c || 0, x.text.length); });
+  return all ? done / all : 0;
+}
+const percent = (f) => Math.min(99, Math.max(1, Math.round(f * 100))) + "%"; // never 0% once started, 100% only as Finished
 function charIndex(s, c) {
   if (startsFor !== sents) { startsFor = sents; starts = [0]; for (const x of sents) starts.push(starts[starts.length - 1] + x.text.length); }
   return s >= sents.length ? starts[sents.length] : starts[s] + Math.min(c || 0, sents[s].text.length);
@@ -292,6 +299,7 @@ function updateTimes() {
     const ch = aiChunk.ch, a = charIndex(ch.s, ch.c) / cps, b = charIndex(ch.last + 1, 0) / cps;
     done = a + (b - a) * Math.min(1, audio.currentTime / audio.duration); // this stretch: by the audio's own clock
   }
+  readShare = total ? done / total : 0;
   const r = shared.rate || 1, e = n ? clock(done / r / 60) : "0:00", l = n ? "-" + clock(Math.max(0, total - done) / r / 60) : "0:00";
   if ($("elapsed").textContent !== e) $("elapsed").textContent = e;
   if ($("remaining").textContent !== l) $("remaining").textContent = l;
