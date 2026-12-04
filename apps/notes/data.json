@@ -353,10 +353,10 @@
   }
  ],
  "shared": {
-  "rate": 1.25,
+  "rate": 1,
   "follow": true,
   "mix": true,
   "voice": "en-US-AndrewMultilingualNeural",
-  "modifiedAt": 1796315422418
+  "modifiedAt": 1796361418853
  }
 }
