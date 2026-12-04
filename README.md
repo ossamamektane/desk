@@ -30,6 +30,14 @@ Persistent content and user settings are intended to sync through the existing w
 
 Do not confuse a local edit or a ZIP with a published GitHub commit. Website code, user data, the worker, and native app builds have different deployment paths. Preserve unrelated files and the data branch. If a versioning script is present, understand and run the appropriate project tooling after code changes; verify what is actually deployed. Do not expose tokens or claim a successful update without verification.
 
+## Adding, renaming or removing an app
+
+An app is its folder: its name in `apps/` is its ID (where it saves, its address `#ID`) and, with a capital first letter, its name and title. Nothing else names it.
+
+- **Add one:** copy the closest app's folder under the new name (for a list like Shops, Aims or Belongings, set its kind in `config.js`: `sites`, `tasks` or `things`), add its line to `apps.js` (`{ path: "apps/NAME/" }`), run `python3 tools/versions.py .` and push to main. It syncs to `apps/NAME/data.json` on the data branch by itself.
+- **Rename one:** see Data and updates above (sync every device, then rename the folder, its `apps.js` line and its data file together).
+- **Remove one:** delete its line in `apps.js` and its folder. Its data file stays on the data branch until you delete it; the worker won't let an old copy save there again.
+
 ## Testing
 
 Use available automated tests and add regression coverage for changed behavior. Verify the relevant add/edit/check/undo/delete flows, empty and long content, old data, reload, offline and sync scenarios, and narrow and wide layouts. For notifications or native behavior, distinguish browser simulation from testing on actual devices. Report limitations honestly.
