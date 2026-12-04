@@ -435,8 +435,9 @@ function forget() {
   stop(true); mediaOff(); doc = null; fdoc = null; statusText = ""; $("textFrame").srcdoc = "";
 }
 function closePanel() {
+  const reading = !$("readPanel").hidden; // asked before the popup closes (closing hides it)
   DeskModal.close();
-  if (!$("readPanel").hidden) forget();
+  if (reading) forget();
   for (const p of PANELS) $(p).hidden = true;
   document.querySelector("header").hidden = false;
   showTab(prefs.tab);

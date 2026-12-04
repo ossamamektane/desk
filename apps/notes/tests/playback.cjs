@@ -220,6 +220,18 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
     const shown = !$('deleteRow').hidden; $('deleteBtn').click(); await new Promise((r) => setTimeout(r, 100)); return { edit, shown, gone: !live().some((d) => d.id === id), back: !$('tab-library').hidden }; });
   ok(del.edit && del.shown && del.gone && del.back, 'own text: Edit, Delete inside Edit, back in the Library: ' + JSON.stringify(del));
   ok(await p.evaluate(() => { openAdd(null, false); const h = $('deleteRow').hidden; $('addCancel').click(); return h; }), 'new text: no Delete');
+  // In Desk (with its popups, ../../modal.js): the read popup's Library button and Edit both stop the reading.
+  const ROOT = path.join(WEB, '..', '..');
+  await ctx.route('https://desk.test/**', (r) => { const f = new URL(r.request().url()).pathname.slice(1).replace(/(^|\/)$/, '$1index.html'), fp = path.join(ROOT, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
+  const dp = await ctx.newPage(); dp.on('pageerror', (e) => errs.push('popup: ' + e.message)); await dp.goto('https://desk.test/apps/notes/'); await dp.waitForTimeout(500);
+  const pop = await dp.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), n = Date.now();
+    docs.push({ id: 'pop1', title: 'Pop', text: 'One sentence here. Another one follows. And a third one. Then a fourth. And the last.', pos: { s: 0, c: 0 }, createdAt: n, openedAt: n, updatedAt: n, posAt: n }); renderLibrary();
+    const r = { popup: DeskModal.supported }; openDoc('pop1'); await w(300); $('playBtn').click(); await w(400); r.reading = playing && DeskModal.isOpen();
+    const tap = [...document.querySelectorAll('[data-modal-action]')].find((x) => /Library/.test(x.textContent)); r.bar = !!tap; if (tap) tap.click(); await w(200);
+    r.libraryStops = !playing && !doc && !DeskModal.isOpen();
+    openDoc('pop1'); await w(300); $('playBtn').click(); await w(400); $('editBtn').click(); await w(200); r.editStops = !playing; return r; });
+  ok(pop.popup && pop.reading && pop.bar && pop.libraryStops && pop.editStops, 'in Desk\'s popup: Library and Edit stop the reading: ' + JSON.stringify(pop));
+  await dp.close();
   ok(errs.length === 0, 'no JS errors ' + errs.join('; '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); await b.close(); if (fails) process.exitCode = 1;
 })().catch((e) => { console.log('CRASH', e.stack); process.exit(1); });
