@@ -7,13 +7,13 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
   async function setup() {
     const c = await b.newContext({ viewport: { width: 390, height: 800 } });
-    await c.route('https://reader.test/**', r => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html', fp = path.join(WEB, f); return fs.existsSync(fp) ? r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404 }); });
+    await c.route('https://notes.test/**', r => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html', fp = path.join(WEB, f); return fs.existsSync(fp) ? r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404 }); });
     await c.route('https://api.github.com/**', r => { const H = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', etag: '"' + (file ? file.sha : 'x') + '"' }, req = r.request(), u = req.url();
       if (req.method() === 'GET' && u.includes('/contents/')) return file ? r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify(file) }) : r.fulfill({ status: 404, headers: H, body: '{}' });
       if (req.method() === 'PUT') { const j = JSON.parse(req.postData()); puts++; file = { sha: 's' + puts, content: j.content }; return r.fulfill({ status: 200, headers: H, body: '{}' }); }
       return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ default_branch: 'main', object: { sha: 'm1' } }) }); });
-    await c.route('https://reader.ossamamektane.workers.dev/**', r => { if (new URL(r.request().url()).pathname.startsWith('/v1/')) oldCalls++; return r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
-    const p = await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.on('dialog',d=>d.accept()); await p.goto('https://reader.test/'); await p.waitForTimeout(450); return {c,p};
+    await c.route('https://worker.ossamamektane.workers.dev/**', r => { if (new URL(r.request().url()).pathname.startsWith('/v1/')) oldCalls++; return r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
+    const p = await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.on('dialog',d=>d.accept()); await p.goto('https://notes.test/'); await p.waitForTimeout(450); return {c,p};
   }
   const a=await setup(),p=a.p; await p.click('#addNoteBtn');
   ok(await p.isVisible('#notePanel') && !(await p.isVisible('#addPanel')) && await p.isDisabled('#noteRead'), 'simple empty note, no Save button');

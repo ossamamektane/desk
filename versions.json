@@ -1,50 +1,50 @@
 {
  "apps": {
   "aims": {
-   "hash": "7fad08878867663d",
-   "v": 54
-  },
-  "belongings": {
-   "hash": "f688557bd4566c39",
-   "v": 59
-  },
-  "notes": {
-   "hash": "ad213b2f5f780595",
-   "v": 54
-  },
-  "routine": {
-   "hash": "e4df8ae5560f195f",
+   "hash": "21feb5c77b25aa66",
    "v": 55
   },
+  "belongings": {
+   "hash": "c825c8d40f8bd11e",
+   "v": 60
+  },
+  "notes": {
+   "hash": "d855088e20d30ac5",
+   "v": 56
+  },
+  "routine": {
+   "hash": "7076ac3dff2e97a8",
+   "v": 56
+  },
   "shops": {
-   "hash": "c8ab6ce20ee2860a",
-   "v": 57
+   "hash": "abcd124add1c3fe9",
+   "v": 58
   }
  },
  "files": {
   "apps.js": {
-   "hash": "6fe3fbbc1df297d8",
-   "v": 96
+   "hash": "6ade5971a364fd51",
+   "v": 98
   },
   "apps/aims/config.js": {
-   "hash": "df621efd00ed77e0",
-   "v": 3
+   "hash": "736d65217c9d2e6a",
+   "v": 4
   },
   "apps/belongings/config.js": {
    "hash": "c231a7069a0c404a",
    "v": 3
   },
   "apps/notes/app.js": {
-   "hash": "261bc8aef27391f0",
-   "v": 45
+   "hash": "ee74ff83b773f929",
+   "v": 46
   },
   "apps/notes/library.js": {
-   "hash": "9b74c24cf57699d7",
-   "v": 20
+   "hash": "002890c45a8d320e",
+   "v": 22
   },
   "apps/routine/actions.js": {
-   "hash": "34c7540725826be8",
-   "v": 9
+   "hash": "3c0ab9d1f71e2bcb",
+   "v": 10
   },
   "apps/routine/app.js": {
    "hash": "b39a913aa21f5fe9",
@@ -67,20 +67,20 @@
    "v": 10
   },
   "apps/shops/config.js": {
-   "hash": "641eb73f94ff7fae",
-   "v": 3
+   "hash": "d336a42b88f16439",
+   "v": 4
   },
   "catalog.js": {
-   "hash": "12d9d1b3836be8df",
-   "v": 45
+   "hash": "c5b8bc8e2c3250ab",
+   "v": 46
   },
   "connection.js": {
    "hash": "af668c00664b45d1",
    "v": 2
   },
   "keys.js": {
-   "hash": "63c26aa63b69b8cf",
-   "v": 12
+   "hash": "b7972b7b1dc93087",
+   "v": 13
   },
   "look.js": {
    "hash": "f601a39ee20c6dbf",
@@ -95,8 +95,8 @@
    "v": 1
   },
   "shell.js": {
-   "hash": "c2463b8a858d9610",
-   "v": 41
+   "hash": "f2950cdf0a85f048",
+   "v": 42
   }
  },
  "native": {

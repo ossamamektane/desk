@@ -1,6 +1,6 @@
 # Notes
 
-A plain-HTML library for notes, with reading and AI voices. Existing data keeps its historical storage identity for compatibility.
+A plain-HTML library for notes, with reading and AI voices.
 
 ## Notes
 
@@ -12,11 +12,11 @@ Open a note to read or listen. Previously added texts remain in the same library
 
 ## Storage and sync
 
-Notes and texts are stored on the device and sync through Desk's worker to `apps/reader/data.json` on the GitHub repository's `data` branch. Offline changes sync when the connection returns; Desk > Sync shows problems. Independent edits to the same note are preserved as separate versions. Invalid remote data is not overwritten.
+Notes and texts are stored on the device and sync through Desk's worker to `apps/notes/data.json` on the GitHub repository's `data` branch. Offline changes sync when the connection returns; Desk > Sync shows problems. Independent edits to the same note are preserved as separate versions. Invalid remote data is not overwritten.
 
 ## Files and checks
 
 - `index.html`, `app.js`, `library.js`: app, editor, reading and sync.
-- `worker.js`: voices and GitHub sync. Updating the deployed Cloudflare worker requires a separate worker deployment; uploading site files to GitHub alone does not change it.
-- `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`, `tests/sync.mjs`, `tests/worker.mjs`: playback and sync checks.
+- The voices and GitHub sync go through Desk's worker (`worker/` at the top; Cloudflare deploys it from GitHub).
+- `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`: playback and sync checks.
 - Run `python3 tools/versions.py .` before uploading changed site files to GitHub.

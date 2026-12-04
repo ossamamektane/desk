@@ -1,4 +1,4 @@
-// Worker voice fallback check (fake Microsoft): node tests/worker.mjs
+// Worker voice fallback check (fake Microsoft): node worker/tests/voices.mjs
 const m = await import('../worker.js');
 let calls = 0;
 globalThis.fetch = async (u, o = {}) => {

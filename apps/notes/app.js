@@ -19,14 +19,47 @@ const WPM = 170;
 // they sync. The worker's address is Desk's (Keys.worker(), Desk > Sync). prefs: what this device remembers for itself (open tab, last sync). The voice syncs too:
 // AI voices are the same on every device.
 // Each text: { id, title, text, updatedAt (title/text/deleted), pos {s, c}, posAt, openedAt, deletedAt }.
-// Storage identifiers remain unchanged so existing notes and settings stay available.
-const DOCS = "reader-docs", PREFS = "reader-prefs", SHARED = "reader-shared";
+// Every name Notes saves under comes from its id (NOTES.id): ID-docs, ID-prefs and ID-shared on this device, the ID
+// database (the library), the ID-voice cache, and apps/ID/data.json on GitHub (marked with NOTES.name). NOTES.was: its
+// former ids and names. What was saved under them joins once and the former copy goes (settings below; the library:
+// moveFormer and readFormer in library.js). Once every device has opened the renamed Notes, its was entry can go.
+const NOTES = { id: "notes", name: "Notes", was: [{ id: "reader", name: "Reader" }] };
+const DOCS = NOTES.id + "-docs", PREFS = NOTES.id + "-prefs", SHARED = NOTES.id + "-shared";
+// Two copies of the library joined by their times only: per text, the newest edit (updatedAt: title, text, deleted)
+// and the newest reading position (posAt). For copies under a former name, which say nothing about the last sync.
+function joinDocs(mine, theirs) {
+  const out = mine.slice();
+  for (const t of theirs || []) {
+    if (!t || !t.id) continue;
+    const i = out.findIndex((d) => d.id === t.id);
+    if (i < 0) { out.push(t); continue; }
+    const d = { ...out[i] };
+    if ((t.updatedAt || 0) > (d.updatedAt || 0)) for (const k of ["title", "text", "html", "isNote", "importedFrom", "edited", "updatedAt", "deletedAt"]) d[k] = t[k];
+    if ((t.posAt || 0) > (d.posAt || 0)) { d.pos = t.pos; d.posAt = t.posAt; }
+    if (t.openedAt > (d.openedAt || 0)) d.openedAt = t.openedAt;
+    out[i] = d;
+  }
+  return out;
+}
+// This device's settings (and a library from before the database) under a former id: they become the current ones,
+// or join them (settings: the newest change; this device's own choices: the current ones), then they go.
+for (const w of NOTES.was) for (const part of ["docs", "prefs", "shared"]) {
+  try {
+    const from = w.id + "-" + part, to = NOTES.id + "-" + part, old = localStorage.getItem(from), now = localStorage.getItem(to);
+    if (old == null) continue;
+    if (now == null) localStorage.setItem(to, old);
+    else {
+      const a = JSON.parse(now), b = JSON.parse(old);
+      localStorage.setItem(to, JSON.stringify(part === "docs" ? joinDocs(a, b) : part === "shared" && (b.modifiedAt || 0) > (a.modifiedAt || 0) ? { ...a, ...b } : { ...b, ...a }));
+    }
+    localStorage.removeItem(from);
+  } catch (e) {}
+}
 let docs = [], prefs = { tab: "library" }, shared = { rate: 1, follow: true, mix: false, voice: "ai:en-US-AvaMultilingualNeural", modifiedAt: 0 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS)) || {}); } catch (e) {}
 try { Object.assign(shared, JSON.parse(localStorage.getItem(SHARED)) || {}); } catch (e) {}
-// Notes kept the worker's address in its settings before. Desk keeps it now: keys.js takes it from here once,
-// then it's dropped here.
-function fixShared() { if (Keys.worker()) delete shared.worker; }
+// Notes kept the worker's address in its settings before. Desk keeps it now (Desk > Sync): it's dropped here.
+function fixShared() { delete shared.worker; }
 fixShared();
 // Play With Other Audio was this device's only (prefs.mix) before: moved into shared once, so it syncs.
 if ("mix" in prefs) { shared.mix = !!prefs.mix; delete prefs.mix; try { localStorage.setItem(SHARED, JSON.stringify(shared)); localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} }
@@ -35,7 +68,7 @@ if ("mix" in prefs) { shared.mix = !!prefs.mix; delete prefs.mix; try { localSto
 // OWNER.github.io (Routine too) and holds only 5 MB, so long texts here must never fill it up.
 const DB = (() => {
   let open = null;
-  const db = () => open || (open = new Promise((ok, no) => { const r = indexedDB.open("reader", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const db = () => open || (open = new Promise((ok, no) => { const r = indexedDB.open(NOTES.id, 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
   const run = (mode, f) => db().then((d) => new Promise((ok, no) => { const t = d.transaction("kv", mode), q = f(t.objectStore("kv")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }));
   return { get: (k) => run("readonly", (st) => st.get(k)), set: (k, v) => run("readwrite", (st) => st.put(v, k)), del: (k) => run("readwrite", (st) => st.delete(k)) };
 })();
@@ -206,7 +239,7 @@ function openDoc(id, fresh) {
   openPanel("readPanel");
   showText();
 }
-// A short, wrapping title keeps context visible while the editor or reader scrolls.
+// A short, wrapping title keeps context visible while the editor or the text being read scrolls.
 function screenTitle(id, text) {
   const el = $(id), chars = Array.from(text || "Untitled");
   const short = chars.slice(0, 24); el.textContent = ""; el.title = text || "Untitled";
@@ -362,10 +395,10 @@ function aiGet(ch) {
   return aiCache.get(key);
 }
 // Spoken stretches are kept on this device (Cache Storage, newest 300), so reading again starts at once, even offline.
-const TTS_CACHE = "reader-voice";
+const TTS_CACHE = NOTES.id + "-voice";
 async function ttsKey(text, voice) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(voice + "|" + text)));
-  return "https://reader.cache/tts/" + [...h].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return "https://" + NOTES.id + ".cache/tts/" + [...h].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 async function fetchTTS(text, voice) {
   let r, box = null, key = null;
@@ -374,7 +407,7 @@ async function fetchTTS(text, voice) {
     if (!Keys.worker()) throw new Error(NO_WORKER);
     try { r = await fetch(Keys.worker() + "/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) }); }
     catch (e) { throw new Error(navigator.onLine === false ? "You're offline." : "Can't reach the AI voice."); }
-    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 404 ? "The worker needs the new worker.js." : (j.message || "AI voice failed (" + r.status + ").")); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 404 ? "The worker is out of date (Desk > Sync)." : (j.message || "AI voice failed (" + r.status + ").")); }
     if (box) { const copy = new Response(await r.clone().blob(), { headers: { "Content-Type": "audio/mpeg", "X-Words": r.headers.get("X-Words") || "%5B%5D" } }); box.put(key, copy).then(trimTTS).catch(() => {}); }
   }
   let raw = []; try { raw = JSON.parse(decodeURIComponent(r.headers.get("X-Words") || "%5B%5D")); } catch (e) {}

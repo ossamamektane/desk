@@ -1,9 +1,22 @@
-// Notes worker: AI voices and GitHub sync for Desk.
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
+// Desk's worker (a free Cloudflare Worker): GitHub sync for every app, and Notes's AI voices.
+// Cloudflare deploys this folder (worker/) by itself whenever it changes on GitHub (Workers Builds, see README.md):
+// nothing is pasted into Cloudflare. Its one secret, GITHUB_TOKEN, is kept only in Cloudflare (Settings > Variables
+// and Secrets), never in the code or on a device. Its address is its own (url.origin): nothing here names it.
+// - Sync: /github/... is GitHub's API (api.github.com/...) with the token added. Only what the apps need, and only in
+//   public repositories: their .json files on the "data" branch (read, save, and remove one with its sha: an app
+//   that moved its file removes the old one), making that branch the first time, and the list of public repositories.
+//   Desk's own data.json (it names the worker every device uses) can only be saved naming this worker, never removed.
+//   An app's file (apps/ID/...) is saved only while that app is in the repository (apps/ID/ on its main branch), so a
+//   device still running an older copy of a renamed or taken-out app can never bring its file back.
+//   GET /token?repo=OWNER/NAME says if the token works: { token: "ok" | "missing" | "wrong" | "access" | "private" }.
+// - AI voices: POST /tts { text, voice } turns text into speech with Microsoft's neural voices (Edge's Read Aloud).
+//   Returns MP3; the X-Words header has each word's time, for following along.
+// Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
 
 export default {
   async fetch(req, env) {
-    // Any failure still answers with CORS, so Notes can show the reason.
+    // Any failure still answers with CORS, so the apps can show the reason.
     try { return await handle(req, env); }
     catch (e) { return new Response(JSON.stringify({ message: "Worker error: " + String(e && e.message || e) }), { status: 500, headers: { ...CORS, "Content-Type": "application/json" } }); }
   },
@@ -13,7 +26,7 @@ async function handle(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     // Opening the address in a browser: says if it's set up.
-    if (url.pathname === "/" && req.method === "GET") return new Response("Notes worker is running.\nAI voices: open " + url.origin + "/tts?text=Hello to hear one.\nGitHub token: " + (env.GITHUB_TOKEN ? "set." : "missing (Settings > Variables and Secrets > add Secret GITHUB_TOKEN)."), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
+    if (url.pathname === "/" && req.method === "GET") return new Response("Desk's worker is running.\nAI voices: open " + url.origin + "/tts?text=Hello to hear one.\nGitHub token: " + (env.GITHUB_TOKEN ? "set." : "missing (Settings > Variables and Secrets > add Secret GITHUB_TOKEN)."), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
     if (url.pathname === "/token" && req.method === "GET") return token(url.searchParams.get("repo") || "", env);
     if (url.pathname.startsWith("/github/")) return github(req, url, env);
     if (url.pathname === "/tts" && (req.method === "POST" || req.method === "GET")) {
@@ -30,6 +43,7 @@ const DATA = "data", REPO = "[A-Za-z0-9-]+/[A-Za-z0-9._-]+", FILE = "/contents/(
 const GITHUB = [
   ["GET", new RegExp("^/repos/(" + REPO + ")" + FILE + "$"), (q) => q.get("ref") === DATA],
   ["PUT", new RegExp("^/repos/(" + REPO + ")" + FILE + "$"), (q, b) => b && b.branch === DATA],
+  ["DELETE", new RegExp("^/repos/(" + REPO + ")" + FILE + "$"), (q, b) => b && b.branch === DATA && typeof b.sha === "string" && !!b.sha],
   ["GET", new RegExp("^/repos/(" + REPO + ")/branches/" + DATA + "$")],
   ["GET", new RegExp("^/repos/(" + REPO + ")$")],
   ["GET", new RegExp("^/repos/(" + REPO + ")/git/ref/heads/[A-Za-z0-9._/-]+$")],
@@ -52,18 +66,22 @@ async function isPublic(repo, env) {
 }
 async function github(req, url, env) {
   if (!env.GITHUB_TOKEN) return json({ message: "The worker has no GitHub token (secret GITHUB_TOKEN).", token: "missing" }, 401);
-  const path = url.pathname.slice("/github".length), text = req.method === "PUT" || req.method === "POST" ? await req.text() : undefined;
+  const path = url.pathname.slice("/github".length), text = ["PUT", "POST", "DELETE"].includes(req.method) ? await req.text() : undefined;
   let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { return json({ message: "Not JSON" }, 400); }
   let repo = "";
   const rule = GITHUB.find(([m, re, check]) => { const x = m === req.method && re.exec(path); if (!x || (check && !check(url.searchParams, body))) return false; repo = x[1] || ""; return true; });
   if (!rule) return json({ message: "Not allowed" }, 403);
   // Desk's own file (data.json at the top) tells every device which worker to use: it may only name this one, so
   // nobody can point your devices somewhere else through it.
-  if (req.method === "PUT" && /^\/repos\/[^/]+\/[^/]+\/contents\/data\.json$/.test(path)) {
+  const deskFile = /^\/repos\/[^/]+\/[^/]+\/contents\/data\.json$/.test(path);
+  if (deskFile && req.method === "DELETE") return json({ message: "Desk's file can't be removed." }, 403);
+  if (deskFile && req.method === "PUT") {
     let named = ""; try { named = new URL(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body.content), (c) => c.charCodeAt(0)))).worker).origin; } catch (e) {}
     if (named !== url.origin) return json({ message: "Desk's file can only name this worker." }, 403);
   }
   if (repo && (await isPublic(repo, env)) === false) return json({ message: "The worker only syncs public repositories.", token: "private" }, 403);
+  const app = req.method === "PUT" && /^\/repos\/[^/]+\/[^/]+\/contents\/apps\/([^/]+)\//.exec(path);
+  if (app && (await inRepository(repo, app[1], env)) === false) return json({ message: "There's no app " + app[1] + " in the repository any more, so its data isn't saved. Open Desk again to get the newest version.", gone: true }, 410);
   const tag = req.headers.get("If-None-Match"), r = await api(req.method, path + url.search, env, text, tag ? { "If-None-Match": tag } : {});
   const out = new Headers({ ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" });
   for (const h of ["ETag", "X-RateLimit-Remaining"]) if (r.headers.get(h)) out.set(h, r.headers.get(h));
@@ -72,6 +90,11 @@ async function github(req, url, env) {
   // The list of repositories: public ones only (the names of private ones stay private).
   if (!repo && r.status === 200) try { reply = JSON.stringify(JSON.parse(reply).filter((x) => x && !x.private)); } catch (e) {}
   return new Response(reply, { status: r.status, headers: out });
+}
+// Is apps/ID/ on the repository's main branch? null: GitHub didn't say (then the save goes ahead as usual).
+async function inRepository(repo, id, env) {
+  const r = await api("GET", "/repos/" + repo + "/contents/apps/" + id, env);
+  return r.status === 200 ? true : r.status === 404 ? false : null;
 }
 async function token(repo, env) {
   if (!env.GITHUB_TOKEN) return json({ token: "missing" });

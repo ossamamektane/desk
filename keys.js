@@ -1,6 +1,6 @@
 // Desk's keys, in one place for Desk and every app (each app loads ../../keys.js first).
-// - The worker: Notes's free Cloudflare worker (apps/notes/worker.js). It keeps the GitHub token (its secret
-//   GITHUB_TOKEN: never on a device, never in the code) and every app syncs through it: Keys.api() is GitHub's API
+// - The worker: Desk's free Cloudflare worker (worker/, deployed by Cloudflare from GitHub). It keeps the GitHub token (its
+//   secret GITHUB_TOKEN: never on a device, never in the code) and every app syncs through it: Keys.api() is GitHub's API
 //   with the token added. Its address is entered once, in Desk > Sync, and saved in Desk's own data file,
 //   which anyone can read like the repository: a new device reads it there and needs nothing (see Desk's file below).
 // - The repository the apps save their data in (owner/name): read from the site's address
@@ -10,7 +10,8 @@
 // Keys.onChange(fn) runs fn when a key changes, also when it was changed in another frame or tab.
 (function () {
   "use strict";
-  var NAMES = { repo: "consigliere-github-repo", worker: "consigliere-worker", at: "consigliere-worker-at" }, listeners = [];
+  // Saved under "shell-" (Desk's own keys; each app's are named after its id).
+  var NAMES = { repo: "shell-repo", worker: "shell-worker", at: "shell-worker-at" }, listeners = [];
   // keys.js sits at the site's root, so its folder is the site.
   var me = document.currentScript && document.currentScript.src, root = new URL("./", me || location.href);
   // The Android app gives every page DeskAndroid. Here it's made to look like the Mac and iPhone apps
@@ -21,8 +22,13 @@
   var isTop = window.parent === window, isDesk = isTop && new URL("./", location.href).href === root.href;
   // Very old browsers have no fetch: nothing is asked there (the apps then say sync is off or can't reach the worker).
   var net = typeof fetch === "function" && typeof Promise === "function";
-  // Before the worker kept it, the token was entered on each device (and could be locked with a password): it leaves the device.
-  ["consigliere-github-token", "consigliere-token-lock", "consigliere-token-at"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  // Moving in: this device's keys under their former names (consigliere-) become the current ones once, then
+  // everything left under that name goes (the token from before the worker kept it too).
+  try {
+    var FORMER = { repo: "consigliere-github-repo", worker: "consigliere-worker", at: "consigliere-worker-at" };
+    for (var n in FORMER) { var v = localStorage.getItem(FORMER[n]); if (v != null && localStorage.getItem(NAMES[n]) == null) localStorage.setItem(NAMES[n], v); }
+    for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("consigliere-") === 0) localStorage.removeItem(k); }
+  } catch (e) {}
   function stored(name) { try { return (localStorage.getItem(NAMES[name]) || "").trim(); } catch (e) { return ""; } }
   // An address as typed or pasted: https:// added, only the site part (a pasted /tts or / is dropped).
   function clean(t) { t = String(t || "").trim(); if (!t) return ""; if (!/^https?:\/\//i.test(t)) t = "https://" + t; try { return new URL(t).origin; } catch (e) { return t.replace(/\/+$/, ""); } }
@@ -80,7 +86,7 @@
   function changed() { for (var i = 0; i < listeners.length; i++) try { listeners[i](); } catch (e) {} }
   // Saves a key (empty = remove it). The Mac and iPhone apps keep one copy of the storage per frame, so the
   // apps' frames get the new value too, and a message tells them to use it.
-  // found: the worker came from Desk's file (or Notes's settings), not typed here.
+  // found: the worker came from Desk's file, not typed here.
   function save(name, value, found) {
     if (!NAMES[name] || name === "at") return;
     value = name === "worker" ? clean(value) : String(value || "").trim();
@@ -176,7 +182,6 @@
       if (theirs.worker && theirs.worker !== mine && theirs.at > myAt) { take(theirs.worker, theirs.at); return seen(true); }
       if (mine && mine === theirs.worker && !(file && "token" in file)) { if (myAt !== theirs.at) keep("at", String(theirs.at)); return seen(true); }
       if (mine) { seen(mine === theirs.worker); return isDesk ? write(mine, myAt || Date.now()) : null; }
-      if (!theirs.worker) return fromReader();
     }).then(done, done);
     function done() { sharing = false; if (again) { again = false; share(true); } }
   }
@@ -220,19 +225,6 @@
       });
     });
   }
-  // Before Desk's file had it, Notes kept the worker's address in its own settings (synced in apps/reader/data.json):
-  // taken from there once, then saved in Desk's file.
-  function legacyNotesWorker(s) { return s && typeof s === "object" ? clean(s.worker) : ""; }
-  function fromLocal() {
-    var all = []; try { all.push(localStorage); } catch (e) {}
-    for (var i = 0; i < window.frames.length; i++) try { all.push(window.frames[i].localStorage); } catch (e) {}
-    for (var j = 0; j < all.length; j++) try { var w = legacyNotesWorker(object(all[j].getItem("reader-shared"))); if (w) return w; } catch (e) {}
-    return "";
-  }
-  function fromReader() {
-    var w = fromLocal(), use = function (w) { if (!w) return; take(w, 0); seen(false); if (isDesk) return write(w, Date.now()); };
-    return w ? use(w) : readRaw("apps/reader/data.json").then(function (f) { return use(legacyNotesWorker(f && f.shared)); });
-  }
   function wake(now) { find(); checkToken(now); share(now); }
   addEventListener("online", function () { wake(true); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") wake(false); });
@@ -269,6 +261,5 @@
     // Apps older than this file asked for the token: there's none on a device now.
     token: function () { return ""; }
   };
-  if (isTop && !worker()) { var w = fromLocal(); if (w) take(w, 0); }
   wake(true);
 })();

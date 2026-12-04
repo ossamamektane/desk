@@ -17,7 +17,7 @@ const FAKE = () => {
       const re = /\S+/g; let m; while ((m = re.exec(u.text))) { const i = m.index, l = m[0].length; t += step; timers.push(setTimeout(() => u.onboundary && u.onboundary({ name: 'word', charIndex: i, charLength: l }), t)); }
       timers.push(setTimeout(() => { if (cur === u) { cur = null; this.speaking = false; u.onend && u.onend({}); } }, t + step)); } } });
 };
-const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html'; const fp = path.join(WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
+const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html'; const fp = path.join(WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(ctx);
@@ -29,7 +29,7 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
     if (m === 'PUT') { const j = JSON.parse(r.request().postData()); puts++; ghFile = { sha: 's' + puts, content: j.content }; return r.fulfill({ status: 200, headers: H, body: '{}' }); }
     r.fulfill({ status: 200, headers: H, body: '{}' }); });
   let ttsCalls = [], ttsFail = false, wordTimes = true;
-  await ctx.route('https://reader.ossamamektane.workers.dev/**', async (r) => { const u = new URL(r.request().url()); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'X-Words' };
+  await ctx.route('https://worker.ossamamektane.workers.dev/**', async (r) => { const u = new URL(r.request().url()); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'X-Words' };
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
     if (u.pathname === '/tts') { const j = JSON.parse(r.request().postData()); ttsCalls.push(j);
       if (ttsFail) return r.fulfill({ status: 502, headers: H, contentType: 'application/json', body: '{"message":"AI voice is busy."}' });
@@ -40,7 +40,7 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
   const fsel = () => p.evaluate(() => fdoc ? fdoc.getSelection().toString() : '');
   const frameText = () => p.evaluate(() => fdoc ? fdoc.body.innerText : '');
-  await p.goto('https://reader.test/'); await p.waitForTimeout(300);
+  await p.goto('https://notes.test/'); await p.waitForTimeout(300);
   ok((await p.textContent('#libraryBody')).includes('No notes yet'), 'empty library');
   await p.evaluate(() => openAdd(null, false)); ok(await p.evaluate(() => document.querySelector('header').hidden), 'tab bar hidden while adding');
   ok(await p.evaluate(() => document.getElementById('addSave').disabled), 'Add disabled without text');
@@ -81,19 +81,19 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   await p.click('#nextBtn'); await p.click('#nextBtn'); const p3 = await p.evaluate(() => cur.s);
   ok(p1 === '1:0' && p2 === '0:0' && p3 === 2, 'Back: start of sentence, then the one before; Forward: next (' + [p1, p2, p3] + ')');
   // Voice fails: stops at the place and says why; Play tries again.
-  ttsFail = true; await p.evaluate(async () => { aiCache.clear(); await caches.delete('reader-voice'); }); await p.click('#playBtn'); await p.waitForTimeout(300);
+  ttsFail = true; await p.evaluate(async () => { aiCache.clear(); await caches.delete('notes-voice'); }); await p.click('#playBtn'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !playing && __spoken.length === 0 && cur.s === 2 && /AI voice is busy\. Tap Play to try again\./.test(statusText) && $('playBtn').textContent === 'Play'), 'voice fails: stops, says why: ' + await p.textContent('#readLine'));
   ttsFail = false; await p.click('#playBtn'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => playing && !statusText), 'Play again works and clears the message');
   await p.click('#playBtn');
-  await p.screenshot({ path: '/data/reader-read.png' });
+  await p.screenshot({ path: '/data/notes-read.png' });
   await p.click('#backBtn'); await p.waitForTimeout(50);
   ok(await p.evaluate(() => !!document.querySelector('#libraryBody progress')) && !(await p.evaluate(() => document.querySelector('header').hidden)), 'library shows progress, tabs back');
-  await p.screenshot({ path: '/data/reader-lib.png' });
+  await p.screenshot({ path: '/data/notes-lib.png' });
   const callsBefore = ttsCalls.length; await p.evaluate(async () => { aiCache.clear(); const d = await fetchTTS('A second paragraph starts here. ', 'en-US-AvaMultilingualNeural'); window.__w = d.words.length; });
   ok(ttsCalls.length === callsBefore && await p.evaluate(() => __w === 5), 'heard before: comes from this device, word times kept, no request');
   // Settings: AI voices only; sync is automatic (Try Again only after a problem).
-  await p.evaluate(() => showTab('settings')); await p.waitForTimeout(50); await p.screenshot({ path: '/data/reader-settings.png' });
+  await p.evaluate(() => showTab('settings')); await p.waitForTimeout(50); await p.screenshot({ path: '/data/notes-settings.png' });
   const names = await p.evaluate(() => [...document.querySelectorAll('#voice option')].map((o) => o.textContent).join('/'));
   ok(names.startsWith('Ava/Andrew/Emma/Brian') && !/Samantha|Premium/.test(names) && !(await p.$('#voice optgroup')), 'voice menu: AI voices only: ' + names);
   ok(await p.evaluate(() => !syncShown.bad && /^Synced just now\./.test(syncShown.text) && !$('syncText') && !$('tokenInput')), 'no Sync or token in Settings (they are in Desk); says it is up to date: ' + await p.evaluate(() => syncShown.text));
@@ -112,25 +112,25 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   await p.evaluate(() => showTab('settings')); await p.selectOption('#rate', '1.5'); await p.waitForTimeout(2500);
   const remote = ghFile ? JSON.parse(Buffer.from(ghFile.content, 'base64').toString()) : null;
   ok(remote && remote.docs.length >= 2 && remote.shared.rate === 1.5 && remote.shared.voice === 'en-GB-SoniaNeural' && !('worker' in remote.shared), 'library and settings synced to GitHub (the worker is Desk\'s, not in them)');
-  // Another device (with old version 3 settings, an old worker in them): gets everything; Desk's worker is used.
+  // Another device (with older settings of its own): gets everything; Desk's worker is used.
   const c2 = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(c2);
   await c2.route('https://api.github.com/**', (r) => { const H = { 'access-control-allow-origin': '*' }; if (r.request().method() === 'GET') return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ sha: ghFile.sha, content: ghFile.content }) }); r.fulfill({ status: 200, headers: H, body: '{}' }); });
-  await c2.addInitScript(() => { if (!localStorage.getItem('reader-shared')) localStorage.setItem('reader-shared', JSON.stringify({ rate: 1, follow: true, modifiedAt: 1 })); });
-  await c2.addInitScript(FAKE); const q = await c2.newPage(); await q.goto('https://reader.test/'); await q.waitForTimeout(1500);
-  ok((await q.textContent('#libraryBody')).includes('One two three.') && await q.evaluate(() => shared.rate === 1.5 && shared.voice === 'en-GB-SoniaNeural' && !shared.worker && Keys.worker() === 'https://reader.ossamamektane.workers.dev'), 'second device gets the library and settings');
+  await c2.addInitScript(() => { if (!localStorage.getItem('notes-shared')) localStorage.setItem('notes-shared', JSON.stringify({ rate: 1, follow: true, modifiedAt: 1 })); });
+  await c2.addInitScript(FAKE); const q = await c2.newPage(); await q.goto('https://notes.test/'); await q.waitForTimeout(1500);
+  ok((await q.textContent('#libraryBody')).includes('One two three.') && await q.evaluate(() => shared.rate === 1.5 && shared.voice === 'en-GB-SoniaNeural' && !shared.worker && Keys.worker() === 'https://worker.ossamamektane.workers.dev'), 'second device gets the library and settings');
   await c2.close();
-  // A device from before Desk kept the worker (Reader's version 3 settings had it), and no Desk file yet: it's taken from there.
+  // A worker address kept in Notes's own settings (from before Desk had it) is dropped: the worker is Desk's only.
   const c3 = await b.newContext(); await serve(c3); await c3.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
   await c3.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '404: Not Found' }));
-  await c3.addInitScript(() => { localStorage.removeItem('consigliere-worker'); localStorage.setItem('reader-shared', JSON.stringify({ rate: 1.25, worker: 'https://old.workers.dev', modifiedAt: 5 })); });
-  const q3 = await c3.newPage(); await q3.goto('https://reader.test/'); await q3.waitForTimeout(300);
-  ok(await q3.evaluate(() => Keys.worker() === 'https://old.workers.dev' && !shared.worker && !$('workerState') && aiVoice() === 'en-US-AvaMultilingualNeural'), 'version 3 worker address carried over to Desk');
+  await c3.addInitScript(() => { localStorage.removeItem('shell-worker'); localStorage.setItem('notes-shared', JSON.stringify({ rate: 1.25, worker: 'https://old.workers.dev', modifiedAt: 5 })); });
+  const q3 = await c3.newPage(); await q3.goto('https://notes.test/'); await q3.waitForTimeout(300);
+  ok(await q3.evaluate(() => Keys.worker() === '' && !shared.worker && shared.rate === 1.25 && !$('workerState') && aiVoice() === 'en-US-AvaMultilingualNeural'), "a worker in Notes's old settings: dropped, the settings kept");
   await c3.close();
   // A device with the old Play With Other Audio (this device's only, in prefs): moved into shared once, and it stays.
   const c4 = await b.newContext(); await serve(c4); await c4.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
-  await c4.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('reader-prefs', JSON.stringify({ tab: 'library', mix: true })); } });
-  const q4 = await c4.newPage(); await q4.goto('https://reader.test/'); await q4.waitForTimeout(300);
-  const mixed = () => q4.evaluate(() => shared.mix === true && $('mix').checked && !('mix' in prefs) && !('mix' in JSON.parse(localStorage.getItem('reader-prefs'))) && JSON.parse(localStorage.getItem('reader-shared')).mix === true);
+  await c4.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('notes-prefs', JSON.stringify({ tab: 'library', mix: true })); } });
+  const q4 = await c4.newPage(); await q4.goto('https://notes.test/'); await q4.waitForTimeout(300);
+  const mixed = () => q4.evaluate(() => shared.mix === true && $('mix').checked && !('mix' in prefs) && !('mix' in JSON.parse(localStorage.getItem('notes-prefs'))) && JSON.parse(localStorage.getItem('notes-shared')).mix === true);
   const first = await mixed(); await q4.reload(); await q4.waitForTimeout(300);
   ok(first && await mixed(), 'old Play With Other Audio: moved into shared settings, still on after a reload');
   await c4.close();
@@ -142,11 +142,11 @@ const serve = (ctx) => ctx.route('https://reader.test/**', (r) => { const f = ne
   ok(e1 && e2 && e1 !== e2 && !e1.includes(' '), 'no word times: words still followed: ' + e1 + ' → ' + e2);
   await p.click('#playBtn'); await p.click('#backBtn'); wordTimes = true;
   await p.evaluate(() => showTab('settings'));
-  // The worker is Desk's (keys.js): shown here, no box. A new one reaches Reader at once (sync and voices); none: sync is off.
+  // The worker is Desk's (keys.js): shown here, no box. A new one reaches Notes at once (sync and voices); none: sync is off.
   ok(await p.evaluate(() => !$('workerSave') && !$('workerState')), 'no redundant worker section in settings');
   const wk = await p.evaluate(() => { Keys.save('worker', 'https://other.workers.dev', true); const moved = SYNC_API === 'https://other.workers.dev/github';
     Keys.save('worker', '', true); const off = SYNC_API === '' && syncShown.text === 'Off: no worker.' && syncShown.state === 'off' && !syncShown.bad;
-    Keys.save('worker', 'https://reader.ossamamektane.workers.dev', true); return { moved, off, on: SYNC_API === 'https://reader.ossamamektane.workers.dev/github' }; });
+    Keys.save('worker', 'https://worker.ossamamektane.workers.dev', true); return { moved, off, on: SYNC_API === 'https://worker.ossamamektane.workers.dev/github' }; });
   ok(wk.moved && wk.off && wk.on, 'worker from Desk: a new one used at once, off without one, on again: ' + JSON.stringify(wk));
   ok(await p.evaluate(() => !('worker' in shared) && !$('versionText')), 'no redundant worker or version in Notes settings');
   await p.evaluate(() => showTab('library'));

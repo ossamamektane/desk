@@ -5,7 +5,8 @@
 #   (keys.js, used by every page, has one number everywhere).
 # - Each app's folder: a new number when anything in it changed (the new ?v= numbers in its page included).
 #   apps.js gets it ("v: N"), so apps.js changes too: Desk sees one new number, reloads when idle and opens
-#   the app's newest page. Tests, notes (*.md) and Notes's worker don't count: the site doesn't use them.
+#   the app's newest page. Tests and notes (*.md) don't count: the site doesn't use them. (The worker, worker/, is
+#   no app's: Cloudflare deploys it from GitHub.)
 # - native/ (the apps' own code): when it changed, SHELL in native/Shared/Core.swift goes up by one. Routine reads
 #   it from the site and offers the new app in Settings to older apps. What the build makes there doesn't count.
 import hashlib, json, os, re, sys
@@ -16,7 +17,7 @@ ledger = json.load(open(LEDGER)) if os.path.exists(LEDGER) else {}
 ledger.setdefault("files", {}); ledger.setdefault("apps", {})
 REF = re.compile(r'((?:src|href)=")([^"?#]+)\?v=(\d+)(")')
 ENTRY = re.compile(r'\{[^{}]*?\bid:\s*"([^"]+)"[^{}]*?\bpath:\s*"([^"]+)"[^{}]*?\}')
-SKIP_DIRS, SKIP_FILES = {"tests", ".git"}, {"worker.js", ".DS_Store"}
+SKIP_DIRS, SKIP_FILES = {"tests", ".git"}, {".DS_Store"}
 changed = []
 
 def digest(data): return hashlib.sha256(data).hexdigest()[:16]

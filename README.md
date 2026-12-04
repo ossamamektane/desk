@@ -6,7 +6,7 @@ Desk brings a small set of personal apps together in one product: Routine for ta
 
 **Read [AGENTS.md](AGENTS.md).** It records the owner's product intent, working principles, design and wording rules, sync requirements, testing expectations, and delivery preferences. In particular: ask what each feature is for; make it easy to use; keep the apps consistent; use plain HTML without CSS or decorative UI; preserve user data; and test actual workflows rather than custom-fixing one screenshot.
 
-App names and feature requests can evolve. Check the current source and live version before treating a proposal, screenshot, or unpublished package as shipped. Source folders and app IDs match the names. Historical storage identities remain stable for compatibility.
+App names and feature requests can evolve. Check the current source and live version before treating a proposal, screenshot, or unpublished package as shipped. Source folders, app IDs, data files and local storage all use the apps' current names.
 
 ## Project structure
 
@@ -14,14 +14,17 @@ App names and feature requests can evolve. Check the current source and live ver
 - `apps.js`: registered apps, their displayed names, stable IDs, paths and site versions.
 - `keys.js`: shared worker and repository configuration.
 - `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders. Its classic scripts load in order: `model.js`, `planner.js`, `app.js` (storage and actions), `screens.js`, `editor.js`, then `actions.js` (sync, events and startup). They share global bindings; keep that order when editing.
-- `apps/notes/`: notes, reading and the worker source.
+- `apps/notes/`: notes and reading aloud.
+- `worker/`: Desk's Cloudflare Worker (GitHub sync for every app, and Notes's voices). Cloudflare deploys it from GitHub: [worker/README.md](worker/README.md).
 - `apps/belongings/`, `apps/shops/`, `apps/aims/`: belongings, shops and aims.
 - `catalog.js`: shared catalog-app behavior, editing, saved settings and sync.
 - `versions.json`: version information used by the update mechanism. Some source distributions also include `tools/`, `tests/`, `native/`, and app-specific documentation; inspect what is actually available.
 
 ## Data and updates
 
-For compatibility with older devices, Notes, Shops and Aims still use the historical `apps/reader/data.json`, `apps/bookmarks/data.json`, and `apps/goals/data.json` on the data branch, plus their original local storage keys and data markers. Do not rename these without a coordinated, lossless migration. Old Desk hashes and app URLs redirect to the new names.
+Every name something is saved under comes from an app's ID, or from Desk's own `shell`: `apps/ID/data.json` on the data branch (marked with the app's name), local storage named after it (`ID-data` and `ID-data-reminder` for Belongings, Shops and Aims; `routine-…`; `notes-…` and the `notes` database for Notes; `shell-…` for Desk's keys), and saved copies (Cache Storage, like `notes-voice`). Desk removes saved copies that no app in `apps.js` owns. The worker saves an app's file only while its folder (`apps/ID/`) is on the main branch, so a device still running an older copy of a renamed or removed app can't bring its file back.
+
+A renamed app lists its former ID and name in `was` (Shops and Aims: `config.js`; Notes: `NOTES` in `app.js`). Each device then merges what was saved under the former names, on the device and on the data branch, into the current data once, and removes the former copies (a file on GitHub is removed with the `sha` it was read with, so a newer save there is read again rather than lost). The same goes for Desk's former keys (`consigliere-…`, in `keys.js`) and the former local key `desk-catalog-ID`. Once every device has opened the renamed app, its `was` entry can go. Native reminders follow Desk's app list (`apps.js`): an app no longer listed loses its scheduled reminders.
 
 Persistent content and user settings are intended to sync through the existing worker to each app's JSON file on the repository's `data` branch. Local storage is also used for offline work and device-specific runtime state. Preserve old records, validate remote data, and never overwrite unreadable data or silently discard conflicts. OS notification permissions remain per device. See the code and [AGENTS.md](AGENTS.md) for the important limitations.
 
@@ -33,11 +36,6 @@ Use available automated tests and add regression coverage for changed behavior. 
 
 ## Cloudflare Worker and GitHub token
 
-The current, single source for the Worker is [`apps/notes/worker.js`](apps/notes/worker.js). To copy the complete code, open its [raw file on GitHub](https://raw.githubusercontent.com/ossamamektane/desk/main/apps/notes/worker.js). Updating the repository does **not** deploy the Worker automatically.
-
-1. In GitHub, create a fine-grained personal access token with access to the intended repository and **Contents: Read and write**. Keep the token private.
-2. In Cloudflare, open **Workers & Pages**, select the existing Desk Worker (or create one), and use **Edit code** to replace its code with the complete current Worker source. Deploy it.
-3. In the Worker's **Settings → Variables and Secrets**, add a **Secret** named `GITHUB_TOKEN`, paste the token into Cloudflare, and save/deploy the new version. Do not put the token in the repository, app data, or chat.
-4. In Desk, open **Sync** (in the bar, at the top right, until sync works) and enter the deployed Worker's HTTPS address. Check that the repository and token status are shown correctly, and test a sync. A deployed secret may later expire or be revoked, requiring replacement.
+The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from GitHub by itself whenever that folder changes (Workers Builds), so a change on GitHub is the only change to make. Its one secret, `GITHUB_TOKEN`, is kept only in Cloudflare, and its address only in Desk's `data.json` on the data branch (entered once in Desk › Sync; every device reads it there). The one-time setup is in [worker/README.md](worker/README.md).
 
 **Security:** This Worker has no user authentication. Anyone who can reach its address can use its allowed GitHub data operations within the token's permissions. Limit the token to a dedicated repository, and add proper authentication before relying on it for protected data. See [Cloudflare's secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).

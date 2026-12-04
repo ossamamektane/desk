@@ -7,9 +7,13 @@
   const native = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.routine);
   const toNative = m => { try { window.webkit.messageHandlers.routine.postMessage(m); } catch (_) {} };
   let nativePermission = '', nativeSent = null;
-  // Keep the old storage identity so existing and older devices share the same data.
-  const dataId = CATALOG.legacyId || CATALOG.id, dataName = CATALOG.legacyName || CATALOG.name;
-  const key = 'desk-catalog-' + dataId, file = 'apps/' + dataId + '/data.json', branch = 'data';
+  // Where the data is kept, named after the app's id (config.js): this device's copy (localStorage ID-data, and
+  // ID-reminder for the daily reminder) and the synced one (apps/ID/data.json on the "data" branch), marked with the
+  // app's name. Moving in (see Former names, below): this device's copy under the former key (desk-catalog-ID) and
+  // under a former name (CATALOG.was: [{ id, name }]), here and on GitHub, joins the data once and the former copy goes.
+  const key = CATALOG.id + '-data', file = 'apps/' + CATALOG.id + '/data.json', branch = 'data';
+  const formerKeys = [{id:CATALOG.id, name:CATALOG.name}, ...(CATALOG.was || [])].map(w => ({key:'desk-catalog-' + w.id, name:w.name}));
+  const former = (CATALOG.was || []).map(w => ({file:'apps/' + w.id + '/data.json', name:w.name}));
   const escape = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const breakText = (value, width=16) => { const chars = Array.from(String(value)); const chunks = []; for (let i=0; i<chars.length; i+=width) chunks.push(escape(chars.slice(i,i+width).join(''))); return chunks.join('<wbr>'); };
   const siteURL = value => { try { let text = String(value).trim(); if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = 'https://' + text; if (!validURL(text)) return ''; return new URL(text).origin; } catch (_) { return ''; } };
@@ -20,8 +24,8 @@
   const optionalNumber = n => n == null || (typeof n === 'number' && Number.isFinite(n) && n >= 0);
   const validRecord = r => r && typeof r.id === 'string' && r.id && typeof r.name === 'string' && typeof r.notes === 'string' && Number.isFinite(r.modifiedAt) && Number.isFinite(r.deletedAt) && (r.type === 'category' ? shops : aims ? typeof r.done === 'boolean' : shops ? typeof r.category === 'string' && typeof r.url === 'string' && validURL(r.url) : ['exact','any'].includes(r.kind) && typeof r.brand === 'string' && (r.owned === undefined || typeof r.owned === 'boolean')) && ['costMin','costMax','timeMin','timeMax'].every(k => optionalNumber(r[k]));
   const validSettings = s => s == null || (typeof s.currency === 'string' && (!s.currency || /^[A-Z]{3}$/.test(s.currency)) && typeof s.reminders === 'boolean' && Number.isFinite(s.modifiedAt));
-  const validData = d => d && d.app === dataName && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
-  const fresh = () => ({app: dataName, version: 2, items: []});
+  const validData = (d, name=CATALOG.name) => d && d.app === name && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
+  const fresh = () => ({app: CATALOG.name, version: 2, items: []});
   let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', favoritesView = false, unopenedOnly = false;
   // Shops: the open More row (one at a time) and the screen it belongs to.
   let shopMenu = null, shopView;
@@ -42,8 +46,8 @@
   const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
   const equalRecord = (a,b) => JSON.stringify(a) === JSON.stringify(b);
   // Deterministic last-edit-wins per record. Tombstones prevent deleted records from returning.
-  function merge(remote) {
-    const map = new Map(data.items.map(r => [r.id,r]));
+  function merge(remote, local=data) {
+    const map = new Map(local.items.map(r => [r.id,r]));
     for (const r of remote.items) {
       const l = map.get(r.id);
       if (!l) { map.set(r.id,r); continue; }
@@ -54,7 +58,7 @@
         map.set(r.id,{...winner,...(Object.keys(counts).length ? {openCounts:counts} : {}),...(l.openedAt || r.openedAt ? {openedAt:Math.max(l.openedAt || 0,r.openedAt || 0)} : {})});
       } else map.set(r.id,winner);
     }
-    const localSettings = config(data), remoteSettings = config(remote);
+    const localSettings = config(local), remoteSettings = config(remote);
     let settings = remoteSettings.modifiedAt > localSettings.modifiedAt || (remoteSettings.modifiedAt === localSettings.modifiedAt && JSON.stringify(remoteSettings) > JSON.stringify(localSettings)) ? remoteSettings : localSettings;
     // Browse progress is shared independently of the latest sort-setting edit.
     if (shops && (localSettings.browseSessions || remoteSettings.browseSessions)) {
@@ -65,7 +69,7 @@
       }
       settings={...settings,browseSessions:combined};
     }
-    return {app:data.app, version:2, settings, items:[...map.values()]};
+    return {app:local.app, version:2, settings, items:[...map.values()]};
   }
   const header = (title,right='',detail='') => '<tr><td '+(!shops ? 'colspan="2" ' : '')+'width="100%" bgcolor="#f2f2f7" valign="bottom" height="40"><small>'+escape(title.toUpperCase())+'</small>'+(detail ? '<br><small>'+escape(detail)+'</small>' : '')+'</td><td bgcolor="#f2f2f7" align="right" valign="bottom" nowrap>'+right+'</td></tr>';
   function defaultCurrency() {
@@ -78,6 +82,20 @@
   const sortMode = d => ['name','low','high'].includes(d.settings?.sort) ? d.settings.sort : 'name';
   const shopSort = () => { const s = category === null && !favoritesView ? config(data).categorySort : config(data).siteSort; return ['name','recent','most',...(category === null && !favoritesView ? ['size'] : [])].includes(s) ? s : 'name'; };
   const cleanSession = x => ({generation:typeof x?.generation === 'string' ? x.generation : '0',opened:Array.isArray(x?.opened) ? [...new Set(x.opened.filter(v=>typeof v==='string'))].sort() : []});
+  // ---------- Former names (CATALOG.was) ----------
+  // This device: a copy saved under a former key or name becomes the data (or joins it), then it goes, with its
+  // reminder state. One that can't be read is left as it is: never lost.
+  if (!corrupt) for (const f of formerKeys) {
+    try {
+      const raw = localStorage.getItem(f.key); if (raw == null) continue;
+      const old = JSON.parse(raw); if (!validData(old, f.name)) continue;
+      const moved = {...old, app:data.app};
+      if (!saveLocal(localStorage.getItem(key) == null ? moved : merge(moved))) break;
+      localStorage.removeItem(f.key);
+      const reminder = localStorage.getItem(f.key + '-reminder');
+      if (reminder != null) { if (localStorage.getItem(key + '-reminder') == null) localStorage.setItem(key + '-reminder', reminder); localStorage.removeItem(f.key + '-reminder'); }
+    } catch (_) {}
+  }
   const shopOpens = r => Object.values(r.openCounts || {}).reduce((n,v) => n + (Number.isSafeInteger(v) && v > 0 ? v : 0),0);
   const quantity = r => Number.isSafeInteger(r.quantity) && r.quantity > 0 ? r.quantity : 1;
   function currencyOptions(selected) {
@@ -528,7 +546,25 @@
   const on = () => !!(api && repo);
   async function gh(method,p,body) { try { const r = await fetch(api+p,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}); let b=null; try { b=await r.json(); } catch (_) {} return {status:r.status,body:b}; } catch (_) { return {status:0}; } }
   function message(state,text) { syncState=state; if (window.parent !== window) window.parent.postMessage({consigliere:'sync',state,text},'*'); }
-  function setKeys() { api=Keys.api(); repo=Keys.repo(); path='/repos/'+repo+'/contents/'+file; lastTag=''; if (!on()) message('off','Off: no worker or repository.'); else scheduleSync(0); }
+  function setKeys() { api=Keys.api(); repo=Keys.repo(); path='/repos/'+repo+'/contents/'+file; lastTag=''; formerDone=false; if (!on()) message('off','Off: no worker or repository.'); else scheduleSync(0); }
+  // GitHub: a file under a former name (an older copy of this app on another device may still save there) joins the
+  // data at the first sync after opening. Once the data is saved, it's removed with the sha it was read with, so a
+  // newer save there is never lost (it's read again next time). null: GitHub couldn't be asked (again next sync).
+  let formerDone = false;
+  async function readFormer() {
+    const found = [];
+    for (const f of former) {
+      const got = await gh('GET','/repos/'+repo+'/contents/'+f.file+'?ref='+branch);
+      if (got.status === 404) continue; if (got.status !== 200 || !got.body?.sha) return null;
+      let old; try { old = JSON.parse(unb64(got.body.content || '')); } catch (_) { continue; }
+      if (!validData(old, f.name)) continue;
+      const merged = merge({...old, app:data.app});
+      if (serialize(merged) !== serialize(data)) { if (!saveLocal(merged)) throw Error('Could not save on this device.'); render(); planDaily(); }
+      found.push({file:f.file, sha:got.body.sha});
+    }
+    return found;
+  }
+  async function removeFormer(found) { for (const f of found) await gh('DELETE','/repos/'+repo+'/contents/'+f.file,{message:'Remove '+f.file+' (now in '+file+')',branch,sha:f.sha}); formerDone = true; }
   async function ensureBranch() {
     let r=await gh('GET','/repos/'+repo+'/branches/'+branch); if (r.status===200) return; if (r.status!==404) throw Error('Could not check the data branch.');
     r=await gh('GET','/repos/'+repo); if(r.status!==200 || !r.body || !r.body.default_branch) throw Error('Could not open the repository.');
@@ -539,7 +575,7 @@
   async function syncNow() {
     if (!on() || corrupt) return; if (busy) { again=true; return; } if (!navigator.onLine) { message('offline','Offline. Changes will sync when you are back online.'); return; }
     busy=true; message('syncing','Syncing...'); const startApi=api, startRepo=repo;
-    try { let done=false; for(let n=0;n<5 && !done;n++) {
+    try { let done=false, found=formerDone ? [] : await readFormer(); if(found && !found.length) formerDone=true; for(let n=0;n<5 && !done;n++) {
       const got=await gh('GET',path+'?ref='+branch); if(api!==startApi || repo!==startRepo) { again=true; break; } let sha;
       if(got.status===200 && got.body) { sha=got.body.sha; let remote; try {remote=JSON.parse(unb64(got.body.content || ''));} catch (_) {throw Error('GitHub data could not be read.');} if(!sha || !validData(remote)) throw Error('GitHub data could not be read.');
         const merged=merge(remote); if(serialize(merged)!==serialize(data)) { if(!saveLocal(merged)) throw Error('Could not save on this device.'); render(); planDaily(); }
@@ -548,7 +584,7 @@
       const sent=serialize(payload()); const put=await gh('PUT',path,{message:'Update '+file,branch,content:b64(sent+'\n'),...(sha?{sha}:{})});
       if(api!==startApi || repo!==startRepo) {again=true; break;} if(put.status===200 || put.status===201) { done=true; if(sent!==serialize(payload())) again=true; }
       else if(put.status===409 || put.status===422) await new Promise(ok=>setTimeout(ok,300+Math.random()*700)); else throw Error('Could not save to GitHub. Check Desk > Sync.');
-    } if(done) message('ok','Synced.'); else if(!again) throw Error('Could not sync. Trying again.'); }
+    } if(done) { if(found && found.length && api===startApi && repo===startRepo) await removeFormer(found); message('ok','Synced.'); } else if(!again) throw Error('Could not sync. Trying again.'); }
     catch(e) { message('bad',e.message || 'Could not sync. Trying again.'); }
     finally {busy=false; if(again) {again=false; scheduleSync(500);} }
   }

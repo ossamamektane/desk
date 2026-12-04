@@ -5,17 +5,17 @@
 // Desk repository. The way to GitHub and the repository come from keys.js: Keys.api() is GitHub's API through the
 // worker, which adds the GitHub token (never on a device or in the code). Newest change wins, per text:
 // title/text/deleted (updatedAt) and reading position (posAt) separately, so reading on the phone never undoes an edit on the Mac.
-const DATA_BRANCH = "data", DATA_FILE = "apps/reader/data.json"; // Legacy data path stays stable for older devices and unsynced changes.
-let SYNC_API = "", SYNC_REPO = "", fileURL = "", pollTag = "", workerNow = Keys.worker();
+const DATA_BRANCH = "data", DATA_FILE = "apps/" + NOTES.id + "/data.json";
+let SYNC_API = "", SYNC_REPO = "", fileURL = "", pollTag = "", workerNow = Keys.worker(), formerDone = false, carried = {};
 const syncOn = () => !!(SYNC_API && SYNC_REPO);
 // Reads the keys; again when they change in Desk (sync then starts over with them, voices use the new worker).
-function useKeys() { SYNC_API = Keys.api(); SYNC_REPO = Keys.repo(); fileURL = "/repos/" + SYNC_REPO + "/contents/" + DATA_FILE; pollTag = ""; }
+function useKeys() { SYNC_API = Keys.api(); SYNC_REPO = Keys.repo(); fileURL = "/repos/" + SYNC_REPO + "/contents/" + DATA_FILE; pollTag = ""; formerDone = false; }
 useKeys();
 Keys.onChange(() => {
   const was = SYNC_API + " " + SYNC_REPO; useKeys();
   if (SYNC_API + " " + SYNC_REPO !== was) { setSync(""); scheduleSync(0); }
   if (Keys.worker() === workerNow) return;
-  workerNow = Keys.worker(); if (shared.worker && workerNow) { fixShared(); saveShared(); }
+  workerNow = Keys.worker();
   aiCache.clear(); renderVoices(); renderLibraryIfShown();
 });
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
@@ -23,9 +23,8 @@ const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).r
 const DOC_KEYS = ["id", "title", "text", "html", "isNote", "importedFrom", "edited", "pos", "posAt", "openedAt", "createdAt", "updatedAt", "deletedAt"];
 const pick = (d) => DOC_KEYS.reduce((o, k) => (d[k] !== undefined && (o[k] = d[k]), o), {});
 let extraData = {};
-// The old data marker lets older devices read and sync the same library.
-const payload = () => ({ ...extraData, app: "Reader", version: 1, docs: docs.map(pick).sort((a, b) => (a.id < b.id ? -1 : 1)), shared });
-const canonical = (r) => ({ ...Object.fromEntries(Object.entries(r).filter(([k]) => !["app", "version", "docs", "shared"].includes(k))), app: "Reader", version: 1, docs: (r.docs || []).map(pick).sort((a, b) => (a.id < b.id ? -1 : 1)), shared: r.shared });
+const payload = () => ({ ...extraData, app: NOTES.name, version: 1, docs: docs.map(pick).sort((a, b) => (a.id < b.id ? -1 : 1)), shared });
+const canonical = (r) => ({ ...Object.fromEntries(Object.entries(r).filter(([k]) => !["app", "version", "docs", "shared"].includes(k))), app: NOTES.name, version: 1, docs: (r.docs || []).map(pick).sort((a, b) => (a.id < b.id ? -1 : 1)), shared: r.shared });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Per-repository last-synced fingerprints. Kept only on this device, never sent to GitHub.
 // They let us tell an incoming update from two independent offline edits.
@@ -51,7 +50,7 @@ function ghProblem(r) {
   const b = r.body || {};
   if (r.status === 0) return navigator.onLine === false ? "Offline. Changes will sync when you're back online." : "Couldn't reach the worker. Trying again later.";
   if (r.status === 401) return b.token === "missing" ? "The worker has no GitHub token." : "The worker's GitHub token is wrong or has expired.";
-  if (r.status === 404 && b.message === "Not allowed") return "The worker needs the new worker.js.";
+  if (r.status === 404 && b.message === "Not allowed") return "The worker is out of date (Desk > Sync).";
   if (r.status === 403 && b.token === "private") return SYNC_REPO + " is private. The worker syncs public repositories only.";
   if (r.status === 403 || r.status === 404) return "The worker's GitHub token can't save to " + SYNC_REPO + ".";
   return "GitHub said no (" + r.status + ").";
@@ -68,7 +67,7 @@ async function ensureBranch() {
 // Brings in what another device changed. Returns true if anything here changed.
 function merge(remote) {
   let changed = false;
-  extraData = Object.fromEntries(Object.entries(remote).filter(([k]) => !["app", "version", "docs", "shared"].includes(k)));
+  extraData = { ...carried, ...Object.fromEntries(Object.entries(remote).filter(([k]) => !["app", "version", "docs", "shared"].includes(k))) };
   for (const r of remote.docs || []) {
     if (!usable(r)) continue;
     const l = docs.find((d) => d.id === r.id);
@@ -112,6 +111,36 @@ function applyRemote() {
   }
   if ($("readPanel").hidden) renderLibraryIfShown();
 }
+// ---------- Former names (NOTES.was) ----------
+// GitHub: a file under a former name (an older copy of Notes on another device may still save there) joins the library
+// at the first sync after opening, by its times only (joinDocs: it says nothing about this device's last sync, so it
+// never undoes a newer edit). Once the library is saved, it's removed with the sha it was read with, so a newer save
+// there is never lost (it's read again next time). null: GitHub couldn't be asked (again at the next sync).
+const FORMER = NOTES.was.map((w) => ({ file: "apps/" + w.id + "/data.json", name: w.name }));
+async function readFormer() {
+  const found = [];
+  for (const f of FORMER) {
+    const got = await gh("GET", "/repos/" + SYNC_REPO + "/contents/" + f.file + "?ref=" + DATA_BRANCH);
+    if (got.status === 404) continue;
+    if (got.status !== 200 || !got.body || !got.body.sha) return null;
+    let old = null; try { old = JSON.parse(b64Text(got.body.content || "")); } catch (e) {}
+    if (!old || !Array.isArray(old.docs) || (old.app && old.app !== f.name)) continue; // can't be read: left as it is
+    absorb(old); found.push({ file: f.file, sha: got.body.sha });
+  }
+  return found;
+}
+function absorb(old) {
+  const before = JSON.stringify([docs, shared]);
+  docs = joinDocs(docs, old.docs.filter(usable));
+  // Any other field it has is kept, but notionList (the list from the old Notion feature): deleted, as the owner asked.
+  for (const [k, v] of Object.entries(old)) if (!["app", "version", "docs", "shared", "notionList"].includes(k) && !(k in extraData)) carried[k] = extraData[k] = v;
+  if (old.shared && (old.shared.modifiedAt || 0) > (shared.modifiedAt || 0)) { shared = Object.assign({}, shared, old.shared); fixShared(); }
+  if (JSON.stringify([docs, shared]) !== before) { DB.set("docs", docs).catch(() => {}); try { localStorage.setItem(SHARED, JSON.stringify(shared)); } catch (e) {} applyRemote(); }
+}
+async function removeFormer(found) {
+  for (const f of found) await gh("DELETE", "/repos/" + SYNC_REPO + "/contents/" + f.file, { message: "Remove " + f.file + " (now in " + DATA_FILE + ")", branch: DATA_BRANCH, sha: f.sha });
+  formerDone = true;
+}
 let syncBusy = false, syncAgain = false, syncTimer = 0;
 function scheduleSync(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms == null ? 1500 : ms); }
 async function syncNow() {
@@ -122,6 +151,8 @@ async function syncNow() {
   syncBusy = true; setSync("Syncing...");
   try {
     let saved = false;
+    const found = formerDone ? [] : await readFormer();
+    if (found && !found.length) formerDone = true;
     for (let tries = 0; tries < 5 && !saved; tries++) {
       const got = await gh("GET", fileURL + "?ref=" + DATA_BRANCH);
       let sha = null;
@@ -140,6 +171,7 @@ async function syncNow() {
       if (put.status === 409 || put.status === 422) { await new Promise((ok) => setTimeout(ok, 300 + Math.random() * 1200)); continue; }
       throw new Error(ghProblem(put));
     }
+    if (saved && found && found.length) await removeFormer(found);
     prefs.syncAt = Date.now(); savePrefs();
     setSync(saved ? "" : "Couldn't save. Will try again.");
   } catch (e) { setSync(e.message); }
@@ -540,8 +572,30 @@ addEventListener("online", () => scheduleSync(0));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(0); });
 setInterval(pollSync, 10000);
 setSync("");
+// This device's library under a former id (its database) becomes the library, or joins it, then it goes. One that
+// can't be read is left as it is (tried again next time). Its saved voices (ID-voice) only save time: Desk removes them.
+function openFormer(name) {
+  return new Promise((ok) => {
+    let r; try { r = indexedDB.open(name); } catch (e) { ok(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} }; // not there: none is made
+    r.onsuccess = () => ok(r.result); r.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); ok(null); }; r.onblocked = () => ok(null);
+  });
+}
+async function moveFormer() {
+  for (const w of NOTES.was) {
+    const old = await openFormer(w.id);
+    if (old) try {
+      const read = (k) => new Promise((ok, no) => { const t = old.transaction("kv", "readonly"), q = t.objectStore("kv").get(k); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
+      const has = old.objectStoreNames.contains("kv"), was = has ? await read("docs") : null, bases = has ? await read("noteBaselines") : null;
+      if (Array.isArray(was)) { const now = await DB.get("docs"); await DB.set("docs", Array.isArray(now) ? joinDocs(now, was) : was); }
+      if (bases && typeof bases === "object") await DB.set("noteBaselines", Object.assign({}, bases, await DB.get("noteBaselines") || {}));
+      old.close(); indexedDB.deleteDatabase(w.id);
+    } catch (e) { try { old.close(); } catch (x) {} }
+  }
+}
 async function boot() {
   try {
+    await moveFormer();
     let d = await DB.get("docs");
     if (!Array.isArray(d)) { try { d = JSON.parse(localStorage.getItem(DOCS)) || []; } catch (e) { d = []; } }
     docs = d.filter(usable).concat(docs.filter((x) => !d.some((y) => y.id === x.id)));
@@ -557,7 +611,7 @@ async function boot() {
 }
 boot();
 
-// Return to Library on leaving. A reader keeps playing; a note saves on return.
+// Return to Library on leaving. A text being read keeps playing; a note saves on return.
 window.deskReset = () => {
   if (!$("notePanel").hidden) $("noteBack").click();
   else if (!$("addPanel").hidden) $("addCancel").click();

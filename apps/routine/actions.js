@@ -66,7 +66,7 @@ function mergeItem(mine, theirs) {
 // ---------- Sync (GitHub, through the worker) ----------
 // Open Routine on any device and your tasks, bills and settings are there. They're saved as data.json in the
 // Desk repository (DATA_FILE), on the "data" branch, so saving never rebuilds the site.
-// The way to GitHub and the repository come from keys.js: Keys.api() is GitHub's API through Reader's worker,
+// The way to GitHub and the repository come from keys.js: Keys.api() is GitHub's API through Desk's worker,
 // which adds the GitHub token (it's never on a device or in the code; Desk > Sync). Without a worker, sync is off.
 // Each sync: download data.json, merge (newest change wins, see mergeData), upload if this device has
 // anything newer. Uploads send the file's last version (sha); if another device saved first, GitHub
@@ -208,7 +208,7 @@ async function syncNow() {
 const SYNC_PROBLEMS = {
   offline: () => "Offline. Changes will sync when you're back online.",
   worker: () => "Couldn't reach the worker. Trying again later.",
-  old: () => "The worker needs the new worker.js.",
+  old: () => "The worker is out of date (Desk > Sync).",
   notoken: () => "The worker has no GitHub token.",
   token: () => "The worker's GitHub token is wrong or has expired.",
   access: () => "The worker's GitHub token can't save to " + SYNC_REPO + ".",

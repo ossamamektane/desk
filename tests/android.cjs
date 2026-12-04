@@ -22,7 +22,7 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   await ctx.addInitScript((shell) => { window.DeskAndroid = { app: () => JSON.stringify({ platform: 'android', shell: shell - 1, site: 'https://ossamamektane.github.io/desk/' }), post: (f, j) => window.__post(f, j) }; }, SHELL);
   const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(SITE); await p.waitForTimeout(2500);
-  const routine = p.frame({ name: 'routine' }), reader = p.frame({ name: 'notes' });
+  const routine = p.frame({ name: 'routine' }), notes = p.frame({ name: 'notes' });
   const app = await routine.evaluate(() => ({ platform: window.ROUTINE_APP && ROUTINE_APP.platform, native: NATIVE, site: Keys.site() }));
   ok(app.platform === 'android' && app.native && app.site === SITE, 'Routine sees an app (android) and the site: ' + JSON.stringify(app));
   const from = (id, t) => posts.filter((x) => x.from === id && x.m.type === t);
@@ -39,14 +39,14 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
 
   // Reader's Media Session reaches the app (notification, lock screen); its buttons come back through deskMedia.
   posts.length = 0;
-  await reader.evaluate(() => { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Chapter One' }); navigator.mediaSession.playbackState = 'playing'; });
+  await notes.evaluate(() => { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Chapter One' }); navigator.mediaSession.playbackState = 'playing'; });
   let pl = from('notes', 'playing'); ok(pl.length === 1 && pl[0].m.on === true && pl[0].m.title === 'Chapter One', 'playing: told once, with the title');
-  await reader.evaluate(() => { navigator.mediaSession.playbackState = 'playing'; });
+  await notes.evaluate(() => { navigator.mediaSession.playbackState = 'playing'; });
   ok(from('notes', 'playing').length === 1, 'same state again: not told again');
-  await reader.evaluate(() => { navigator.mediaSession.playbackState = 'paused'; });
+  await notes.evaluate(() => { navigator.mediaSession.playbackState = 'paused'; });
   pl = from('notes', 'playing'); ok(pl.length === 2 && pl[1].m.on === false, 'paused: told');
-  ok(await reader.evaluate(() => navigator.mediaSession.playbackState) === 'paused', 'the page still reads its own state');
-  const act = await reader.evaluate(() => { const got = []; navigator.mediaSession.setActionHandler('pause', () => got.push('pause')); navigator.mediaSession.setActionHandler('nexttrack', () => got.push('next')); deskMedia('pause'); deskMedia('nexttrack'); deskMedia('seekto'); return got.join(); });
+  ok(await notes.evaluate(() => navigator.mediaSession.playbackState) === 'paused', 'the page still reads its own state');
+  const act = await notes.evaluate(() => { const got = []; navigator.mediaSession.setActionHandler('pause', () => got.push('pause')); navigator.mediaSession.setActionHandler('nexttrack', () => got.push('next')); deskMedia('pause'); deskMedia('nexttrack'); deskMedia('seekto'); return got.join(); });
   ok(act === 'pause,next', 'notification buttons call the page\'s own handlers (unknown ones do nothing): ' + act);
 
   // Back button: what Escape does in the app, then the first app (Routine), then (there) the app goes to the background.

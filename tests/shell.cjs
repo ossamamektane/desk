@@ -38,10 +38,10 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(s.frames.length === configured.length && s.frames.every((f) => f.hidden === (f.n !== 'routine')), 'the other apps preload hidden');
   ok(s.scroll <= 0, 'shell page itself never scrolls (' + s.scroll + ')');
   ok(s.frames.find((f) => f.n === 'routine').h > 700 && s.frames.find((f) => f.n === 'routine').h < 844, 'frame fills the rest of the screen: ' + s.frames.find((f) => f.n === 'routine').h);
-  const routine = p.frame({ name: 'routine' }), reader = p.frame({ name: 'notes' });
+  const routine = p.frame({ name: 'routine' }), notes = p.frame({ name: 'notes' });
   ok(!!(await routine.$('#tabs')), 'Routine runs inside');
   ok(!!(await p.frame({name:'belongings'}).$('#list')) && !!(await p.frame({name:'shops'}).$('#list')), 'new catalogs run inside Desk');
-  ok(!!(await reader.$('header')), 'Notes runs inside');
+  ok(!!(await notes.$('header')), 'Notes runs inside');
   await p.click('#appLinks a[data-app="routine"]'); s = await st(); ok(!s.sync && s.name === 'Routine' && s.hash === '#routine', 'tapping the open app keeps it');
   await p.click('#appLinks a[data-app="notes"]'); s = await st();
   ok(s.name === 'Notes' && s.hash === '#notes' && !s.frames.find((f) => f.n === 'notes').hidden && s.frames.find((f) => f.n === 'routine').hidden, 'switch to Notes');
@@ -60,7 +60,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ls = await links(); ok(ls[0] === 'Routine', 'nothing waiting: just Routine');
   await p.click('#appLinks a[data-app="notes"]');
   // The bar always stays: in an editor or a text you still see which app you're in.
-  await reader.locator('button:visible', { hasText: 'Add' }).first().click(); await p.waitForTimeout(200); s = await st();
+  await notes.locator('button:visible', { hasText: 'Add' }).first().click(); await p.waitForTimeout(200); s = await st();
   ok(!s.bar && s.name === 'Notes', 'bar stays (Notes) while the app shows a panel');
   await p.evaluate(() => { location.hash = '#routine'; }); await p.waitForTimeout(200); s = await st();
   ok(s.name === 'Routine' && !s.bar, 'bar follows the app that is open');
@@ -76,7 +76,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   const sy = await p.evaluate(() => ({ type: document.getElementById('workerInput').type, val: document.getElementById('workerInput').value, note: document.getElementById('workerNote').textContent,
     token: document.getElementById('tokenText').textContent, help: document.getElementById('tokenHelp').hidden, repo: document.getElementById('repoText').textContent,
     tiles: [...document.querySelectorAll('[data-tile]')].map((e) => e.dataset.tile + ': ' + e.textContent), rows: [...document.querySelectorAll('[data-problem]')].filter((e) => !e.hidden).map((e) => e.dataset.problem + ': ' + e.textContent) }));
-  ok(sy.type === 'text' && sy.val === 'reader.ossamamektane.workers.dev' && sy.note === '', 'worker box: the saved address, every device uses it: ' + sy.type + ' ' + sy.val + ' / ' + sy.note);
+  ok(sy.type === 'text' && sy.val === 'worker.ossamamektane.workers.dev' && sy.note === '', 'worker box: the saved address, every device uses it: ' + sy.type + ' ' + sy.val + ' / ' + sy.note);
   ok(sy.token === 'In the worker' && sy.help, 'token row: in the worker, nothing to do: ' + sy.token);
   ok(!(await p.$('input[type="password"], #tokenInput, #passInput')), 'no token or password box');
   ok(sy.repo === 'ossamamektane/desk', 'repository shown, from the site address: ' + sy.repo);
@@ -87,15 +87,15 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.click('[data-problem="routine"] button'); await p.waitForTimeout(300);
   ok(await routine.evaluate(() => window.__tries) === 1, 'Try Again makes that app sync now');
   const setWorker = (v) => p.evaluate((v) => { const i = document.getElementById('workerInput'); i.value = v; i.dispatchEvent(new Event('input')); document.getElementById('workerSave').click(); }, v);
-  await p.route('https://reader2.example.workers.dev/**', (r) => r.abort());
-  await setWorker(' reader2.example.workers.dev/tts '); await p.waitForTimeout(600);
-  const both = [await routine.evaluate(() => SYNC_API), await reader.evaluate(() => SYNC_API)];
-  ok(both.every((t) => t === 'https://reader2.example.workers.dev/github'), 'new worker (tidied) reaches every app at once: ' + both.join());
+  await p.route('https://worker2.example.workers.dev/**', (r) => r.abort());
+  await setWorker(' worker2.example.workers.dev/tts '); await p.waitForTimeout(600);
+  const both = [await routine.evaluate(() => SYNC_API), await notes.evaluate(() => SYNC_API)];
+  ok(both.every((t) => t === 'https://worker2.example.workers.dev/github'), 'new worker (tidied) reaches every app at once: ' + both.join());
   const two = await p.evaluate(() => [document.getElementById('workerNote').textContent, document.getElementById('tokenText').textContent, document.getElementById('tokenNote').textContent, document.getElementById('tokenHelp').hidden]);
   ok(two[0] === 'Only this device, until the token works.' && two[1] === 'Not reached' && two[2] === "Check the worker's address above." && !two[3], 'a worker that isn\'t there: this device only, says to check the address: ' + two.join(' | '));
   const empty = await p.evaluate(() => { const i = document.getElementById('workerInput'); i.value = ' '; i.dispatchEvent(new Event('input')); const d = document.getElementById('workerSave').disabled; document.getElementById('workerSave').click(); return [d, Keys.worker()]; });
-  ok(empty[0] && empty[1] === 'https://reader2.example.workers.dev', 'an empty box can\'t be saved (the worker is replaced, never removed): ' + empty.join());
-  await setWorker('https://reader.ossamamektane.workers.dev'); await p.waitForTimeout(600);
+  ok(empty[0] && empty[1] === 'https://worker2.example.workers.dev', 'an empty box can\'t be saved (the worker is replaced, never removed): ' + empty.join());
+  await setWorker('https://worker.ossamamektane.workers.dev'); await p.waitForTimeout(600);
   const back = await p.evaluate(() => [document.getElementById('workerNote').textContent, document.getElementById('tokenText').textContent, document.getElementById('repoText').textContent]);
   ok(back[0] === '' && back[1] === 'In the worker' && back[2] === 'ossamamektane/desk', 'the right worker again: every device, token in the worker: ' + back.join(' | '));
   await p.keyboard.press('Escape'); s = await st(); ok(!s.sync && s.name === 'Routine', 'Escape goes back to the app: ' + s.name);
@@ -125,7 +125,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); lay = await wide();
   ok(lay.w === 390 && lay.lines.every((l) => l === false) && !lay.side && lay.bg === '#f2f2f7', 'phone: the whole width, no lines, no side');
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
-  ok(!keys.includes('consigliere-app') && keys.every((k) => /^(consigliere|routine|reader)-|^keys-test$/.test(k)), 'keys (the shell saves none): ' + keys.join(' '));
+  ok(keys.every((k) => new RegExp('^(shell|' + configured.map((a) => a.id).join('|') + ')-|^keys-test$').test(k)), 'keys: Desk\'s own (shell-) and each app\'s (named after its id), nothing under a former name: ' + keys.join(' '));
   ok((await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'frames have no title (no Mac tooltip)');
   // Updates: a newer shell reloads once at start; when idle later; never while something plays
   { const c = await b.newContext({ serviceWorkers: 'block' }); let loads = 0, bump = 0;
@@ -147,7 +147,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   // A broken app doesn't break the others
   const p2 = await ctx.newPage(); const e2 = []; p2.on('pageerror', (e) => e2.push(e.message));
   await p2.route(SITE + 'apps.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8').replace('];', ', { id: "gone", name: "Gone", path: "apps/gone/", about: "Missing." }];') }));
-  await p2.route(SITE + 'apps/notes/app.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error("reader broken")' }));
+  await p2.route(SITE + 'apps/notes/app.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error("notes broken")' }));
   // The library depends on app.js; omit it when deliberately replacing that script.
   await p2.route(SITE + 'apps/notes/library.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await p2.goto(SITE + '#gone'); await p2.waitForTimeout(2200);
@@ -156,7 +156,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(/Gone Didn't Open/.test(await p2.frame({ name: 'gone' }).textContent('body')) && !!(await p2.frame({ name: 'gone' }).$('button')), 'missing app folder: says so, with Try Again');
   await p2.evaluate(() => { location.hash = '#routine'; }); await p2.waitForTimeout(300);
   ok(!!(await p2.frame({ name: 'routine' }).$('#tabs')), 'Routine works while Reader is broken');
-  ok(e2.every((m) => m.includes('reader broken')), 'only the broken app errors: ' + e2.join(' | '));
+  ok(e2.every((m) => m.includes('notes broken')), 'only the broken app errors: ' + e2.join(' | '));
   ok(errors.length === 0, 'no JS errors ' + errors.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

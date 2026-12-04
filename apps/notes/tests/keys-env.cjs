@@ -2,14 +2,14 @@
 // saved once like someone who entered it in Desk > Sync. The worker is played here, like the real one:
 // its /github/... goes to the test's own api.github.com routes with the GitHub token added (the real one adds its
 // secret GITHUB_TOKEN), /token says "ok", and the rest (AI voices) goes on to the test's own routes for it.
-// Desk's file on raw.githubusercontent.com already has this worker. Off github.io (reader.test), the repository is
+// Desk's file on raw.githubusercontent.com already has this worker. Off github.io (notes.test), the repository is
 // saved too (there's no site address to read it from). No token: no worker anywhere (sync off).
 // Use: require('./keys-env.cjs')(chromium, token).
 const fs = require('fs'), path = require('path');
-const WORKER = 'https://reader.ossamamektane.workers.dev';
+const WORKER = 'https://worker.ossamamektane.workers.dev';
 const glob = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\?]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
 module.exports = (chromium, token = 'test-token', repo = 'ossamamektane/desk') => {
-  const KEYS = [path.join(__dirname, '../../../keys.js'), path.join(__dirname, '../keys.js'), '/data/outputs/righthand-shell/keys.js'].find((f) => fs.existsSync(f));
+  const KEYS = [path.join(__dirname, '../../../keys.js'), path.join(__dirname, '../keys.js')].find((f) => fs.existsSync(f));
   const launch = chromium.launch.bind(chromium);
   chromium.launch = async (...a) => {
     const b = await launch(...a), newContext = b.newContext.bind(b);
@@ -43,7 +43,7 @@ module.exports = (chromium, token = 'test-token', repo = 'ossamamektane/desk') =
         for (let i = github.length - 1; i >= 0; i--) if (github[i].url === url && (!handler || github[i].handler === handler)) github.splice(i, 1);
         return unroute(url, handler);
       };
-      if (token) await c.addInitScript(([w, r]) => { try { if (!localStorage.getItem('keys-test')) { localStorage.setItem('keys-test', '1'); localStorage.setItem('consigliere-worker', w); if (!/github\.io$/.test(location.hostname)) localStorage.setItem('consigliere-github-repo', r); } } catch (e) {} }, [WORKER, repo]);
+      if (token) await c.addInitScript(([w, r]) => { try { if (!localStorage.getItem('keys-test')) { localStorage.setItem('keys-test', '1'); localStorage.setItem('shell-worker', w); if (!/github\.io$/.test(location.hostname)) localStorage.setItem('shell-repo', r); } } catch (e) {} }, [WORKER, repo]);
       return c;
     };
     return b;

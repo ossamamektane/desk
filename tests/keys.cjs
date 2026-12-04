@@ -1,10 +1,10 @@
 // Desk's keys (keys.js): the worker's address is entered once and every device finds it by itself; the GitHub token
-// is only in the worker. Plays the worker (its /token and /github/..., like apps/notes/worker.js), GitHub behind it,
+// is only in the worker. Plays the worker (its /token and /github/..., like worker/worker.js), GitHub behind it,
 // and raw.githubusercontent.com showing the same files (or a copy that's a little behind).
 const { chromium } = require('/vercel/sandbox/node_modules/playwright');
 const fs = require('fs'), path = require('path');
 const RH = process.env.RH || path.join(__dirname, '..');
-const SITE = 'https://ossamamektane.github.io/desk/', W = 'https://reader.ossamamektane.workers.dev', W2 = 'https://reader2.ossamamektane.workers.dev', W3 = 'https://reader3.ossamamektane.workers.dev';
+const SITE = 'https://ossamamektane.github.io/desk/', W = 'https://worker.ossamamektane.workers.dev', W2 = 'https://worker2.ossamamektane.workers.dev', W3 = 'https://worker3.ossamamektane.workers.dev';
 let fails = 0, errs = [];
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 // GitHub: the data branch's files ({ path: { sha, text } }), null before there's a data branch.
@@ -17,7 +17,7 @@ const deskFile = () => JSON.parse(branch['data.json'].text);
 function worker(r) {
   const u = new URL(r.request().url()), st = workers[u.origin], m = r.request().method();
   if (st === undefined) return r.abort();
-  if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...H, 'access-control-allow-headers': 'Content-Type, Accept, If-None-Match', 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS' } });
+  if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...H, 'access-control-allow-headers': 'Content-Type, Accept, If-None-Match', 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS' } });
   if (st === 'old') return json(r, 404, { message: 'Not allowed' });
   if (u.pathname === '/token') return json(r, 200, { token: st });
   if (u.pathname.startsWith('/v1/')) return json(r, 200, { results: [] });
@@ -39,6 +39,7 @@ function worker(r) {
       branch[f] = { sha: 's' + (++sha), text: Buffer.from(b.content, 'base64').toString() }; if (f === 'data.json') deskPuts++;
       return json(r, 200, {});
     }
+    if (m === 'DELETE') { const b = JSON.parse(r.request().postData()); if (!have || b.branch !== 'data' || b.sha !== have.sha || f === 'data.json') return json(r, 409, {}); delete branch[f]; return json(r, 200, {}); }
   }
   json(r, 404, { message: 'Not Found' });
 }
@@ -65,15 +66,15 @@ const setWorker = (p, v) => p.evaluate((v) => { const i = document.getElementByI
 const app = (p, id) => p.frame({ name: id });
 (async () => {
   b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
-  // The first device after the update: the worker is in Reader's settings (from before), the old token and its
-  // password key are on the device, and Desk's file has only the locked token (the password).
+  // The first device after the update: its keys under their former names (consigliere-: the worker, and the old token
+  // with its password key from before the worker kept it), and Desk's file has only the locked token (the password).
   branch = { 'data.json': { sha: 's0', text: JSON.stringify({ app: 'Desk', token: { kdf: 'pbkdf2-sha256', salt: 'c2FsdA==', data: 'eA==' } }) } };
-  const A = await device('A', { 'reader-shared': JSON.stringify({ rate: 1, worker: W + '/' }), 'consigliere-github-token': 'ghp_old', 'consigliere-token-lock': '{"salt":"c2FsdA==","key":"a2V5"}', 'consigliere-token-at': '5' });
+  const A = await device('A', { 'consigliere-worker': W, 'consigliere-github-token': 'ghp_old', 'consigliere-token-lock': '{"salt":"c2FsdA==","key":"a2V5"}', 'consigliere-token-at': '5', 'consigliere-app': 'notes' });
   await A.p.goto(SITE); await A.p.waitForTimeout(2500);
   let file = deskFile();
-  ok(await A.p.evaluate(() => Keys.worker()) === W && file.worker === W && file.workerAt > 0 && !('token' in file) && file.app === 'Desk', 'first device: the worker from Reader\'s settings, saved in Desk\'s file; the locked token gone from it: ' + JSON.stringify(file));
-  const keysA = await A.p.evaluate(() => Object.keys(localStorage).filter((k) => /^consigliere-/.test(k)).sort().join());
-  ok(keysA === 'consigliere-worker,consigliere-worker-at', 'no token on the device any more (the old token and the password key are removed): ' + keysA);
+  ok(await A.p.evaluate(() => Keys.worker()) === W && file.worker === W && file.workerAt > 0 && !('token' in file) && file.app === 'Desk', 'first device: its worker (saved under the former name), saved in Desk\'s file; the locked token gone from it: ' + JSON.stringify(file));
+  const keysA = await A.p.evaluate(() => Object.keys(localStorage).filter((k) => /^(consigliere|shell)-/.test(k)).sort().join() + ' ' + localStorage.getItem('shell-worker'));
+  ok(keysA === 'shell-worker,shell-worker-at ' + W, 'its keys under the current names, nothing left under the former ones (the old token and the password key gone too): ' + keysA);
   let s = await sync(A.p);
   ok(s.worker === W.replace(/^https:\/\//, '') && s.note === '' && s.token === 'In the worker' && !s.help && s.repo === 'ossamamektane/desk', 'Sync: ' + JSON.stringify(s));
   ok(await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()) === W + '/github Synced just now.', 'the apps sync through the worker: ' + await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()));
@@ -84,7 +85,7 @@ const app = (p, id) => p.frame({ name: id });
   ok(s.worker === W.replace(/^https:\/\//, '') && s.note === '' && s.token === 'In the worker', 'new device, nothing entered: finds the worker in Desk\'s file: ' + JSON.stringify(s));
   ok(await app(B.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()) === W + '/github Synced just now.', 'and its apps sync');
   // A new worker typed on one device: its apps use it at once; it's saved for every device; another one takes it.
-  await setWorker(A.p, 'reader2.ossamamektane.workers.dev/'); await A.p.waitForTimeout(800);
+  await setWorker(A.p, 'worker2.ossamamektane.workers.dev/'); await A.p.waitForTimeout(800);
   file = deskFile(); const t2 = file.workerAt;
   ok(file.worker === W2 && t2 > Date.now() - 10000 && (await sync(A.p)).note === '', 'new worker typed: saved in Desk\'s file');
   ok(await app(A.p, 'routine').evaluate(() => SYNC_API) === W2 + '/github' && await app(A.p, 'notes').evaluate(() => SYNC_API + ' ' + Keys.worker()) === W2 + '/github ' + W2, 'that device\'s apps use it at once');
@@ -96,13 +97,13 @@ const app = (p, id) => p.frame({ name: id });
   ok(await A.p.evaluate(() => Keys.worker()) === W2 && deskPuts === before && deskFile().worker === W2, 'an older copy of the file doesn\'t bring the old worker back');
   stale = null;
   // The worker's token: what Sync says, and what the apps say.
-  const states = [['missing', 'Missing', 'Add it in Cloudflare: Workers & Pages > reader2 > Settings > Variables and Secrets > Add, type Secret, named GITHUB_TOKEN.', 'The worker has no GitHub token.'],
-    ['wrong', 'Wrong or expired', 'Make a new one on GitHub, then replace GITHUB_TOKEN in Cloudflare: Workers & Pages > reader2 > Settings > Variables and Secrets.', "The worker's GitHub token is wrong or has expired."],
-    ['old', 'Worker is older', 'Paste the new apps/notes/worker.js in Cloudflare: Workers & Pages > reader2 > Edit code, then Deploy.', 'The worker needs the new worker.js.']];
+  const states = [['missing', 'Missing', 'Add it in Cloudflare: Workers & Pages > worker2 > Settings > Variables and Secrets > Add, type Secret, named GITHUB_TOKEN.', 'The worker has no GitHub token.'],
+    ['wrong', 'Wrong or expired', 'Make a new one on GitHub, then replace GITHUB_TOKEN in Cloudflare: Workers & Pages > worker2 > Settings > Variables and Secrets.', "The worker's GitHub token is wrong or has expired."],
+    ['old', 'Worker is older', 'Cloudflare deploys it from GitHub (worker/): check Workers & Pages > worker2 > Deployments.', 'The worker is out of date (Desk > Sync).']];
   for (const [st, text, help, says] of states) {
     workers[W2] = st; await A.p.reload(); await A.p.waitForTimeout(2600); s = await sync(A.p);
     const r = await app(A.p, 'routine').evaluate(() => syncStatusText()), rd = await app(A.p, 'notes').evaluate(() => syncShown.text);
-    ok(s.token === text && s.help === help && r === says && rd === says, 'token ' + st + ': ' + s.token + ' / ' + s.help + ' / Routine: ' + r + ' / Reader: ' + rd);
+    ok(s.token === text && s.help === help && r === says && rd === says, 'token ' + st + ': ' + s.token + ' / ' + s.help + ' / Routine: ' + r + ' / Notes: ' + rd);
   }
   workers[W2] = 'ok';
   // A worker typed while its token isn't there yet: only this device uses it. A newer one from another device wins.
@@ -127,7 +128,7 @@ const app = (p, id) => p.frame({ name: id });
     const R = await device(name); const before = errs.length; await R.ctx.addInitScript(script);
     await R.p.goto(SITE); await R.p.waitForTimeout(800);
     const k = await R.p.evaluate(() => typeof Keys === 'object' && [Keys.worker(), Keys.repo(), Keys.tokenState(), document.getElementById('repoText').textContent].join('|'));
-    const mine = errs.slice(before).filter((e) => !/^[^:]+: .*(routine|reader)/i.test(e)); errs.length = before;
+    const mine = errs.slice(before).filter((e) => !/^[^:]+: .*(routine|notes)/i.test(e)); errs.length = before;
     ok(k && mine.length === 0, name + ': Keys works, the page shows: ' + k + (mine.length ? ' / ' + mine.join('; ') : ''));
     await R.ctx.close();
   }
