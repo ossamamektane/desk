@@ -7,7 +7,7 @@
 // To take an app out: delete its line (and its folder). The others don't change.
 var APPS = [
   { path: "apps/routine/", v: 61 },
-  { path: "apps/notes/", v: 61 },
+  { path: "apps/notes/", v: 62 },
   { path: "apps/belongings/", v: 67 },
   { path: "apps/shops/", v: 65 },
   { path: "apps/aims/", v: 62 }

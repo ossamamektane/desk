@@ -329,6 +329,8 @@ function finishNoteList(e, n) {
   } finally { noteListCommands.delete(n); }
   saveNote();
 }
+// Lines in the editor are spaced like in Read: each line is a paragraph there, with a line's height between them.
+const EDIT_SPACING = "<style>body p,body div{margin:0 0 13px}body p:has(>br:only-child),body div:has(>br:only-child){margin:0}</style>"; // an empty line: no extra space
 function openNote(d) {
   stop(true); noteIsNew = !d; noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
   setNoteTitle(d && d.title !== "Untitled" ? d.title : "");
@@ -344,7 +346,7 @@ function openNote(d) {
     if (d) body.focus(); else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + '</head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + EDIT_SPACING + '</head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
 function saveNote() {
