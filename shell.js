@@ -71,7 +71,7 @@
       var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
       again.addEventListener("click", function () { var f = made[a.id]; if (f) try { f.contentWindow.postMessage({ consigliere: "sync-now" }, "*"); } catch (e) {} });
       right.appendChild(again);
-      $("syncTable").tBodies[0].appendChild(row);
+      $("syncTable").tBodies[0].insertBefore(row, $("aiHead")); // under Connection, above AI
     });
     var input = $("workerInput"), button = $("workerSave");
     var workerAddress = function () { return Keys.worker().replace(/^https?:\/\//i, ""); };

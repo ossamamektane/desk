@@ -11,6 +11,8 @@
 //   GET /token?repo=OWNER/NAME says if the token works: { token: "ok" | "missing" | "wrong" | "access" | "private" }.
 // - AI voices: POST /tts { text, voice } turns text into speech with Microsoft's neural voices (Edge's Read Aloud).
 //   Returns MP3; the X-Words header has each word's time, for following along.
+// - AI: /mcp/OWNER/REPO/KEY is an MCP server for Claude, ChatGPT and the like: they read notes, add to them, change
+//   part of one and make new ones (never delete). KEY is made in Desk > Sync > AI; see "AI (MCP)" below.
 // Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
 
@@ -29,6 +31,7 @@ async function handle(req, env) {
     if (url.pathname === "/" && req.method === "GET") return new Response("Desk's worker is running.\nAI voices: open " + url.origin + "/tts?text=Hello to hear one.\nGitHub token: " + (env.GITHUB_TOKEN ? "set." : "missing (Settings > Variables and Secrets > add Secret GITHUB_TOKEN)."), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
     if (url.pathname === "/token" && req.method === "GET") return token(url.searchParams.get("repo") || "", env);
     if (url.pathname.startsWith("/github/")) return github(req, url, env);
+    if (url.pathname.startsWith("/mcp/")) return mcp(req, url, env);
     if (url.pathname === "/tts" && (req.method === "POST" || req.method === "GET")) {
       try { return await tts(req.method === "POST" ? await req.json() : { text: url.searchParams.get("text") || "Hello.", voice: url.searchParams.get("voice") || undefined }, url.searchParams.has("debug")); }
       catch (e) { return new Response(JSON.stringify({ message: String(e && e.message || e) }), { status: 502, headers: { ...CORS, "Content-Type": "application/json" } }); }
@@ -102,6 +105,123 @@ async function token(repo, env) {
   const r = await api("GET", "/repos/" + repo, env);
   if (r.status === 200) return json({ token: (await r.json()).private ? "private" : "ok" });
   return json({ token: r.status === 401 ? "wrong" : r.status === 403 || r.status === 404 ? "access" : "server" });
+}
+
+// ---------- AI (MCP) ----------
+// /mcp/OWNER/REPO/KEY: MCP over HTTP (JSON answers, no sessions, no sign-in: the link is the key). Desk > Sync > AI
+// makes KEY (32 random characters) and keeps only its SHA-256 in Desk's data.json: "ai": { hash, at } ({ at } once
+// turned off). Each call compares (kept a minute), so a link turned off or replaced there stops within a minute.
+// The tools edit apps/notes/data.json in Notes's own format, as another device would (newer updatedAt, reading
+// position back to the start), so every device merges it like any edit. Only notes change; imported texts are read only.
+const NOTES = "apps/notes/data.json", VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"], allowed = new Map();
+const TOOLS = [
+  { name: "list_notes", description: "List the notes and texts in Desk's Notes app: id, title, kind, last change, words. Optional query filters by title or text.", inputSchema: { type: "object", properties: { query: { type: "string" } } } },
+  { name: "read_note", description: "Read one note or text (its title and plain text).", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
+  { name: "add_to_note", description: "Add text at the end of a note (new lines after what's there).", inputSchema: { type: "object", properties: { id: { type: "string" }, text: { type: "string" } }, required: ["id", "text"] } },
+  { name: "change_in_note", description: "Replace one exact part of a note's text (it must appear exactly once, on one line) with new text.", inputSchema: { type: "object", properties: { id: { type: "string" }, find: { type: "string" }, replace: { type: "string" } }, required: ["id", "find", "replace"] } },
+  { name: "rename_note", description: "Change a note's title.", inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" } }, required: ["id", "title"] } },
+  { name: "create_note", description: "Make a new note with a title and text.", inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title"] } },
+];
+const sha256hex = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const utf8b64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const b64utf8 = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+const escHTML = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function readFile(repo, path, env) {
+  const r = await api("GET", "/repos/" + repo + "/contents/" + path + "?ref=" + DATA, env);
+  if (r.status === 404) return null;
+  if (r.status !== 200) throw new Error("GitHub said " + r.status);
+  const j = await r.json();
+  if (j.content || !j.size) return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
+  // Over 1 MB GitHub leaves content out: the file itself, as it is.
+  const raw = await api("GET", "/repos/" + repo + "/contents/" + path + "?ref=" + DATA, env, undefined, { Accept: "application/vnd.github.raw" });
+  if (raw.status !== 200) throw new Error("GitHub said " + raw.status);
+  return { sha: j.sha, data: JSON.parse(await raw.text()) };
+}
+async function keyWorks(repo, key, env) {
+  const k = repo.toLowerCase() + "/" + key, c = allowed.get(k);
+  if (c && Date.now() - c.at < 60000) return c.ok;
+  const f = await readFile(repo, "data.json", env), ai = f && f.data && f.data.ai, ok = !!(ai && typeof ai.hash === "string" && ai.hash === await sha256hex(key));
+  allowed.set(k, { at: Date.now(), ok }); return ok;
+}
+async function mcp(req, url, env) {
+  const m = /^\/mcp\/([A-Za-z0-9-]+\/[A-Za-z0-9._-]+)\/([A-Za-z0-9]{32,64})\/?$/.exec(url.pathname);
+  if (!m) return json({ message: "Not allowed" }, 404);
+  if (req.method !== "POST") return new Response("Desk's notes for AI. Add this address as a connector (MCP) in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
+  const [, repo, key] = m;
+  if (!env.GITHUB_TOKEN) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "The worker has no GitHub token (secret GITHUB_TOKEN)." } }, 500);
+  if ((await isPublic(repo, env)) === false || !(await keyWorks(repo, key, env))) return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "This link is turned off or was replaced (Desk > Sync > AI)." } }, 404);
+  let body; try { body = await req.json(); } catch (e) { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Not JSON" } }, 400); }
+  const answers = [];
+  for (const msg of Array.isArray(body) ? body : [body]) {
+    if (!msg || msg.id === undefined || msg.id === null) continue; // notifications: nothing to answer
+    try { answers.push({ jsonrpc: "2.0", id: msg.id, result: await rpc(msg.method, msg.params || {}, repo, env) }); }
+    catch (e) { answers.push({ jsonrpc: "2.0", id: msg.id, error: { code: e.code || -32603, message: String(e && e.message || e) } }); }
+  }
+  if (!answers.length) return new Response(null, { status: 202, headers: CORS });
+  return json(Array.isArray(body) ? answers : answers[0]);
+}
+async function rpc(method, p, repo, env) {
+  if (method === "initialize") return { protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "Desk Notes", version: "1" },
+    instructions: "The notes in Desk's Notes app. List or read them, add to one, change part of one, rename one or make a new one. Nothing can be deleted. Every device shows changes once it syncs." };
+  if (method === "ping") return {};
+  if (method === "tools/list") return { tools: TOOLS };
+  if (method === "tools/call") {
+    const tool = TOOLS.find((t) => t.name === p.name); if (!tool) throw Object.assign(new Error("No tool " + p.name), { code: -32602 });
+    try { return { content: [{ type: "text", text: await use(p.name, p.arguments || {}, repo, env) }] }; }
+    catch (e) { return { content: [{ type: "text", text: String(e && e.message || e) }], isError: true }; }
+  }
+  throw Object.assign(new Error("No method " + method), { code: -32601 });
+}
+const words = (t) => (String(t || "").match(/\S+/g) || []).length;
+const day = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "";
+async function use(name, a, repo, env) {
+  const str = (v, what) => { if (typeof v !== "string") throw new Error(what + " is needed."); return v; };
+  if (name === "list_notes" || name === "read_note") {
+    const f = await readFile(repo, NOTES, env), docs = ((f && f.data.docs) || []).filter((d) => d && d.id && !d.deletedAt && typeof d.text === "string");
+    if (name === "read_note") { const d = docs.find((x) => x.id === str(a.id, "id")); if (!d) throw new Error("No note " + a.id + "."); return "Title: " + (d.title || "Untitled") + "\n\n" + d.text; }
+    const q = String(a.query || "").toLowerCase(), hit = docs.filter((d) => !q || (d.title || "").toLowerCase().includes(q) || d.text.toLowerCase().includes(q));
+    return hit.length ? hit.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0)).map((d) => d.id + " · " + (d.title || "Untitled") + " · " + (d.isNote ? "note" : "text, read only") + " · " + day(d.updatedAt) + " · " + words(d.text) + " words").join("\n") : "No notes" + (q ? " match." : " yet.");
+  }
+  // Saving: read, change, save with its sha; someone saved in between: again (up to 3 times).
+  for (let tries = 0; ; tries++) {
+    const f = await readFile(repo, NOTES, env); if (!f) throw new Error("Notes has no file yet: open Notes once with sync on.");
+    const file = f.data, docs = file.docs = Array.isArray(file.docs) ? file.docs : [], now = Date.now();
+    let said;
+    if (name === "create_note") {
+      const title = str(a.title, "title").trim() || "Untitled", text = String(a.text || "");
+      const id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+      docs.push({ id, title, text, isNote: true, pos: { s: 0, c: 0 }, posAt: now, openedAt: now, createdAt: now, updatedAt: now });
+      said = "Made note " + id + " (" + title + ").";
+    } else {
+      const d = docs.find((x) => x && x.id === str(a.id, "id") && !x.deletedAt);
+      if (!d) throw new Error("No note " + a.id + ".");
+      if (!d.isNote) throw new Error("That's an imported text: only notes can be changed.");
+      const rich = typeof d.html === "string";
+      if (name === "rename_note") { d.title = str(a.title, "title").trim() || "Untitled"; said = "Renamed to " + d.title + "."; }
+      else if (name === "add_to_note") {
+        const add = str(a.text, "text").replace(/\r\n?/g, "\n").replace(/^\n+|\n+$/g, ""); if (!add) throw new Error("Nothing to add.");
+        d.text = d.text.replace(/\n+$/, "") ? d.text.replace(/\n+$/, "") + "\n" + add : add;
+        if (rich) d.html += add.split("\n").map((l) => l ? "<p>" + escHTML(l) + "</p>" : "<p><br></p>").join("");
+        said = "Added " + words(add) + " words at the end.";
+      } else {
+        const find = str(a.find, "find"), put = str(a.replace, "replace");
+        if (!find || /\n/.test(find) || /\n/.test(put)) throw new Error("find and replace are one line each (change one line at a time; add_to_note adds lines).");
+        const times = d.text.split(find).length - 1;
+        if (times !== 1) throw new Error(times ? "That part is there " + times + " times: give more of it, so it's there once." : "That part isn't in the note (read_note shows its text).");
+        if (rich) {
+          const inHTML = d.html.split(escHTML(find)).length - 1;
+          if (inHTML !== 1) throw new Error("That part has formatting inside (bold, a link...): change a smaller part.");
+          d.html = d.html.replace(escHTML(find), () => escHTML(put));
+        }
+        d.text = d.text.replace(find, () => put);
+        said = "Changed.";
+      }
+      d.updatedAt = Math.max(now, (d.updatedAt || 0) + 1); d.openedAt = now; d.pos = { s: 0, c: 0 }; d.posAt = d.updatedAt;
+    }
+    const r = await api("PUT", "/repos/" + repo + "/contents/" + NOTES, env, JSON.stringify({ message: "AI: " + name.replace(/_/g, " "), branch: DATA, sha: f.sha, content: utf8b64(JSON.stringify(file, null, 1) + "\n") }));
+    if (r.status === 200 || r.status === 201) return said + " Every device shows it once it syncs.";
+    if ((r.status !== 409 && r.status !== 422) || tries >= 2) throw new Error("Couldn't save (GitHub said " + r.status + ").");
+  }
 }
 
 // ---------- AI voices ----------

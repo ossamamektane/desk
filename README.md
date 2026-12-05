@@ -56,6 +56,10 @@ The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from
 
 Sync (always in the bar; tapping Desk opens it too) has Passcode, Worker and the rest. With a passcode set, Desk opens on a lock that asks for it, and again when you come back after 5 minutes away (`lock.js`). It's the same on every device: set, changed or turned off on one, the others follow (one set before this syncs after its next unlock). Only a salted, slowed hash of it is kept, in Desk's file on the public data branch, so a short passcode could still be guessed by someone determined. The apps keep running behind the lock. A forgotten passcode: clear this site's data in the browser (or reinstall the app), then sign in to sync again.
 
+## AI
+
+Sync › AI › Notes › Turn On makes a link (`ai.js`) for Claude, ChatGPT and the like: add it as a custom connector (Settings › Connectors) and the AI can list, read, add to, change part of, rename and make notes, never delete. It's an MCP server in the worker (`/mcp/OWNER/REPO/KEY`, see `worker/README.md`); changes reach every device as the next sync. Only the key's SHA-256 is in Desk's file; the link shows only on the device that made it (New Link elsewhere replaces it). Turn Off (from any device) stops it within a minute.
+
 ## License
 
 All rights reserved (see `LICENSE`): the code is public to view only; it may not be copied, changed or reused without the owner's written permission.

@@ -8,6 +8,10 @@ A free Cloudflare Worker: GitHub sync for every app (it adds the GitHub token, s
 
 The one secret, `GITHUB_TOKEN`, is kept only in Cloudflare, never in the repository, on a device or in a chat. The worker's address is kept only in Desk's `data.json` on the `data` branch (entered once in Desk › Sync): every device reads it from there.
 
+## AI (MCP)
+
+`/mcp/OWNER/REPO/KEY` lets an AI (a custom connector in Claude or ChatGPT) list, read, add to, change part of, rename and make notes in `apps/notes/data.json`, in Notes's own format; nothing is deleted. Desk › Sync › AI makes the link; the worker accepts KEY only while its SHA-256 is Desk's `data.json` `ai.hash` (checked again every minute). No setup here: it uses the same token. `tests/mcp.mjs` checks it.
+
 ## Setting it up (once)
 
 1. **GitHub token.** GitHub › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate: only this repository, Repository permissions › **Contents: Read and write**. When it expires, sync stops until a new one replaces it (below).
