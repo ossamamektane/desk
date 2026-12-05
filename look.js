@@ -30,6 +30,8 @@
     "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + ";-webkit-tap-highlight-color:transparent}" +
     "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
     "button:active:not(:disabled),::file-selector-button:active{background:#000000;color:#ffffff}" +
+    // A tapped button or link stays black a moment (data-hit, press below), so a quick tap shows where it landed.
+    "button[data-hit]:not(:disabled),a[data-hit],a[data-hit]>table,a[data-hit]>table *{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff}" +
     "button:disabled,input:disabled,select:disabled,textarea:disabled{color:" + OFF + ";border-color:" + SOFT + ";cursor:default;opacity:1;-webkit-text-fill-color:" + OFF + "}" +
     "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}" +
     "input::-webkit-search-decoration,input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}" +
@@ -120,11 +122,56 @@
       var opens = s.type === "date" ? e.key === " " || e.key === "Enter" || e.key === "F4" || (e.altKey && e.key === "ArrowDown") : e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4";
       if (opens) { e.preventDefault(); open(s, box); }
     }, true);
+    press(doc);
     var away = function (e) { if (list && !(e.target && list.contains && list.contains(e.target))) close(); };
     doc.addEventListener("scroll", away, true);
     (doc.defaultView || window).addEventListener("resize", function () { close(); });
     (doc.defaultView || window).addEventListener("blur", function () { setTimeout(function () { if (list && !list.ownerDocument.hasFocus() && !owner.ownerDocument.hasFocus()) close(); }, 0); });
   }
+  // Every tap shows where it landed, then acts. A button or link turns black as the finger or mouse goes down and
+  // stays so for HIT_MS at least; its action runs as usual (never held back or replayed: pop-ups, Open All, the
+  // keyboard, the clipboard and notification asks only work inside the tap itself). A checkbox or radio shows its new
+  // state for HOLD_MS before the page hears of it (its input and change events wait), so a row that moves or a form
+  // that redraws doesn't hide the tick. Meanwhile another tap on it does nothing; a tap anywhere else, a key, or
+  // leaving delivers it first. data-now on a box: it acts at once (it asks for something that needs the tap, like
+  // notifications: Routine's Reminders). window.DESK_INSTANT (tests that tap hundreds of times): every box acts at once.
+  // The boxes waiting are shared by a page and its popups' frames: a tap on the popup's Save delivers the popup's box.
+  var HIT_MS = 150, HOLD_MS = 450, held = [], replaying = false;
+  function press(doc) {
+    var win = doc.defaultView || window, hitEl = null, hitAt = 0, hitT = 0;
+    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href]"); return c && !c.disabled ? c : null; };
+    var unhit = function () { clearTimeout(hitT); if (hitEl) hitEl.removeAttribute("data-hit"); hitEl = null; };
+    var hit = function (c) { if (hitEl !== c) unhit(); clearTimeout(hitT); hitEl = c; c.setAttribute("data-hit", ""); hitAt = Date.now(); };
+    var letGo = function () { var el = hitEl; if (!el) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };
+    var deliver = function (h) { clearTimeout(h.t); replaying = true; try { h.types.forEach(function (type) { h.el.dispatchEvent(new Event(type, { bubbles: true })); }); } finally { replaying = false; } };
+    var flush = function () { var all = held; held = []; all.forEach(deliver); };
+    var heldFor = function (el) { for (var i = 0; i < held.length; i++) if (held[i].el === el) return held[i]; return null; };
+    var box = function (t) { return t && t.tagName === "INPUT" && (t.type === "checkbox" || t.type === "radio") ? t : null; };
+    doc.addEventListener("pointerdown", function (e) { if (e.button) return; var c = pressable(e.target); if (c) hit(c); }, true);
+    doc.addEventListener("pointerup", letGo, true);
+    doc.addEventListener("pointercancel", unhit, true); // a scroll, not a tap
+    doc.addEventListener("click", function (e) {
+      var t = e.target, label = t && t.closest && t.closest("label"), own = box(t) || (label && label.control);
+      if (own && heldFor(own)) { e.preventDefault(); return; } // still showing its last tap
+      if (held.length) flush();
+      var c = pressable(t); if (c && c !== hitEl) hit(c); // a key's click (Enter, space) marks it too
+      letGo();
+    }, true);
+    doc.addEventListener("keydown", function () { if (held.length) flush(); }, true);
+    ["input", "change"].forEach(function (type) {
+      win.addEventListener(type, function (e) {
+        var t = box(e.target);
+        if (replaying || !t || !e.isTrusted || t.hasAttribute("data-now") || win.DESK_INSTANT || window.DESK_INSTANT) return;
+        e.stopImmediatePropagation();
+        var h = heldFor(t);
+        if (!h) { h = { el: t, types: [] }; held.push(h); h.t = setTimeout(function () { var i = held.indexOf(h); if (i >= 0) { held.splice(i, 1); deliver(h); } }, HOLD_MS); }
+        if (h.types.indexOf(type) < 0) h.types.push(type);
+      }, true);
+    });
+    win.addEventListener("pagehide", function () { if (held.length) flush(); });
+    doc.addEventListener("visibilitychange", function () { if (doc.hidden && held.length) flush(); });
+  }
+
   function open(s, box) {
     close();
     var doc = document, host = box || (s.ownerDocument === doc && s.closest("dialog[open]")) || doc.body;

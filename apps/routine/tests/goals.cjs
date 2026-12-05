@@ -13,7 +13,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   const allErrs = [];
   async function page(time, items, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'UTC', locale: 'en-US', permissions: ['notifications'] });
-    await ctx.route('https://ossamamektane.github.io/**', (r) => { const u = new URL(r.request().url()); const f = u.pathname.replace(/^.*\/routine\//, '') || 'index.html'; let fp = path.join(WEB, f); if (f === 'keys.js' || u.pathname.endsWith('/desk/keys.js')) fp = KEYS; if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }); });
+    await ctx.route('https://ossamamektane.github.io/**', (r) => { const u = new URL(r.request().url()); const f = u.pathname.replace(/^.*\/routine\//, '') || 'index.html'; let fp = path.join(WEB, f); if (f === 'keys.js' || u.pathname.endsWith('/desk/keys.js')) fp = KEYS; else if (u.pathname === '/desk/look.js') fp = path.join(__dirname, '../../../look.js'); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }); });
     await ctx.route(/api\.github\.com|raw\.githubusercontent|workers\.dev/, (r) => r.abort());
     const data = { items, wakes: opts.wakes || {}, wakeStamps: Object.fromEntries(Object.keys(opts.wakes || {}).map((k) => [k, 1])), wakesModifiedAt: 1, settings: { reminders: true, modifiedAt: 1 } };
     await ctx.addInitScript((dd) => { if (!localStorage.getItem('routine-data')) localStorage.setItem('routine-data', dd); }, JSON.stringify(data));
@@ -24,7 +24,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   // Today as { section: [row text...] } and one row's place.
   const today = (p) => p.evaluate(() => { const out = {}; let sec = ''; for (const r of document.querySelectorAll('#todayBody tr')) { if (r.hidden) continue; const t = r.innerText.replace(/\s+/g, ' ').trim(); if (!r.querySelector('input, button')) { sec = t.replace(/ \(\d+\)$/, ''); out[sec] = out[sec] || []; continue; } if (r.querySelector('input')) out[sec].push(t.replace(/ More$/, '') + (r.querySelector('input').checked ? ' [x]' : ' [ ]') + (r.querySelector('input').disabled ? ' (grey)' : '')); } return out; });
   const where = async (p, title) => { const t = await today(p); for (const [k, v] of Object.entries(t)) { const r = v.find((x) => x.startsWith(title + ' ')); if (r) return k + ': ' + r; } return 'nowhere'; };
-  const box = async (p, title) => { await p.evaluate((t) => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)).querySelector('input').click(), title); await p.waitForTimeout(800); }; // the box shows checked for 500 ms, then the row moves
+  const box = async (p, title) => { await p.evaluate((t) => { document.querySelectorAll('[data-tap]').forEach((x) => x.removeAttribute('data-tap')); [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)).querySelector('input').setAttribute('data-tap', ''); }, title); await p.click('[data-tap]'); await p.waitForTimeout(800); }; // the box shows checked for a moment (look.js HOLD_MS), then the row moves
   const more = (p, title) => p.evaluate((t) => { const r = [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)); return [...r.nextElementSibling.querySelectorAll('button')].map((x) => x.textContent); }, title);
   const count = (p, id) => p.evaluate((id) => findItem(id).log.length, id);
   const close = async (p) => { allErrs.push(...p.errs); await p.ctx.close(); };
@@ -32,7 +32,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   // 1. Check, uncheck, check: Any Time <-> Completed; back in Any Time the next day.
   let p = await page(T('2026-12-01T10:00:00'), [goal('G', 'Call Mom', 4, 'month')]);
   let w = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom 0 of 4 this month 31 days left \[ \]$/.test(w), '1a new: Any Time, 0 of 4, 31 days left (' + w + ')');
-  { await p.evaluate(() => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith('Call Mom')).querySelector('input').click()); await p.waitForTimeout(150);
+  { await p.evaluate(() => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith('Call Mom')).querySelector('input').setAttribute('data-tap', '')); await p.click('[data-tap]'); await p.waitForTimeout(150);
     const mid = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom/.test(mid) && /\[x\]/.test(mid), 'a tapped box shows checked for a moment, still in its place (' + mid + ')'); await p.waitForTimeout(650); }
   w = await where(p, 'Call Mom'); ok(/^COMPLETED: Call Mom 1 of 4 this month \[x\]$/.test(w), '1b checked: Completed, 1 of 4 (' + w + ')');
   await box(p, 'Call Mom'); w = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom 0 of 4/.test(w) && (await count(p, 'G')) === 0, '1c unchecked: back in Any Time, 0 of 4 (' + w + ')');
