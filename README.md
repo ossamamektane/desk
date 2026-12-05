@@ -51,3 +51,7 @@ Use available automated tests and add regression coverage for changed behavior. 
 The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from GitHub by itself whenever that folder changes (Workers Builds), so a change on GitHub is the only change to make. Its one secret, `GITHUB_TOKEN`, is kept only in Cloudflare, and its address only in Desk's `data.json` on the data branch (entered once in Desk › Sync; every device reads it there). The one-time setup is in [worker/README.md](worker/README.md).
 
 **Security:** This Worker has no user authentication. Anyone who can reach its address can use its allowed GitHub data operations within the token's permissions. Limit the token to a dedicated repository, and add proper authentication before relying on it for protected data. See [Cloudflare's secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+## License
+
+All rights reserved (see `LICENSE`): the code is public to view only; it may not be copied, changed or reused without the owner's written permission.
