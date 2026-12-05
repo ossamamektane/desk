@@ -23,6 +23,9 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   await p.click('#noteTextLabel'); const inText=await p.evaluate(()=>document.activeElement===document.getElementById('noteFrame')); await p.click('#noteTitleLabel'); const inTitle=await p.evaluate(()=>document.activeElement.id==='noteTitle');
   ok(inText && inTitle, 'tapping Text or Title puts the caret in that field');
   ok(await p.evaluate(()=>live().some(d=>d.isNote && d.title==='Ideas' && d.text==='For tomorrow')) && !(await p.isVisible('#noteSaved')), 'separate title and body save silently');
+  { await p.evaluate(()=>{$('notePanel').hidden=true;}); await p.evaluate(()=>{const d=live().find(x=>x.isNote&&x.title==='Ideas');openNote(d);}); await p.waitForTimeout(300); await p.keyboard.type('!'); await p.waitForTimeout(200);
+    ok(await p.evaluate(()=>live().some(d=>d.title==='Ideas'&&d.text==='For tomorrow!')), 'editing a note puts the caret at its end: '+JSON.stringify(await p.evaluate(()=>live().find(d=>d.title==='Ideas')?.text)));
+    await p.keyboard.press('Backspace'); await p.waitForTimeout(200); }
   const rect=await p.locator('#noteFrame').boundingBox(); await p.mouse.click(rect.x + 30, rect.y + rect.height * 0.8); await p.keyboard.type(' more'); await p.waitForTimeout(200);
   ok((await body.innerText()).includes('For tomorrow more') && rect.height > 400, 'clicking the blank writing area edits the note at full height'); await body.fill('For tomorrow'); await p.waitForTimeout(250);
   await p.waitForTimeout(2300); const r=file && JSON.parse(Buffer.from(file.content,'base64').toString());
