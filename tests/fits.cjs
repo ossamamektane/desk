@@ -10,8 +10,9 @@ await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request(
   return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
 await c.route(/workers\.dev|githubusercontent|api\.github/,r=>r.abort());
 const p=await c.newPage(),at=w+'px'+(Z>1?', bigger text':'');await p.goto('https://desk.test/#sync');await p.waitForTimeout(2500);
-await p.evaluate(()=>{const $=i=>document.getElementById(i);$('aiLinkRow').hidden=false;$('aiLink').textContent='https://desk.ossamamektane.workers.dev/ai';$('aiCopy').hidden=false;$('aiOff').hidden=false;$('aiMake').hidden=true;});
+await p.evaluate(()=>{const $=i=>document.getElementById(i);$('aiLinkRow').hidden=false;$('aiLink').textContent='https://desk.ossamamektane.workers.dev/ai';$('aiCopy').hidden=false;$('aiOff').hidden=false;$('aiMake').hidden=true;dispatchEvent(new Event('resize'));});
 ok(await wide(p.mainFrame())<=0,'Sync with AI on fits ('+at+')');
+ok(await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());return b.every((r,i)=>b.every((q,j)=>i===j||r.bottom<=q.top-2||q.bottom<=r.top-2||r.right<=q.left||q.right<=r.left));}),'no two buttons touch ('+at+')');
 if(Z===1&&w>=360)ok(await p.evaluate(()=>{const a=document.getElementById('aiCopy').getBoundingClientRect(),b=document.getElementById('aiOff').getBoundingClientRect();return a.top===b.top;}),'its buttons side by side when there is room');
 for(const a of ['notes','aims','belongings','shops']){await p.goto('https://desk.test/#'+a);await p.waitForTimeout(1500);const f=p.frame({name:a});
   await f.click('button:visible >> nth=0');await p.waitForTimeout(600);let m=0;for(const fr of p.frames())m=Math.max(m,await wide(fr));ok(m<=0,a+"'s popup fits ("+at+')');}

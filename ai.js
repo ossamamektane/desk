@@ -12,18 +12,18 @@
     var yes = on(), l = link();
     $("aiNote").textContent = yes ? "· On" : "· Off";
     $("aiMake").hidden = yes; $("aiMake").disabled = !l; $("aiCopy").hidden = !yes || !l; $("aiOff").hidden = !yes;
-    $("aiLinkRow").hidden = !yes || !l; $("aiLink").textContent = l;
+    $("aiLinkRow").hidden = !yes || !l; $("aiLink").textContent = l; fit();
     $("aiHint").textContent = !l ? "Needs the worker (above)."
       : !yes ? "Lets Claude, ChatGPT and the like read what's in your apps, add to it and change it (never delete)."
       : "Add it in Claude or ChatGPT as a custom connector (Settings > Connectors).";
   }
-  // The buttons stay side by side; only when that would make Sync wider than the screen (a phone with bigger text)
-  // do they go one under the other.
+  // The buttons stay side by side; only when Sync's own table would be wider than the screen (a narrow phone with bigger
+  // text) do they go one under the other (with a gap, look.js).
   function fit() {
-    var cell = $("aiOff").parentNode, d = document.documentElement; cell.noWrap = true;
-    if (d.scrollWidth > d.clientWidth) cell.noWrap = false;
+    var cell = $("aiOff").parentNode, t = $("syncTable"); cell.noWrap = true;
+    if (t.offsetWidth && t.getBoundingClientRect().right > document.documentElement.clientWidth + 1) cell.noWrap = false;
   }
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe($("syncTable")); else addEventListener("resize", fit);
+  addEventListener("resize", fit); if (typeof ResizeObserver !== "undefined") { var ro = new ResizeObserver(fit); ro.observe($("syncView")); ro.observe($("syncTable")); }
   $("aiMake").addEventListener("click", function () { store(true); });
   $("aiOff").addEventListener("click", function () { store(false); });
   $("aiCopy").addEventListener("click", function () {
