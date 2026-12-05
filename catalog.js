@@ -320,6 +320,8 @@
   if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
   $('list').onclick = e => {
     const toggle = shops && e.target.closest('[data-shop-more]'); if (toggle) { showShopMenu(shopMenu === toggle.dataset.shopMore ? null : toggle.dataset.shopMore); return; }
+    // A button in a More row is a choice: More closes, as in Routine (a popup it opens keeps More black: data-from).
+    if (shops && e.target.closest('tr[data-shop-menu] button')) showShopMenu(null);
     if (shops && e.target.closest('[data-add-folder]')) { openCategory(null); return; }
     if (shops && e.target.closest('[data-add-site]')) { openEditor(null); return; }
     if (shops && e.target.closest('[data-edit-folder]')) { openCategory(category); return; }

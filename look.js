@@ -55,7 +55,7 @@
     "[contenteditable]:focus,[contenteditable]:focus-visible{outline:none}" +
     // rules="rows" draws lines only between rows (Safari also drew one under the last, doubling the line below it).
     "table[frame=void][rules=rows]>tbody>tr:last-child,table[frame=void][rules=rows]>tbody>tr:last-child>td{border-bottom:none}table[frame=void][rules=rows]>tbody>tr:first-child,table[frame=void][rules=rows]>tbody>tr:first-child>td{border-top:none}" +
-    "[data-from]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
+    "[data-from],button[aria-expanded=true]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
     "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
@@ -85,6 +85,11 @@
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
+    // Desk doesn't zoom by pinching, anywhere (the page, its side with the QR code, every frame and popup): the
+    // viewport stops it on phones; this stops a trackpad pinch (a wheel with ctrl, or Safari's gestures) on computers.
+    // Cmd/Ctrl with + and - still zoom, for anyone who needs bigger text.
+    doc.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false, capture: true });
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { doc.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false, capture: true }); });
     var start = null;
     var pick = function (e) {
       var s = e.target && e.target.closest && e.target.closest("select,input[type=date]");
