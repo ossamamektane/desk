@@ -17,6 +17,7 @@ Notes and texts are stored on the device and sync through Desk's worker to `apps
 ## Files and checks
 
 - `index.html`, `app.js`, `library.js`: app, editor, reading and sync.
+- Voices: Ava, Andrew, Emma and Brian read any language in the text (Russian, Arabic, Spanish...) in the same realistic voice; Sonia and Ryan are British; Vivienne and Rémy French; Isabella and Giuseppe Italian.
 - The voices and GitHub sync go through Desk's worker (`worker/` at the top; Cloudflare deploys it from GitHub).
 - `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`: playback and sync checks.
 - Run `python3 tools/versions.py .` before uploading changed site files to GitHub.
