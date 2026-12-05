@@ -1,0 +1,69 @@
+// Read README.md and AGENTS.md before changing Desk's behavior or design.
+// Passcode: Desk asks for it when it opens, and when you come back after 5 minutes away, so someone holding your
+// phone or computer can't look inside. Set in Desk's Settings (tap Desk in the bar). This device only: only a
+// salted SHA-256 of it is kept (shell-passcode). Desk's page starts hidden (index.html), so nothing shows before
+// this decides: no passcode, the page shows at once; else only the lock. The apps keep running behind it (reminders, reading aloud).
+(function () {
+  var KEY = "shell-passcode", AWAY_MS = 5 * 60e3, $ = function (id) { return document.getElementById(id); };
+  // SHA-256 (plain JS: the Mac and phone apps' pages can't always use crypto.subtle).
+  function sha256(text) {
+    var m = unescape(encodeURIComponent(text)), K = [], H = [], p = 2, n = 0, i, j;
+    for (; n < 64; p++) { for (j = 2; j * j <= p && p % j; j++); if (j * j > p) { if (n < 8) H[n] = (Math.pow(p, 1 / 2) % 1) * 4294967296 | 0; K[n++] = (Math.pow(p, 1 / 3) % 1) * 4294967296 | 0; } }
+    var l = m.length, total = ((l + 8) >> 6) + 1 << 4, x = []; for (i = 0; i < total; i++) x[i] = 0;
+    for (i = 0; i < l; i++) x[i >> 2] |= m.charCodeAt(i) << (24 - (i % 4) * 8);
+    x[l >> 2] |= 0x80 << (24 - (l % 4) * 8); x[total - 1] = l * 8;
+    var r = function (v, k) { return (v >>> k) | (v << (32 - k)); }, w = [];
+    for (i = 0; i < total; i += 16) {
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (j = 0; j < 64; j++) {
+        w[j] = j < 16 ? x[i + j] : (w[j - 16] + (r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3)) + w[j - 7] + (r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10))) | 0;
+        var t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
+  }
+  function saved() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.salt && s.hash ? s : null; } catch (e) { return null; } }
+  function matches(code) { var s = saved(); return !!s && sha256(s.salt + code) === s.hash; }
+  function store(code) {
+    var salt = ""; for (var i = 0; i < 4; i++) salt += Math.random().toString(36).slice(2);
+    try { if (code) localStorage.setItem(KEY, JSON.stringify({ salt: salt, hash: sha256(salt + code) })); else localStorage.removeItem(KEY); } catch (e) { return false; }
+    return true;
+  }
+  // The lock: only the passcode box shows; Desk's page waits behind it.
+  var locked = false, awayAt = 0;
+  function lock() {
+    if (!saved()) { if (!locked) $("deskPage").hidden = false; return; }
+    if (locked) return;
+    locked = true; $("deskPage").hidden = true; $("lockView").hidden = false;
+    $("lockInput").value = ""; $("lockNote").textContent = ""; $("lockNote").hidden = true;
+    setTimeout(function () { if (locked) $("lockInput").focus(); }, 0);
+  }
+  function unlock() {
+    if (!matches($("lockInput").value)) { $("lockNote").textContent = "Wrong passcode."; $("lockNote").hidden = false; $("lockInput").value = ""; $("lockInput").focus(); return; }
+    locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = "";
+    window.dispatchEvent(new Event("resize")); // the page lays itself out again now that it shows
+  }
+  $("lockForm").addEventListener("submit", function (e) { e.preventDefault(); unlock(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
+  });
+  // Desk's Settings: Passcode, with Save (a new one) and Turn Off.
+  function fill() {
+    var on = !!saved();
+    $("passcodeNote").textContent = on ? "On. Desk asks for it when it opens on this device." : "Off.";
+    $("passcodeOff").hidden = !on; $("passcodeSave").disabled = !$("passcodeInput").value;
+    $("passcodeSave").textContent = on ? "Change" : "Save";
+  }
+  $("passcodeInput").addEventListener("input", fill);
+  $("passcodeSave").addEventListener("click", function () {
+    var code = $("passcodeInput").value; if (!code) return;
+    if (code.length < 4) { alert("Use at least 4 characters."); return; }
+    if (prompt("Type the passcode again.") !== code) { alert("The passcodes don't match."); return; }
+    store(code); $("passcodeInput").value = ""; fill();
+  });
+  $("passcodeOff").addEventListener("click", function () { if (confirm("Turn off the passcode on this device?")) { store(""); fill(); } });
+  fill(); lock();
+  window.DeskLock = { lock: lock, isLocked: function () { return locked; }, sha256: sha256 };
+})();

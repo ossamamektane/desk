@@ -439,7 +439,7 @@
     syncView.hidden = !onSync; frames.hidden = onSync;
     var waiting = showLoad(a); showNet(a && !onSync ? loadState[a.id] : "");
     for (var k in made) made[k].hidden = onSync || k !== current || waiting;
-    $("barTitle").textContent = onSync ? "Sync" : a ? a.name : NAME;
+    $("barTitle").textContent = onSync ? "Settings" : a ? a.name : NAME;
     document.title = onSync || !a ? NAME : a.name + " - " + NAME;
     showSync();
     syncTabs();

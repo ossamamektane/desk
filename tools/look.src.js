@@ -25,7 +25,7 @@
     "html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable=true],[data-text]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}" +
     "a[data-tab]{color:#000000;text-decoration:none}" +
     // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs.
-    "#appLinks a{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle}" +
+    "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle}" +
     // Controls.
     "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + ";-webkit-tap-highlight-color:transparent}" +
     "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +

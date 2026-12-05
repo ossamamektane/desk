@@ -52,6 +52,10 @@ The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from
 
 **Security:** This Worker has no user authentication. Anyone who can reach its address can use its allowed GitHub data operations within the token's permissions. Limit the token to a dedicated repository, and add proper authentication before relying on it for protected data. See [Cloudflare's secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
 
+## Passcode
+
+Tap Desk in the bar for Desk's Settings: Passcode, Worker and the rest. With a passcode set, Desk opens on a lock that asks for it, and again when you come back after 5 minutes away (`lock.js`; this device only, kept as a salted hash). The apps keep running behind the lock. A forgotten passcode: clear this site's data in the browser (or reinstall the app), then sign in to sync again.
+
 ## License
 
 All rights reserved (see `LICENSE`): the code is public to view only; it may not be copied, changed or reused without the owner's written permission.
