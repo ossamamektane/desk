@@ -12,7 +12,7 @@
     if (framed || !document.body) return;
     if (!row) {
       row = document.createElement('div'); row.setAttribute('role', 'status'); row.id = 'deskOffline';
-      row.innerHTML = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#c6c6c8"><tr><td align="center"><small><b></b><br></small></td></tr></table>';
+      row.innerHTML = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td align="center"><small><b></b><br></small></td></tr></table>';
       var b = row.querySelector('b'); b.textContent = TITLE; b.parentNode.appendChild(document.createTextNode(NOTE));
       var slot = document.getElementById('deskNetStatus');
       if (slot) slot.appendChild(row); else document.body.insertBefore(row, document.body.firstChild);

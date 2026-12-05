@@ -259,7 +259,7 @@ function renderEditor() {
   const fields = () => '<tr><td data-rows>', fieldsEnd = "</td></tr>";
   let h = navRow('<button type="button" data-e="cancel">Cancel</button>', editorHeading,
     '<button type="submit" id="saveBtn"' + (canSave() ? "" : " disabled") + ">" + (editor.isNew ? "Add" : "Save") + "</button>");
-  h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
+  h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
   h += fields("Name") + "<p><label>Title *<br><input data-f=\"title\" value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ") *<br><input data-f=\"amount\" inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>" + fieldsEnd;
@@ -331,7 +331,7 @@ function renderEditor() {
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
     let history = "";
     if (recent.length) {
-      history = '<table cellpadding="4" cellspacing="0" frame="void" rules="rows" bordercolor="#c6c6c8">';
+      history = '<table cellpadding="4" cellspacing="0" frame="void" rules="rows" bordercolor="#000000">';
       for (const e of recent) history += "<tr><td>" + (e.kind === "done" ? (editor.isBill ? "Paid" : "Done") : "Skipped") + "</td><td>" + esc(new Date(e.at).toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" })) + "</td><td align=\"right\">" + (editor.isBill && e.amount != null ? esc(Format.money(e.amount, code)) : "") + "</td></tr>";
       history = disclosure("History", history + "</table>");
     }

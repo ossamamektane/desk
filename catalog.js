@@ -146,7 +146,7 @@
     let html = '';
     if (!browsing) {
       html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
-      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">';
+      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
       html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> ('+all.filter(r=>r.favorite).length+')</td></tr>';
       for (const name of folders) {
         const count=all.filter(r=>r.category===name).length;
@@ -159,7 +159,7 @@
       // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
       const open = bulk(favoritesView ? 'favorites' : 'folder',scoped.length);
       html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'));
-      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
+      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
     if ($('categories')) $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
@@ -215,7 +215,7 @@
       const button = r.favorite ? 'Unfavorite' : 'Favorite';
       return '<tr><td width="100%"><form action="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+link+details+'</form></td><td align="right" nowrap><button type="button" data-favorite="'+escape(r.id)+'" aria-label="'+button+' '+escape(domain(r.url))+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'" aria-label="Edit '+escape(domain(r.url))+'">Edit</button></td></tr>';
     };
-    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="'+(shops || aims ? 'hsides' : 'below')+'" rules="rows" bordercolor="#c6c6c8">';
+    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="'+(shops || aims ? 'hsides' : 'below')+'" rules="rows" bordercolor="#000000">';
     if (shops && category === null && !favoritesView && !q) {
       const names = categories().sort(categoryCompare), favorites = all.filter(r => r.favorite).sort(shopCompare);
       h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
@@ -506,7 +506,7 @@
     if (urls.length > 10 && !confirm('Open all '+urls.length+' sites, one at a time?')) return;
     stopOpening();
     let i = 0;
-    const blockedList = rest => bulkBox('<p align="center"><small>Your browser blocked the sites. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again, or open them below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#c6c6c8">'+rest.map(url=>'<tr><td><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+breakText(domain(url),12)+'</a></td></tr>').join('')+'</table>');
+    const blockedList = rest => bulkBox('<p align="center"><small>Your browser blocked the sites. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again, or open them below.</small></p><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+rest.map(url=>'<tr><td><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+breakText(domain(url),12)+'</a></td></tr>').join('')+'</table>');
     const step = () => {
       opening = null;
       if (i >= urls.length) { bulkBox(''); return; }

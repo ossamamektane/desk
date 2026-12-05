@@ -201,7 +201,7 @@ let lastToday = "";
 // on the gray (heading). Lines between rows; listClose ends the last group with its line.
 // The padding is the same everywhere (8), so everything starts at the same left edge; tighter on very small screens.
 const PAD = () => (NARROW ? 4 : 8);
-const listOpen = () => '<table width="100%" bgcolor="#ffffff" cellpadding="' + PAD() + '" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">';
+const listOpen = () => '<table width="100%" bgcolor="#ffffff" cellpadding="' + PAD() + '" cellspacing="0" frame="below" rules="rows" bordercolor="#000000">';
 const heading = (text, cols) => '<tr><td colspan="' + (cols || 4) + '" bgcolor="#f2f2f7" valign="bottom" height="40"><small>' + esc(text.toUpperCase()) + "</small></td></tr>";
 const listClose = () => "</table>"; // frame="below" draws the last row's line
 // A page's summary line shares one spaced table with Search, so the first line sits as far below the header
@@ -261,7 +261,7 @@ function renderTasks(c) {
   const q = $("taskSearch").value.trim().toLowerCase();
   const found = tasks.filter((i) => !q || i.title.toLowerCase().includes(q) || (i.notes || "").toLowerCase().includes(q)).sort((a, b) => I.title(a).localeCompare(I.title(b), undefined, { numeric: true }));
   let html = "";
-  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No tasks yet.</small></td></tr></table>'; setSummary("task", ""); }
+  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td><small>No tasks yet.</small></td></tr></table>'; setSummary("task", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("taskSummary").querySelector("details[open]");
@@ -269,7 +269,7 @@ function renderTasks(c) {
       const days = weekDays(today), start = dStart(days[0]), end = dStart(addDays(days[6], 1)), counts = [0, 0, 0, 0, 0, 0, 0];
       for (const it of allTasks) for (const e of it.log) if (e.kind === "done" && e.at >= start && e.at < end) { const k = dIndex(dayOf(e.at)) - dIndex(days[0]); if (k >= 0 && k < 7) counts[k]++; }
       const week = counts.reduce((a, b) => a + b, 0), todayCount = counts[days.indexOf(today)] || 0;
-      sum += '<details' + (wasOpen ? ' open' : '') + '><summary>' + todayCount + " tasks completed today · " + week + " this week</summary><br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#c6c6c8\"><thead><tr><th align=\"left\">Day</th><th align=\"right\">Completed</th></tr></thead><tbody>";
+      sum += '<details' + (wasOpen ? ' open' : '') + '><summary>' + todayCount + " tasks completed today · " + week + " this week</summary><br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#000000\"><thead><tr><th align=\"left\">Day</th><th align=\"right\">Completed</th></tr></thead><tbody>";
       days.forEach((d, k) => { let n = new Date(dNoon(d)).toLocaleDateString(LOC, { weekday: "long" }); let v = String(counts[k]); if (d === today) n += " (Today)"; else if (d > today) { n = "<i>" + n + "</i>"; v = "<i>" + v + "</i>"; } sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>"; });
       sum += "</tbody><tfoot><tr><th align=\"left\">Total this week</th><th align=\"right\">" + week + "</th></tr></tfoot></table><br></details>";
     setSummary("task", sum);
@@ -297,14 +297,14 @@ function renderBills(c) {
     return l !== r ? l - r : I.title(a).localeCompare(I.title(b), undefined, { numeric: true });
   });
   let html = "";
-  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8"><tr><td><small>No bills yet.</small></td></tr></table>'; setSummary("bill", ""); }
+  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td><small>No bills yet.</small></td></tr></table>'; setSummary("bill", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("billSummary").querySelector("details[open]");
     let sum = "";
       const months = Money.yearMonths(db.items, c.now), cm = months.find((m) => m.month === monthIndex(today)), year = months.reduce((a, m) => a + m.amount, 0);
       sum += '<details' + (wasOpen ? ' open' : '') + '><summary>' + esc(Format.money(cm ? cm.amount : 0, code)) + " this month · " + esc(Format.money(year, code)) + " this year</summary>" +
-        "<br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#c6c6c8\"><thead><tr><th align=\"left\">Month</th><th align=\"right\">Amount</th></tr></thead><tbody>";
+        "<br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#000000\"><thead><tr><th align=\"left\">Month</th><th align=\"right\">Amount</th></tr></thead><tbody>";
       for (const m of months) {
         let n = new Date(dNoon(m.first)).toLocaleDateString(LOC, { month: "long" }), v = Format.money(m.amount, code);
         n = esc(n) + (m.month === monthIndex(today) ? " (This Month)" : ""); v = esc(v);

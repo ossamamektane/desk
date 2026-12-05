@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="../../look.js?v=13"></script>
+<meta charset="utf-8"><script src="../../look.js?v=14"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
      (left: back or Cancel · the title · right: Add, Edit or Save); groups are white tables with a small name above them. -->
 <table id="page" align="center" width="100%" cellpadding="0" cellspacing="0"><tr><td>
 <header>
-<nav><table align="center" cellpadding="0" cellspacing="4"><tr><td><a href="#library" data-tab="library">Library</a></td><td><a href="#settings" data-tab="settings">Settings</a></td></tr></table></nav>
+<nav><table align="center" cellpadding="0" cellspacing="0"><tr><td><a href="#library" data-tab="library">Library</a></td><td><a href="#settings" data-tab="settings">Settings</a></td></tr></table></nav>
 </header>
 <main>
 <section id="tab-library">
@@ -29,7 +29,7 @@
 
 <section id="tab-settings" hidden>
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Settings</font></b></td><td width="20%" align="right"></td></tr></table>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#000000">
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>VOICE</small></td></tr>
 <tr><td width="100%"><label for="voice">Voice</label><br><select id="voice"></select><br><small>The same voice on every device.</small><br><small id="voiceHint"></small></td><td align="right" nowrap><button type="button" id="testVoice">Play Sample</button></td></tr>
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>READING</small></td></tr>
@@ -62,7 +62,7 @@
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Library</button></td><td width="50%" align="center"><b><font size="4" id="noteHeading">New Note</font></b><span id="noteScreenWrap" hidden><br><small id="noteScreenTitle"></small></span></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
 <!-- The note: one white sheet, title then text (no line between), a step below the title row. -->
 <table data-desk-gap width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#c6c6c8">
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000">
 <tr id="noteSyncRow" hidden><td align="center"><small id="noteSync" role="status"></small></td></tr><tr id="noteSavedRow" hidden><td align="center"><small id="noteSaved" role="status"></small></td></tr><tr><td><font size="4"><b><div id="noteTitle" contenteditable="true" role="textbox" aria-label="Title" aria-placeholder="Title" tabindex="0">Title</div></b></font></td></tr>
 <tr><td><iframe id="noteFrame" width="100%" height="380" frameborder="0" scrolling="no" title="Write your note"></iframe></td></tr>
 </table>
@@ -85,13 +85,13 @@
 <td nowrap><select id="timer" aria-label="Sleep Timer"><option value="0">No Timer</option><option value="para">Paragraph</option><option value="5">5 Min</option><option value="15">15 Min</option><option value="30">30 Min</option><option value="60">1 Hour</option></select></td>
 </tr></table>
 <!-- A line under the player keeps it apart from the text. -->
-<table width="100%" cellspacing="0" cellpadding="8" frame="below" bordercolor="#c6c6c8"><tr><td align="left" nowrap><small id="elapsed"></small></td><td width="100%" align="center"><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position" style="width:100%"></td><td align="right" nowrap><small id="remaining"></small></td></tr></table>
+<table width="100%" cellspacing="0" cellpadding="8" frame="below" bordercolor="#000000"><tr><td align="left" nowrap><small id="elapsed"></small></td><td width="100%" align="center"><input type="range" id="seek" min="0" max="0" value="0" aria-label="Position" style="width:100%"></td><td align="right" nowrap><small id="remaining"></small></td></tr></table>
 <iframe id="textFrame" width="100%" frameborder="0" aria-label="Text"></iframe>
 </section>
 </main>
 </td></tr></table>
-<script src="../../modal.js?v=22"></script><script src="../../connection.js?v=2"></script><script src="../../keys.js?v=20"></script>
+<script src="../../modal.js?v=23"></script><script src="../../connection.js?v=3"></script><script src="../../keys.js?v=20"></script>
 <script src="app.js?v=54"></script>
-<script src="library.js?v=30"></script>
+<script src="library.js?v=31"></script>
 </body>
 </html>

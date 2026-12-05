@@ -28,7 +28,7 @@
   function buildBar() {
     var nav = $("appLinks"); nav.textContent = "";
     var add = function (href, text, open) {
-      if (nav.firstChild) nav.appendChild(document.createTextNode(" ")); // each link has room around it, like the tabs (DeskTab)
+      // Side by side with no gap, like the tabs and thefacebook's: each has its own room (DeskTab's padding).
       var link = document.createElement("a"); link.href = href; link.textContent = text; nav.appendChild(link);
       link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); open(); } });
       return link;
@@ -336,7 +336,7 @@
   }
   // The tabs go on the right of the page's name; on a phone too narrow for both, on a line of their own under it.
   // The name's line is as tall as the tabs, so the bar is as tall in every app, with tabs or without (index.html).
-  var tabsBeside = $("tabsBeside"), tabsUnder = $("tabsUnder"), nameCell = $("barTitle").parentNode;
+  var tabsBeside = $("tabsBeside"), tabsUnder = $("tabsUnder"), nameCell = $("barTitle").closest("table").parentNode;
   function placeTabs() {
     var tabs = fixedTabsContent.firstElementChild;
     var under = !fixedTabs.hidden && $("barTitle").offsetWidth + (tabs ? tabs.offsetWidth : 0) + 24 > bar.clientWidth;
@@ -449,7 +449,7 @@
   // (3px, a popup's border), right of the middle like SodaGift's site: of the room left over, 65% goes on its left and
   // 35% on its right. On the left, when that's 320 or more: Desk's name, its apps and a code to open it on a phone
   // (sideFill); with less, the column sits in the middle. Phones and tablets upright: the whole screen.
-  var BOX = 720, LINE = 3, SIDE = 320, page = $("deskPage"), cells = page.rows[0].cells, side = $("deskSide"), end = $("deskEnd");
+  var BOX = 720, LINE = 1, SIDE = 320, page = $("deskPage"), cells = page.rows[0].cells, side = $("deskSide"), end = $("deskEnd");
   function boxIn() {
     var w = document.documentElement.clientWidth || window.innerWidth, wide = w > 820, room = wide ? w - BOX - 2 * LINE : 0, left = Math.round(room * 0.65);
     var set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };

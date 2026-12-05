@@ -37,7 +37,7 @@
     if(!active)return;
     var found=active.querySelector('[data-desk-heading]'); if(!found)return;
     if(found!==source){source=found;source.hidden=true;}
-    var copy=source.cloneNode(true);copy.hidden=false;copy.removeAttribute('data-desk-pinned');copy.setAttribute('width',frame.width);copy.setAttribute('frame','below');copy.setAttribute('bordercolor','#c6c6c8'); // a line under the fixed top, like the app header
+    var copy=source.cloneNode(true);copy.hidden=false;copy.removeAttribute('data-desk-pinned');copy.setAttribute('width',frame.width);copy.setAttribute('frame','below');copy.setAttribute('bordercolor','#000000'); // a line under the fixed top, like the app header
      // the action row spans exactly the fields below it
     var controls=copy.querySelectorAll('button,a');for(var i=0;i<controls.length;i++)controls[i].setAttribute('data-modal-action',i);
     // Delete (data-desk-delete) stays fixed at the bottom, like the action row at the top. The app keeps
@@ -45,7 +45,7 @@
     var del=active.querySelectorAll('[data-desk-delete]');for(var d=0;d<del.length;d++){var m=document.createComment('Delete returns here');del[d].parentNode.replaceChild(m,del[d]);hold.appendChild(del[d]);held.push({el:del[d],marker:m});}
     held=held.filter(function(h){if(h.marker.isConnected)return true;h.el.remove();return false;}); // its part of the page was redrawn
     var fhtml='', n=0;held.forEach(function(h){if(h.el.hidden)return;var b=h.el.querySelectorAll('button');for(var k=0;k<b.length;k++){if(b[k].hidden)continue;var c=b[k].cloneNode(true);c.removeAttribute('id');c.setAttribute('data-modal-delete',n++);fhtml+=(fhtml?' ':'')+c.outerHTML;}});
-    if(fhtml)fhtml='<table width="'+frame.width+'" cellpadding="8" cellspacing="0" frame="above" bordercolor="#c6c6c8"><tr><td align="center">'+fhtml+'</td></tr></table>';
+    if(fhtml)fhtml='<table width="'+frame.width+'" cellpadding="8" cellspacing="0" frame="above" bordercolor="#000000"><tr><td align="center">'+fhtml+'</td></tr></table>';
     if(fhtml!==lastFoot){lastFoot=fhtml;foot.innerHTML=fhtml;foot.parentNode.parentNode.hidden=!fhtml;}
     // No doubled lines: the fixed rows draw the lines at the popup's top and bottom, so the content's own first
     // top line and (with Delete below) last bottom line go, and a gap kept under a page header isn't needed.

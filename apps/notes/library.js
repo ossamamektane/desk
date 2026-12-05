@@ -191,7 +191,7 @@ const wordsLine = (words) => words.toLocaleString() + (words === 1 ? " word · "
 // The Library is one list: groups one under the other, each with its name above it (and on the right what you
 // can do there, like Add above Notes). Two columns: the row, and a button on the right where there is one.
 // frame="below" draws the last row's line, so no filler rows; every gap between groups is the name's row (40).
-const listOpen = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#c6c6c8">';
+const listOpen = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#000000">';
 const heading = (name, right) => '<tr><td width="100%" bgcolor="#f2f2f7" valign="bottom" height="40"><small>' + esc(name.toUpperCase()) + '</small></td><td bgcolor="#f2f2f7" valign="bottom" align="right" nowrap>' + (right || "") + "</td></tr>";
 const listClose = "</table>";
 const emptyRow = (text) => text ? '<tr><td colspan="2"><small>' + esc(text) + "</small></td></tr>" : "";
