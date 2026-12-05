@@ -269,7 +269,7 @@
     $('form').reset(); $('name').value = r ? r.name : ''; fitGoalName(); $('kind').value = r ? r.kind || 'exact' : 'exact'; $('brand').value = r ? r.brand || '' : '';
     setCategory(r ? r.category || '' : category || ''); $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
     for (const field of ['costMin','costMax','timeMin','timeMax']) $(field).value = r && r[field] != null ? r[field] : ''; $('timeUnit').value = r && r.timeUnit || 'days';
-    if (!shops && !aims) { $('quantity').value = r && r.quantity > 1 ? r.quantity : ''; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
+    if (!shops && !aims) { $('quantity').value = r ? quantity(r) : 1; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
     $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + (config(data).currency ? ' · ' + config(data).currency : '') + (aims ? '' : ' *'); $('nameRow').hidden = shops; $('name').required = !shops;
     const kindName = ITEM;
     $('formTitle').textContent = (r ? 'Edit ' : 'New ') + kindName;

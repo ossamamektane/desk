@@ -31,7 +31,7 @@
     "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
     "button:active:not(:disabled),::file-selector-button:active{background:#000000;color:#ffffff}" +
     "button:disabled,input:disabled,select:disabled,textarea:disabled{color:" + OFF + ";border-color:" + SOFT + ";cursor:default;opacity:1;-webkit-text-fill-color:" + OFF + "}" +
-    "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}input::placeholder,textarea::placeholder{color:" + OFF + ";opacity:1}" +
+    "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}" +
     "input::-webkit-search-decoration,input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}" +
     "input[type=date]{min-height:1.5em}input::-webkit-date-and-time-value{text-align:left}" +
     "select{padding:2px 21px 2px 4px;background:#ffffff url(\"" + ARROW + "\") no-repeat right 6px center;cursor:pointer}" +

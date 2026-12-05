@@ -74,7 +74,7 @@
     var input = $("workerInput"), button = $("workerSave");
     var workerAddress = function () { return Keys.worker().replace(/^https?:\/\//i, ""); };
     var fillWorker = Keys.field(input, button, $("workerNote"), workerAddress, function (v) { Keys.save("worker", v.replace(/^https?:\/\//i, "")); },
-      function () { return !Keys.worker() ? "Not set. Sync and AI voices need it." : Keys.everywhere() ? "" : "Only this device, until the token works."; });
+      function () { return !Keys.worker() ? "Not set (like worker.NAME.workers.dev). Sync and AI voices need it." : Keys.everywhere() ? "" : "Only this device, until the token works."; });
     // It can be replaced, not removed (every device uses it): an empty box can't be saved.
     input.addEventListener("input", function () { if (!input.value.trim()) button.disabled = true; });
     Keys.onChange(function () { fillWorker(); showSync(); });

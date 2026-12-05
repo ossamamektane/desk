@@ -218,10 +218,11 @@ $("libraryBody").addEventListener("click", (ev) => {
 // ---------- Notes: title and content save automatically ----------
 let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
 let noteIsNew = true;
-function setNoteTitle(value) { const el = $("noteTitle"); el.textContent = value || "Title"; el.dataset.placeholder = value ? "" : "yes"; noteHeading(value); }
+// An empty title stays empty (its name, Title, is above it); it is saved and listed as Untitled.
+function setNoteTitle(value) { const el = $("noteTitle"); if (value) el.textContent = value; else el.innerHTML = "<br>"; noteHeading(value); }
 // The popup's top says what it is, like the other apps: New Note, or Edit Note with the note's title under it.
 function noteHeading(title) { $("noteHeading").textContent = noteIsNew ? "New Note" : "Edit Note"; $("noteScreenWrap").hidden = !title; screenTitle("noteScreenTitle", title); }
-function noteTitleText() { const el = $("noteTitle"); return el.dataset.placeholder ? "" : el.textContent.trim(); }
+function noteTitleText() { return $("noteTitle").textContent.trim(); }
 function fitNote() {
   if ($("notePanel").hidden) return;
   // One sheet that scrolls as a whole (title with the text): the note's frame is as tall as its text, and at
@@ -243,7 +244,6 @@ function keepCaret(n) {
   else if (top + r.top < 0) view.scrollBy(0, top + r.top - 16);
 }
 addEventListener("resize", fitNote);
-$("noteTitle").addEventListener("focus", () => { if ($("noteTitle").dataset.placeholder) { $("noteTitle").innerHTML = "<br>"; $("noteTitle").dataset.placeholder = ""; } });
 $("noteTitle").addEventListener("blur", () => { if (!$("noteTitle").textContent.trim()) setNoteTitle(""); });
 $("noteTitle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const field = $("noteFrame").contentDocument?.body; if (field) field.focus(); } });
 $("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/[\r\n]+/g, " ")); });
