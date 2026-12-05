@@ -168,9 +168,8 @@ function wordLength(t, c) { const m = t.slice(c).match(/^\S+/); return m ? m[0].
 // selected word by word, and they keep playing with the screen locked.
 const NO_WORKER = "Voices need the worker (Desk > Sync).";
 const AI_VOICES = [["en-US-AvaMultilingualNeural", "Ava"], ["en-US-AndrewMultilingualNeural", "Andrew"], ["en-US-EmmaMultilingualNeural", "Emma"], ["en-US-BrianMultilingualNeural", "Brian"],
-  ["en-GB-SoniaNeural", "Sonia (British)"], ["en-GB-RyanNeural", "Ryan (British)"], ["fr-FR-VivienneMultilingualNeural", "Vivienne (French)"], ["fr-FR-RemyMultilingualNeural", "Rémy (French)"],
-  ["ar-MA-MounaNeural", "Mouna (Moroccan Arabic)"], ["ar-MA-JamalNeural", "Jamal (Moroccan Arabic)"]];
-// The chosen voice (older versions saved "ai:NAME" or a device voice: those become Ava).
+  ["en-GB-SoniaNeural", "Sonia (British)"], ["en-GB-RyanNeural", "Ryan (British)"], ["fr-FR-VivienneMultilingualNeural", "Vivienne (French)"], ["fr-FR-RemyMultilingualNeural", "Rémy (French)"]];
+// The chosen voice (older versions saved "ai:NAME", a device voice or a voice since removed: those become Ava).
 const aiVoice = () => { const v = String(shared.voice || "").replace(/^ai:/, ""); return AI_VOICES.some(([id]) => id === v) ? v : AI_VOICES[0][0]; };
 function renderVoices() {
   const cur = aiVoice();

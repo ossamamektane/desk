@@ -8,7 +8,7 @@
 // ("Routine, Notes, ... in one place") and its bar are made from this list.
 var APPS = [
   { path: "apps/routine/", v: 104 },
-  { path: "apps/notes/", v: 110 },
+  { path: "apps/notes/", v: 111 },
   { path: "apps/belongings/", v: 116 },
   { path: "apps/shops/", v: 114 },
   { path: "apps/aims/", v: 111 }
