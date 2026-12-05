@@ -259,17 +259,17 @@
   {
    "id": "mx6wwqbgm9de6g",
    "title": "Multilingual Phrase List",
-   "text": "- Rebbi y3tek kolchi\n- MA3NDI MA N3ML",
-   "html": "- Rebbi y3tek kolchi<div>- MA3NDI MA N3ML</div>",
+   "text": "- Rebbi y3tek kolchi\n- MA3NDI MA N3ML\n- mof",
+   "html": "- Rebbi y3tek kolchi<div>- MA3NDI MA N3ML</div><div>- mof</div>",
    "isNote": true,
    "pos": {
-    "s": 3,
-    "c": 10
+    "s": 0,
+    "c": 0
    },
-   "posAt": 1796446984286,
-   "openedAt": 1796446983026,
+   "posAt": 1796446997195,
+   "openedAt": 1796446997195,
    "createdAt": 1796263499068,
-   "updatedAt": 1796318969562
+   "updatedAt": 1796446997195
   },
   {
    "id": "mx6yghi33uz1jy",
