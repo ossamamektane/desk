@@ -280,7 +280,9 @@ DeskModal.listen("change", (ev) => {
     if (!e || !findItem(e.itemID)) { render(); return; }
     // The box has already shown its new state for a moment (look.js holds every box's change), so the row moving
     // (to Done, or back) doesn't hide it.
-    if (isFinishedEntry(e)) undoRow(e); else if (canComplete(e)) complete(e.itemID, e.day, e.slot, false); else render();
+    if (isFinishedEntry(e)) undoRow(e);
+    else if (canComplete(e)) { complete(e.itemID, e.day, e.slot, false); if (window.parent !== window) try { window.parent.postMessage({ consigliere: "active" }, "*"); } catch (x) {} } // you're up and on your phone
+    else render();
   }
 });
 DeskModal.listen("input", (ev) => {

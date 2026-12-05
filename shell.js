@@ -298,9 +298,18 @@
   // What needs you in each app (an app sends { consigliere: "badge", count } to this page; "sync": see Sync above). Shown
   // on its link in the bar, "Routine (3)" (in it too, like a mail app's Inbox (3)), so nothing waits unseen.
   var counts = {}, permissionState = "";
+  // Moments you're surely up and using your phone: a task checked off ({ consigliere: "active" }) or Desk opened. Each
+  // tells every app { consigliere: "nudge", woke } (woke: when you woke up, from { consigliere: "woke", at }), so a
+  // daily reminder (Aims, Belongings) comes then, on top, not buried under notifications that came while you weren't looking.
+  var woke = null, nudgeTimer = 0;
+  function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ consigliere: "nudge", woke: woke }, "*"); } catch (e) {} }
+  function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nudgeSoon(); });
   window.addEventListener("message", function (e) {
-    var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission")) return;
+    var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission" && m.consigliere !== "woke" && m.consigliere !== "active")) return;
     for (var id in made) if (made[id].contentWindow === e.source) {
+      if (m.consigliere === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
+      if (m.consigliere === "active") { nudge(); return; }
       if (m.consigliere === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } return; }
       if (m.consigliere === "sync") { syncMessage(id, m); return; }
       if (m.consigliere === "open-app") { show(id); return; }
@@ -537,6 +546,7 @@
   lastCheck = Date.now(); checkForUpdate(true);
   var start = location.hash.slice(1);
   if (!route(start)) { if (start === "sync") openSync(); else first(); }
+  nudgeSoon();
   // The other apps open quietly in the background, so their reminders and syncing run too.
   setTimeout(function () { APPS.forEach(frameFor); render(); }, PRELOAD_MS);
 })();

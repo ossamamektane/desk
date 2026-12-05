@@ -107,7 +107,7 @@
     if (document.activeElement !== $('currency') && (!$('currency').options.length || $('currency').value !== settings.currency)) currencyOptions(settings.currency);
     $('reminders').checked = settings.reminders;
     const permission = native ? nativePermission : typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
-    $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : '';
+    $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : settings.reminders ? 'Once a day, a few hours after you wake up, when you check off a task in Routine or open Desk.' : '';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
   }
   // Shops: folders of sites (the data calls a folder a category), each with its count like Desk's bar, "Clothing (60)";
@@ -384,46 +384,38 @@
     if (permission !== 'granted') { alert('Allow notifications in your browser to use reminders.'); renderSettings(); return; }
     setting({reminders:true});
   });
-  // Browser notifications need the page to be running; the saved day prevents repeats on this device.
-  let dailyTimer;
+  // The daily reminder comes when you're surely up and using your phone, so it's seen on top, not buried under
+  // notifications that came while you weren't looking: once a day, at a moment Desk sees you active (a task checked off
+  // in Routine, or Desk opened: shell.js sends { consigliere: 'nudge', woke }) once this app's own wait since you woke up
+  // has passed (from Routine's wake-up time, else from the first such moment today): 1.5 to 4 hours, different each day
+  // and for each app. Aims and Belongings never come together: one waits 20 minutes after the other (desk-nudged-at).
+  // Nothing is ever set for a guessed time: the phone app only gets a reminder that's due now.
+  const review = () => aims ? 'Take a moment to check your ' + NAME.toLowerCase() + '.' : 'Take a moment to check what you want to get.';
+  let nativeItems = [];
   function planDaily() {
-    clearTimeout(dailyTimer);
-    if (shops || corrupt) return;
-    const outstanding = alive().filter(r => aims ? !r.done : !r.owned && !r.paused);
-    if (native) {
-      // Do not clear a saved schedule while permission is still being reported.
-      if (!nativePermission && config(data).reminders && outstanding.length) return;
-      const items = [];
-      if (config(data).reminders && nativePermission === 'granted' && outstanding.length) {
-        const now = new Date();
-        for (let i = 0; i < 14; i++) {
-          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i, 9), day = [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
-          let hash = 2166136261; for (const c of key + day) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
-          const date = d.getTime() + (hash >>> 0) % 720 * 60000;
-          if (date > Date.now()) items.push({id:'review-'+day,date,title:NAME,body:aims?'Take a moment to check your ' + NAME.toLowerCase() + '.':'Take a moment to check what you want to get.'});
-        }
-      }
-      const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
-      dailyTimer = setTimeout(planDaily, 30 * 60 * 1000); return;
-    }
-    if (!config(data).reminders || typeof Notification === 'undefined' || Notification.permission !== 'granted' || !outstanding.length) return;
-    const now = new Date(), day = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-'), k = key + '-reminder';
+    if (shops || corrupt || !native) return;
+    if (!nativePermission && config(data).reminders) return; // permission not reported yet: leave the phone's list as it is
+    const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() - 60000) : [];
+    const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
+  }
+  function nudge(woke) {
+    if (shops || corrupt || !config(data).reminders || !alive().some(r => aims ? !r.done : !r.owned && !r.paused)) return;
+    if (native ? nativePermission !== 'granted' : typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const now = new Date(), t = now.getTime(), day = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-'), k = key + '-reminder';
     let state; try { state = JSON.parse(localStorage.getItem(k) || '{}'); } catch (_) { state = {}; }
-    if (state.day !== day || !Number.isFinite(state.at)) {
-      const start = new Date(now.getFullYear(),now.getMonth(),now.getDate(),9).getTime();
-      state = {day, at:start + Math.floor(Math.random() * 12 * 60) * 60000, sent:false};
-      try { localStorage.setItem(k,JSON.stringify(state)); } catch (_) { return; }
-    }
-    if (!state.sent && Date.now() >= state.at) {
-      state.sent = true; try { localStorage.setItem(k,JSON.stringify(state)); } catch (_) { return; }
-      try { const n = new Notification(NAME, {icon:Keys.icon, body:aims ? 'Take a moment to check your ' + NAME.toLowerCase() + '.' : 'Take a moment to check what you want to get.'}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
-    }
-    const nextDay = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,9).getTime();
-    const next = state.sent ? nextDay : state.at;
-    dailyTimer = setTimeout(planDaily, Math.max(1000,Math.min(next - Date.now() + 1000, 30 * 60 * 1000)));
+    if (!state || state.day !== day) state = {day, first:t, sent:false}; else if (!Number.isFinite(state.first)) state.first = t;
+    if (state.sent) return;
+    const from = Number.isFinite(woke) && woke <= t && t - woke < 16 * 3600e3 ? woke : state.first;
+    let hash = 2166136261; for (const c of key + day) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+    const due = t >= from + (90 + (hash >>> 0) % 151) * 60000 && t - (+localStorage.getItem('desk-nudged-at') || 0) >= 20 * 60000;
+    if (due) state.sent = true;
+    try { localStorage.setItem(k, JSON.stringify(state)); if (due) localStorage.setItem('desk-nudged-at', String(t)); } catch (_) { return; }
+    if (!due) return;
+    if (native) { nativeItems = [{id:'review-'+day, date:t + 2000, title:NAME, body:review()}]; planDaily(); return; }
+    try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
   }
   window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); }, poll() {}};
-  window.addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.consigliere === 'native-permission') window.routineNative.permission(e.data.permission); });
+  window.addEventListener('message', e => { if (e.source !== window.parent || !e.data) return; if (e.data.consigliere === 'native-permission') window.routineNative.permission(e.data.permission); else if (e.data.consigliere === 'nudge') nudge(e.data.woke); });
   document.addEventListener('visibilitychange',planDaily);
   function snapshotCategory(name) { return JSON.stringify(data.items.filter(r => !r.deletedAt && (r.type === 'category' ? r.name === name : r.category === name)).sort((a,b)=>a.id.localeCompare(b.id))); }
   function openCategory(name) {

@@ -495,9 +495,11 @@ function remindersPlan(from) {
   return out.sort((a, b) => a.date - b.date).slice(0, 60);
 }
 // Number on the app icon = items due now or late (where the browser supports badges).
-let badgeSent = -1;
+let badgeSent = -1, wokeSent;
 function updateBadge() {
   const c = clockNow();
+  // Desk also learns when you woke up (it times Aims's and Belongings's daily reminders from it).
+  if (window.parent !== window) { const w = lastWakeDate(); if (w !== wokeSent) { wokeSent = w; try { window.parent.postMessage({ consigliere: "woke", at: w }, "*"); } catch (e) {} } }
   const n = db.settings.badge ? P.agenda(db.items, c).tasks.filter((e) => P.needsAttention(e, c.now, c.day)).length : 0;
   // Inside Desk: the count goes to it (its Apps button and its icon, with every app's counts added).
   if (window.parent !== window) { if (n !== badgeSent) { badgeSent = n; try { window.parent.postMessage({ consigliere: "badge", count: n }, "*"); } catch (e) {} } return; }
