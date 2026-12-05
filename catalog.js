@@ -128,7 +128,6 @@
     $('listTitle').textContent = category || (window.parent === window ? NAME : '');
     $('sortRow').hidden = browsing;
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
-    $('editFolder').hidden = !browsing;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
       // Notes go under the site.
@@ -146,12 +145,12 @@
       if (favoriteRows.length) html += section('FAVORITES ('+favoriteRows.length+')',bulk('favorites',favorites.length))+'<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000"><tr><td>'+favoriteRows.map(link).join(' &middot; ')+'</td></tr></table>';
       html += section('FOLDERS'+(folders.length ? ' ('+folders.length+')' : ''),'<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
-      for (const name of folders) html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+all.filter(r => r.category === name).length+')</td></tr>';
+      for (const name of folders) html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+all.filter(r => r.category === name).length+')</td><td align="right" nowrap><button type="button" data-edit-category="'+escape(name)+'">Edit</button></td></tr>';
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
     } else {
       const scoped = all.filter(r=>r.category===category), rows = scoped.filter(matches).sort(siteCompare);
-      // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
+      // Sites row: Open All and Add Site; the folder's Edit is beside it in the folder list, like each site's Edit.
       html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),bulk('folder',scoped.length)+'<button type="button" data-add-site>Add&nbsp;Site</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
@@ -277,7 +276,7 @@
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
   $('add').textContent = 'Add ' + ITEM; if (aims) $('name').labels[0].textContent = ITEM + ' *';
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
-  if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
+  if (shops) { $('newCategory').onclick = () => openCategory(null); }
   $('list').onclick = e => {
     if (shops && e.target.closest('[data-add-folder]')) { openCategory(null); return; }
     if (shops && e.target.closest('[data-add-site]')) { openEditor(null); return; }
