@@ -20,7 +20,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
  await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
- ok((await a.locator('#list [role=status]').innerText()).includes('Allow pop-ups and redirects') && await a.locator('#list [role=status] a').count()===2,width+' blocked sites remain accessible, with how to allow them');
+ ok(await a.locator('#list [role=status]').count()===0 && !(await a.locator('#list').innerText()).includes('blocked'),width+' blocked Open All adds nothing to the page (the browser says so; sites are already links)');
  await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');
  ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
@@ -28,7 +28,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All opens every favorite at once');ok(await a.locator('#list [role=status]').count()===0,width+' the note goes when all are open');
  {const so=await frame.evaluate(()=>{const s=document.getElementById('sort');return {shown:!document.getElementById('sortRow').hidden,opts:[...s.options].map(o=>o.value).join()};});ok(so.shown&&so.opts==='name,recent,most',width+' a folder\'s sites can be sorted: '+JSON.stringify(so));}
  // From the Desk app, Open All opens Desk on the web at that folder (#shops/clothing), ready for Open All.
- {const q=await c.newPage();await q.goto('https://desk.test/#shops/clothing');await q.waitForTimeout(900);const f=q.frameLocator('iframe[name=shops]');ok((await f.locator('#listTitle').innerText())==='Clothing'&&(await f.locator('#list [role=status]').innerText()).includes('Tap Open All')&&(await q.evaluate(()=>location.hash))==='#shops',width+' #shops/clothing opens Desk at that folder, ready for Open All');await q.close();}
+ {const q=await c.newPage();await q.goto('https://desk.test/#shops/clothing');await q.waitForTimeout(900);const f=q.frameLocator('iframe[name=shops]');ok((await f.locator('#listTitle').innerText())==='Clothing'&&(await f.locator('#list [role=status]').count())===0&&(await q.evaluate(()=>location.hash))==='#shops',width+' #shops/clothing opens Desk at that folder, ready for Open All');await q.close();}
  await a.locator('#listBack').click();ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' home does not overflow');
  // Pasting a product link keeps only its site, in the field and in what's saved.
  await a.locator('[data-add-site]').click();await p.waitForTimeout(150);
