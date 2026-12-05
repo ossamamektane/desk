@@ -166,7 +166,7 @@
       .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error("server"); return r.text().then(object); });
   }
   // Desk's settings that follow you to every device, in Desk's file too, each with when it was set ("at"): the
-  // passcode (lock.js: { salt, hash, rounds, at }, or { at } once turned off) and AI's link (ai.js: { hash, at }).
+  // passcode (lock.js: { salt, hash, rounds, at }, or { at } once turned off) and AI (ai.js: { on, at }).
   // The newest wins, like the worker.
   var SYNCED = { passcode: "shell-passcode", ai: "shell-ai" };
   function local(k) { try { var v = JSON.parse(localStorage.getItem(SYNCED[k]) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }

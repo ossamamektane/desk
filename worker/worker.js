@@ -11,8 +11,8 @@
 //   GET /token?repo=OWNER/NAME says if the token works: { token: "ok" | "missing" | "wrong" | "access" | "private" }.
 // - AI voices: POST /tts { text, voice } turns text into speech with Microsoft's neural voices (Edge's Read Aloud).
 //   Returns MP3; the X-Words header has each word's time, for following along.
-// - AI: /mcp/OWNER/REPO/KEY is an MCP server for Claude, ChatGPT and the like: they read notes, add to them, change
-//   part of one and make new ones (never delete). KEY is made in Desk > Sync > AI; see "AI (MCP)" below.
+// - AI: /ai is an MCP server for Claude, ChatGPT and the like: they read notes, add to them, change part of one and
+//   make new ones (never delete), while Desk > Sync > AI is on; see "AI (MCP)" below.
 // Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
 
@@ -31,7 +31,7 @@ async function handle(req, env) {
     if (url.pathname === "/" && req.method === "GET") return new Response("Desk's worker is running.\nAI voices: open " + url.origin + "/tts?text=Hello to hear one.\nGitHub token: " + (env.GITHUB_TOKEN ? "set." : "missing (Settings > Variables and Secrets > add Secret GITHUB_TOKEN)."), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
     if (url.pathname === "/token" && req.method === "GET") return token(url.searchParams.get("repo") || "", env);
     if (url.pathname.startsWith("/github/")) return github(req, url, env);
-    if (url.pathname.startsWith("/mcp/")) return mcp(req, url, env);
+    if (url.pathname === "/ai" || url.pathname === "/ai/") return mcp(req, env);
     if (url.pathname === "/tts" && (req.method === "POST" || req.method === "GET")) {
       try { return await tts(req.method === "POST" ? await req.json() : { text: url.searchParams.get("text") || "Hello.", voice: url.searchParams.get("voice") || undefined }, url.searchParams.has("debug")); }
       catch (e) { return new Response(JSON.stringify({ message: String(e && e.message || e) }), { status: 502, headers: { ...CORS, "Content-Type": "application/json" } }); }
@@ -108,12 +108,14 @@ async function token(repo, env) {
 }
 
 // ---------- AI (MCP) ----------
-// /mcp/OWNER/REPO/KEY: MCP over HTTP (JSON answers, no sessions, no sign-in: the link is the key). Desk > Sync > AI
-// makes KEY (32 random characters) and keeps only its SHA-256 in Desk's data.json: "ai": { hash, at } ({ at } once
-// turned off). Each call compares (kept a minute), so a link turned off or replaced there stops within a minute.
+// /ai: MCP over HTTP (JSON answers, no sessions, no sign-in, like the rest of the worker: see README.md, Security;
+// the owner chose a short link over a secret one). It works while Desk's data.json says "ai": { "on": true }
+// (Desk > Sync > AI, synced to every device), in the repository it finds by itself: the public one the token can
+// save to, named desk (else one with a site). Kept a minute, so turning it off stops it within a minute.
 // The tools edit apps/notes/data.json in Notes's own format, as another device would (newer updatedAt, reading
 // position back to the start), so every device merges it like any edit. Only notes change; imported texts are read only.
-const NOTES = "apps/notes/data.json", VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"], allowed = new Map();
+const NOTES = "apps/notes/data.json", VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+let aiRepo = null;
 const TOOLS = [
   { name: "list_notes", description: "List the notes and texts in Desk's Notes app: id, title, kind, last change, words. Optional query filters by title or text.", inputSchema: { type: "object", properties: { query: { type: "string" } } } },
   { name: "read_note", description: "Read one note or text (its title and plain text).", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
@@ -122,7 +124,6 @@ const TOOLS = [
   { name: "rename_note", description: "Change a note's title.", inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" } }, required: ["id", "title"] } },
   { name: "create_note", description: "Make a new note with a title and text.", inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title"] } },
 ];
-const sha256hex = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const utf8b64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 const b64utf8 = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 const escHTML = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -137,19 +138,24 @@ async function readFile(repo, path, env) {
   if (raw.status !== 200) throw new Error("GitHub said " + raw.status);
   return { sha: j.sha, data: JSON.parse(await raw.text()) };
 }
-async function keyWorks(repo, key, env) {
-  const k = repo.toLowerCase() + "/" + key, c = allowed.get(k);
-  if (c && Date.now() - c.at < 60000) return c.ok;
-  const f = await readFile(repo, "data.json", env), ai = f && f.data && f.data.ai, ok = !!(ai && typeof ai.hash === "string" && ai.hash === await sha256hex(key));
-  allowed.set(k, { at: Date.now(), ok }); return ok;
+// The repository whose Desk file has AI on (null: none).
+async function deskRepo(env) {
+  if (aiRepo && Date.now() - aiRepo.at < 60000) return aiRepo.repo;
+  const r = await api("GET", "/user/repos?per_page=100", env); if (r.status !== 200) throw new Error("GitHub said " + r.status);
+  const rank = (x) => (String(x.name).toLowerCase() === "desk" ? 0 : x.has_pages ? 1 : 2);
+  const list = (await r.json()).filter((x) => x && !x.private && x.permissions && x.permissions.push).sort((a, b) => rank(a) - rank(b));
+  let repo = null;
+  for (const x of list.slice(0, 5)) {
+    const f = await readFile(x.full_name, "data.json", env).catch(() => null);
+    if (f && f.data && f.data.ai && f.data.ai.on === true) { repo = x.full_name; break; }
+  }
+  aiRepo = { at: Date.now(), repo }; return repo;
 }
-async function mcp(req, url, env) {
-  const m = /^\/mcp\/([A-Za-z0-9-]+\/[A-Za-z0-9._-]+)\/([A-Za-z0-9]{32,64})\/?$/.exec(url.pathname);
-  if (!m) return json({ message: "Not allowed" }, 404);
-  if (req.method !== "POST") return new Response("Desk's notes for AI. Add this address as a connector (MCP) in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
-  const [, repo, key] = m;
+async function mcp(req, env) {
+  if (req.method !== "POST") return new Response("Desk's notes for AI. Add this address as a custom connector in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
   if (!env.GITHUB_TOKEN) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "The worker has no GitHub token (secret GITHUB_TOKEN)." } }, 500);
-  if ((await isPublic(repo, env)) === false || !(await keyWorks(repo, key, env))) return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "This link is turned off or was replaced (Desk > Sync > AI)." } }, 404);
+  const repo = await deskRepo(env);
+  if (!repo) return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "AI is off (Desk > Sync > AI)." } }, 404);
   let body; try { body = await req.json(); } catch (e) { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Not JSON" } }, 400); }
   const answers = [];
   for (const msg of Array.isArray(body) ? body : [body]) {

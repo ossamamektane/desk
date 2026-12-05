@@ -1,12 +1,10 @@
-// The worker's AI part (fake GitHub): node worker/tests/mcp.mjs. /mcp/OWNER/REPO/KEY works only with the key whose
-// SHA-256 is in Desk's data.json; its tools read and change notes in Notes's own format, never delete.
-import { createHash } from 'node:crypto';
+// The worker's AI part (fake GitHub): node worker/tests/mcp.mjs. /ai works only while Desk's data.json says AI is on,
+// in the repository it finds (named desk); its tools read and change notes in Notes's own format, never delete.
 const m = await import('../worker.js');
 let fails = 0; const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
-const KEY = 'a'.repeat(16) + 'b'.repeat(16), hash = (t) => createHash('sha256').update(t).digest('hex');
 const files = {}; let sha = 0, conflict = 0, puts = 0;
 const put = (f, o) => { files[f] = { sha: 's' + (++sha), text: JSON.stringify(o) }; };
-put('data.json', { app: 'Desk', worker: 'https://w.dev', ai: { hash: hash(KEY), at: 1 } });
+put('data.json', { app: 'Desk', worker: 'https://w.dev', ai: { on: false, at: 1 } });
 put('apps/notes/data.json', { app: 'Notes', version: 1, extra: 'kept', shared: { rate: 1, modifiedAt: 5 }, docs: [
   { id: 'n1', title: 'Groceries', text: 'Milk\nBread', isNote: true, updatedAt: 10, pos: { s: 3, c: 2 }, posAt: 10 },
   { id: 'n2', title: 'Rich', text: 'Call Sam today\nBold part', html: '<p>Call Sam today</p><p><b>Bold</b> part</p>', isNote: true, updatedAt: 20 },
@@ -15,6 +13,7 @@ put('apps/notes/data.json', { app: 'Notes', version: 1, extra: 'kept', shared: {
 globalThis.fetch = async (u, o = {}) => {
   u = new URL(String(u)); const h = o.headers || {};
   if (h.Authorization !== 'Bearer good') return new Response('{}', { status: 401 });
+  if (u.pathname === '/user/repos') return new Response(JSON.stringify([{ name: 'other', full_name: 'me/other', private: false, permissions: { push: true } }, { name: 'desk', full_name: 'me/desk', private: false, permissions: { push: true } }]));
   if (u.pathname === '/repos/me/desk') return new Response(JSON.stringify({ private: false }));
   const f = (/^\/repos\/me\/desk\/contents\/(.+)$/.exec(u.pathname) || [])[1];
   if (f && (o.method || 'GET') === 'GET') return files[f] ? new Response(JSON.stringify({ sha: files[f].sha, content: Buffer.from(files[f].text).toString('base64') })) : new Response('{}', { status: 404 });
@@ -26,18 +25,20 @@ globalThis.fetch = async (u, o = {}) => {
   return new Response('{}', { status: 404 });
 };
 let id = 0;
-const call = (key, method, params, env = { GITHUB_TOKEN: 'good' }) => m.default.fetch(new Request('https://w.dev/mcp/me/desk/' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) }), env);
-const tool = async (name, args) => { const r = await (await call(KEY, 'tools/call', { name, arguments: args })).json(); return { text: r.result.content[0].text, error: !!r.result.isError }; };
+const call = (method, params, env = { GITHUB_TOKEN: 'good' }) => m.default.fetch(new Request('https://w.dev/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) }), env);
+const tool = async (name, args) => { const r = await (await call('tools/call', { name, arguments: args })).json(); return { text: r.result.content[0].text, error: !!r.result.isError }; };
 const notes = () => JSON.parse(files['apps/notes/data.json'].text);
 const note = (i) => notes().docs.find((d) => d.id === i);
 
-let r = await call('x'.repeat(32), 'initialize', {});
-ok(r.status === 404 && /turned off or was replaced/.test((await r.json()).error.message), 'a wrong key: refused');
-r = await call(KEY, 'initialize', { protocolVersion: '2025-03-26' }); let j = await r.json();
+const later = () => { const real = Date.now; Date.now = () => real() + 61000; return () => { Date.now = real; }; };
+let r = await call('initialize', {});
+ok(r.status === 404 && /AI is off/.test((await r.json()).error.message), 'AI off in Desk: refused');
+put('data.json', { app: 'Desk', worker: 'https://w.dev', ai: { on: true, at: 2 } }); let back = later();
+r = await call('initialize', { protocolVersion: '2025-03-26' }); let j = await r.json();
 ok(r.status === 200 && j.result.protocolVersion === '2025-03-26' && j.result.capabilities.tools && r.headers.get('Access-Control-Allow-Origin') === '*', 'initialize: its version, tools');
-r = await m.default.fetch(new Request('https://w.dev/mcp/me/desk/' + KEY, { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) }), { GITHUB_TOKEN: 'good' });
+r = await m.default.fetch(new Request('https://w.dev/ai', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) }), { GITHUB_TOKEN: 'good' });
 ok(r.status === 202, 'a notification: 202, nothing to say');
-j = await (await call(KEY, 'tools/list', {})).json();
+j = await (await call('tools/list', {})).json();
 ok(j.result.tools.map((t) => t.name).join() === 'list_notes,read_note,add_to_note,change_in_note,rename_note,create_note', 'tools: no delete');
 let t = await tool('list_notes', {});
 ok(/^t1 · Book · text, read only/.test(t.text) && /n1 · Groceries · note/.test(t.text) && !/gone/.test(t.text), 'list: newest first, deleted ones left out: ' + t.text.split('\n')[0]);
@@ -57,10 +58,10 @@ const made = notes().docs.find((x) => x.title === 'Ideas');
 ok(!t.error && made && made.isNote && made.text === 'First' && made.createdAt === made.updatedAt, 'create (after someone saved in between: tried again)');
 ok(notes().docs.length === 5 && note('gone').deletedAt, 'nothing deleted');
 // Turned off in Desk: the link stops (within a minute: the answer is kept that long).
-put('data.json', { app: 'Desk', worker: 'https://w.dev', ai: { at: 2 } });
-ok((await call(KEY, 'tools/list', {})).status === 200, 'just turned off: still works for up to a minute');
-const real = Date.now; Date.now = () => real() + 61000;
-ok((await call(KEY, 'tools/list', {})).status === 404, 'a minute later: refused');
-Date.now = real;
-ok((await m.default.fetch(new Request('https://w.dev/mcp/me/desk/' + KEY), { GITHUB_TOKEN: 'good' })).status === 405, 'opened in a browser: says what it is (405)');
+put('data.json', { app: 'Desk', worker: 'https://w.dev', ai: { on: false, at: 3 } });
+ok((await call('tools/list', {})).status === 200, 'just turned off: still works for up to a minute');
+const back2 = later();
+ok((await call('tools/list', {})).status === 404, 'a minute later: refused');
+back2(); back();
+ok((await m.default.fetch(new Request('https://w.dev/ai'), { GITHUB_TOKEN: 'good' })).status === 405, 'opened in a browser: says what it is (405)');
 process.exit(fails ? 1 : 0);

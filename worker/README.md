@@ -10,7 +10,7 @@ The one secret, `GITHUB_TOKEN`, is kept only in Cloudflare, never in the reposit
 
 ## AI (MCP)
 
-`/mcp/OWNER/REPO/KEY` lets an AI (a custom connector in Claude or ChatGPT) list, read, add to, change part of, rename and make notes in `apps/notes/data.json`, in Notes's own format; nothing is deleted. Desk › Sync › AI makes the link; the worker accepts KEY only while its SHA-256 is Desk's `data.json` `ai.hash` (checked again every minute). No setup here: it uses the same token. `tests/mcp.mjs` checks it.
+`/ai` (the worker's address, then `/ai`) lets an AI (a custom connector in Claude or ChatGPT) list, read, add to, change part of, rename and make notes in `apps/notes/data.json`, in Notes's own format; nothing is deleted. It works only while Desk › Sync › AI is on (`"ai": { "on": true }` in Desk's `data.json`, checked again every minute), in the public repository the token can save to named `desk` (else one with a site). Like the rest of the worker it has no sign-in (see Security): while it's on, anyone who knows the worker's address can use it (the owner's choice, for a short link). No setup here: it uses the same token. `tests/mcp.mjs` checks it.
 
 ## Setting it up (once)
 
