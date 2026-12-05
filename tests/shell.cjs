@@ -27,13 +27,13 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   // black line, then the page's name with the app's tabs on its right.
   ok(s.name === 'Routine' && s.hash === '#routine' && !s.sync && !s.done, 'opens on the first app, Routine (no page of apps): ' + s.name + ' ' + s.hash);
   ok(!(await p.$('#startMenu')) && !(await p.$('#aboutText')) && !(await p.$('#home')) && !(await p.$('#appsButton')), 'no Open at Start, no version line, no Apps page or button');
-  ok(await p.$eval('#barTable', (t) => t.getAttribute('bgcolor') === '#ffffff' && t.getAttribute('frame') === 'below' && t.getAttribute('bordercolor') === '#000000' && t.rows[0].cells[0].textContent === 'Desk'
-    && getComputedStyle(t.querySelector('font[size="5"] b')).color === 'rgb(0, 0, 0)' && getComputedStyle(t).borderBottomColor === 'rgb(0, 0, 0)'), 'bar: white, Desk in big black letters on the left, a black line under it');
+  ok(await p.$eval('#barTable', (t) => t.getAttribute('bgcolor') === '#ffffff' && t.getAttribute('frame') === 'below' && t.getAttribute('bordercolor') === '#c6c6c8' && t.rows[0].cells[0].textContent === 'Desk'
+    && getComputedStyle(t.querySelector('font[size="5"] b')).color === 'rgb(0, 0, 0)' && getComputedStyle(t).borderBottomColor === 'rgb(198, 198, 200)'), 'bar: white, Desk in big black letters on the left, a gray line under it');
   const hrefs = await p.$$eval('#appLinks a[data-app]', (as) => as.map((a) => a.textContent + (a.getAttribute('href') === '#' + a.dataset.app ? '' : '?')));
   ok(hrefs.join() === configured.map(a => a.name).join(), 'a link per configured app, in order, to its address: ' + hrefs.join());
   ok(await p.$eval('#appLinks a', (a) => getComputedStyle(a).color === 'rgb(0, 0, 0)' && getComputedStyle(a).textDecorationLine === 'none'), 'links black, not underlined');
-  ok(await p.$eval('#titleBar', (t) => t.contains(document.getElementById('barTitle')) && t.getAttribute('bgcolor') === '#ffffff' && t.rows[0].cells[1].contains(document.getElementById('fixedTabs'))
-    && document.getElementById('fixedTabs').getBoundingClientRect().top < document.getElementById('barTitle').getBoundingClientRect().bottom), 'the page\'s name under it, the app\'s tabs on its right, in the same line');
+  ok(await p.$eval('#titleBar', (t) => t.contains(document.getElementById('barTitle')) && t.getAttribute('bgcolor') === '#ffffff' && getComputedStyle(t).borderBottomColor === 'rgb(0, 0, 0)' && t.rows[0].cells[1].contains(document.getElementById('fixedTabs'))
+    && document.getElementById('fixedTabs').getBoundingClientRect().top < document.getElementById('barTitle').getBoundingClientRect().bottom), 'the page\'s name under it, the app\'s tabs on its right, in the same line, a black line under them');
   await p.waitForTimeout(1500); s = await st();
   ok(s.frames.length === configured.length && s.frames.every((f) => f.hidden === (f.n !== 'routine')), 'the other apps preload hidden');
   ok(s.scroll <= 0, 'shell page itself never scrolls (' + s.scroll + ')');
