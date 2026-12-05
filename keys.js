@@ -250,7 +250,7 @@
     folder = decodeURIComponent(folder[1]); app = { id: folder, name: folder.charAt(0).toUpperCase() + folder.slice(1) };
     // "Notes - Desk", like Desk's own title (shell.js): the app, then Desk's name (its page's, when inside it).
     var desk = "Desk"; try { var top = window.top.document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (top && window.top !== window) desk = top.content || desk; } catch (e) {}
-    app.title = app.name + " - " + desk;
+    app.desk = desk; app.title = app.name + " - " + desk;
     document.title = app.title; var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (meta) meta.setAttribute("content", app.name);
   }
   // Desk's icon (icon.png, drawn from native/icon.txt), with its version so a new one shows at once everywhere.

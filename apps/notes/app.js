@@ -568,11 +568,12 @@ function setRate(r) {
   updateControls(); renderLibraryIfShown();
 }
 const renderLibraryIfShown = () => { if (!$("tab-library").hidden) renderLibrary(); };
-// Lock screen and headphone buttons.
+// Lock screen and headphone buttons. The Mac shows "artist – album" under the title, so the app and Desk go there
+// ("Notes – Desk"), never the whole page title, which would leave a dangling dash.
 function media() {
   if (!("mediaSession" in navigator) || !doc) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: PAGE_TITLE, artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: Keys.app ? Keys.app.name : PAGE_TITLE, album: Keys.app ? Keys.app.desk : "", artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
     // Play while already reading (the Mac's player can lag a moment) just says so again, instead of restarting.
     on("play", () => { if (playing) mediaState(); else play(); }); on("pause", () => { if (playing) stop(); }); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
