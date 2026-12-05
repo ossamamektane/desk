@@ -80,6 +80,8 @@
     // It can be replaced, not removed (every device uses it): an empty box can't be saved.
     input.addEventListener("input", function () { if (!input.value.trim()) button.disabled = true; });
     Keys.onChange(function () { fillWorker(); showSync(); });
+    // Leaving Sync puts it back as saved: typed but unsaved boxes return to what's saved (the passcode's empty).
+    resetSync = function () { input.value = workerAddress(); fillWorker(); if (window.DeskLock) DeskLock.reset(); };
     showSync();
   }
   function showSync() {
@@ -501,9 +503,11 @@
     try { var reset = made[current].contentWindow.deskReset; if (typeof reset === "function") reset(); } catch (e) { return false; }
     return true;
   }
+  var resetSync = function () {};
   function show(id) {
     var a = find(id); if (!a) return;
     if (current !== a.id && !leaveCurrent()) return;
+    if (onSync) resetSync();
     current = a.id; onSync = false;
     if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
     var f = frameFor(a);

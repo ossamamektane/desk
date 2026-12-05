@@ -67,5 +67,6 @@
   });
   $("passcodeOff").addEventListener("click", function () { store(""); fill(); });
   fill(); lock();
-  window.DeskLock = { lock: lock, isLocked: function () { return locked; }, sha256: sha256 };
+  function reset() { $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill(); }
+  window.DeskLock = { lock: lock, reset: reset, isLocked: function () { return locked; }, sha256: sha256 };
 })();

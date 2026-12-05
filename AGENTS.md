@@ -41,6 +41,7 @@ Read this before proposing, changing, testing, or publishing Desk. The owner wan
 ## Design and language
 
 - No word twice on screen (the owner's request): a button never repeats the name of the app, tab or heading already shown. Going back up a level is **Back**; closing a popup that saves by itself is **Done**.
+- **Leaving a page puts it back as saved.** Switching app, tab or page drops anything typed but not saved: boxes show the saved value again, passcode boxes empty, searches clear (apps' `deskReset`; Sync's boxes in `shell.js`). A popup with unsaved changes asks first instead. `tests/lock.cjs` checks Sync.
 - Every field shows its name as text: beside it on a line of its own (`Search [    ]`, like `Sort [Name]`), or above it in a popup (`Title`, then the box). **No placeholder text** (gray would read as unavailable; it vanishes as you type). A field starts with its real default (Quantity `1`) or empty; examples go in the small note under it. An empty name stays empty in its field and is listed as **Untitled**. `tests/fields.cjs` checks it.
 - Addresses are clean: a folder, never `index.html`; a place inside an app is `#app/place` in lowercase words joined by dashes (`#shops/home-decor`); Desk opens the app there (`route` in shell.js), and the app reads its own `#place`.
 - Lines are black (the owner's choice: they fit Desk better than gray): every border and list line is `#000000`; thickness says how much it separates (1px between rows and parts, 3px for a popup's edge and the header's end).
