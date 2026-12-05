@@ -121,9 +121,11 @@
     // Most Opened (each saved and synced: categorySort, siteSort).
     const mode = shopSort(), catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
     const siteCompare = (a,b) => (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || byName(a,b);
-    const folderStat = n => { const rows = all.filter(r => r.category === n); return mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0)); };
+    // Favorites is sorted with the folders, like one of them (its sites: the favorite ones), never pinned first.
+    const folderStat = rows => mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0));
     const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
-    folders.sort((a,b) => (mode === 'name' ? 0 : folderStat(b) - folderStat(a)) || catSort(a,b));
+    const entries = [{ favorites: true, name: 'Favorites', rows: all.filter(r => r.favorite) }, ...folders.map(n => ({ name: n, rows: all.filter(r => r.category === n) }))];
+    entries.sort((a,b) => (mode === 'name' ? 0 : folderStat(b.rows) - folderStat(a.rows)) || catSort(a.name,b.name));
     const options = [['name','Name'],['recent','Recently Opened'],['most','Most Opened'],...(browsing ? [] : [['size','Most Sites']])];
     const optionsHTML = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
     if ($('sort').innerHTML !== optionsHTML) $('sort').innerHTML = optionsHTML;
@@ -145,10 +147,9 @@
     if (!browsing) {
       html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
-      html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> ('+all.filter(r=>r.favorite).length+')</td></tr>';
-      for (const name of folders) {
-        const count=all.filter(r=>r.category===name).length;
-        html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+count+')</td></tr>';
+      for (const e of entries) {
+        if (e.favorites) html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> ('+e.rows.length+')</td></tr>';
+        else html += '<tr data-category="'+escape(e.name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(e.name)+'">'+breakText(e.name,16)+'</a> ('+e.rows.length+')</td></tr>';
       }
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
