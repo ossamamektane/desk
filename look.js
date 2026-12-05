@@ -137,7 +137,9 @@
   // state for HOLD_MS before the page hears of it (its input and change events wait), so a row that moves or a form
   // that redraws doesn't hide the tick. Meanwhile another tap on it does nothing; a tap anywhere else, a key, or
   // leaving delivers it first. data-now on a box: it acts at once (it asks for something that needs the tap, like
-  // notifications: Routine's Reminders). window.DESK_INSTANT (tests that tap hundreds of times): every box acts at once.
+  // notifications: Routine's Reminders). A button whose action moves its row (Pause, Skip, Undo: data-moves) is held
+  // the same way, black, so you see what you tapped before the row goes; only such buttons, since they need nothing
+  // from the tap itself. window.DESK_INSTANT (tests that tap hundreds of times): every box and button acts at once.
   // The boxes waiting are shared by a page and its popups' frames: a tap on the popup's Save delivers the popup's box.
   var HIT_MS = 150, HOLD_MS = 450, held = [], replaying = false;
   function press(doc) {
@@ -145,8 +147,12 @@
     var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href]"); return c && !c.disabled ? c : null; };
     var unhit = function () { clearTimeout(hitT); if (hitEl) hitEl.removeAttribute("data-hit"); hitEl = null; };
     var hit = function (c) { if (hitEl !== c) unhit(); clearTimeout(hitT); hitEl = c; c.setAttribute("data-hit", ""); hitAt = Date.now(); };
-    var letGo = function () { var el = hitEl; if (!el) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };
-    var deliver = function (h) { clearTimeout(h.t); replaying = true; try { h.types.forEach(function (type) { h.el.dispatchEvent(new Event(type, { bubbles: true })); }); } finally { replaying = false; } };
+    var letGo = function () { var el = hitEl; if (!el || heldFor(el)) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };
+    var deliver = function (h) {
+      clearTimeout(h.t); if (h.el === hitEl) unhit(); replaying = true;
+      try { h.types.forEach(function (type) { if (type === "click") h.el.click(); else h.el.dispatchEvent(new Event(type, { bubbles: true })); }); } finally { replaying = false; }
+    };
+    var instant = function () { return win.DESK_INSTANT || window.DESK_INSTANT; };
     var flush = function () { var all = held; held = []; all.forEach(deliver); };
     var heldFor = function (el) { for (var i = 0; i < held.length; i++) if (held[i].el === el) return held[i]; return null; };
     var box = function (t) { return t && t.tagName === "INPUT" && (t.type === "checkbox" || t.type === "radio") ? t : null; };
@@ -154,9 +160,18 @@
     doc.addEventListener("pointerup", letGo, true);
     doc.addEventListener("pointercancel", unhit, true); // a scroll, not a tap
     doc.addEventListener("click", function (e) {
+      if (replaying) return; // a held tap acting now: already shown
       var t = e.target, label = t && t.closest && t.closest("label"), own = box(t) || (label && label.control);
       if (own && heldFor(own)) { e.preventDefault(); return; } // still showing its last tap
+      var mover = t && t.closest && t.closest("button[data-moves]");
+      if (mover && heldFor(mover)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (held.length) flush();
+      if (mover && !mover.disabled && !instant()) {
+        e.preventDefault(); e.stopImmediatePropagation(); hit(mover);
+        var h = { el: mover, types: ["click"] }; held.push(h);
+        h.t = setTimeout(function () { var i = held.indexOf(h); if (i >= 0) { held.splice(i, 1); deliver(h); } }, HOLD_MS);
+        return;
+      }
       var c = pressable(t); if (c && c !== hitEl) hit(c); // a key's click (Enter, space) marks it too
       letGo();
     }, true);
@@ -164,7 +179,7 @@
     ["input", "change"].forEach(function (type) {
       win.addEventListener(type, function (e) {
         var t = box(e.target);
-        if (replaying || !t || !e.isTrusted || t.hasAttribute("data-now") || win.DESK_INSTANT || window.DESK_INSTANT) return;
+        if (replaying || !t || !e.isTrusted || t.hasAttribute("data-now") || instant()) return;
         e.stopImmediatePropagation();
         var h = heldFor(t);
         if (!h) { h = { el: t, types: [] }; held.push(h); h.t = setTimeout(function () { var i = held.indexOf(h); if (i >= 0) { held.splice(i, 1); deliver(h); } }, HOLD_MS); }

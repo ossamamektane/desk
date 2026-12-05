@@ -214,7 +214,7 @@
           if (r.notes) details.push(r.notes);
           const label = aims ? (checked ? 'Mark not accomplished: ' : 'Mark accomplished: ') : (checked ? 'Mark not owned: ' : 'Mark owned: ');
           const check = '<td>'+(r.paused && !checked && !aims ? '' : '<input type="checkbox" data-check="'+escape(r.id)+'"'+(checked ? ' checked' : '')+' aria-label="'+escape(label+r.name)+'">')+'</td>';
-          const pause = !aims && !checked ? '<button type="button" data-pause="'+escape(r.id)+'">'+(r.paused ? 'Resume' : 'Pause')+'</button> ' : '';
+          const pause = !aims && !checked ? '<button type="button" data-pause="'+escape(r.id)+'" data-moves>'+(r.paused ? 'Resume' : 'Pause')+'</button> ' : '';
           h += '<tr>'+check+'<td width="100%">'+name+(details.length ? '<br><small>'+details.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" nowrap>'+pause+'<button type="button" data-edit="'+escape(r.id)+'">Edit</button></td></tr>';
         }
       }

@@ -70,9 +70,9 @@ function agendaRow(e, item, clock) {
   const soon = e.deadlineKind !== "time" || e.deadline == null || e.deadline - clock.now <= 3600e3;
   const canLater = completable && !e.goal && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
   const checked = isFinishedEntry(e);
-  // Order: what you do most, first (closest to the eye and the thumb): finish it, put it off, drop it;
-  // then corrections; then managing the item.
-  const menu = moreMenu("act", e.id, [["done", e.isBill ? "Paid" : "Done", completable], ["again", "Done Again", checked && e.goal && e.doneToday && e.progress < e.total], ["later", "Later...", canLater], ["skip", "Skip", canSkip],
+  // Order: what you do most, first (closest to the eye and the thumb): put it off, drop it; then corrections; then
+  // managing the item. No Done here: the row's box does that.
+  const menu = moreMenu("act", e.id, [["again", "Done Again", checked && e.goal && e.doneToday && e.progress < e.total], ["later", "Later...", canLater], ["skip", "Skip", canSkip],
     ["undo", undoLabel, canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID && !e.goal],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
   const note = noteHTML(item);
@@ -240,9 +240,11 @@ function billGroups(items) {
   return titles.filter(([k]) => g[k].length).map(([k, t]) => ({ title: t, items: g[k] }));
 }
 // Only what's possible for this row, in one line. Panels (Done At, Later, Edit) end with "...".
+const MOVES = ["again", "skip", "undo", "pause", "undoPay"];
 function moreMenu(kind, id, choices) {
   // One button inside a More row.
-  const btn = (v, t) => '<button type="button" data-' + kind + '="' + esc(id) + '" value="' + v + '">' + t + "</button>";
+  // A button that moves its row (to Done, Paused, back...) is held a moment first (data-moves, look.js), so you see it.
+  const btn = (v, t) => '<button type="button" data-' + kind + '="' + esc(id) + '" value="' + v + '"' + (MOVES.includes(v) ? " data-moves" : "") + ">" + t + "</button>";
   const html = choices.filter((c) => c[2]).map(([v, t]) => btn(v, t)).join(" ");
   return { key: esc(kind + ":" + id), html };
 }
