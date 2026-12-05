@@ -47,9 +47,8 @@
     "input[type=range]::-moz-range-track{height:3px;background:#000000}input[type=range]::-moz-range-thumb{width:7px;height:13px;border:1px solid #000000;border-radius:0;background:#ffffff}" +
     "progress{-webkit-appearance:none;appearance:none;height:11px;border:1px solid #000000;background:#ffffff}progress::-webkit-progress-bar{background:#ffffff}" +
     "progress::-webkit-progress-value{background:#000000}progress::-moz-progress-bar{background:#000000}" +
-    // The row a popup came from: boxed in black 3px, like the current tab and the popup (drawn inside, so nothing moves).
-    "tr[data-picked]>td{box-shadow:inset 0 3px #000000,inset 0 -3px #000000}tr[data-picked]>td:first-child{box-shadow:inset 3px 0 #000000,inset 0 3px #000000,inset 0 -3px #000000}tr[data-picked]>td:last-child{box-shadow:inset -3px 0 #000000,inset 0 3px #000000,inset 0 -3px #000000}tr[data-picked]>td:only-child{box-shadow:inset 0 0 0 3px #000000}" +
-    // Where you clicked or are typing: a dotted line just outside the control, the Windows way (data-hit: below; data-from: modal.js).
+    // Where you clicked or are typing: a dotted line just outside the control, the Windows way (data-hit: below). A popup's
+    // opener keeps it while the popup is open (data-from: modal.js); nothing else marks where a popup came from.
     ":focus{outline:none}:focus-visible,[data-hit],[data-from],a:focus-visible>table,a[data-hit]>table{outline:1px dotted #000000;outline-offset:1px}a:focus-visible:has(>table),a[data-hit]:has(>table){outline:none}" +
     // Desk's menu list.
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +

@@ -77,20 +77,20 @@
   // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
   function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
   inner.addEventListener('touchmove',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});
-  // Where it came from, until the popup closes: the list row you tapped stays selected (data-picked: boxed in black, look.js);
-  // a button outside a list's rows (Add Note in a heading, Add Task) keeps its dotted line instead (data-from, look.js).
+  // Where it came from, until the popup closes: the control you clicked (Add, Edit, a title, a field) keeps its dotted
+  // line (data-from, look.js). From a More row's buttons, the More row closes (its choice is made) and the line goes on
+  // the More button that opened it.
   var lastDown=null, marked=[];
   document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
   function mark(){
-    var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement, row=from&&from.closest?from.closest('tr'):null;
-    var ctl=from&&from.closest?from.closest('a,button,input,select'):null, list=row&&row.closest('table');
-    var heading=row&&[].some.call(row.cells,function(c){return (c.getAttribute('bgcolor')||'').toLowerCase()==='#f2f2f7';});
-    if(!row||heading||!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff'){if(ctl){ctl.setAttribute('data-from','');marked.push({el:ctl,attr:'data-from'});}return;}
-    // From a More row (its buttons): only the item above it is selected, and the More row closes (its choice is made).
-    var more=(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))&&row.previousElementSibling;
-    if(more){row=more;var open=row.querySelector('[aria-expanded="true"]');if(open)setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
-    marked.push({el:row,attr:'data-picked'});row.setAttribute('data-picked','');
+    var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement;
+    var ctl=from&&from.closest?from.closest('a,button,input,select,textarea'):null, row=ctl&&ctl.closest('tr');
+    if(row&&(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))){
+      var item=row.previousElementSibling, open=item&&item.querySelector('[aria-expanded]'); // the More button (it may have closed already)
+      if(open){ctl=open;setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
+    }
+    if(!ctl)return;marked.push(ctl);ctl.setAttribute('data-from','');
   }
-  function unmark(){marked.forEach(function(m){m.el.removeAttribute(m.attr);});marked=[];lastDown=null;}
+  function unmark(){marked.forEach(function(el){el.removeAttribute('data-from');});marked=[];lastDown=null;}
   window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
 })();
