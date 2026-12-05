@@ -197,15 +197,13 @@ function nthMenus(s) {
   return sel("nthN", [[1, "first"], [2, "second"], [3, "third"], [4, "fourth"], [5, "fifth"], [-1, "last"]], s.nth.n) + " " + sel("nthWd", wds, s.nth.wd);
 }
 // Under "Every": weekdays (weekly), days of the month or "On the first Sunday" (monthly), months (yearly).
-function repeatDetails() {
-  const s = editor.draft.schedule, need = missingDays();
-  return repeatPicker(s) + (need ? "<p>Choose at least one " + need + "</p>" : "");
-}
+// Picking one is required, so its label ends with " *" like every required field (no sentence about it: Save waits).
+function repeatDetails() { return repeatPicker(editor.draft.schedule); }
 function repeatPicker(s) {
   if (s.unit === "week") return weekdayRow();
   if (s.unit === "month") {
     const each = !s.nth, on = monthDaysOf(s);
-    let h = '<p><label><input type="radio" name="monthMode" data-f="monthMode" value="each"' + (each ? " checked" : "") + "> Each</label></p>";
+    let h = '<p><label><input type="radio" name="monthMode" data-f="monthMode" value="each"' + (each ? " checked" : "") + "> Each" + (each ? " *" : "") + "</label></p>";
     if (each) {
       h += '<table align="center" cellpadding="2" cellspacing="0" border="1">';
       for (let r = 0; r < 5; r++) {
@@ -220,7 +218,7 @@ function repeatPicker(s) {
   }
   if (s.unit === "year") {
     const on = monthsOf(s);
-    let h = '<table align="center" cellpadding="4" cellspacing="0" border="1">';
+    let h = "<p>In" + (s.nth ? "" : " *") + "</p>" + '<table align="center" cellpadding="4" cellspacing="0" border="1">';
     for (let r = 0; r < 3; r++) {
       h += "<tr>";
       for (let c = 0; c < 4; c++) { const m = r * 4 + c + 1, name = new Date(2001, m - 1, 1, 12).toLocaleDateString(LOC, { month: "short" }); h += '<td align="center"><label>' + esc(name) + '<br><input type="checkbox" data-f="mo" value="' + m + '"' + (on.includes(m) ? " checked" : "") + ' aria-label="' + esc(name) + '"></label></td>'; }
@@ -235,7 +233,7 @@ function repeatPicker(s) {
 // Weekday checkboxes for weekly items.
 function weekdayRow() {
   const s = editor.draft.schedule, on = s.weekdays, names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  let h = "<p>On<br>";
+  let h = "<p>On *<br>";
   for (let k = 0; k < 7; k++) { const d = ((FIRST_WEEKDAY - 1 + k) % 7) + 1; h += '<label><input type="checkbox" data-f="wd" value="' + d + '"' + (on.includes(d) ? " checked" : "") + "> " + names[d - 1].slice(0, 3) + "</label> "; }
   return h + "</p>";
 }
