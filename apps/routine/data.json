@@ -4663,6 +4663,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "6308CADF-66C2-4A21-991A-3560896AA3BE",
+     "kind": "done",
+     "at": 1796479865193,
+     "day": "2026-12-05",
+     "slot": 10,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4721,7 +4731,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796479528712,
+   "modifiedAt": 1796479865194,
    "deletedAt": null
   },
   {
@@ -4951,7 +4961,7 @@
   },
   {
    "start": 1796475780000,
-   "end": 1796479800000
+   "end": 1796479860000
   }
  ]
 }
