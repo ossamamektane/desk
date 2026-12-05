@@ -163,6 +163,7 @@
     if ($('categories')) $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');
   }
   function render() {
+    if (waiting) place();
     if (shops) return renderShops();
     if (document.activeElement !== $('sort')) $('sort').value = sortMode(data);
     const q = $('search').value.trim().toLocaleLowerCase(), all = alive();
@@ -497,13 +498,19 @@
   // An address names a folder (#clothing, #home-decor, #favorites; in Desk #shops/clothing): Shops opens there,
   // ready for Open All (the Desk app sends Open All here, since only a browser can open many sites).
   function slug(name) { return String(name).trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); }
+  // A browser that never had Desk open has no folders yet: the place waits for the synced ones (render tries again), up to 30 seconds.
+  let waiting = '', waitUntil = 0;
   function goTo() {
     let want = ''; try { want = decodeURIComponent(location.hash.slice(1)); } catch (_) {}
     if (!shops || !want || corrupt) return;
     history.replaceState(null, '', location.pathname + location.search);
-    const folder = categories().find(n => slug(n) === want);
+    waiting = want; waitUntil = Date.now() + 30000; place(); render();
+  }
+  function place() {
+    if (!waiting || Date.now() > waitUntil) { waiting = ''; return; }
+    const want = waiting, folder = categories().find(n => slug(n) === want);
     if (want === 'favorites') { favoritesView = true; category = null; } else if (folder != null) { favoritesView = false; category = folder; } else return;
-    openedHere.clear(); $('search').value = ''; tab('list');
+    waiting = ''; openedHere.clear(); $('search').value = ''; tab('list');
   }
   addEventListener('hashchange', goTo);
   // A browse session never wraps. Each opening is counted once, including direct links.
