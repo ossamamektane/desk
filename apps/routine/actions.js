@@ -406,13 +406,20 @@ window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 $("addBill").addEventListener("click", () => openEditor(billTemplate(), true, true));
 $("taskSearch").addEventListener("input", () => renderTasks(clockNow()));
 $("billSearch").addEventListener("input", () => renderBills(clockNow()));
-$("allow").addEventListener("click", () => NATIVE ? toNative({ type: "askPermission" }) : Notification.requestPermission().then(() => { renderNotify(); planReminders(); }));
+// Asks for notifications from Desk's own page (the top one): browsers don't show the question for a page inside a frame,
+// and older Safari answers by callback instead of a promise. No question shown (blocked or dismissed): says where to allow it.
+function askNotify(done, told) {
+  let N = Notification, once = false; try { if (window.top !== window && window.top.Notification) N = window.top.Notification; } catch (e) {}
+  const after = () => { if (once) return; once = true; if (told && N.permission === "default") notifyHint = "Your browser didn't ask. Allow notifications for this site in the address bar or the browser's settings."; done(); };
+  try { const p = N.requestPermission(after); if (p && p.then) p.then(after, after); } catch (e) { after(); }
+}
+$("allow").addEventListener("click", () => NATIVE ? toNative({ type: "askPermission" }) : askNotify(() => { renderNotify(); planReminders(); }, true));
 addEventListener("online", () => scheduleSync(0));
 addEventListener("offline", () => setSyncState("offline"));
 $("updateBtn").addEventListener("click", () => toNative({ type: "open", url: appDownload() }));
 // Settings change: stamped and saved like any change, so they sync (commit redraws, plans reminders, updates the badge).
 const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); };
-$("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") Notification.requestPermission().then(planReminders); else planReminders(); renderNotify(); });
+$("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
 $("currency").addEventListener("change", (ev) => { db.settings.currency = ev.target.value; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); });

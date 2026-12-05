@@ -328,6 +328,7 @@ function renderBills(c) {
   $("billsBody").innerHTML = html;
 }
 // Notification status in Settings > Reminders. Only shown when there's a problem or a button to press.
+let notifyHint = ''; // set by askNotify when the browser didn't ask
 function renderNotify() {
   if (NATIVE) {
     $("allow").hidden = nativePermission !== "default";
@@ -339,7 +340,7 @@ function renderNotify() {
   const p = has ? Notification.permission : "unsupported";
   $("allow").hidden = !(has && p === "default");
   $("notifyText").textContent = !has ? "Not available. On iPhone, add " + Keys.app.name + " to the Home Screen first." :
-    p === "denied" ? "Turned off in browser settings." : p === "default" ? "Not allowed yet." : "";
+    p === "denied" ? "Turned off in browser settings." : p === "default" ? notifyHint || "Not allowed yet." : "";
   $("notifyLine").hidden = !$("notifyText").textContent && $("allow").hidden;
 }
 // One More open at a time; it stays open when the page refreshes.

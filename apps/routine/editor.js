@@ -439,7 +439,7 @@ function saveEditor() {
   else if (JSON.stringify(item.schedule) !== JSON.stringify(S.normalized(base.schedule))) { item.trackFrom = today; item.snoozes = []; }
   closeEditor();
   saveItem(item);
-  if (item.reminder !== "off" && typeof Notification !== "undefined" && Notification.permission === "default" && db.settings.reminders) Notification.requestPermission().then(() => { renderNotify(); planReminders(); });
+  if (item.reminder !== "off" && typeof Notification !== "undefined" && Notification.permission === "default" && db.settings.reminders) askNotify(() => { renderNotify(); planReminders(); });
 }
 // Closes the editor without saving.
 function closeEditor() { editor.open = false; closePanel("editor"); render(); }
