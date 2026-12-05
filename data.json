@@ -7,5 +7,9 @@
   "hash": "26e86501f044f11c45d174babe02fcf238efae8cb71d14bac00cdf73d4b6eb23",
   "rounds": 20000,
   "at": 1796466372612
+ },
+ "ai": {
+  "at": 1796466547860,
+  "hash": "e4a72db1e62a8d4ee2bf9bba8bc7f22a745005defda6a41e301b902f9627656e"
  }
 }
