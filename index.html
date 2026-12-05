@@ -9,12 +9,16 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json?v=2">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=70"><link rel="preload" as="script" href="modal.js?v=26">
+<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=71"><link rel="preload" as="script" href="modal.js?v=26">
 <link rel="icon" type="image/png" href="icon-677649e561.png">
 <link rel="apple-touch-icon" href="icon-677649e561.png">
 <title>Desk</title>
+<!-- Loading: until every part is in (Desk's font, the open app's page and its tabs, laid out), only "Loading…" shows,
+     never a half-drawn page (shell.js, reveal). Underneath, everything lays itself out as usual, just unseen. -->
+<style>html.deskLoading body>*{visibility:hidden}html.deskLoading body>#deskLoading{visibility:visible}#deskLoading{display:none}html.deskLoading #deskLoading{display:block;position:fixed;left:0;right:0;top:45%;text-align:center}</style>
+<script>document.documentElement.className += " deskLoading";</script>
 </head>
-<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
+<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><div id="deskLoading">Loading…</div><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
      as tall as the window between two thin gray lines (the header has Desk's thick black line), right of the middle like SodaGift's
      site, and on its left (when there's room) Desk's name, its apps and a code to open it on a phone (#deskSide). --><!-- The lock (lock.js): Desk's page starts hidden; lock.js shows it, or (with a passcode set) only this until it's typed. --><div id="lockView" hidden><form id="lockForm"><table width="100%" cellpadding="8" cellspacing="0"><tr><td height="120"></td></tr><tr><td align="center"><font size="5"><b>Desk</b></font></td></tr><tr><td align="center"><label for="lockInput">Passcode</label><br><input type="password" id="lockInput" size="20" autocomplete="off"></td></tr><tr><td align="center"><button type="submit">Unlock</button></td></tr><tr><td align="center"><small id="lockNote" role="alert" hidden></small></td></tr></table></form></div><table id="deskPage" hidden width="100%" cellpadding="0" cellspacing="0"><tr><td id="deskSide" align="center" valign="middle" hidden></td><td width="1" bgcolor="#000000" hidden></td><td id="deskBox" valign="top" bgcolor="#f2f2f7">
 <!-- Desk: the bar, Sync and one frame per app. Each app is its own page in apps/NAME/
@@ -56,10 +60,10 @@
 </td><td width="1" bgcolor="#000000" hidden></td><td id="deskEnd" hidden></td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=3"></script>
 <script src="keys.js?v=23"></script>
-<script src="apps.js?v=164"></script>
+<script src="apps.js?v=165"></script>
 <script src="qr.js?v=1"></script>
 <script src="lock.js?v=7"></script>
 <script src="ai.js?v=4"></script>
-<script src="shell.js?v=59"></script>
+<script src="shell.js?v=60"></script>
 </body>
 </html>

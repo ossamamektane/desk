@@ -131,6 +131,22 @@
     failed: function (a) { return [a.name + " Couldn't Open", "Something went wrong while loading it."]; }
   };
   function setLoad(id, state) { if (loadState[id] === state) return; loadState[id] = state; if (id === current) render(); }
+  // Loading (index.html): Desk shows only "Loading…" until its parts are in: its font, and the page you're on (the
+  // open app's page with its tabs and its font, Sync, or the lock), laid out. Then all of it at once, never a
+  // half-drawn page (tabs in the wrong font, out of place), on any phone however slow. An app still opening after
+  // LOAD_MAX shows its own Opening/Try Again, like any time.
+  var LOAD_MAX = 8000, loadStart = Date.now(), revealTimer = setInterval(reveal, 50);
+  function reveal() {
+    var html = document.documentElement; if (!/\bdeskLoading\b/.test(html.className)) { clearInterval(revealTimer); return; }
+    var a = find(current), st = a && loadState[a.id], late = Date.now() - loadStart > LOAD_MAX;
+    var shown = onSync || !$("lockView").hidden || (a && st && st !== "starting" && st !== "loading");
+    if (!shown && !late) return;
+    clearInterval(revealTimer);
+    var docs = [document]; if (a && st === "ready" && !onSync) try { docs.push(made[a.id].contentDocument); } catch (e) {}
+    var waits = docs.map(function (d) { return d && d.fonts && d.fonts.ready ? d.fonts.ready.catch(function () {}) : null; });
+    var done = function () { fit(); html.className = html.className.replace(/\s*\bdeskLoading\b/g, ""); };
+    Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, late ? 0 : 3000); })]).then(function () { requestAnimationFrame(function () { fit(); requestAnimationFrame(done); }); });
+  }
   function loading(a) {
     clearTimeout(loadTimers[a.id]); loadState[a.id] = "starting";
     loadTimers[a.id] = setTimeout(function () {
