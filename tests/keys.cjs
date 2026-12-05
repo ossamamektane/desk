@@ -91,7 +91,7 @@ const app = (p, id) => p.frame({ name: id });
   await B.p.reload(); await B.p.waitForTimeout(800);
   ok(await B.p.evaluate(() => Keys.worker()) === W2, 'another device takes the newer one');
   // The passcode: set on one device, it's in Desk's file (a slowed hash only) and another device locks with it; turned off there, it opens.
-  const passcode = (p, code) => p.evaluate((code) => { const i = document.getElementById('passcodeInput'), j = document.getElementById('passcodeAgain'); if (code) { i.value = code; i.dispatchEvent(new Event('input')); j.value = code; j.dispatchEvent(new Event('input')); document.getElementById('passcodeSave').click(); } else document.getElementById('passcodeOff').click(); }, code);
+  const passcode = (p, code) => p.evaluate((code) => { if (code) { document.getElementById('passcodeSet').click(); const $ = (id) => DeskModal.get(id) || document.getElementById(id), i = $('passcodeInput'), j = $('passcodeAgain'); i.value = code; i.dispatchEvent(new Event('input')); j.value = code; j.dispatchEvent(new Event('input')); $('passcodeSave').click(); } else document.getElementById('passcodeOff').click(); }, code);
   await passcode(A.p, '2468'); await A.p.waitForTimeout(1200);
   const pc = deskFile().passcode || {};
   ok(pc.hash && pc.rounds === 20000 && pc.at > 0 && !JSON.stringify(deskFile()).includes('2468') && deskFile().worker === W2, 'passcode set: in Desk\'s file as a slowed hash only: ' + JSON.stringify(pc).slice(0, 80));

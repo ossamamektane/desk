@@ -6,7 +6,7 @@
 // One saved before (one round, no date) is saved again the new way at the next unlock, and then syncs. Desk's page starts hidden (index.html), so nothing shows before
 // this decides: no passcode, the page shows at once; else only the lock. The apps keep running behind it (reminders, reading aloud).
 (function () {
-  var KEY = "shell-passcode", AWAY_MS = 5 * 60e3, $ = function (id) { return document.getElementById(id); };
+  var KEY = "shell-passcode", AWAY_MS = 5 * 60e3, $ = function (id) { return (window.DeskModal && DeskModal.isOpen() && DeskModal.get(id)) || document.getElementById(id) || (window.DeskModal && DeskModal.get(id)); }; // the popup's own first (its top row has copies)
   // SHA-256 (plain JS: the Mac and phone apps' pages can't always use crypto.subtle).
   // Its constants (from the first primes) are worked out once, not for every hash: the passcode takes 20,000 of them.
   var K = [], H0 = [];
@@ -73,21 +73,32 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { awayAt = Date.now(); seen(); } else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
   });
-  // Sync's Passcode row: type it, then again (no browser dialogs: the Mac and phone apps don't show them); Save
-  // once both match, Turn Off to remove it.
+  // Sync's Passcode row: On or Off, with Turn On (Change once on) and Turn Off. Turn On and Change open a popup like
+  // Shops's New Folder (modal.js): type it, then again (no browser dialogs: the Mac and phone apps don't show them);
+  // Save once both match. Cancel, Escape or leaving Sync closes it, typed boxes emptied.
   function fill() {
     var on = !!saved(), code = $("passcodeInput").value, again = $("passcodeAgain").value;
     $("passcodeNote").textContent = on ? "· On" : "· Off";
+    $("passcodeSet").textContent = on ? "Change" : "Turn On"; $("passcodeOff").hidden = !on;
+    $("passcodeTitle").textContent = on ? "Change Passcode" : "New Passcode";
     $("passcodeAgainRow").hidden = !code;
-    var hint = !code ? "" : code.length < 4 ? "At least 4 characters." : again && again !== code ? "They don't match yet." : "";
-    $("passcodeHint").textContent = hint; $("passcodeHintRow").hidden = !hint;
+    $("passcodeHint").textContent = code.length < 4 ? "At least 4 characters." : again && again !== code ? "They don't match yet." : "";
     $("passcodeSave").disabled = code.length < 4 || again !== code;
-    $("passcodeSave").textContent = on ? "Change" : "Save"; $("passcodeOff").hidden = !on;
   }
+  function closeEditor() {
+    $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill();
+    if (window.DeskModal) DeskModal.close(); $("passcodeEditor").hidden = true;
+  }
+  $("passcodeSet").addEventListener("click", function () {
+    $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill();
+    $("passcodeEditor").hidden = false; if (window.DeskModal) DeskModal.open($("passcodeEditor")); $("passcodeInput").focus();
+  });
   $("passcodeInput").addEventListener("input", fill); $("passcodeAgain").addEventListener("input", fill);
-  $("passcodeSave").addEventListener("click", function () {
+  $("passcodeCancel").addEventListener("click", closeEditor);
+  $("passcodeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
     var code = $("passcodeInput").value; if (code.length < 4 || $("passcodeAgain").value !== code) return;
-    store(code); $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill();
+    store(code); closeEditor();
   });
   $("passcodeOff").addEventListener("click", function () { store(""); fill(); });
   addEventListener("pagehide", seen); // a reload: when it left
@@ -99,6 +110,6 @@
     if (on && !wasOn) lock(); else if (!on && locked) { locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; }
     wasOn = on; fill();
   });
-  function reset() { $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill(); }
+  function reset() { closeEditor(); }
   window.DeskLock = { lock: lock, reset: reset, isLocked: function () { return locked; }, sha256: sha256 };
 })();

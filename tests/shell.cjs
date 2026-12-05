@@ -19,7 +19,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   p.on('frameattached', (fr) => {}); ctx.on('page', () => {});
   const st = () => p.evaluate(() => ({ name: document.getElementById('barTitle').textContent, bar: document.getElementById('bar').hidden, hash: location.hash,
     other: document.getElementById('otherButton') ? 'there' : '', done: !!document.getElementById('doneButton'),
-    frames: [...document.querySelectorAll('iframe')].map((f) => ({ n: f.name, hidden: f.hidden, h: +f.height })), scroll: document.documentElement.scrollHeight - innerHeight, sync: !document.getElementById('syncView').hidden }));
+    frames: [...document.querySelectorAll('#frames iframe')].map((f) => ({ n: f.name, hidden: f.hidden, h: +f.height })), scroll: document.documentElement.scrollHeight - innerHeight, sync: !document.getElementById('syncView').hidden }));
   const links = () => p.$$eval('#appLinks a', (as) => as.filter((a) => !a.hidden).map((a) => a.textContent.replace(/\u00a0/g, ' ')));
   await p.goto(SITE); await p.waitForTimeout(800);
   let s = await st();
@@ -127,7 +127,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(lay.w === 390 && lay.lines.every((l) => l === false) && !lay.side && lay.bg === '#f2f2f7', 'phone: the whole width, no lines, no side');
   const keys = await p.evaluate(() => Object.keys(localStorage).sort());
   ok(keys.every((k) => new RegExp('^(shell|' + configured.map((a) => a.id).join('|') + ')-|^keys-test$').test(k)), 'keys: Desk\'s own (shell-) and each app\'s (named after its id), nothing under a former name: ' + keys.join(' '));
-  ok((await p.$$eval('iframe[title]', (f) => f.length)) === 0, 'frames have no title (no Mac tooltip)');
+  ok((await p.$$eval('#frames iframe[title]', (f) => f.length)) === 0, 'frames have no title (no Mac tooltip)');
   // Updates: a newer shell reloads once at start; when idle later; never while something plays
   { const c = await b.newContext({ serviceWorkers: 'block' }); let loads = 0, bump = 0;
     await c.route('https://api.github.com/**', (r) => r.fulfill({ status: 404, body: '{}' }));
@@ -152,7 +152,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   // The library depends on app.js; omit it when deliberately replacing that script.
   await p2.route(SITE + 'apps/notes/library.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await p2.goto(SITE + '#gone'); await p2.waitForTimeout(2200);
-  const s2 = await p2.evaluate(() => ({ name: document.getElementById('barTitle').textContent, n: document.querySelectorAll('iframe').length }));
+  const s2 = await p2.evaluate(() => ({ name: document.getElementById('barTitle').textContent, n: document.querySelectorAll('#frames iframe').length }));
   ok(s2.name === 'Gone' && s2.n === configured.length + 1, 'missing app folder: shell still works');
   ok(/Gone Didn't Open/.test(await p2.frame({ name: 'gone' }).textContent('body')) && !!(await p2.frame({ name: 'gone' }).$('button')), 'missing app folder: says so, with Try Again');
   await p2.evaluate(() => { location.hash = '#routine'; }); await p2.waitForTimeout(300);
