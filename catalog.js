@@ -128,7 +128,7 @@
     const view = favoritesView ? '*' : category; if (view !== shopView) { shopView = view; shopMenu = null; }
     folders.sort((a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
-    $('listBack').hidden = !browsing; $('listBack').textContent = NAME;
+    $('listBack').hidden = !browsing;
     $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '');
     $('sortRow').hidden = true; // Shops lists folders and sites by name; no sorting to manage
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;

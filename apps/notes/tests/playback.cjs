@@ -229,7 +229,7 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   const pop = await dp.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), n = Date.now();
     docs.push({ id: 'pop1', title: 'Pop', text: 'One sentence here. Another one follows. And a third one. Then a fourth. And the last.', pos: { s: 0, c: 0 }, createdAt: n, openedAt: n, updatedAt: n, posAt: n }); renderLibrary();
     const r = { popup: DeskModal.supported }; openDoc('pop1'); await w(300); $('playBtn').click(); await w(400); r.reading = playing && DeskModal.isOpen();
-    const tap = [...document.querySelectorAll('[data-modal-action]')].find((x) => /Library/.test(x.textContent)); r.bar = !!tap; if (tap) tap.click(); await w(200);
+    const tap = [...document.querySelectorAll('[data-modal-action]')].find((x) => /^Done$/.test(x.textContent.trim())); r.bar = !!tap; if (tap) tap.click(); await w(200);
     r.libraryStops = !playing && !doc && !DeskModal.isOpen();
     openDoc('pop1'); await w(300); $('playBtn').click(); await w(400); $('editBtn').click(); await w(200); r.editStops = !playing; return r; });
   ok(pop.popup && pop.reading && pop.bar && pop.libraryStops && pop.editStops, 'in Desk\'s popup: Library and Edit stop the reading: ' + JSON.stringify(pop));

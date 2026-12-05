@@ -40,6 +40,7 @@ Read this before proposing, changing, testing, or publishing Desk. The owner wan
 
 ## Design and language
 
+- No word twice on screen (the owner's request): a button never repeats the name of the app, tab or heading already shown. Going back up a level is **Back**; closing a popup that saves by itself is **Done**.
 - Lines are black (the owner's choice: they fit Desk better than gray): every border and list line is `#000000`; thickness says how much it separates (1px between rows and parts, 3px for a popup's edge and the header's end).
 
 - **Plain native HTML. No CSS, stylesheets, inline styles, CSS classes for appearance, decorative icons, emoji, or new accent colors.** Do not add blue section backgrounds or a separate custom-looking design. Preserve Desk's existing neutral gray/white HTML-attribute layout; do not confuse neutral section structure with disabled or unavailable items. Platform-required app icons are separate from decorative UI.
