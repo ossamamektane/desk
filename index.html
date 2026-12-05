@@ -40,9 +40,10 @@
 <!-- Sync: a link in the bar while it needs setting up (the worker: Desk's Cloudflare worker, entered once, keys.js saves
      it for every device) or something needs fixing (the token in the worker, the repository, an app's sync, with Try Again). -->
 <div id="syncView" hidden>
-<p></p>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000" id="syncTable">
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" rules="rows" bordercolor="#000000" id="syncTable">
+<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>LOCK</small></td></tr>
 <tr><td width="100%"><label for="passcodeInput">Passcode</label> <small id="passcodeNote"></small><br><input type="password" id="passcodeInput" size="22" autocomplete="new-password"><span id="passcodeAgainRow" hidden><br><br><label for="passcodeAgain">Type It Again</label><br><input type="password" id="passcodeAgain" size="22" autocomplete="new-password"></span><span id="passcodeHintRow" hidden><br><small id="passcodeHint"></small></span></td><td align="right" nowrap><button type="button" id="passcodeSave" disabled>Save</button> <button type="button" id="passcodeOff" hidden>Turn Off</button></td></tr>
+<tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>CONNECTION</small></td></tr>
 <tr><td width="100%"><label for="workerInput">Worker</label><br>https://<input type="text" id="workerInput" size="22" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><br><small id="workerNote"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button></td></tr>
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
 <tr><td width="100%">Repository</td><td align="right" nowrap><small id="repoText"></small></td></tr>
