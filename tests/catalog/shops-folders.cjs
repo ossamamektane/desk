@@ -19,7 +19,8 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(await oneLine(),width+' folder buttons stay on one line');if(width===390)await p.screenshot({path:'/tmp/shops-site-buttons.png'});
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
- await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
+ await frame.evaluate(()=>{window.open=(url)=>null});let said='';const said1=d=>{said=d.message();d.accept()};p.on('dialog',said1);await a.locator('[data-open-all=folder]').click();await p.waitForTimeout(200);p.off('dialog',said1);
+ ok(/blocked the sites\. Allow pop-ups/.test(said),width+' blocked Open All: a dialog says how to allow pop-ups: '+said);
  ok(await a.locator('#list [role=status]').count()===0 && !(await a.locator('#list').innerText()).includes('blocked'),width+' blocked Open All adds nothing to the page (the browser says so; sites are already links)');
  await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');

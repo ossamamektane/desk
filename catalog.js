@@ -477,8 +477,7 @@
   $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; clearWarn($('categoryForm')); };
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
   // Open All: every site at once, from the tap. In the Desk app, sites can't open in bulk: it takes you to Desk on
-  // the web (your browser), at this folder. If the browser blocks pop-ups, nothing more shows: the browser says so
-  // itself (allow them there), and every site is already a link in the list.
+  // the web (your browser), at this folder. If the browser blocks pop-ups, a dialog says how to allow them; the page adds nothing.
   function openAll(which) {
     const records = alive().filter(r => which === 'favorites' ? r.favorite : category !== null && r.category === category);
     const urls = [...new Set(records.map(r=>siteURL(r.url)).filter(Boolean))];
@@ -490,7 +489,10 @@
       return;
     }
     if (urls.length > 10 && !confirm('Open all '+urls.length+' sites?')) return;
-    for (const url of urls) { try { const w = window.open('about:blank','_blank'); if (w) { w.opener = null; w.location.replace(url); } } catch (_) {} }
+    let blocked = 0;
+    for (const url of urls) { let w = null; try { w = window.open('about:blank','_blank'); if (w) { w.opener = null; w.location.replace(url); } } catch (_) { w = null; } if (!w) blocked++; }
+    // Blocked: the fix is in the browser, not the page, so a dialog says it (like the "Open all N sites?" one) and the page stays as it is.
+    if (blocked) alert('Your browser blocked '+(blocked === urls.length ? 'the sites' : blocked+' of the '+urls.length+' sites')+'. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again.');
   }
   // An address names a folder (#clothing, #home-decor, #favorites; in Desk #shops/clothing): Shops opens there,
   // ready for Open All (the Desk app sends Open All here, since only a browser can open many sites).
