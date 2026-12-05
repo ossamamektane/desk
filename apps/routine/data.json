@@ -4445,8 +4445,13 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-05",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-03",
    "log": [
     {
@@ -4716,7 +4721,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796476277453,
+   "modifiedAt": 1796479516367,
    "deletedAt": null
   },
   {
