@@ -385,9 +385,9 @@
   },
   {
    "id": "mxa65onwzzxid9",
-   "title": "dfgf",
-   "text": "dfghgfd",
-   "html": "<div>dfghgfd</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -396,7 +396,8 @@
    "posAt": 1796460441242,
    "openedAt": 1796460441242,
    "createdAt": 1796460431900,
-   "updatedAt": 1796460441242
+   "updatedAt": 1796460445400,
+   "deletedAt": 1796460445400
   }
  ],
  "shared": {
