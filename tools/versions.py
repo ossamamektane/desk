@@ -10,7 +10,7 @@
 #   no app's: Cloudflare deploys it from GitHub.)
 # - native/ (the apps' own code): when it changed, SHELL in native/Shared/Core.swift goes up by one. Routine reads
 #   it from the site and offers the new app in Settings to older apps. What the build makes there doesn't count.
-import base64, hashlib, json, os, re, struct, sys, zlib
+import hashlib, json, os, re, sys
 
 root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 LEDGER = os.path.join(root, "versions.json")
@@ -69,27 +69,6 @@ if os.path.isfile(ICON):
         if n != t: open(f, "w").write(n)
     ledger["files"].pop("icon.png", None)
 
-# The tab icon (<link rel="icon">) is written into every page itself, as a data: address drawn from native/icon.txt
-# (64 by 64, whole pixels, like make_icons.py). It has no file to keep: Safari keeps a site's icon even in Private
-# Browsing and after its file is renamed, but a new picture in the page is a new address, so it shows at once.
-TXT = os.path.join(root, "native", "icon.txt")
-def tab_icon(size=64):
-    rows = [l.rstrip("\n") for l in open(TXT) if l.strip() and not l.startswith("# ")]
-    n = max(1, round(size * 568 / 1024 / len(rows))); w = max(len(r) for r in rows) * n
-    x0, y0 = (size - w) // 2, (size - n * len(rows)) // 2
-    def black(x, y):
-        cx, cy = (x - x0) // n, (y - y0) // n
-        return 0 <= x - x0 < w and 0 <= cy < len(rows) and y >= y0 and cx < len(rows[cy]) and rows[cy][cx] == "#"
-    raw = b"".join(b"\0" + bytes(0 if black(x, y) else 255 for x in range(size)) for y in range(size))
-    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
-    return "data:image/png;base64," + base64.b64encode(png).decode()
-if os.path.isfile(TXT):
-    TAB = re.compile(r'(<link rel="icon"[^>]*?href=")[^"]*(")')
-    uri = tab_icon()
-    for f in pages:
-        t = open(f).read(); n = TAB.sub(lambda m: m.group(1) + uri + m.group(2), t)
-        if n != t: open(f, "w").write(n); changed.append(os.path.relpath(f, root) + " (tab icon)")
 
 # Every file a page loads with ?v= (but apps.js: it changes below), with the biggest number it has now.
 floors = {}
