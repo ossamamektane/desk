@@ -36,7 +36,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  await a.locator('[data-add-site]').click();await p.waitForTimeout(150);
  const url=await frame.evaluate(()=>new Promise(res=>{const el=(DeskModal.isOpen()&&DeskModal.get('url'))||document.getElementById('url');el.value='https://www.shop.example/product/red-shoe?size=42#top';el.dispatchEvent(new Event('paste'));setTimeout(()=>res(el.value),50);}));
  ok(url==='www.shop.example',width+' pasted link becomes its domain: '+url);
- await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('save').click();});await p.waitForTimeout(200);
+ await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('category').dispatchEvent(new Event('change',{bubbles:true}));g('save').click();});await p.waitForTimeout(200);
  await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
  // Editing a site lists every category (not only the one it's in), and moving it there works; New Folder… asks for a name.
  await a.locator('#list [data-shop-more]').first().click();await a.locator('#list [data-edit]:visible').first().click();await p.waitForTimeout(250);

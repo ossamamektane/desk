@@ -290,7 +290,7 @@
     $('formContext').title = context;
     $('save').textContent = r ? 'Save' : 'Add'; $('deleteRow').hidden = !r;
     $('statusRow').hidden = shops || aims; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops; $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
-    document.querySelector('header').hidden = true; if (!DeskModal.supported) { $('tab-list').hidden = true; $('tab-settings').hidden = true; } $('editor').hidden = false; DeskModal.open($('editor')); (shops ? $('url') : $('name')).focus();
+    document.querySelector('header').hidden = true; if (!DeskModal.supported) { $('tab-list').hidden = true; $('tab-settings').hidden = true; } $('editor').hidden = false; DeskModal.open($('editor')); if (!r) (shops ? $('url') : $('name')).focus(); canSaveNow(); // new: its first field, ready to type; editing: nothing
   }
   // Shops keeps a site, not a page: a pasted link becomes its domain at once; typed text when leaving the field.
   if (shops) {
@@ -337,6 +337,15 @@
   $('list').addEventListener('change', e => { const el = e.target.closest('[data-check]'); if (shops || !el || corrupt) return; const item = alive().find(x => x.id === el.dataset.check); if (!item) {render(); return;} const t = nextStamp(), state = aims ? {done:el.checked,...(el.checked ? {doneAt:Date.now()} : {})} : {owned:el.checked,...(el.checked ? {ownedAt:Date.now(),paused:false} : {})}; if (saveLocal({...data,version:2,items:data.items.map(x => x.id === item.id ? {...x,...state,modifiedAt:t} : x)})) {render(); scheduleSync(); planDaily();} else render(); });
   $('listBack').onclick = () => { if (shops) stopOpening(); category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
+  // Add/Save is available only once the required fields (*) are filled in, as in Routine and Notes; a value in
+  // the wrong form still says what's wrong when you save.
+  function canSaveNow() {
+    const filled = id => !!$(id) && $(id).value.trim() !== '';
+    const ok = shops ? !!siteURL($('url').value) && !!categoryValue() : filled('name') && (aims || filled('costMin') || filled('costMax'));
+    $('save').disabled = !ok;
+  }
+  $('form').addEventListener('input', canSaveNow); $('form').addEventListener('change', canSaveNow);
+  if ($('categoryName')) $('categoryName').addEventListener('input', () => { $('categorySave').disabled = !$('categoryName').value.trim(); });
   $('form').onsubmit = e => {
     e.preventDefault(); if (corrupt) return;
     const name = shops ? domain(siteURL($('url').value)) : $('name').value.trim(), notes = $('notes').value.trim(); if (!name) return warn(shops ? 'Enter a valid website address.' : 'Enter a name.', shops ? 'url' : 'name');
@@ -427,7 +436,7 @@
   function openCategory(name) {
     if (corrupt) return; editingCategory = name; categorySnapshot = name ? snapshotCategory(name) : '';
     $('categoryForm').reset(); $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryName').value = name || ''; $('categoryTitle').textContent = name ? 'Edit Folder' : 'New Folder'; $('categorySave').textContent = name ? 'Save' : 'Add'; $('categoryDeleteRow').hidden = !name; clearWarn($('categoryForm'));
-    document.querySelector('header').hidden = true; if (!DeskModal.supported) $('tab-list').hidden = true; $('categoryEditor').hidden = false; DeskModal.open($('categoryEditor')); $('categoryName').focus();
+    document.querySelector('header').hidden = true; if (!DeskModal.supported) $('tab-list').hidden = true; $('categoryEditor').hidden = false; DeskModal.open($('categoryEditor')); if (!name) $('categoryName').focus(); $('categorySave').disabled = !$('categoryName').value.trim();
   }
   if ($('editCategory')) $('editCategory').onclick = () => openCategory(category);
   $('categoryCancel').onclick = closeEditor;

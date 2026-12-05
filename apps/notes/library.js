@@ -317,7 +317,7 @@ function openNote(d) {
   setNoteTitle(d && d.title !== "Untitled" ? d.title : "");
   $("noteRead").disabled = !d || !readingText(d).trim(); $("noteDelete").disabled = !d;
   noteMessage("");
-  const f = $("noteFrame"), html = editableHTML(d);
+  const f = $("noteFrame"), html = editableHTML(d) || "<div><br></div>"; // a new note's first line is a line like the others
   f.onload = () => {
     const n = f.contentDocument, body = n.body; noteReady = true; fitNote(); body.addEventListener("beforeinput", e => continueNoteList(e, n));
     body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); fitNote(); keepCaret(n); });

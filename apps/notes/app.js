@@ -111,7 +111,21 @@ function cleanNoteHTML(source) {
     const href = n.tagName === "A" ? n.getAttribute("href") || "" : "";
     return "<" + tag + (href && /^(https?:\/\/|mailto:)/i.test(href) ? ' href="' + esc(href) + '"' : "") + ">" + inner + "</" + tag + ">";
   }
-  return [...root.childNodes].map(clean).join("");
+  // One block per line, side by side: editing in a browser leaves the first line as bare text and can nest lines
+  // inside lines (<div>a<br><div>b</div></div>), so they'd lose the space every other line has (EDIT_SPACING).
+  const out = []; let line = "";
+  const end = () => { if (line) out.push("<div>" + line + "</div>"); line = ""; };
+  function walk(parent) {
+    for (const n of parent.childNodes) {
+      if (n.nodeType === 1 && /^(DIV|P)$/.test(n.tagName)) { end(); walk(n); end(); }
+      else if (n.nodeType === 1 && /^(H1|H2|H3|BLOCKQUOTE|UL|OL)$/.test(n.tagName)) { end(); out.push(clean(n)); }
+      else if (n.nodeType === 1 && n.tagName === "BR") { if (line) end(); else out.push("<div><br></div>"); }
+      else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|IFRAME|OBJECT|IMG|SVG|MATH)$/.test(n.tagName) && !allowed.has(n.tagName)) walk(n); // a wrapper (font, span): its lines
+      else line += clean(n);
+    }
+  }
+  walk(root); end();
+  return out.join("");
 }
 // One set of visible words and marks for reading aloud and highlighting.
 function richView(source) {

@@ -51,6 +51,10 @@
     // pressed, a menu's option, and the control whose popup is open: data-from, modal.js). A dotted line just outside
     // a control: where you're typing (a field) or the keyboard is (Tab), the Windows way.
     ":focus{outline:none}:focus-visible,a:focus-visible>table{outline:1px dotted #000000;outline-offset:1px}a:focus-visible:has(>table){outline:none}" +
+    // A note's writing area is the page itself, not a box: its caret shows where you type, no dotted line.
+    "[contenteditable]:focus,[contenteditable]:focus-visible{outline:none}" +
+    // rules="rows" draws lines only between rows (Safari also drew one under the last, doubling the line below it).
+    "table[frame=void][rules=rows]>tbody>tr:last-child,table[frame=void][rules=rows]>tbody>tr:last-child>td{border-bottom:none}table[frame=void][rules=rows]>tbody>tr:first-child,table[frame=void][rules=rows]>tbody>tr:first-child>td{border-top:none}" +
     "[data-from]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
