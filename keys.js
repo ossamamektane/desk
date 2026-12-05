@@ -253,7 +253,7 @@
     app.desk = desk; app.title = app.name + " - " + desk;
     document.title = app.title; var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (meta) meta.setAttribute("content", app.name);
   }
-  // Desk's icon (icon.png, drawn from native/icon.txt), with its version so a new one shows at once everywhere.
+  // Desk's icon: the page's, icon-HASH.png (tools/versions.py names it by its content), so a new one shows at once everywhere.
   var iconLink = document.querySelector('link[rel="icon"]'), icon = iconLink ? iconLink.href : root.href + "icon.png";
   window.Keys = {
     app: app, icon: icon,

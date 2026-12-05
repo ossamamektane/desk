@@ -52,18 +52,29 @@ apps = ENTRY.findall(synced)
 pages = [os.path.join(root, "index.html")] + [os.path.join(root, path, "index.html") for path, _ in apps]
 pages = [p for p in pages if os.path.isfile(p)]
 
+# Desk's icon: icon.png (drawn from native/icon.txt) is published under a name made from its content, icon-HASH.png,
+# and every page and manifest.json name that copy. Safari keeps a site's icon by its address and ignores ?v=, so a
+# new icon needs a new name to show everywhere at once. The old copy is deleted: one icon, never an outdated one.
+ICON = os.path.join(root, "icon.png")
+if os.path.isfile(ICON):
+    icon_name = "icon-" + digest(read(ICON))[:10] + ".png"
+    if not os.path.isfile(os.path.join(root, icon_name)):
+        open(os.path.join(root, icon_name), "wb").write(read(ICON)); changed.append(icon_name)
+    for f in os.listdir(root):
+        if re.fullmatch(r"icon-[0-9a-f]+\.png", f) and f != icon_name: os.remove(os.path.join(root, f))
+    ICON_REF = re.compile(r'((?:\.\./)*)icon(?:-[0-9a-f]+)?\.png(?:\?v=\d+)?(?=")')
+    for f in pages + [os.path.join(root, "manifest.json")]:
+        if not os.path.isfile(f): continue
+        t = open(f).read(); n = ICON_REF.sub(lambda m: m.group(1) + icon_name, t)
+        if n != t: open(f, "w").write(n)
+    ledger["files"].pop("icon.png", None)
+
 # Every file a page loads with ?v= (but apps.js: it changes below), with the biggest number it has now.
 floors = {}
 for page in pages:
     for m in REF.finditer(open(page).read()):
         sp = site_path(page, m.group(2))
         if sp and sp != "apps.js": floors[sp] = max(floors.get(sp, 0), int(m.group(3)))
-# manifest.json (the installed web app's icon) names icon.png with its number, so a new icon shows there too.
-MANIFEST = os.path.join(root, "manifest.json")
-if "icon.png" in floors and os.path.isfile(MANIFEST):
-    icon_v = number(ledger["files"], "icon.png", digest(read(os.path.join(root, "icon.png"))), floors["icon.png"])
-    t = open(MANIFEST).read(); n = re.sub(r'("src":\s*"icon\.png)(\?v=\d+)?"', r'\g<1>?v=' + str(icon_v) + '"', t)
-    if n != t: open(MANIFEST, "w").write(n)
 versions = {sp: number(ledger["files"], sp, digest(read(os.path.join(root, sp))), floors[sp]) for sp in sorted(floors)}
 
 def rewrite(page, versions):
