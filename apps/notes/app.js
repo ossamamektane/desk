@@ -303,14 +303,31 @@ function charIndex(s, c) {
   if (startsFor !== sents) { startsFor = sents; starts = [0]; for (const x of sents) starts.push(starts[starts.length - 1] + x.text.length); }
   return s >= sents.length ? starts[sents.length] : starts[s] + Math.min(c || 0, sents[s].text.length);
 }
-function updateTimes() {
-  const n = sents.length, total = n ? charIndex(n, 0) / cps : 0;
-  let done = n ? charIndex(cur.s, cur.c) / cps : 0;
-  if (playing && aiChunk && audio.src === aiChunk.data.url && isFinite(audio.duration) && audio.duration > 0) {
-    const ch = aiChunk.ch, a = charIndex(ch.s, ch.c) / cps, b = charIndex(ch.last + 1, 0) / cps;
-    done = a + (b - a) * Math.min(1, audio.currentTime / audio.duration); // this stretch: by the audio's own clock
+// Seconds of speech (at 1×) done and left. The stretch being read counts by its own audio (a real second is a
+// second, so the time left never stalls or climbs back); the rest by this voice's speed (cps), learned from
+// everything it has read so far, so the guess for what's left only gets closer.
+function times() {
+  const n = sents.length; if (!n) return [0, 0];
+  const all = charIndex(n, 0);
+  if (aiChunk && audio.src === aiChunk.data.url && isFinite(audio.duration) && audio.duration > 0) {
+    // Done: where this stretch started (carried on from the one before while reading straight on) plus its audio.
+    // Left: the rest of it, the next one by its own audio once it's loaded, then the guess.
+    const ch = aiChunk.ch, t = Math.min(audio.currentTime, audio.duration), nx = aiNext, d = nx && nx.player.duration;
+    const after = nx && isFinite(d) && d > 0 ? d + (all - charIndex(nx.ch.last + 1, 0)) / cps : (all - charIndex(ch.last + 1, 0)) / cps;
+    return [(aiChunk.base != null ? aiChunk.base : charIndex(ch.s, ch.c) / cps) + t, audio.duration - t + after];
   }
-  const r = shared.rate || 1, e = n ? clock(done / r / 60) : "0:00", l = n ? "-" + clock(Math.max(0, total - done) / r / 60) : "0:00";
+  if (cur.s >= n && endAt != null) return [endAt, 0];
+  const d = charIndex(cur.s, cur.c); return [d / cps, (all - d) / cps];
+}
+let keepLeft = null;
+function updateTimes() {
+  if (playing && !aiChunk) return; // the next stretch is on its way: the times wait for it instead of guessing
+  const n = sents.length, [done, raw] = times();
+  // Reading straight on, the time left only goes down: if the next stretch turns out longer than guessed (it
+  // wasn't loaded yet), it waits for the real time to catch up instead of climbing back. Pause, a jump or a new
+  // speed start over (keepLeft = null).
+  const left = playing && keepLeft != null ? Math.min(keepLeft, raw) : raw; keepLeft = playing ? left : null;
+  const r = shared.rate || 1, e = n ? clock(done / r / 60) : "0:00", l = n ? "-" + clock(Math.max(0, left) / r / 60) : "0:00";
   if ($("elapsed").textContent !== e) $("elapsed").textContent = e;
   if ($("remaining").textContent !== l) $("remaining").textContent = l;
 }
@@ -333,7 +350,9 @@ function savePos(force) {
   const now = Date.now(); if (!force && now - lastSave < (playing ? 10000 : 2000)) return;
   lastSave = now; doc.pos = { s: cur.s, c: cur.c }; doc.posAt = now; saveDocs(!!force);
 }
-function finish() { playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); try { fdoc.getSelection().removeAllRanges(); } catch (e) {} updateControls(); }
+// endAt: the time read when it got to the end by reading straight on (so the times don't change at the end).
+let endAt = null;
+function finish(at) { endAt = at != null ? at : null; playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); try { fdoc.getSelection().removeAllRanges(); } catch (e) {} updateControls(); }
 // A stretch to speak in one go: from (s, c) to the end of the line, up to max characters (0 = one sentence).
 function chunkAt(s, c, max) {
   const starts = [], ids = []; let text = "", k = s;
@@ -363,6 +382,7 @@ function quiet(p) { playEpoch.set(p, (playEpoch.get(p) || 0) + 1); if (!p.paused
 async function startPlayer(p, my) {
   for (const other of players) if (other !== p) quiet(other);
   const epoch = (playEpoch.get(p) || 0) + 1; playEpoch.set(p, epoch);
+  ours.delete(p); // a pause Notes made earlier may never have arrived (a new src drops it): from now on a pause is someone else's
   await p.play();
   if (my !== token || p !== audio || !playing || playEpoch.get(p) !== epoch) {
     if (playEpoch.get(p) === epoch) quiet(p);
@@ -413,15 +433,15 @@ function spoken(t) {
   if (shared.skipCitations !== false) t = t.replace(/\[(?:\d{1,3}(?:\s*[,–-]\s*\d{1,3})*|citation needed)\]/gi, (x) => " ".repeat(x.length));
   return t;
 }
-async function aiSpeak(s, c, n) {
+async function aiSpeak(s, c, n, base) {
   n = n || 0;
   const my = ++token;
   aiChunk = null; aiNext = null; for (const p of players) quiet(p);
   if (s < sents.length && sents[s].mute) { s = speakable(s); c = 0; }
-  if (s >= sents.length) { finish(); return; }
+  if (s >= sents.length) { finish(base); return; }
   const ch = chunkAt(s, c, sizeFor(n));
   cur = { s, c }; lastWord = -1;
-  if (!/[\p{L}\p{N}]/u.test(spoken(ch.text))) { aiSpeak(ch.last + 1, 0, n); return; }
+  if (!/[\p{L}\p{N}]/u.test(spoken(ch.text))) { aiSpeak(ch.last + 1, 0, n, base); return; }
   highlight(s, c, false); scrollIfNeeded(s); updateControls();
   let data;
   // The voice is on its way: the Play button says so (like a music app), nothing else on screen moves.
@@ -433,7 +453,7 @@ async function aiSpeak(s, c, n) {
     playing = false; updateControls(); setStatus(e.message + " Tap Play to try again."); return;
   }
   clearTimeout(slow); if (voiceLoading) { voiceLoading = false; updateControls(); } if (my !== token) return;
-  aiChunk = { ch, data, n };
+  aiChunk = { ch, data, n, base };
   if (audio.src !== data.url) audio.src = data.url;
   audio.playbackRate = shared.rate; audio.preservesPitch = true;
   const player = audio;
@@ -456,16 +476,16 @@ function prepareNext(my) {
 function nextStretch() {
   if (!playing || !aiChunk) return;
   if (timerPara && sents[speakable(aiChunk.ch.last + 1)] && sents[speakable(aiChunk.ch.last + 1)].p !== sents[aiChunk.ch.s].p) { timerPara = false; $("timer").value = "0"; cur = { s: speakable(aiChunk.ch.last + 1), c: 0 }; stop(); setStatus("Timer ended."); return; }
-  const nx = aiNext, my = token;
+  const nx = aiNext, my = token, done = audio.duration, base = (aiChunk.base != null ? aiChunk.base : charIndex(aiChunk.ch.s, aiChunk.ch.c) / cps) + (isFinite(done) ? done : 0);
   if (nx && nx.ch.s === speakable(aiChunk.ch.last + 1) && nx.player.src === nx.data.url) {
-    aiNext = null; audio = nx.player; aiChunk = { ch: nx.ch, data: nx.data, n: nx.n };
+    aiNext = null; audio = nx.player; aiChunk = { ch: nx.ch, data: nx.data, n: nx.n, base };
     cur = { s: nx.ch.s, c: 0 }; lastWord = -1;
     audio.playbackRate = shared.rate;
     const player = audio; startPlayer(player, my).then((started) => { if (!started) return; highlight(cur.s, 0, false); scrollIfNeeded(cur.s); updateControls(); tick(); prepareNext(my); })
-      .catch(() => { if (my === token && player === audio) aiSpeak(nx.ch.s, 0, nx.n); });
+      .catch(() => { if (my === token && player === audio) aiSpeak(nx.ch.s, 0, nx.n, base); });
     return;
   }
-  aiSpeak(aiChunk.ch.last + 1, 0, aiChunk.n + 1);
+  aiSpeak(aiChunk.ch.last + 1, 0, aiChunk.n + 1, base);
 }
 // Follows the audio: selects the word being said.
 function follow() {
@@ -473,7 +493,6 @@ function follow() {
   const d = aiChunk.data;
   // No word times came back (the second way in): spread the words over the audio by their length.
   // Learns this voice's speed (characters per second at 1×) for the time shown.
-  if (!aiChunk.learned && isFinite(audio.duration) && audio.duration > 0.8) { aiChunk.learned = true; cps = Math.min(40, Math.max(6, cps * 0.7 + (aiChunk.ch.text.length / audio.duration) * 0.3)); prefs.cps = cps; savePrefs(); }
   if (!d.words.length && !d.est && isFinite(audio.duration) && audio.duration > 0) {
     d.est = true; const t = aiChunk.ch.text, re = /\S+/g, ws = []; let m, total = 0;
     while ((m = re.exec(t))) { const w = m[0].replace(/[^\p{L}\p{N}]/gu, "").length + 1 + (/[.!?…]["'”’)\]]*$/.test(m[0]) ? 6 : /[,;:]$/.test(m[0]) ? 3 : 0); ws.push({ at: total, i: m.index, len: m[0].length }); total += w; }
@@ -491,16 +510,27 @@ function tick() { cancelAnimationFrame(raf); follow(); updateTimes(); if (playin
 for (const p of players) {
   p.addEventListener("timeupdate", () => { if (p === audio) { follow(); updateTimes(); } });
   p.addEventListener("playing", () => { if (p === audio && playing) mediaState(); });
-  p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) nextStretch(); });
+  p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) { learn(aiChunk.ch.text.length, p.duration); nextStretch(); } });
 }
 
+// The voice's speed: characters per second of everything it has read (whole stretches only), so one fast or slow
+// line barely moves it.
+const heard = { chars: 0, secs: 0 }, cpsStart = cps;
+function learn(chars, secs) {
+  if (!(secs > 0.8)) return;
+  heard.chars += chars; heard.secs += secs;
+  const w = Math.min(1, heard.secs / 60); // a minute heard: trust it fully
+  // Saved now, used from the next Play: while it reads straight on, the guess stays the same, so the time left
+  // only goes down.
+  prefs.cps = Math.min(40, Math.max(6, cpsStart * (1 - w) + (heard.chars / heard.secs) * w)); savePrefs();
+}
 function play() {
-  if (!sents.length) return;
+  if (!sents.length || !doc) return;
   if (cur.s >= sents.length) cur = { s: 0, c: 0 };
   // iPhone only lets sound start from a tap: play a silent moment now, so the voice can start when it arrives.
   if (!unlocked) { unlocked = true; for (const p of players) { p.src = SILENT; p.play().catch(() => {}); } }
   if (/Tap Play to try again/.test(statusText)) setStatus("");
-  playing = true; media();
+  cps = +prefs.cps || cps; playing = true; media();
   // Paused mid-line with the AI voice: just carry on.
   if (aiChunk && audio.src === aiChunk.data.url && audio.currentTime > 0 && !audio.ended) { audio.playbackRate = shared.rate; const p = audio, my = token; startPlayer(p, my).then(ok => { if (ok) tick(); }).catch(() => {}); updateControls(); return; }
   speak(cur.s, wordStart(sents[cur.s].text, cur.c));
@@ -525,7 +555,7 @@ function tellApp() { try { window.webkit.messageHandlers.routine.postMessage({ t
 // Pause keeps the place. closing = leaving the text (forget the loaded line).
 function stop(closing) {
   token++; voiceLoading = false; const wasPlaying = playing; playing = false; for (const p of players) quiet(p); cancelAnimationFrame(raf); aiNext = null;
-  if (closing) aiChunk = null;
+  if (closing) { aiChunk = null; mediaOff(); } // Library or Edit: the Mac/lock screen player goes too
   if (wasPlaying) savePos(true);
   if (sents.length) updateControls();
 }
@@ -549,6 +579,7 @@ function seekVoice(s) {
   return false;
 }
 function jump(s, c) {
+  keepLeft = null;
   s = Math.max(0, Math.min(s, sents.length - 1));
   if (playing && !c && seekVoice(speakable(s))) return;
   cur = { s, c: c || 0 }; aiChunk = null; aiNext = null;
@@ -564,6 +595,7 @@ function prev() {
 function next() { const s = speakable(cur.s + 1); if (s < sents.length) jump(s, 0); }
 function setRate(r) {
   shared.rate = r; saveShared();
+  keepLeft = null;
   for (const p of players) p.playbackRate = r;
   updateControls(); renderLibraryIfShown();
 }
@@ -576,7 +608,7 @@ function media() {
     navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: Keys.app ? Keys.app.name : PAGE_TITLE, album: Keys.app ? Keys.app.desk : "", artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
     // Play while already reading (the Mac's player can lag a moment) just says so again, instead of restarting.
-    on("play", () => { if (playing) mediaState(); else play(); }); on("pause", () => { if (playing) stop(); }); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
+    on("play", () => { if (!doc) return; if (playing) mediaState(); else play(); }); on("pause", () => { if (playing) stop(); }); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);
   } catch (e) {}
 }
 // What the Mac and lock screen show: reading or paused (also through the short wait for the next stretch,
@@ -585,13 +617,18 @@ function mediaState() {
   if (!("mediaSession" in navigator) || !doc) return;
   try {
     navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-    const n = sents.length, total = n ? charIndex(n, 0) / cps : 0;
-    if (total > 0) navigator.mediaSession.setPositionState({ duration: total, playbackRate: shared.rate || 1, position: Math.min(total, charIndex(cur.s, cur.c) / cps) });
+    const [done, left] = times(), total = done + Math.max(0, left);
+    if (total > 0) navigator.mediaSession.setPositionState({ duration: total, playbackRate: shared.rate || 1, position: Math.min(total, done) });
   } catch (e) {}
 }
+// Closing the text: no player is left behind for the Mac or lock screen (its buttons, a Mac waking up or
+// headphones connecting can't start it), and the audio players let go of their sound.
 function mediaOff() {
+  for (const p of players) { quiet(p); p.removeAttribute("src"); p.load(); ours.delete(p); } // load() drops the pending pause event
+  unlocked = false; aiChunk = null; aiNext = null;
   if (!("mediaSession" in navigator)) return;
   try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; navigator.mediaSession.setPositionState(); } catch (e) {}
+  for (const a of ["play", "pause", "previoustrack", "nexttrack", "seekbackward", "seekforward"]) try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {}
 }
 // The player's small status line.
 let statusText = "";

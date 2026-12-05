@@ -156,10 +156,12 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   const said = ttsCalls.map((c) => c.text).join(' | ');
   ok(ttsCalls.length >= 2 && !/https|\[3\]|^- |2\./.test(said) && /Buy milk/.test(said) && /Call mom/.test(said), 'marks, links and citations not spoken: ' + said.replace(/\s+/g, ' '));
   // Next line starts from the other player, already loaded (no gap); time keeps going forward.
-  const times = []; for (let i = 0; i < 16; i++) { times.push(await p.evaluate(() => [players.indexOf(audio), $('elapsed').textContent, cur.s])); await p.waitForTimeout(400); }
+  const times = []; for (let i = 0; i < 16; i++) { times.push(await p.evaluate(() => [players.indexOf(audio), $('elapsed').textContent, cur.s, $('remaining').textContent])); await p.waitForTimeout(400); }
   const secs = times.map((t) => { const [m, x] = t[1].split(':'); return +m * 60 + +x; });
   ok(new Set(times.map((t) => t[0])).size === 2, 'switches between the two players: ' + times.map((t) => t[0]).join(''));
   ok(secs.every((x, i) => i === 0 || x >= secs[i - 1]), 'time never jumps back: ' + secs.join(','));
+  const left = times.map((t) => { const [m, x] = t[3].replace('-', '').split(':'); return +m * 60 + +x; });
+  ok(left.every((x, i) => i === 0 || x <= left[i - 1]), 'time left never climbs back (a new line carries on): ' + left.join(','));
   // Forward while playing: the next sentence starts at once (already loaded), no new voice fetch for it.
   await p.evaluate(() => { if (playing) stop(); jump(0, 0); }); ttsCalls = []; await p.click('#playBtn'); await p.waitForTimeout(900);
   const before = ttsCalls.length;
@@ -195,12 +197,12 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   // opening it again carries on from there.
   const lib = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
     jump(Math.floor(sents.length / 2), 0); if (!playing) $('playBtn').click(); await w(300); const at = { ...cur }, time = Math.round((charIndex(cur.s, cur.c) / charIndex(sents.length, 0)) * 100); // what the times are made of
-    $('backBtn').click(); await w(300); const row = [...$('libraryBody').querySelectorAll('[data-open]')].find((a) => a.dataset.open === d.id).closest('td').innerText;
-    const r = { stopped: !playing && !doc, noNow: !/Now Reading/i.test($('libraryBody').innerText) && !$('nowPlay'), row: +(row.match(/(\d+)%/) || [])[1], time, media: navigator.mediaSession.playbackState };
+    $('backBtn').click(); await w(300); const released = players.every((x) => !x.getAttribute('src') && x.paused) && navigator.mediaSession.metadata === null; const row = [...$('libraryBody').querySelectorAll('[data-open]')].find((a) => a.dataset.open === d.id).closest('td').innerText;
+    const r = { stopped: !playing && !doc, noNow: !/Now Reading/i.test($('libraryBody').innerText) && !$('nowPlay'), row: +(row.match(/(\d+)%/) || [])[1], time, media: navigator.mediaSession.playbackState, released };
     const s0 = findDoc(d.id).pos; r.saved = s0.s === at.s || s0.s === at.s + 1;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.spaceIdle = !playing;
     openDoc(d.id); await w(300); r.back = !$('readPanel').hidden && cur.s === s0.s; $('backBtn').click(); await w(100); return r; });
-  ok(lib.stopped && lib.noNow && lib.row && Math.abs(lib.row - lib.time) <= 1 && lib.saved && lib.spaceIdle && lib.back && lib.media === 'none', 'Back stops reading, keeps the place, one % (the player\'s), no Now Reading, opens where it was: ' + JSON.stringify(lib));
+  ok(lib.stopped && lib.noNow && lib.row && Math.abs(lib.row - lib.time) <= 1 && lib.saved && lib.spaceIdle && lib.back && lib.media === 'none' && lib.released, 'Back stops reading, lets go of the sound and the Mac/lock screen player (nothing can start it after), keeps the place, one % (the player\'s), no Now Reading, opens where it was: ' + JSON.stringify(lib));
   // Mac / lock screen player: says Reading while it reads, Paused when paused,
   // and a pause from outside (the Mac's key, headphones out) pauses Notes too.
   const ms = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
