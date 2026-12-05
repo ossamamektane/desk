@@ -4383,12 +4383,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "CC3BB564-327F-48DA-8CF4-5AD038772DAA",
+     "kind": "done",
+     "at": 1796476622415,
+     "day": "2026-12-05",
+     "slot": 3,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796254116949,
-   "modifiedAt": 1796465682763,
+   "modifiedAt": 1796476622415,
    "deletedAt": null
   },
   {
