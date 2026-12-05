@@ -90,6 +90,17 @@ const app = (p, id) => p.frame({ name: id });
   ok(await app(A.p, 'routine').evaluate(() => SYNC_API) === W2 + '/github' && await app(A.p, 'notes').evaluate(() => SYNC_API + ' ' + Keys.worker()) === W2 + '/github ' + W2, 'that device\'s apps use it at once');
   await B.p.reload(); await B.p.waitForTimeout(800);
   ok(await B.p.evaluate(() => Keys.worker()) === W2, 'another device takes the newer one');
+  // The passcode: set on one device, it's in Desk's file (a slowed hash only) and another device locks with it; turned off there, it opens.
+  const passcode = (p, code) => p.evaluate((code) => { const i = document.getElementById('passcodeInput'), j = document.getElementById('passcodeAgain'); if (code) { i.value = code; i.dispatchEvent(new Event('input')); j.value = code; j.dispatchEvent(new Event('input')); document.getElementById('passcodeSave').click(); } else document.getElementById('passcodeOff').click(); }, code);
+  await passcode(A.p, '2468'); await A.p.waitForTimeout(1200);
+  const pc = deskFile().passcode || {};
+  ok(pc.hash && pc.rounds === 20000 && pc.at > 0 && !JSON.stringify(deskFile()).includes('2468') && deskFile().worker === W2, 'passcode set: in Desk\'s file as a slowed hash only: ' + JSON.stringify(pc).slice(0, 80));
+  await B.p.reload(); await B.p.waitForTimeout(1200);
+  ok(await B.p.isVisible('#lockView') && await B.p.isHidden('#deskPage'), 'another device locks with it');
+  await B.p.fill('#lockInput', '2468'); await B.p.click('#lockForm button'); await B.p.waitForTimeout(300);
+  ok(await B.p.isVisible('#deskPage'), 'and opens with the same passcode');
+  await passcode(A.p, ''); await A.p.waitForTimeout(1200); await B.p.reload(); await B.p.waitForTimeout(1200);
+  ok(!deskFile().passcode.hash && await B.p.isVisible('#deskPage') && await B.p.isHidden('#lockView'), 'turned off on one device: off on the other');
   // raw.githubusercontent.com a little behind (the old address): the newer one stays, nothing saved again.
   stale = JSON.stringify({ app: 'Desk', worker: W, workerAt: 1 }); const before = deskPuts;
   await A.p.reload(); await A.p.waitForTimeout(1000);

@@ -14,4 +14,6 @@ await p.reload();await p.waitForTimeout(600);ok(await p.isHidden('#deskPage')&&a
 await p.fill('#lockInput','9999');await p.click('#lockForm button');ok(await p.isVisible('#lockNote')&&await p.isHidden('#deskPage'),'a wrong passcode says so');
 await p.fill('#lockInput','1234');await p.click('#lockForm button');await p.waitForTimeout(200);ok(await p.isVisible('#deskPage')&&await p.isHidden('#lockView'),'the right one shows Desk');
 await p.click('#deskHome');await p.waitForTimeout(300);await p.click('#passcodeOff');await p.waitForTimeout(200);await p.reload();await p.waitForTimeout(500);ok(await p.isVisible('#deskPage')&&await p.isHidden('#lockView'),'Turn Off: Desk opens without it');
+await p.evaluate(()=>localStorage.setItem('shell-passcode',JSON.stringify({salt:'s',hash:DeskLock.sha256('s1234')})));await p.reload();await p.waitForTimeout(500);await p.fill('#lockInput','1234');await p.click('#lockForm button');await p.waitForTimeout(300);
+{const s=JSON.parse(await p.evaluate(()=>localStorage.getItem('shell-passcode')));ok(await p.isVisible('#deskPage')&&s.rounds===20000&&s.at>0,'a passcode saved the old way opens, and is saved again the new way (then it syncs)');}
 await b.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,9 @@
 // Read README.md and AGENTS.md before changing Desk's behavior or design.
 // Passcode: Desk asks for it when it opens, and when you come back after 5 minutes away, so someone holding your
-// phone or computer can't look inside. Set in Sync (in the bar, or tap Desk). This device only: only a
-// salted SHA-256 of it is kept (shell-passcode). Desk's page starts hidden (index.html), so nothing shows before
+// phone or computer can't look inside. Set in Sync (in the bar, or tap Desk). The same on every device: it's kept
+// (shell-passcode) as a salted hash, 20,000 rounds of SHA-256, and keys.js puts that in Desk's file on the data
+// branch, which is public; a short passcode could still be guessed from it by someone determined (the owner chose this).
+// One saved before (one round, no date) is saved again the new way at the next unlock, and then syncs. Desk's page starts hidden (index.html), so nothing shows before
 // this decides: no passcode, the page shows at once; else only the lock. The apps keep running behind it (reminders, reading aloud).
 (function () {
   var KEY = "shell-passcode", AWAY_MS = 5 * 60e3, $ = function (id) { return document.getElementById(id); };
@@ -25,10 +27,15 @@
     return H.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
   }
   function saved() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.salt && s.hash ? s : null; } catch (e) { return null; } }
-  function matches(code) { var s = saved(); return !!s && sha256(s.salt + code) === s.hash; }
+  var ROUNDS = 20000; // slows each guess down (well under a second on a phone)
+  function digest(salt, code, rounds) { var h = sha256(salt + code); for (var i = 1; i < rounds; i++) h = sha256(salt + h); return h; }
+  function matches(code) { var s = saved(); return !!s && digest(s.salt, code, +s.rounds || 1) === s.hash; }
+  // Turned off is kept too ({ at }), so it turns off on every device.
   function store(code) {
     var salt = ""; for (var i = 0; i < 4; i++) salt += Math.random().toString(36).slice(2);
-    try { if (code) localStorage.setItem(KEY, JSON.stringify({ salt: salt, hash: sha256(salt + code) })); else localStorage.removeItem(KEY); } catch (e) { return false; }
+    var v = code ? { salt: salt, hash: digest(salt, code, ROUNDS), rounds: ROUNDS, at: Date.now() } : { at: Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return false; }
+    if (window.Keys && Keys.shareNow) Keys.shareNow();
     return true;
   }
   // The lock: only the passcode box shows; Desk's page waits behind it.
@@ -42,6 +49,7 @@
   }
   function unlock() {
     if (!matches($("lockInput").value)) { $("lockNote").textContent = "Wrong passcode."; $("lockNote").hidden = false; $("lockInput").value = ""; $("lockInput").focus(); return; }
+    var s = saved(); if (+s.rounds !== ROUNDS || !s.at) store($("lockInput").value); // saved before: the new way, then it syncs
     locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = "";
     window.dispatchEvent(new Event("resize")); // the page lays itself out again now that it shows
   }
@@ -67,6 +75,13 @@
   });
   $("passcodeOff").addEventListener("click", function () { store(""); fill(); });
   fill(); lock();
+  // From another device (keys.js): a new passcode locks this one too; turned off there, this one opens.
+  var wasOn = !!saved();
+  if (window.Keys) Keys.onChange(function () {
+    var on = !!saved();
+    if (on && !wasOn) lock(); else if (!on && locked) { locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; }
+    wasOn = on; fill();
+  });
   function reset() { $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill(); }
   window.DeskLock = { lock: lock, reset: reset, isLocked: function () { return locked; }, sha256: sha256 };
 })();

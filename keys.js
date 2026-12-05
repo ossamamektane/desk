@@ -152,7 +152,7 @@
 
   // ---------- Desk's file: the worker's address for every device ----------
   // data.json at the top of the "data" branch (the apps keep theirs in apps/ID/data.json there):
-  //   { "app": "Desk", "worker": "https://worker.NAME.workers.dev", "workerAt": when it was entered }
+  //   { "app": "Desk", "worker": "https://worker.NAME.workers.dev", "workerAt": when it was entered, "passcode": {...} }
   // Read straight from GitHub (raw.githubusercontent.com: public, no token needed), saved through the worker.
   // The newest address wins: one entered here is saved there; a newer one from another device is used here.
   // everywhere: the file has this device's worker (null: not known yet).
@@ -165,6 +165,20 @@
     return fetch("https://raw.githubusercontent.com/" + repo() + "/" + BRANCH + "/" + file + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error("server"); return r.text().then(object); });
   }
+  // Desk's settings that follow you to every device, in Desk's file too, each with when it was set ("at"): the
+  // passcode (lock.js: { salt, hash, rounds, at }, or { at } once turned off). The newest wins, like the worker.
+  var SYNCED = { passcode: "shell-passcode" };
+  function local(k) { try { var v = JSON.parse(localStorage.getItem(SYNCED[k]) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  function newer(a, b) { return !!a && typeof a === "object" && +a.at > 0 && (!b || typeof b !== "object" || +a.at > (+b.at || 0)); }
+  // Takes the file's newer settings; true when this device has one the file doesn't have yet.
+  function settle(file) {
+    var give = false;
+    for (var k in SYNCED) {
+      var t = file && file[k], m = local(k);
+      if (newer(t, m)) { try { localStorage.setItem(SYNCED[k], JSON.stringify(t)); } catch (e) {} changed(); } else if (newer(m, t)) give = true;
+    }
+    return give;
+  }
   function dated(file) { var w = clean(file && file.worker); return { worker: w, at: w ? +file.workerAt || 1 : 0 }; }
   function take(w, at) { keep("at", at ? String(at) : ""); if (w !== worker()) save("worker", w, true); }
   function share(now) {
@@ -173,10 +187,10 @@
     if (sharing) { again = true; return; }
     sharing = true; shared = Date.now();
     readRaw(FILE).then(function (file) {
-      var theirs = dated(file), mine = worker(), myAt = +stored("at") || 0;
-      if (theirs.worker && theirs.worker !== mine && theirs.at > myAt) { take(theirs.worker, theirs.at); return seen(true); }
-      if (mine && mine === theirs.worker) { if (myAt !== theirs.at) keep("at", String(theirs.at)); return seen(true); }
-      if (mine) { seen(mine === theirs.worker); return isDesk ? write(mine, myAt || Date.now()) : null; }
+      var give = settle(file) && isDesk, theirs = dated(file), mine = worker(), myAt = +stored("at") || 0;
+      if (theirs.worker && theirs.worker !== mine && theirs.at > myAt) { take(theirs.worker, theirs.at); seen(true); return give ? write() : null; }
+      if (mine && mine === theirs.worker) { if (myAt !== theirs.at) keep("at", String(theirs.at)); seen(true); return give ? write() : null; }
+      if (mine) { seen(false); return isDesk ? write() : null; }
     }).then(done, done);
     function done() { sharing = false; if (again) { again = false; share(true); } }
   }
@@ -187,21 +201,25 @@
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j || {} }; }, function () { return { status: r.status, body: {} }; }); },
         function () { return { status: 0, body: {} }; });
   }
-  // Saves the address in Desk's file through the worker (and makes the data branch the first time, from the main one).
-  function write(address, at) {
-    var r = repo(), path = "/repos/" + r + "/contents/" + FILE;
+  // Saves this device's newer address and settings in Desk's file through the worker (and makes the data branch the
+  // first time, from the main one).
+  function write() {
+    var r = repo(), path = "/repos/" + r + "/contents/" + FILE, address = worker(), at = +stored("at") || Date.now();
     return call("GET", path + "?ref=" + BRANCH).then(function (got) {
       if ((got.status !== 200 && got.status !== 404) || got.body.message === "Not allowed") return; // an older worker: nothing to save with
       var file = got.status === 200 ? object((function () { try { return unb64(got.body.content); } catch (e) { return ""; } })()) : {}, now = dated(file);
-      // The file is newer than what was read a moment ago (raw.githubusercontent.com can be a little behind).
-      if (now.worker && now.worker !== address && now.at > at) { take(now.worker, now.at); return seen(true); }
-      if (now.worker === address) { keep("at", String(now.at)); return seen(true); }
+      // The file can be newer than what was read a moment ago (raw.githubusercontent.com can be a little behind).
+      var put = false;
+      if (now.worker && now.worker !== address && now.at > at) { take(now.worker, now.at); seen(true); address = ""; }
+      else if (now.worker === address) { keep("at", String(now.at)); seen(true); }
+      else if (address) { file.worker = address; file.workerAt = at; put = true; }
+      if (settle(file)) { for (var k in SYNCED) if (newer(local(k), file[k])) file[k] = local(k); put = true; }
+      if (!put) return;
       file.app = file.app || (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || document.title;
-      file.worker = address; file.workerAt = at;
       var body = { message: "Update " + FILE, branch: BRANCH, content: b64(JSON.stringify(file, null, 1) + "\n") };
       if (got.status === 200) body.sha = got.body.sha;
       return (got.status === 200 ? Promise.resolve(true) : branch(r)).then(function (ok) {
-        if (ok) return call("PUT", path, body).then(function (p) { if ((p.status === 200 || p.status === 201) && worker() === address) { keep("at", String(at)); seen(true); } });
+        if (ok) return call("PUT", path, body).then(function (p) { if ((p.status === 200 || p.status === 201) && address && worker() === address) { keep("at", String(at)); seen(true); } });
       });
     });
   }
@@ -263,6 +281,8 @@
     onChange: function (fn) { listeners.push(fn); },
     // tokenState(): see above. everywhere(): every device uses this worker (it's in Desk's file). check(): ask again now.
     tokenState: function () { return tokenState; }, everywhere: function () { return everywhere !== false; },
+    // shareNow(): a synced setting just changed here (lock.js): save it in Desk's file now.
+    shareNow: function () { share(true); },
     check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);
