@@ -4445,14 +4445,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-05",
-     "end": null
+     "end": "2026-12-05"
     }
    ],
-   "trackFrom": "2026-12-03",
+   "trackFrom": "2026-12-05",
    "log": [
     {
      "id": "4A51799F-A533-48E2-82D8-0C74FB3F43E2",
@@ -4721,7 +4721,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796479516367,
+   "modifiedAt": 1796479528712,
    "deletedAt": null
   },
   {
