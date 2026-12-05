@@ -20,15 +20,15 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
  await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
- ok((await a.locator('#bulkResult').innerText()).includes('Allow pop-ups and redirects') && await a.locator('#bulkResult a').count()===2,width+' blocked sites remain accessible, with how to allow them');
+ ok((await a.locator('#list [role=status]').innerText()).includes('Allow pop-ups and redirects') && await a.locator('#list [role=status] a').count()===2,width+' blocked sites remain accessible, with how to allow them');
  await a.locator('#listBack').click();await a.locator('[data-favorites][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Favorites' && (await a.locator('#list').innerText()).includes('Clothing'),width+' favorites include folder');
  ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
  await frame.evaluate(()=>{window.open=()=>({opener:{},location:{replace:u=>{(window.openedUrls||(window.openedUrls=[])).push(u)}}})});await a.locator('[data-open-all=favorites]').click();
- ok(await frame.evaluate(()=>openedUrls.length===1),width+' Open All opens one site at a time');ok((await a.locator('#bulkResult').innerText()).includes('next')&&await a.locator('#stopOpening').count()===1,width+' it says what opens next, with Stop');await p.waitForTimeout(1700);
- ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All targets all favorites');ok(await a.locator('#bulkResult').isHidden(),width+' the note goes when all are open');
- // From the Desk app, Open All opens Shops on the web at that folder (?open=), ready for Open All.
- {const q=await c.newPage();await q.goto('https://desk.test/apps/shops/index.html?open=Clothing');await q.waitForTimeout(400);ok((await q.locator('#listTitle').innerText())==='Clothing'&&(await q.locator('#bulkResult').innerText()).includes('Allow pop-ups and redirects'),width+' ?open= opens that folder with how to allow pop-ups');await q.close();}
+ ok(await frame.evaluate(()=>openedUrls.length===1),width+' Open All opens one site at a time');ok((await a.locator('#list [role=status]').innerText()).includes('next')&&await a.locator('[data-stop-opening]').count()===1,width+' it says what opens next, with Stop');await p.waitForTimeout(1700);
+ ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All targets all favorites');ok(await a.locator('#list [role=status]').count()===0,width+' the note goes when all are open');
+ // From the Desk app, Open All opens Desk on the web at that folder (#shops/clothing), ready for Open All.
+ {const q=await c.newPage();await q.goto('https://desk.test/#shops/clothing');await q.waitForTimeout(900);const f=q.frameLocator('iframe[name=shops]');ok((await f.locator('#listTitle').innerText())==='Clothing'&&(await f.locator('#list [role=status]').innerText()).includes('Tap Open All')&&(await q.evaluate(()=>location.hash))==='#shops',width+' #shops/clothing opens Desk at that folder, ready for Open All');await q.close();}
  await a.locator('#listBack').click();ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' home does not overflow');
  // Pasting a product link keeps only its site, in the field and in what's saved.
  await a.locator('[data-add-site]').click();await p.waitForTimeout(150);

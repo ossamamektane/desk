@@ -19,6 +19,8 @@
   var APPS = (window.APPS || []).map(function (a) { a.id = a.path.split("/").filter(Boolean).pop(); a.name = a.name || a.id.charAt(0).toUpperCase() + a.id.slice(1); return a; }), PRELOAD_MS = 1500;
   var $ = function (id) { return document.getElementById(id); };
   var bar = $("bar"), syncView = $("syncView"), frames = $("frames");
+  // place: where an address asks an app to open (#shops/clothing: Shops, at #clothing), until its frame is made.
+  var place = {};
   var current = null, onSync = false, made = {}, headerHidden = {}, tabSources = {}, pageDocs = {}, pageSources = {}, dirtySection = {};
 
   function find(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
@@ -112,7 +114,7 @@
     var f = document.createElement("iframe");
     // ?v= is the app's version (apps.js, set by the build): a changed app has a new address, so its newest page
     // comes at once, and an unchanged one may come from the browser's cache (faster). Its files have ?v= numbers too.
-    f.src = address(a); f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
+    f.src = address(a); delete place[a.id]; f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
     f.setAttribute("allow", "autoplay; clipboard-read; clipboard-write");
     f.hidden = true; made[a.id] = f; loading(a);
     f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!arrived(a, f)) return; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
@@ -172,7 +174,15 @@
   window.addEventListener("offline", function () { APPS.forEach(function (a) { var st = loadState[a.id]; if (st === "loading" || st === "slow") setLoad(a.id, "offline"); }); });
   window.addEventListener("desknet", fit);
 
-  function address(a, fresh) { return a.path + (/^https?:$/.test(location.protocol) ? "?v=" + (fresh || !a.v ? Date.now() : a.v) : ""); }
+  function address(a, fresh) { return a.path + (/^https?:$/.test(location.protocol) ? "?v=" + (fresh || !a.v ? Date.now() : a.v) : "") + (place[a.id] ? "#" + place[a.id] : ""); }
+  // An address: #app, or #app/place (the app opens at its own #place, then the address is #app again).
+  function route(h) {
+    var k = h.indexOf("/"), id = k < 0 ? h : h.slice(0, k), at = k < 0 ? "" : h.slice(k + 1), a = find(id);
+    if (!a) return false;
+    if (at) { if (made[a.id]) { try { made[a.id].contentWindow.location.hash = at; } catch (e) {} } else place[a.id] = at; }
+    if (a.id !== current || onSync) show(a.id); else if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
+    return true;
+  }
   // The app's page didn't come (its folder isn't on the site, or "Page not found"): says so in its place.
   function missing(a, f) {
     var d; try { d = f.contentDocument; } catch (e) { return false; }
@@ -518,7 +528,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onSync) closeSync(); });
   window.addEventListener("hashchange", function () {
     var id = location.hash.slice(1);
-    if (id === "sync") { if (!onSync) openSync(); } else if (find(id)) { if (id !== current || onSync) show(id); } else if (id === "apps") first();
+    if (id === "sync") { if (!onSync) openSync(); } else if (!route(id) && id === "apps") first();
   });
   window.addEventListener("resize", fit);
   window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
@@ -527,7 +537,7 @@
   buildBar();
   lastCheck = Date.now(); checkForUpdate(true);
   var start = location.hash.slice(1);
-  if (find(start)) show(start); else if (start === "sync") openSync(); else first();
+  if (!route(start)) { if (start === "sync") openSync(); else first(); }
   // The other apps open quietly in the background, so their reminders and syncing run too.
   setTimeout(function () { APPS.forEach(frameFor); render(); }, PRELOAD_MS);
 })();

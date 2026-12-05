@@ -147,7 +147,7 @@
       const scoped = all.filter(r=>favoritesView ? r.favorite : r.category===category), rows = scoped.filter(matches).sort(byName);
       // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
       const open = bulk(favoritesView ? 'favorites' : 'folder',scoped.length);
-      html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'));
+      html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'),bulkNote ? '<tr><td colspan="2" role="status">'+bulkNote+'</td></tr>' : '');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
@@ -312,6 +312,7 @@
     if (shops && e.target.closest('[data-add-site]')) { openEditor(null); return; }
     if (shops && e.target.closest('[data-edit-folder]')) { openCategory(category); return; }
     const bulk = shops && e.target.closest('[data-open-all]'); if (bulk) { openAll(bulk.dataset.openAll); return; }
+    if (shops && e.target.closest('[data-stop-opening]')) { stopOpening(); return; }
     const fav = e.target.closest('[data-favorite]'); if (fav) { if (corrupt) return; const item = alive().find(r => r.id === fav.dataset.favorite); if (!item) return render(); const stamp = nextStamp(); if (saveLocal({...data,version:2,items:data.items.map(r => r.id === item.id ? {...r,favorite:!r.favorite,modifiedAt:stamp} : r)})) { render(); scheduleSync(); } return; }
     const opened = e.target.closest('[data-open-id]'); if (opened && shops) { recordOpen(opened.dataset.openId); return; }
     const pause = e.target.closest('[data-pause]'); if (pause && !shops && !aims) { const item=alive().find(r=>r.id===pause.dataset.pause); if (!item || corrupt || item.owned) return; const t=nextStamp(); if (saveLocal({...data,items:data.items.map(r=>r.id===item.id?{...r,paused:!r.paused,modifiedAt:t}:r)})) { render(); scheduleSync(); planDaily(); } return; }
@@ -476,7 +477,9 @@
   // folder, where you allow pop-ups and redirects once. There they open one at a time (a moment apart, so the device
   // doesn't lag), with Stop. If the browser blocks one, the rest show as links.
   let opening = null;
-  const bulkBox = html => { const r = $('bulkResult'); r.innerHTML = html; r.hidden = !html; };
+  // What Open All is doing is said right under it (bulkNote, drawn in the Sites row by renderShops).
+  let bulkNote = '';
+  const bulkBox = html => { bulkNote = html; render(); };
   function stopOpening() { if (opening) clearTimeout(opening); opening = null; bulkBox(''); }
   function openAll(which) {
     const records = alive().filter(r => which === 'favorites' ? r.favorite : category !== null && r.category === category);
@@ -485,7 +488,7 @@
     if (native) {
       let app = window.ROUTINE_APP; try { app = app || window.parent.ROUTINE_APP; } catch (_) {}
       const site = app && app.site; if (!site) return;
-      toNative({type:'open',url:site.replace(/\/?$/,'/')+'apps/shops/index.html?open='+encodeURIComponent(which === 'favorites' ? '*' : category)});
+      toNative({type:'open',url:site.replace(/\/?$/,'/')+'#shops/'+(which === 'favorites' ? 'favorites' : slug(category))}); // Desk on the web, at this folder
       return;
     }
     if (urls.length > 10 && !confirm('Open all '+urls.length+' sites, one at a time?')) return;
@@ -500,18 +503,24 @@
       if (!w) { blockedList(urls.slice(i)); return; }
       i++;
       if (i >= urls.length) { bulkBox(''); return; }
-      bulkBox('<p align="center"><small>Opening '+escape(domain(urls[i]))+' next…</small> <button type="button" id="stopOpening">Stop</button></p>');
-      $('stopOpening').onclick = stopOpening;
+      bulkBox('<p align="center"><small>Opening '+escape(domain(urls[i]))+' next…</small> <button type="button" data-stop-opening>Stop</button></p>');
       opening = setTimeout(step, 1500);
     };
     step();
   }
-  // From the Desk app (?open=FOLDER, or * for Favorites): Shops on the web opens at that folder, ready for Open All.
-  try {
-    const want = shops ? new URLSearchParams(location.search).get('open') : null;
-    if (want != null) { if (want === '*') favoritesView = true; else category = want; history.replaceState(null, '', location.pathname);
-      setTimeout(() => bulkBox('<p align="center"><small>Allow pop-ups and redirects for this site (in the address bar), then tap Open All.</small></p>'), 0); }
-  } catch (_) {}
+  // An address names a folder (#clothing, #home-decor, #favorites; in Desk #shops/clothing): Shops opens there,
+  // ready for Open All (the Desk app sends Open All here, since only a browser can open many sites).
+  function slug(name) { return String(name).trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, ''); }
+  function goTo() {
+    let want = ''; try { want = decodeURIComponent(location.hash.slice(1)); } catch (_) {}
+    if (!shops || !want || corrupt) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const folder = categories().find(n => slug(n) === want);
+    if (want === 'favorites') { favoritesView = true; category = null; } else if (folder != null) { favoritesView = false; category = folder; } else return;
+    if (opening) clearTimeout(opening); opening = null;
+    openedHere.clear(); $('search').value = ''; tab('list'); bulkBox('<p align="center"><small>Tap Open All to open its sites.</small></p>');
+  }
+  addEventListener('hashchange', goTo);
   // A browse session never wraps. Each opening is counted once, including direct links.
   let clientId; try { clientId=sessionStorage.getItem(key+'-client'); if (!clientId) { clientId=uid(); sessionStorage.setItem(key+'-client',clientId); } } catch (_) { clientId=uid(); }
   function recordOpen(id) {
@@ -564,7 +573,7 @@
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));
   window.consigliere={updateReady(){reloadPending=true; reloadIfIdle();}}; setInterval(reloadIfIdle,5000);
-  if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Changes are disabled to protect it.'; $('add').disabled=true; } else render();
+  if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Changes are disabled to protect it.'; $('add').disabled=true; } else { goTo(); render(); }
   tab('list'); planDaily();
   // The shell calls this on leaving. Saved data and preferences remain untouched.
   window.deskReset = () => {
