@@ -4719,9 +4719,9 @@
  "settings": {
   "currency": "MAD",
   "reminders": true,
-  "badge": true,
+  "badge": false,
   "hour24": true,
-  "modifiedAt": 1796473889731
+  "modifiedAt": 1796473920513
  },
  "activity": [
   {
