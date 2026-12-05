@@ -31,8 +31,8 @@
     // in running text (a note being read) it's underlined, so it stands out from the words around it.
     "a:link,a:visited{color:#000000}table[rules=rows] a{text-decoration:none}" +
     "a[data-tab]{color:#000000;text-decoration:none}" +
-    // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs.
-    "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle}" +
+    // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs; when they wrap onto two rows the rows keep a gap (above each, so the bottom row still stands on the line).
+    "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle;margin-top:4px}" +
     // Controls.
     "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + ";-webkit-tap-highlight-color:transparent}" +
     "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
