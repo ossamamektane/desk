@@ -47,9 +47,11 @@
     "input[type=range]::-moz-range-track{height:3px;background:#000000}input[type=range]::-moz-range-thumb{width:7px;height:13px;border:1px solid #000000;border-radius:0;background:#ffffff}" +
     "progress{-webkit-appearance:none;appearance:none;height:11px;border:1px solid #000000;background:#ffffff}progress::-webkit-progress-bar{background:#ffffff}" +
     "progress::-webkit-progress-value{background:#000000}progress::-moz-progress-bar{background:#000000}" +
-    // Where you clicked or are typing: a dotted line just outside the control, the Windows way (data-hit: below). A popup's
-    // opener keeps it while the popup is open (data-from: modal.js); nothing else marks where a popup came from.
-    ":focus{outline:none}:focus-visible,[data-hit],[data-from],a:focus-visible>table,a[data-hit]>table{outline:1px dotted #000000;outline-offset:1px}a:focus-visible:has(>table),a[data-hit]:has(>table){outline:none}" +
+    // Two marks, one meaning each. Black with white text: what you picked (the current app and tab, a button while
+    // pressed, a menu's option, and the control whose popup is open: data-from, modal.js). A dotted line just outside
+    // a control: where you're typing (a field) or the keyboard is (Tab), the Windows way.
+    ":focus{outline:none}:focus-visible,a:focus-visible>table{outline:1px dotted #000000;outline-offset:1px}a:focus-visible:has(>table){outline:none}" +
+    "[data-from]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
     "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
@@ -59,21 +61,13 @@
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
-  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire, hit: hitOn };
-  // One dotted line at a time across Desk's frames: it's kept by the top page (all the frames are Desk's own).
-  function hitOn(c) {
-    var top = window; try { if (window.top.DeskLook) top = window.top; } catch (e) {}
-    var was = top.deskHit; if (was === c) return;
-    if (was) was.removeAttribute("data-hit");
-    top.deskHit = c || null; if (c) c.setAttribute("data-hit", "");
-  }
+  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
 
-  // Tabs, the 2005 way: each tab in its own cell; the current one is bold, not a link, in a white box with a
-  // black 3px border, like a popup's (a one-cell table); the others get the same room without the box, so nothing
-  // moves. Tabs are black, not blue or underlined (a[data-tab], above).
+  // Tabs, the 2005 way: each tab in its own cell (a one-cell table); the current one is bold, not a link, white on
+  // black (picked, like a pressed button); the others get the same room, so nothing moves. Tabs are black, not blue or underlined (a[data-tab], above).
   window.DeskTab = function (a, on, label, href) {
-    var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", on ? "2" : "5");
-    if (on) { t.setAttribute("border", "3"); t.setAttribute("frame", "box"); t.setAttribute("rules", "none"); t.setAttribute("bordercolor", "#000000"); t.setAttribute("bgcolor", "#ffffff"); }
+    var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", "5");
+    if (on) t.setAttribute("bgcolor", "#000000");
     td = t.insertRow().insertCell();
     if (on) { var b = document.createElement("b"); b.textContent = label; td.appendChild(b); a.removeAttribute("href"); a.setAttribute("aria-current", "page"); }
     else { td.textContent = label; a.href = href; a.removeAttribute("aria-current"); }
@@ -87,13 +81,6 @@
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
-    // The tab, app link, button or field you clicked keeps the dotted line (data-hit) until you click somewhere
-    // else, in this page or any of Desk's frames (Safari doesn't focus buttons and links on a click, so
-    // :focus-visible alone can't do it).
-    doc.addEventListener("pointerdown", function (e) {
-      var c = e.target && e.target.closest && e.target.closest("a[href],a[data-tab],a[data-app],button,input,select,textarea");
-      hitOn(c && !c.disabled && c.type !== "range" ? c : null);
-    }, true);
     var start = null;
     var pick = function (e) {
       var s = e.target && e.target.closest && e.target.closest("select,input[type=date]");

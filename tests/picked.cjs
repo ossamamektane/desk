@@ -1,0 +1,23 @@
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');let failures=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)failures++};
+// Two marks, one meaning each: black with white text is what you picked (the current app and tab, the control whose popup is
+// open: Add, Edit, or the item's More button); a dotted line is where you type (a focused field). No row is boxed.
+(async()=>{let browser=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});
+let c=await browser.newContext({viewport:{width:1200,height:800},serviceWorkers:'block'});await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+let p=await c.newPage();p.setDefaultTimeout(7000);await p.goto('https://desk.test/#routine');await p.waitForTimeout(800);
+const black=(l)=>l.evaluate(e=>{const box=e.matches('a')&&e.firstElementChild&&e.firstElementChild.tagName==='TABLE'?e.firstElementChild:e,s=getComputedStyle(box),t=getComputedStyle(e.querySelector('b')||e);return s.backgroundColor==='rgb(0, 0, 0)'&&t.color==='rgb(255, 255, 255)'});
+const dotted=(l)=>l.evaluate(e=>{const box=e.matches('a')&&e.firstElementChild&&e.firstElementChild.tagName==='TABLE'?e.firstElementChild:e,s=getComputedStyle(box);return s.outlineStyle==='dotted'});
+const tabs=async()=>p.evaluate(()=>[...document.querySelectorAll('#fixedTabs [data-tab]')].map(a=>{const t=a.querySelector('table');return a.dataset.tab+':'+t.getAttribute('bgcolor')+':'+t.getAttribute('border')+':'+Math.round(t.getBoundingClientRect().height)}).join(' '));
+await p.locator('#fixedTabs [data-tab=tasks]').click();await p.waitForTimeout(300);const tab=p.locator('#fixedTabs [data-tab=tasks]');
+ok(await black(tab),'the current tab: white on black');ok(!(await dotted(tab)),'a clicked tab has no dotted line');
+const t=await tabs();ok(/tasks:#000000:null/.test(t)&&new Set(t.split(' ').map(x=>x.split(':')[3])).size===1,'no box, every tab the same height (nothing moves): '+t);
+ok(await black(p.locator('#appLinks [data-app=routine]'))&&!(await black(p.locator('#appLinks [data-app=notes]'))),'the current app: white on black, the others not');
+await p.locator('#appLinks [data-app=notes]').click();await p.waitForTimeout(600);const n=p.frameLocator('iframe[name=notes]');
+const add=n.locator('#addNoteBtn');await add.click();await p.waitForTimeout(400);
+ok(await black(add)&&await add.evaluate(b=>!document.querySelector('[data-picked]')),'Add Note stays black while its popup is open; no row is boxed');
+const title=n.frameLocator('dialog iframe').locator('#noteTitle');await title.click();ok(await dotted(title),'the field you type in: the dotted line');
+await n.locator('dialog #noteBack').click();await p.waitForTimeout(300);ok(!(await black(add)),'closing the popup: Add Note is white again');
+await p.locator('#appLinks [data-app=routine]').click();await p.waitForTimeout(500);await p.locator('#fixedTabs [data-tab=tasks]').click();const r=p.frameLocator('iframe[name=routine]');
+let form;await r.locator('#addTask2').click();form=r.frameLocator('dialog iframe');await form.locator('[data-f=title]').fill('Read Notes');await form.locator('[data-f=wake]').check();await r.locator('dialog [data-modal-action="1"]').click();await p.waitForTimeout(400);
+const more=r.locator('section:not([hidden]) [data-more]').first();await more.click();await r.locator('section:not([hidden]) tr[data-menu]:not([hidden]) button[value=edit]').click();await p.waitForTimeout(400);
+ok(await black(more)&&await more.evaluate(b=>b.textContent==='More'&&!document.querySelector('tr[data-menu]:not([hidden])')),'Edit from More: the More row closes and More stays black');
+await c.close();await browser.close();process.exit(failures?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -40,7 +40,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
  // Editing a site lists every category (not only the one it's in), and moving it there works; New Folder… asks for a name.
  await a.locator('#list [data-shop-more]').first().click();await a.locator('#list [data-edit]:visible').first().click();await p.waitForTimeout(250);
- ok(await frame.evaluate(()=>{const m=document.querySelector('#list tr[data-shop-menu]:not([hidden])');const more=document.querySelector('#list [data-shop-more]');return !m&&more.hasAttribute('data-from')&&more.textContent==='More'&&!document.querySelector('[data-picked]');}),width+' from More: the More row closes and its More button keeps the dotted line');
+ ok(await frame.evaluate(()=>{const m=document.querySelector('#list tr[data-shop-menu]:not([hidden])');const more=document.querySelector('#list [data-shop-more]');return !m&&more.hasAttribute('data-from')&&more.textContent==='More'&&!document.querySelector('[data-picked]');}),width+' from More: the More row closes and its More button stays black');
 
  const opts=await frame.evaluate(()=>[...DeskModal.get('category').options].map(o=>o.textContent));ok(opts.includes('Clothing')&&opts.includes('Sportswear')&&opts.includes('New Folder…'),width+' edit shows all categories: '+opts.join('|'));
  await frame.evaluate(()=>{const g=id=>DeskModal.get(id);g('category').value=' new';g('category').dispatchEvent(new Event('change'));});ok(await frame.evaluate(()=>!DeskModal.get('categoryNewRow').hidden),width+' New Category shows a name field');

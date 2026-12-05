@@ -77,14 +77,14 @@
   // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
   function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
   inner.addEventListener('touchmove',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});
-  // Where it came from, until the popup closes: the control you clicked (Add, Edit, a title, a field) keeps its dotted
-  // line (data-from, look.js). From a More row's buttons, the More row closes (its choice is made) and the line goes on
-  // the More button that opened it.
+  // Where it came from, until the popup closes: the control you clicked (Add, Edit, a title) stays black, as pressed
+  // (data-from, look.js). From a More row's buttons, the More row closes (its choice is made) and the More button that
+  // opened it stays black.
   var lastDown=null, marked=[];
   document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
   function mark(){
     var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement;
-    var ctl=from&&from.closest?from.closest('a,button,input,select,textarea'):null, row=ctl&&ctl.closest('tr');
+    var ctl=from&&from.closest?from.closest('a,button'):null, row=ctl&&ctl.closest('tr');
     if(row&&(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))){
       var item=row.previousElementSibling, open=item&&item.querySelector('[aria-expanded]'); // the More button (it may have closed already)
       if(open){ctl=open;setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
