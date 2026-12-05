@@ -7,9 +7,9 @@
 // To take an app out: delete its folder; the build drops its line. The others don't change. Desk's intro
 // ("Routine, Notes, ... in one place") and its bar are made from this list.
 var APPS = [
-  { path: "apps/routine/", v: 65 },
-  { path: "apps/notes/", v: 70 },
-  { path: "apps/belongings/", v: 71 },
-  { path: "apps/shops/", v: 69 },
-  { path: "apps/aims/", v: 66 }
+  { path: "apps/routine/", v: 66 },
+  { path: "apps/notes/", v: 71 },
+  { path: "apps/belongings/", v: 72 },
+  { path: "apps/shops/", v: 70 },
+  { path: "apps/aims/", v: 67 }
 ];
