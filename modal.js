@@ -52,6 +52,9 @@
     if(fhtml!==lastFoot){lastFoot=fhtml;foot.innerHTML=fhtml;foot.parentNode.parentNode.hidden=!fhtml;}
     // No doubled lines: the fixed rows draw the lines at the popup's top and bottom, so the content's own first
     // top line and (with Delete below) last bottom line go, and a gap kept under a page header isn't needed.
+    // An empty row in a list (a line that says nothing yet, like a summary still to come) isn't drawn: its line
+    // would sit right against the next one. It comes back as soon as it has something in it.
+    active.querySelectorAll('table[rules=rows] tr').forEach(function(tr){var empty=!tr.textContent.trim()&&!tr.querySelector('input,select,textarea,button,img,iframe,canvas,progress,hr');if(empty&&!tr.hidden){tr.hidden=true;tr.setAttribute('data-modal-empty','');}else if(!empty&&tr.hasAttribute('data-modal-empty')){tr.hidden=false;tr.removeAttribute('data-modal-empty');}});
     var first=edge(active,false);if(first&&first.hasAttribute('data-desk-gap')){first.setAttribute('data-modal-hid','');first.hidden=true;first=edge(active,false);}
     trim(first,{hsides:'below',above:'void',box:'below'});trim(edge(active,true),{hsides:'above',below:'void',box:'above'}); // the popup's own border is the line at the bottom
     size();
