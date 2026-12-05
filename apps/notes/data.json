@@ -513,9 +513,9 @@
   },
   {
    "id": "mxahjbv3wbajzn",
-   "title": "ff",
-   "text": "ejdjdj",
-   "html": "<div>ejdjdj</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -524,7 +524,8 @@
    "posAt": 1796479547667,
    "openedAt": 1796479547667,
    "createdAt": 1796479544271,
-   "updatedAt": 1796479547667
+   "updatedAt": 1796479554994,
+   "deletedAt": 1796479554994
   }
  ],
  "shared": {
