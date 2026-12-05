@@ -271,6 +271,10 @@
     list = null; owner = null; hot = -1; rows = [];
   }
 
-  var s = document.createElement("style"); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  // An app's page ends one paragraph space (16px) below its last part, the same as its first sits below the header:
+  // a list's last row never touches the window's bottom. (A closing line, "17 Tasks", already has that space: the
+  // margins share it.) Only an app's own page, not Desk's or a popup.
+  var page = /\/apps\/[^/]+\//.test(location.pathname) ? "body::after{content:\"\";display:block;height:1px;margin-top:15px}" : "";
+  var s = document.createElement("style"); s.textContent = css + page; (document.head || document.documentElement).appendChild(s);
   wire(document);
 })();
