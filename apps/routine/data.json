@@ -2418,19 +2418,19 @@
    "cost": 249,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-05",
-     "end": null
+     "end": "2026-12-05"
     }
    ],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-05",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1796474788584,
+   "modifiedAt": 1796474793965,
    "deletedAt": null,
    "payment": "mobile"
   },
