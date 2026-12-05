@@ -402,17 +402,17 @@
   {
    "id": "mxa67a2nzers0d",
    "title": "fgf",
-   "text": "dfgb",
-   "html": "<div>dfgb</div>",
+   "text": "dfgb\nhgfv",
+   "html": "<div>dfgb</div><div>hgfv</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796460508243,
-   "openedAt": 1796460508243,
+   "posAt": 1796460511894,
+   "openedAt": 1796460511894,
    "createdAt": 1796460506303,
-   "updatedAt": 1796460508243
+   "updatedAt": 1796460511894
   }
  ],
  "shared": {
