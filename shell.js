@@ -323,7 +323,10 @@
     if (visible && shownTabs !== source.innerHTML) {
       var active = fixedTabs.contains(document.activeElement) ? document.activeElement.closest("[data-tab]") : null;
       var focusedTab = active && active.dataset.tab, focusedView = active && active.dataset.view;
+      var hit = fixedTabs.querySelector("[data-hit]"), hitTab = hit && hit.dataset.tab, hitView = hit && hit.dataset.view;
       shownTabs = source.innerHTML; fixedTabsContent.innerHTML = shownTabs;
+      // The tab you clicked keeps its dotted line (look.js) in the new copy.
+      if (hitTab && window.DeskLook) { var again = fixedTabs.querySelectorAll("[data-tab]"); for (var h = 0; h < again.length; h++) if (again[h].dataset.tab === hitTab && again[h].dataset.view === hitView) { DeskLook.hit(again[h]); break; } }
       if (focusedTab) {
         var tabs = fixedTabs.querySelectorAll("[data-tab]");
         for (var i = 0; i < tabs.length; i++) if (tabs[i].dataset.tab === focusedTab && tabs[i].dataset.view === focusedView) {

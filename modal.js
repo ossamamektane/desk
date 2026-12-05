@@ -77,17 +77,20 @@
   // A popup that fits needs no scrolling either, so a drag on it doesn't move the page.
   function fits(){return inner.documentElement.scrollHeight<=inner.documentElement.clientHeight+1;}
   inner.addEventListener('touchmove',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});inner.addEventListener('wheel',function(e){if(active&&fits()&&!scrolls(e))e.preventDefault();},{passive:false});
-  // Where it came from: the list row you tapped stays selected (data-picked: boxed in black, look.js) until the popup closes.
+  // Where it came from, until the popup closes: the list row you tapped stays selected (data-picked: boxed in black, look.js);
+  // a button outside a list's rows (Add Note in a heading, Add Task) keeps its dotted line instead (data-from, look.js).
   var lastDown=null, marked=[];
   document.addEventListener('pointerdown',function(e){lastDown={el:e.target,at:Date.now()};},true);
   function mark(){
     var from=lastDown&&Date.now()-lastDown.at<3000?lastDown.el:document.activeElement, row=from&&from.closest?from.closest('tr'):null;
-    if(!row)return;var list=row.closest('table');if(!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff')return;
+    var ctl=from&&from.closest?from.closest('a,button,input,select'):null, list=row&&row.closest('table');
+    var heading=row&&[].some.call(row.cells,function(c){return (c.getAttribute('bgcolor')||'').toLowerCase()==='#f2f2f7';});
+    if(!row||heading||!list||(list.getAttribute('bgcolor')||'').toLowerCase()!=='#ffffff'){if(ctl){ctl.setAttribute('data-from','');marked.push({el:ctl,attr:'data-from'});}return;}
     // From a More row (its buttons): only the item above it is selected, and the More row closes (its choice is made).
     var more=(row.hasAttribute('data-menu')||row.hasAttribute('data-shop-menu'))&&row.previousElementSibling;
     if(more){row=more;var open=row.querySelector('[aria-expanded="true"]');if(open)setTimeout(function(){if(open.isConnected&&open.getAttribute('aria-expanded')==='true')open.click();},0);}
-    marked.push({el:row});row.setAttribute('data-picked','');
+    marked.push({el:row,attr:'data-picked'});row.setAttribute('data-picked','');
   }
-  function unmark(){marked.forEach(function(m){m.el.removeAttribute('data-picked');});marked=[];lastDown=null;}
+  function unmark(){marked.forEach(function(m){m.el.removeAttribute(m.attr);});marked=[];lastDown=null;}
   window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
 })();
