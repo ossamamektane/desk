@@ -382,6 +382,21 @@
    "createdAt": 1796451359714,
    "updatedAt": 1796451382210,
    "deletedAt": 1796451382210
+  },
+  {
+   "id": "mxa65onwzzxid9",
+   "title": "dfgf",
+   "text": "",
+   "html": "<div><br></div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1796460431900,
+   "openedAt": 1796460432479,
+   "createdAt": 1796460431900,
+   "updatedAt": 1796460432479
   }
  ],
  "shared": {
