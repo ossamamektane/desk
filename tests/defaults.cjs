@@ -25,6 +25,11 @@ for(const app of ['belongings','aims','shops']){
 }
 // Shops: a new folder can't be added without a name.
 await p.locator('[data-app=shops]').click();await p.waitForTimeout(400);{const a=p.frameLocator('iframe[name=shops]');await a.locator('#list button:visible',{hasText:'Add Folder'}).click();await p.waitForTimeout(300);const add=a.locator('dialog button',{hasText:/^Add$/});ok(await add.isDisabled(),'shops: Add Folder\'s Add is unavailable without a name');await a.frameLocator('dialog iframe').locator('#categoryName').fill('Shoes');await p.waitForTimeout(100);ok(await add.isEnabled(),'shops: available once named');await a.locator('dialog button',{hasText:/^Cancel$/}).click();}
+// Routine: Add Task goes straight to the task's name; no button (Cancel) is focused on the way.
+await p.locator('[data-app=routine]').click();await p.waitForTimeout(600);{const r=p.frames().find(f=>f.name()==='routine');await r.evaluate(()=>{showTab('tasks');window.__seen=[];document.addEventListener('focusin',e=>__seen.push(e.target.tagName+':'+(e.target.textContent||'').trim().slice(0,10)),true);});
+await r.evaluate(()=>document.getElementById('addTask2').click());await p.waitForTimeout(300);
+const seen=await r.evaluate(()=>({seen:__seen.filter(t=>!t.startsWith('DIALOG')),title:(()=>{const d=document.querySelector('dialog iframe'),a=d&&d.contentDocument.activeElement;return !!a&&a.dataset.f==='title';})()}));
+ok(seen.title&&!seen.seen.some(t=>t.startsWith('BUTTON')),'routine: Add Task focuses the name, never Cancel first: '+JSON.stringify(seen));await r.evaluate(()=>document.querySelector('dialog [data-modal-action]').click());await p.waitForTimeout(200);}
 // Notes: saved lines nested the way browsers leave them come back one line each, the same space apart.
 await p.locator('[data-app=notes]').click();await p.waitForTimeout(600);const n=p.frames().find(f=>f.name()==='notes'),na=p.frameLocator('iframe[name=notes]');
 const tops=await n.evaluate(async()=>{const d={id:'nested',title:'Words',isNote:true,html:'• one<div>• two<br><div><div>• three</div><div>• four</div></div></div>',createdAt:Date.now(),updatedAt:Date.now()};docs.push(d);openNote(d);await new Promise(r=>setTimeout(r,700));

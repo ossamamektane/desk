@@ -26,7 +26,7 @@ function openEditor(item, isNew, isBill) {
   if (isNew && !isBill) { const day = clockNow().day; if (it.schedule.start === dayOf(Date.now()) && day < it.schedule.start) { it.schedule.start = day; editor.baseline.schedule.start = day; } }
   renderEditor();
   openPanel("editor");
-  if (isNew && !it.title) setTimeout(() => { const t = $("editorBody").querySelector('[data-f="title"]'); if (t) t.focus(); }, 50);
+  if (isNew && !it.title) { const t = $("editorBody").querySelector('[data-f="title"]'); if (t) t.focus(); }
 }
 // What the Repeat menu shows (day/week/month...; "any day" items use their period).
 function frequency() {
