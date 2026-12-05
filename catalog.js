@@ -117,12 +117,21 @@
     const browsing = category !== null || favoritesView;
     const matches = r => [domain(r.url),r.category,r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const byName = (a,b) => domain(a.url).localeCompare(domain(b.url),undefined,{numeric:true,sensitivity:'base'});
+    // Sort: folders by Name, Recently Opened, Most Opened or Most Sites; a folder's sites by Name, Recently Opened or
+    // Most Opened (each saved and synced: categorySort, siteSort).
+    const mode = shopSort(), catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+    const siteCompare = (a,b) => (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || byName(a,b);
+    const folderStat = n => { const rows = all.filter(r => r.category === n); return mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0)); };
     const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
-    folders.sort((a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+    folders.sort((a,b) => (mode === 'name' ? 0 : folderStat(b) - folderStat(a)) || catSort(a,b));
+    const options = [['name','Name'],['recent','Recently Opened'],['most','Most Opened'],...(browsing ? [] : [['size','Most Sites']])];
+    const optionsHTML = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
+    if ($('sort').innerHTML !== optionsHTML) $('sort').innerHTML = optionsHTML;
+    if (document.activeElement !== $('sort')) $('sort').value = mode;
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
     $('listBack').hidden = !browsing;
     $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '');
-    $('sortRow').hidden = true; // Shops lists folders and sites by name; no sorting to manage
+    $('sortRow').hidden = false;
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
     $('editFolder').hidden = !browsing || favoritesView;
     const row = r => {
@@ -144,7 +153,7 @@
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
     } else {
-      const scoped = all.filter(r=>favoritesView ? r.favorite : r.category===category), rows = scoped.filter(matches).sort(byName);
+      const scoped = all.filter(r=>favoritesView ? r.favorite : r.category===category), rows = scoped.filter(matches).sort(siteCompare);
       // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
       const open = bulk(favoritesView ? 'favorites' : 'folder',scoped.length);
       html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'),bulkNote ? '<tr><td colspan="2" role="status">'+bulkNote+'</td></tr>' : '');
@@ -155,12 +164,7 @@
   }
   function render() {
     if (shops) return renderShops();
-    if (shops) {
-      const options = [['name','Name'],['recent','Recently Opened'],['most','Most Opened'],...(category === null && !favoritesView ? [['size','Most Shops']] : [])];
-      const html = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
-      if ($('sort').innerHTML !== html) $('sort').innerHTML = html;
-      if (document.activeElement !== $('sort')) $('sort').value = shopSort();
-    } else if (document.activeElement !== $('sort')) $('sort').value = sortMode(data);
+    if (document.activeElement !== $('sort')) $('sort').value = sortMode(data);
     const q = $('search').value.trim().toLocaleLowerCase(), all = alive();
     const total = rows => {
       const priced = rows.filter(r => r.costMin != null || r.costMax != null), missing = rows.length - priced.length;
@@ -360,7 +364,7 @@
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
   };
   $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); if (!confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?')) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); };
-  $('sort').onchange = () => { if (shops) setting({folderSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
+  $('sort').onchange = () => { if (shops) setting(category === null && !favoritesView ? {categorySort:$('sort').value} : {siteSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
   function setting(patch) {

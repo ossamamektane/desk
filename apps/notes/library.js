@@ -198,14 +198,20 @@ const emptyRow = (text) => text ? '<tr><td colspan="2"><small>' + esc(text) + "<
 const counted = (name, n) => (n ? name + " (" + n.toLocaleString() + ")" : name);
 function renderLibrary() {
   const q = $("librarySearch").value.trim().toLowerCase();
-  const list = live().filter((d) => !q || (d.title + "\n" + d.text).toLowerCase().includes(q))
-    .sort((a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0));
+  // Sort (a shared setting, synced): Recently Opened, Recently Added, Name, or Least Read (by the player's %).
+  const mode = ["opened", "added", "name", "left"].includes(shared.sort) ? shared.sort : "opened";
+  if (document.activeElement !== $("librarySort")) $("librarySort").value = mode;
+  const byName = (a, b) => (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: "base" });
+  const read = (d) => { const p = progressOf(d); return p === "Finished" ? 100 : parseFloat(p) || 0; };
+  const compare = { opened: (a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0), added: (a, b) => (b.createdAt || 0) - (a.createdAt || 0), name: byName, left: (a, b) => read(a) - read(b) }[mode];
+  const list = live().filter((d) => !q || (d.title + "\n" + d.text).toLowerCase().includes(q)).sort((a, b) => compare(a, b) || byName(a, b));
   const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + progressOf(d))).join("");
   let h = listOpen + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
   h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : "No notes yet.");
   $("libraryBody").innerHTML = h + listClose;
 }
 $("librarySearch").addEventListener("input", renderLibrary);
+$("librarySort").addEventListener("change", () => { shared.sort = $("librarySort").value; saveShared(); renderLibrary(); });
 $("libraryBody").addEventListener("click", (ev) => {
   const o = ev.target.closest("[data-open]");
   if (ev.target.id === "addNoteBtn") { openNote(null); return; }

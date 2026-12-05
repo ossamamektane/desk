@@ -7,7 +7,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));p.setDefaultTimeout(4000);await p.goto('https://desk.test/#shops');let a=p.frameLocator('iframe[name=shops]');await a.locator('[data-category=Clothing][role=link]').waitFor();
  if(width===390)await p.screenshot({path:'/tmp/shops-folder-list.png'});
  const oneLine=async()=>(await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame())).evaluate(()=>[...document.querySelectorAll('#list button')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height<34));
- ok(await a.locator('#list button:visible').count()===2 && await a.locator('#sort:visible').count()===0,width+' home shows Add Site and Add Folder, no sorting');ok(await oneLine(),width+' home buttons stay on one line');
+ ok(await a.locator('#list button:visible').count()===2 && (await a.locator('#sort option').evaluateAll(o=>o.map(x=>x.value).join()))==='name,recent,most,size',width+' home shows Add Site and Add Folder; folders sort by Name, Recently Opened, Most Opened, Most Sites');ok(await oneLine(),width+' home buttons stay on one line');
  ok(await a.locator('[data-category=Clothing][role=link]').count()===1 && await a.locator('[data-category=Clothing] button').count()===0,width+' folder is not a button');
  ok(await a.locator('iframe').count()>=0,width+' app is available');
  await a.locator('[data-category=Clothing][role=link]').press('Enter');
@@ -26,6 +26,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
  await frame.evaluate(()=>{window.open=()=>({opener:{},location:{replace:u=>{(window.openedUrls||(window.openedUrls=[])).push(u)}}})});await a.locator('[data-open-all=favorites]').click();
  ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All opens every favorite at once');ok(await a.locator('#list [role=status]').count()===0,width+' the note goes when all are open');
+ {const so=await frame.evaluate(()=>{const s=document.getElementById('sort');return {shown:!document.getElementById('sortRow').hidden,opts:[...s.options].map(o=>o.value).join()};});ok(so.shown&&so.opts==='name,recent,most',width+' a folder\'s sites can be sorted: '+JSON.stringify(so));}
  // From the Desk app, Open All opens Desk on the web at that folder (#shops/clothing), ready for Open All.
  {const q=await c.newPage();await q.goto('https://desk.test/#shops/clothing');await q.waitForTimeout(900);const f=q.frameLocator('iframe[name=shops]');ok((await f.locator('#listTitle').innerText())==='Clothing'&&(await f.locator('#list [role=status]').innerText()).includes('Tap Open All')&&(await q.evaluate(()=>location.hash))==='#shops',width+' #shops/clothing opens Desk at that folder, ready for Open All');await q.close();}
  await a.locator('#listBack').click();ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' home does not overflow');

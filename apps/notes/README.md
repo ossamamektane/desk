@@ -8,7 +8,7 @@ Choose Add under Notes. Enter a title separately from the note; both save automa
 
 ## Reading
 
-Open a note to read or listen. Previously added texts remain in the same library and keep their existing reading and editing behavior. Tap a word to jump to it. Done stops reading and keeps your place; opening the text carries on from there. Leaving Notes for another app while it reads keeps it reading (pause it from the lock screen or Mac controls). Reading position and settings are saved. Voices use Desk's worker.
+Open a note to read or listen. Previously added texts remain in the same library and keep their existing reading and editing behavior. Sort the Library by Recently Opened, Recently Added, Name or Least Read (synced). Tap a word to jump to it. Done stops reading and keeps your place; opening the text carries on from there. Leaving Notes for another app while it reads keeps it reading (pause it from the lock screen or Mac controls). Reading position and settings are saved. Voices use Desk's worker.
 
 ## Storage and sync
 
