@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
 
         buildMenu()
         setIcon()
+        refreshSystemIcon()
         core.start()
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -51,6 +52,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     func applicationDidBecomeActive(_ notification: Notification) { core.resume() }
     func applicationDidResignActive(_ notification: Notification) { core.saveNow() }
     func applicationWillTerminate(_ notification: Notification) { core.saveNow() }
+
+    // Notifications (and Finder, Launchpad) show the icon macOS keeps for the installed app, not the Dock's, and macOS
+    // can keep an old one after a new build replaces the app. The first time each build starts, it asks Launch Services
+    // to read the app again (remembered only when that worked), hoping notifications then use this build's icon (not yet confirmed on a Mac).
+    func refreshSystemIcon() {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        guard !build.isEmpty, UserDefaults.standard.string(forKey: "icon-build") != build else { return }
+        let status = LSRegisterURL(Bundle.main.bundleURL as CFURL, true)
+        guard status == noErr else { NSLog("Desk: LSRegisterURL failed (%d)", status); return }
+        NSWorkspace.shared.noteFileSystemChanged(Bundle.main.bundlePath)
+        UserDefaults.standard.set(build, forKey: "icon-build")
+    }
 
     // The Dock icon: the site's icon.png on a rounded white tile, like other Mac apps.
     func setIcon() {
