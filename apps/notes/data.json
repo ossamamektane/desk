@@ -73,9 +73,9 @@
   },
   {
    "id": "mx3uv33adnrtcb",
-   "title": "Comebacks",
+   "title": "",
    "text": "",
-   "html": "<div><br></div>",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -84,7 +84,8 @@
    "posAt": 1796481310307,
    "openedAt": 1796481310307,
    "createdAt": 1796078664550,
-   "updatedAt": 1796481310307
+   "updatedAt": 1796481314366,
+   "deletedAt": 1796481314366
   },
   {
    "id": "mx3xap8w9ynwmr",
