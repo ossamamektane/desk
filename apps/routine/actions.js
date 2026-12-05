@@ -152,7 +152,7 @@ async function ensureBranch() {
 // syncDirty: there are changes here that GitHub doesn't have yet (saved with the data, so it survives closing).
 let syncBusy = false, syncAgain = false, syncTimer = 0, syncMerging = false;
 // Syncs a few seconds after a change, so quick changes are saved together in one commit.
-function scheduleSync(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms == null ? 1000 : ms); }
+function scheduleSync(ms) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms == null ? 300 : ms); }
 // Every 5 seconds while showing: asks GitHub whether data.json changed. Unchanged answers (304) are tiny and don't
 // use up the GitHub limit; a change starts a full sync, so check-offs from another device show up within seconds.
 // Hidden (the Mac, iPhone and Android apps keep Routine running for its reminders): once a minute, which keeps

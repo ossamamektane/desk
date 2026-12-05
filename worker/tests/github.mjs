@@ -110,4 +110,14 @@ ok(/PUT/.test(r.headers.get('Access-Control-Allow-Methods')) && /DELETE/.test(r.
 ok(/Desk's worker is running/.test(await (await call('/')).text()), "its page: Desk's worker");
 // Retired bridge endpoints are never forwarded.
 for (const path of ['/v1/users', '/v1/search', '/v1/pages/' + 'a'.repeat(32)]) ok((await call(path)).status === 404, 'retired endpoint blocked: ' + path);
+// Live: after a save, the repository's open Desks hear which file changed (only its name); a refused save tells nobody.
+{ const told = [], LIVE = { idFromName: (n) => n, get: (id) => ({ fetch: async (u, o) => { told.push([id, new URL(u).pathname, o && o.body]); return new Response('ok'); } }) }, waits = [];
+  const env = { GITHUB_TOKEN: 'good', LIVE }, ctx = { waitUntil: (p) => waits.push(p) };
+  await m.default.fetch(new Request('https://w.dev/github/repos/me/desk/contents/apps/routine/data.json', { method: 'PUT', body: JSON.stringify({ branch: 'data', content: 'e30=', message: 'x' }) }), env, ctx); await Promise.all(waits);
+  ok(told.length === 1 && told[0][0] === 'me/desk' && told[0][1] === '/changed' && JSON.parse(told[0][2]).file === 'apps/routine/data.json', 'a save tells the open Desks which file changed: ' + JSON.stringify(told));
+  await m.default.fetch(new Request('https://w.dev/github/repos/me/desk/contents/apps/routine/data.json', { method: 'PUT', body: JSON.stringify({ branch: 'main', content: 'e30=' }) }), env, ctx); await Promise.all(waits);
+  ok(told.length === 1, 'a refused save tells nobody');
+  let r = await m.default.fetch(new Request('https://w.dev/live?repo=me/desk'), env, ctx); ok(r.status === 426, '/live is a WebSocket');
+  r = await m.default.fetch(new Request('https://w.dev/live?repo=me/secret', { headers: { Upgrade: 'websocket' } }), env, ctx); ok(r.status === 403, 'not for a private repository');
+  r = await m.default.fetch(new Request('https://w.dev/live?repo=me/desk', { headers: { Upgrade: 'websocket' } }), { GITHUB_TOKEN: 'good' }, ctx); ok(r.status === 501, 'without its binding: says so (everything else works as before)'); }
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED');

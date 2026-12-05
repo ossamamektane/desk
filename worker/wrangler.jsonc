@@ -5,5 +5,8 @@
   "name": "desk",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
-  "workers_dev": true
+  "workers_dev": true,
+  // Live (worker.js): one Durable Object per repository holds the open Desks' WebSockets, so a save shows everywhere at once.
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "Live" }] },
+  "migrations": [{ "tag": "live", "new_sqlite_classes": ["Live"] }]
 }

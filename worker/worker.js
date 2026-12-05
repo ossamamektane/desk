@@ -11,27 +11,31 @@
 //   GET /token?repo=OWNER/NAME says if the token works: { token: "ok" | "missing" | "wrong" | "access" | "private" }.
 // - AI voices: POST /tts { text, voice } turns text into speech with Microsoft's neural voices (Edge's Read Aloud).
 //   Returns MP3; the X-Words header has each word's time, for following along.
+// - Live: /live?repo=OWNER/NAME is a WebSocket every open Desk keeps. After a save through the worker (an app's, or
+//   the AI's), each one connected for that repository gets { file } at once and syncs that app now, so a change on
+//   one device shows on the others within a second or two, not at their next check. Only the file's name is sent.
 // - AI: /ai is an MCP server for Claude, ChatGPT and the like: they read notes, add to them, change part of one and
 //   make new ones (never delete), while Desk > Sync > AI is on; see "AI (MCP)" below.
 // Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     // Any failure still answers with CORS, so the apps can show the reason.
-    try { return await handle(req, env); }
+    try { return await handle(req, env, ctx); }
     catch (e) { return new Response(JSON.stringify({ message: "Worker error: " + String(e && e.message || e) }), { status: 500, headers: { ...CORS, "Content-Type": "application/json" } }); }
   },
 };
-async function handle(req, env) {
+async function handle(req, env, ctx) {
   {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     // Opening the address in a browser: says if it's set up.
     if (url.pathname === "/" && req.method === "GET") return new Response("Desk's worker is running.\nAI voices: open " + url.origin + "/tts?text=Hello to hear one.\nGitHub token: " + (env.GITHUB_TOKEN ? "set." : "missing (Settings > Variables and Secrets > add Secret GITHUB_TOKEN)."), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
     if (url.pathname === "/token" && req.method === "GET") return token(url.searchParams.get("repo") || "", env);
-    if (url.pathname.startsWith("/github/")) return github(req, url, env);
-    if (url.pathname === "/ai" || url.pathname === "/ai/") return mcp(req, env);
+    if (url.pathname.startsWith("/github/")) return github(req, url, env, ctx);
+    if (url.pathname === "/live") return live(req, url, env);
+    if (url.pathname === "/ai" || url.pathname === "/ai/") return mcp(req, env, ctx);
     if (url.pathname === "/tts" && (req.method === "POST" || req.method === "GET")) {
       try { return await tts(req.method === "POST" ? await req.json() : { text: url.searchParams.get("text") || "Hello.", voice: url.searchParams.get("voice") || undefined }, url.searchParams.has("debug")); }
       catch (e) { return new Response(JSON.stringify({ message: String(e && e.message || e) }), { status: 502, headers: { ...CORS, "Content-Type": "application/json" } }); }
@@ -67,7 +71,7 @@ async function isPublic(repo, env) {
   if (r.status !== 200) return null;
   const pub = !(await r.json()).private; seen.set(k, { at: Date.now(), public: pub }); return pub;
 }
-async function github(req, url, env) {
+async function github(req, url, env, ctx) {
   if (!env.GITHUB_TOKEN) return json({ message: "The worker has no GitHub token (secret GITHUB_TOKEN).", token: "missing" }, 401);
   const path = url.pathname.slice("/github".length), text = ["PUT", "POST", "DELETE"].includes(req.method) ? await req.text() : undefined;
   let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { return json({ message: "Not JSON" }, 400); }
@@ -89,6 +93,8 @@ async function github(req, url, env) {
   const out = new Headers({ ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" });
   for (const h of ["ETag", "X-RateLimit-Remaining"]) if (r.headers.get(h)) out.set(h, r.headers.get(h));
   if (r.status === 304) return new Response(null, { status: 304, headers: out });
+  const file = /\/contents\/(.+)$/.exec(path);
+  if (repo && file && (req.method === "PUT" || req.method === "DELETE") && (r.status === 200 || r.status === 201)) changed(repo, file[1], env, ctx);
   let reply = await r.text();
   // The list of repositories: public ones only (the names of private ones stay private).
   if (!repo && r.status === 200) try { reply = JSON.stringify(JSON.parse(reply).filter((x) => x && !x.private)); } catch (e) {}
@@ -105,6 +111,36 @@ async function token(repo, env) {
   const r = await api("GET", "/repos/" + repo, env);
   if (r.status === 200) return json({ token: (await r.json()).private ? "private" : "ok" });
   return json({ token: r.status === 401 ? "wrong" : r.status === 403 || r.status === 404 ? "access" : "server" });
+}
+
+// ---------- Live ----------
+// One Durable Object per repository (Live, below) holds the open Desks' WebSockets and passes a save on to all of them.
+// Without its binding (LIVE, wrangler.jsonc) everything else works as before: devices see changes at their next check.
+function changed(repo, file, env, ctx) {
+  if (!env.LIVE) return Promise.resolve();
+  const p = env.LIVE.get(env.LIVE.idFromName(repo.toLowerCase())).fetch("https://live/changed", { method: "POST", body: JSON.stringify({ file }) }).catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+  return p;
+}
+async function live(req, url, env) {
+  const repo = url.searchParams.get("repo") || "";
+  if (!new RegExp("^" + REPO + "$").test(repo)) return json({ message: "Not allowed" }, 403);
+  if (req.headers.get("Upgrade") !== "websocket") return json({ message: "Live is a WebSocket." }, 426);
+  if (!env.LIVE) return json({ message: "Live isn't set up." }, 501);
+  if (env.GITHUB_TOKEN && (await isPublic(repo, env)) === false) return json({ message: "The worker only syncs public repositories.", token: "private" }, 403);
+  return env.LIVE.get(env.LIVE.idFromName(repo.toLowerCase())).fetch(req);
+}
+// Hibernating WebSockets: Cloudflare keeps them open (and answers each device's "ping" with "pong") without running
+// anything, so a day of open Desks costs nothing; it wakes only to pass a save on.
+export class Live {
+  constructor(ctx) { this.ctx = ctx; try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (e) {} }
+  async fetch(req) {
+    if (new URL(req.url).pathname === "/changed") { const m = await req.text(); for (const ws of this.ctx.getWebSockets()) try { ws.send(m); } catch (e) {} return new Response("ok"); }
+    const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1]);
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+  webSocketMessage() {}
+  webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code, "Closed"); } catch (e) {} }
 }
 
 // ---------- AI (MCP) ----------
@@ -151,7 +187,7 @@ async function deskRepo(env) {
   }
   aiRepo = { at: Date.now(), repo }; return repo;
 }
-async function mcp(req, env) {
+async function mcp(req, env, ctx) {
   if (req.method !== "POST") return new Response("Desk's notes for AI. Add this address as a custom connector in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
   if (!env.GITHUB_TOKEN) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "The worker has no GitHub token (secret GITHUB_TOKEN)." } }, 500);
   const repo = await deskRepo(env);
@@ -225,7 +261,7 @@ async function use(name, a, repo, env) {
       d.updatedAt = Math.max(now, (d.updatedAt || 0) + 1); d.openedAt = now; d.pos = { s: 0, c: 0 }; d.posAt = d.updatedAt;
     }
     const r = await api("PUT", "/repos/" + repo + "/contents/" + NOTES, env, JSON.stringify({ message: "AI: " + name.replace(/_/g, " "), branch: DATA, sha: f.sha, content: utf8b64(JSON.stringify(file, null, 1) + "\n") }));
-    if (r.status === 200 || r.status === 201) return said + " Every device shows it once it syncs.";
+    if (r.status === 200 || r.status === 201) { await changed(repo, NOTES, env); return said + " Every open device shows it at once; the others when they open."; }
     if ((r.status !== 409 && r.status !== 422) || tries >= 2) throw new Error("Couldn't save (GitHub said " + r.status + ").");
   }
 }

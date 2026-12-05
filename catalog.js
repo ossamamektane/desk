@@ -504,7 +504,7 @@
     r=await gh('GET','/repos/'+repo+'/git/ref/heads/'+encodeURIComponent(r.body.default_branch)); if(r.status!==200 || !r.body?.object?.sha) throw Error('Could not open the main branch.');
     r=await gh('POST','/repos/'+repo+'/git/refs',{ref:'refs/heads/'+branch,sha:r.body.object.sha}); if(![201,422].includes(r.status)) throw Error('Could not create the data branch.');
   }
-  function scheduleSync(ms=1200) { if (!on() || corrupt) { if(corrupt) message('bad','Saved data could not be read.'); return; } clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,ms); }
+  function scheduleSync(ms=300) { if (!on() || corrupt) { if(corrupt) message('bad','Saved data could not be read.'); return; } clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,ms); }
   async function syncNow() {
     if (!on() || corrupt) return; if (busy) { again=true; return; } if (!navigator.onLine) { message('offline','Offline. Changes will sync when you are back online.'); return; }
     busy=true; message('syncing','Syncing...'); const startApi=api, startRepo=repo;

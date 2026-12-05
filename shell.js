@@ -301,6 +301,33 @@
   // Moments you're surely up and using your phone: a task checked off ({ consigliere: "active" }) or Desk opened. Each
   // tells every app { consigliere: "nudge", woke } (woke: when you woke up, from { consigliere: "woke", at }), so a
   // daily reminder (Aims, Belongings) comes then, on top, not buried under notifications that came while you weren't looking.
+  // Live: Desk keeps one connection to the worker (/live, worker.js) while it's open and showing. After a save from
+  // any device (or the AI) it hears which file changed, and that app syncs now: a box checked, a setting changed or
+  // something paused on one device shows on the others within a second or two. Coming back to Desk, every app syncs
+  // at once (the connection sleeps while Desk is hidden). Without it (offline, an older worker) the apps' own checks
+  // every few seconds still bring changes in.
+  var sock = null, sockWait = 1000, sockTimer = 0, sockPing = 0;
+  function liveURL() { var w = Keys.worker(), r = Keys.repo(); return w && r ? w.replace(/^http/, "ws") + "/live?repo=" + encodeURIComponent(r) : ""; }
+  function hangUp() { clearTimeout(sockTimer); clearInterval(sockPing); if (sock) { var s = sock; sock = null; s.onclose = null; try { s.close(); } catch (e) {} } }
+  function connect() {
+    var u = liveURL();
+    if (sock && sock.deskURL === u) return;
+    hangUp();
+    if (!u || document.visibilityState === "hidden" || navigator.onLine === false || typeof WebSocket === "undefined") return;
+    var s; try { s = new WebSocket(u); } catch (e) { return; }
+    sock = s; s.deskURL = u;
+    s.onopen = function () { sockWait = 1000; clearInterval(sockPing); sockPing = setInterval(function () { try { s.send("ping"); } catch (e) {} }, 30000); };
+    s.onmessage = function (e) { var m = null; try { m = JSON.parse(e.data); } catch (x) {} if (m && typeof m.file === "string") heard(m.file); };
+    s.onclose = function () { if (sock !== s) return; sock = null; clearInterval(sockPing); sockTimer = setTimeout(connect, sockWait); sockWait = Math.min(sockWait * 2, 60000); };
+  }
+  function syncApp(id) { if (made[id]) try { made[id].contentWindow.postMessage({ consigliere: "sync-now" }, "*"); } catch (e) {} }
+  function heard(file) {
+    if (file === "data.json") { Keys.shareNow(); return; } // Desk's own file: the worker, the passcode, AI on or off
+    var id = (/^apps\/([^/]+)\//.exec(file) || [])[1]; if (id) syncApp(id);
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { connect(); for (var id in made) syncApp(id); } else hangUp(); });
+  window.addEventListener("online", connect);
+  Keys.onChange(connect);
   var woke = null, nudgeTimer = 0;
   function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ consigliere: "nudge", woke: woke }, "*"); } catch (e) {} }
   function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
@@ -546,7 +573,7 @@
   lastCheck = Date.now(); checkForUpdate(true);
   var start = location.hash.slice(1);
   if (!route(start)) { if (start === "sync") openSync(); else first(); }
-  nudgeSoon();
+  nudgeSoon(); connect();
   // The other apps open quietly in the background, so their reminders and syncing run too.
   setTimeout(function () { APPS.forEach(frameFor); render(); }, PRELOAD_MS);
 })();
