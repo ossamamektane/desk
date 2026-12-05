@@ -398,6 +398,21 @@
    "createdAt": 1796460431900,
    "updatedAt": 1796460445400,
    "deletedAt": 1796460445400
+  },
+  {
+   "id": "mxa67a2nzers0d",
+   "title": "fgf",
+   "text": "dfgb",
+   "html": "<div>dfgb</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1796460508243,
+   "openedAt": 1796460508243,
+   "createdAt": 1796460506303,
+   "updatedAt": 1796460508243
   }
  ],
  "shared": {
