@@ -2276,6 +2276,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "BFD43890-FC1A-44EB-A30F-1BA628E8EC4D",
+     "kind": "done",
+     "at": 1796505124904,
+     "day": "2026-12-05",
+     "slot": 11,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2294,7 +2304,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796501525152,
+   "modifiedAt": 1796505124905,
    "deletedAt": null
   },
   {
