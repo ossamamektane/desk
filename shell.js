@@ -31,6 +31,7 @@
     var nav = $("appLinks"); nav.textContent = "";
     var add = function (href, text, open) {
       // Side by side with no gap, like the tabs and thefacebook's: each has its own room (DeskTab's padding).
+      if (nav.firstChild) nav.appendChild(document.createElement("wbr")); // a place to wrap, with no gap
       var link = document.createElement("a"); link.href = href; link.textContent = text; nav.appendChild(link);
       link.addEventListener("click", function (e) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); open(); } });
       return link;
