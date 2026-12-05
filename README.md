@@ -4,7 +4,7 @@ Desk brings a small set of personal apps together in one product: Routine for ta
 
 ## Before working on Desk
 
-**Read [AGENTS.md](AGENTS.md).** It records the owner's product intent, working principles, design and wording rules, sync requirements, testing expectations, and delivery preferences. In particular: ask what each feature is for; make it easy to use; keep the apps consistent; use plain HTML without CSS or decorative UI; preserve user data; and test actual workflows rather than custom-fixing one screenshot.
+**Read [AGENTS.md](AGENTS.md).** Its first rule: **everything is dynamic and systemic** — a request or screenshot from one app is an example of a shared rule, fixed once in the shared code so it applies to every app, now and later, never a one-off fix for that screen. It records the owner's product intent, working principles, design and wording rules, sync requirements, testing expectations, and delivery preferences. In particular: ask what each feature is for; make it easy to use; keep the apps consistent; use plain HTML without CSS or decorative UI; preserve user data; and test actual workflows rather than custom-fixing one screenshot.
 
 App names and feature requests can evolve. Check the current source and live version before treating a proposal, screenshot, or unpublished package as shipped. Source folders, app IDs, data files and local storage all use the apps' current names.
 
