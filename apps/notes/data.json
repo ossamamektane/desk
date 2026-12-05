@@ -369,7 +369,7 @@
   },
   {
    "id": "mxa0r8iqadq77e",
-   "title": "Untitled",
+   "title": "",
    "text": "",
    "html": "",
    "isNote": true,
@@ -377,10 +377,11 @@
     "s": 0,
     "c": 0
    },
-   "posAt": 1796451369702,
-   "openedAt": 1796451375294,
+   "posAt": 1796451379381,
+   "openedAt": 1796451379381,
    "createdAt": 1796451359714,
-   "updatedAt": 1796451375294
+   "updatedAt": 1796451382210,
+   "deletedAt": 1796451382210
   }
  ],
  "shared": {
