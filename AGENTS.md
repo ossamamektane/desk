@@ -17,6 +17,8 @@ Everything in Desk is dynamic and systemic. A request, bug or screenshot from on
 
 ## Lessons (keep adding)
 
+- Answer fast, one job at a time (the owner's rule): split a message into jobs, list them easiest first, push and report each as it's done.
+
 - Notes's own tests (`apps/notes/tests/`) serve Notes alone, without Desk's popups; anything about popups needs the `desk.test` route at the end of `playback.cjs` or a Desk-level test. Test the path the user taps (the popup's copied bar button), not only the function behind it.
 - Write a test that fails before the fix, then fix. Keep checks exact (compare the same numbers the UI uses), not rounded display text.
 - `<input>` has `size` 20 by default; check `tagName` before using select-only properties.
