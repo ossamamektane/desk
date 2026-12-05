@@ -271,6 +271,9 @@ function onItemMenu(sel) {
   else if (v === "undoPay") { const l = I.lastDone(item); if (l) undo(item.id, l.id); }
   else if (v === "delete" && confirm("Delete “" + I.title(item) + "”?\n" + (I.hasCost(item) ? "This bill" : "This task") + " and its history will be deleted.")) deleteItem(item.id);
 }
+// How long a tapped box shows its new state before the row moves. Tests that tap hundreds of boxes (fuzz.cjs) set
+// ROUTINE_INSTANT_CHECK so each tap lands at once.
+const CHECK_MS = 500;
 DeskModal.listen("change", (ev) => {
   const t = ev.target;
   if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "amount") editorChange(t); return; }
@@ -278,7 +281,11 @@ DeskModal.listen("change", (ev) => {
     const e = rowMap[t.dataset.check];
     // Every tap ends with the list drawn again, so a box never stays checked or unchecked by itself.
     if (!e || !findItem(e.itemID)) { render(); return; }
-    if (isFinishedEntry(e)) undoRow(e); else if (canComplete(e)) complete(e.itemID, e.day, e.slot, false); else render();
+    // The box shows its new state for a moment before the row moves (to Done, or back), so you see it happen.
+    // Held still meanwhile: a second tap can't undo it.
+    const land = () => { if (!findItem(e.itemID)) render(); else if (isFinishedEntry(e)) undoRow(e); else if (canComplete(e)) complete(e.itemID, e.day, e.slot, false); else render(); };
+    if (window.ROUTINE_INSTANT_CHECK) { land(); return; }
+    t.disabled = true; setTimeout(land, CHECK_MS);
   }
 });
 DeskModal.listen("input", (ev) => {

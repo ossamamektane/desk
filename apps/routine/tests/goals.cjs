@@ -24,7 +24,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   // Today as { section: [row text...] } and one row's place.
   const today = (p) => p.evaluate(() => { const out = {}; let sec = ''; for (const r of document.querySelectorAll('#todayBody tr')) { if (r.hidden) continue; const t = r.innerText.replace(/\s+/g, ' ').trim(); if (!r.querySelector('input, button')) { sec = t.replace(/ \(\d+\)$/, ''); out[sec] = out[sec] || []; continue; } if (r.querySelector('input')) out[sec].push(t.replace(/ More$/, '') + (r.querySelector('input').checked ? ' [x]' : ' [ ]') + (r.querySelector('input').disabled ? ' (grey)' : '')); } return out; });
   const where = async (p, title) => { const t = await today(p); for (const [k, v] of Object.entries(t)) { const r = v.find((x) => x.startsWith(title + ' ')); if (r) return k + ': ' + r; } return 'nowhere'; };
-  const box = async (p, title) => { await p.evaluate((t) => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)).querySelector('input').click(), title); await p.waitForTimeout(150); };
+  const box = async (p, title) => { await p.evaluate((t) => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)).querySelector('input').click(), title); await p.waitForTimeout(800); }; // the box shows checked for 500 ms, then the row moves
   const more = (p, title) => p.evaluate((t) => { const r = [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith(t)); return [...r.nextElementSibling.querySelectorAll('button')].map((x) => x.textContent); }, title);
   const count = (p, id) => p.evaluate((id) => findItem(id).log.length, id);
   const close = async (p) => { allErrs.push(...p.errs); await p.ctx.close(); };
@@ -32,7 +32,9 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   // 1. Check, uncheck, check: Any Time <-> Completed; back in Any Time the next day.
   let p = await page(T('2026-12-01T10:00:00'), [goal('G', 'Call Mom', 4, 'month')]);
   let w = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom 0 of 4 this month 31 days left \[ \]$/.test(w), '1a new: Any Time, 0 of 4, 31 days left (' + w + ')');
-  await box(p, 'Call Mom'); w = await where(p, 'Call Mom'); ok(/^COMPLETED: Call Mom 1 of 4 this month \[x\]$/.test(w), '1b checked: Completed, 1 of 4 (' + w + ')');
+  { await p.evaluate(() => [...document.querySelectorAll('#todayBody tr')].find((r) => r.querySelector('input') && r.innerText.trim().startsWith('Call Mom')).querySelector('input').click()); await p.waitForTimeout(150);
+    const mid = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom/.test(mid) && /\[x\]/.test(mid), 'a tapped box shows checked for a moment, still in its place (' + mid + ')'); await p.waitForTimeout(650); }
+  w = await where(p, 'Call Mom'); ok(/^COMPLETED: Call Mom 1 of 4 this month \[x\]$/.test(w), '1b checked: Completed, 1 of 4 (' + w + ')');
   await box(p, 'Call Mom'); w = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom 0 of 4/.test(w) && (await count(p, 'G')) === 0, '1c unchecked: back in Any Time, 0 of 4 (' + w + ')');
   await box(p, 'Call Mom'); await p.evaluate(() => complete('G', dayOf(Date.now()), null, false)); ok((await count(p, 'G')) === 1, '1d a second check-off the same day does not count');
   await p.clock.fastForward('24:00:00'); await p.evaluate(() => tick()); w = await where(p, 'Call Mom'); ok(/^UP NEXT: Call Mom 1 of 4 this month 30 days left/.test(w), '1e next day: Any Time, 1 of 4 (' + w + ')');
