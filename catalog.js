@@ -26,8 +26,8 @@
   const validSettings = s => s == null || (typeof s.currency === 'string' && (!s.currency || /^[A-Z]{3}$/.test(s.currency)) && typeof s.reminders === 'boolean' && Number.isFinite(s.modifiedAt));
   const validData = d => d && (d.app == null || typeof d.app === 'string') && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
   const fresh = () => ({app: NAME, version: 2, items: []});
-  let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', favoritesView = false, unopenedOnly = false;
-  // Browsing marks are temporary to the current category or Favorites view.
+  let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', unopenedOnly = false;
+  // Browsing marks are temporary to the current category.
   const openedHere = new Set();
   try { const raw = localStorage.getItem(key); data = raw == null ? fresh() : JSON.parse(raw); if (!validData(data)) throw Error('invalid'); }
   catch (_) { data = fresh(); corrupt = true; }
@@ -77,7 +77,7 @@
   // The sort applies to what's still to do. "recent" (an older Belongings choice) now means Name:
   // checked items always keep the order they were checked in.
   const sortMode = d => ['name','low','high'].includes(d.settings?.sort) ? d.settings.sort : 'name';
-  const shopSort = () => { const s = category === null && !favoritesView ? config(data).categorySort : config(data).siteSort; return ['name','recent','most',...(category === null && !favoritesView ? ['size'] : [])].includes(s) ? s : 'name'; };
+  const shopSort = () => { const s = category === null ? config(data).categorySort : config(data).siteSort; return ['name','recent','most',...(category === null ? ['size'] : [])].includes(s) ? s : 'name'; };
   const cleanSession = x => ({generation:typeof x?.generation === 'string' ? x.generation : '0',opened:Array.isArray(x?.opened) ? [...new Set(x.opened.filter(v=>typeof v==='string'))].sort() : []});
   const shopOpens = r => Object.values(r.openCounts || {}).reduce((n,v) => n + (Number.isSafeInteger(v) && v > 0 ? v : 0),0);
   const quantity = r => Number.isSafeInteger(r.quantity) && r.quantity > 0 ? r.quantity : 1;
@@ -110,54 +110,55 @@
     $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : settings.reminders ? 'Once a day, a few hours after you wake up, when you check off a task in Routine or open Desk.' : '';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
   }
-  // Shops: folders of sites (the data calls a folder a category), each with its count like Desk's bar, "Clothing (60)";
-  // the whole row opens it. Opening is never tracked.
+  // Shops: your favorite sites first (the sites themselves, each with its folder: a favorite is a site, not a folder),
+  // then the folders (the data calls a folder a category), each with its count like Desk's bar, "Clothing (60)"; the
+  // whole row opens it. Opening is never tracked.
   function renderShops() {
     const all = alive(), q = $('search').value.trim().toLocaleLowerCase();
-    const browsing = category !== null || favoritesView;
+    const browsing = category !== null;
     const matches = r => [domain(r.url),r.category,r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const byName = (a,b) => domain(a.url).localeCompare(domain(b.url),undefined,{numeric:true,sensitivity:'base'});
     // Sort: folders by Name, Recently Opened, Most Opened or Most Sites; a folder's sites by Name, Recently Opened or
     // Most Opened (each saved and synced: categorySort, siteSort).
     const mode = shopSort(), catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
     const siteCompare = (a,b) => (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || byName(a,b);
-    // Favorites is sorted with the folders, like one of them (its sites: the favorite ones), never pinned first.
-    const folderStat = rows => mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0));
+    const folderStat = n => { const rows = all.filter(r => r.category === n); return mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0)); };
     const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
-    const entries = [{ favorites: true, name: 'Favorites', rows: all.filter(r => r.favorite) }, ...folders.map(n => ({ name: n, rows: all.filter(r => r.category === n) }))];
-    entries.sort((a,b) => (mode === 'name' ? 0 : folderStat(b.rows) - folderStat(a.rows)) || catSort(a.name,b.name));
+    folders.sort((a,b) => (mode === 'name' ? 0 : folderStat(b) - folderStat(a)) || catSort(a,b));
     const options = [['name','Name'],['recent','Recently Opened'],['most','Most Opened'],...(browsing ? [] : [['size','Most Sites']])];
     const optionsHTML = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
     if ($('sort').innerHTML !== optionsHTML) $('sort').innerHTML = optionsHTML;
     if (document.activeElement !== $('sort')) $('sort').value = mode;
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
     $('listBack').hidden = !browsing;
-    $('listTitle').textContent = favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '');
+    $('listTitle').textContent = category || (window.parent === window ? NAME : '');
     $('sortRow').hidden = false;
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
-    $('editFolder').hidden = !browsing || favoritesView;
+    $('editFolder').hidden = !browsing;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
-      // In Favorites, the folder it's from sits beside the site (Name · Folder); notes go under it.
-      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(favoritesView && r.category ? ' <small>· '+escape(r.category)+'</small>' : '')+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
+      // Notes go under the site.
+      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
     };
     const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td valign="bottom" height="40" nowrap><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
     let html = '';
     if (!browsing) {
-      html += section('FOLDERS','<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
+      // Favorites: shown once there's one (Favorite beside a site in its folder), sorted like a folder's sites. Just the
+      // sites, side by side and wrapping (a.com · b.com · ...), so even many stay a few lines above the folders;
+      // Unfavorite and Edit are in each site's folder.
+      const favorites = all.filter(r => r.favorite), favoriteRows = favorites.filter(matches).sort(siteCompare);
+      const target = native ? '_self' : '_blank', link = r => '<a href="'+escape(siteURL(r.url))+'" target="'+target+'" rel="noopener noreferrer">'+breakText(domain(siteURL(r.url)),8)+'</a>';
+      if (favoriteRows.length) html += section('FAVORITES ('+favoriteRows.length+')',bulk('favorites',favorites.length))+'<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000"><tr><td>'+favoriteRows.map(link).join(' &middot; ')+'</td></tr></table>';
+      html += section('FOLDERS'+(folders.length ? ' ('+folders.length+')' : ''),'<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
-      for (const e of entries) {
-        if (e.favorites) html += '<tr data-favorites><td width="100%"><a href="#" role="link" data-favorites>Favorites</a> ('+e.rows.length+')</td></tr>';
-        else html += '<tr data-category="'+escape(e.name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(e.name)+'">'+breakText(e.name,16)+'</a> ('+e.rows.length+')</td></tr>';
-      }
+      for (const name of folders) html += '<tr data-category="'+escape(name)+'"><td width="100%"><a href="#" role="link" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+all.filter(r => r.category === name).length+')</td></tr>';
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
     } else {
-      const scoped = all.filter(r=>favoritesView ? r.favorite : r.category===category), rows = scoped.filter(matches).sort(siteCompare);
+      const scoped = all.filter(r=>r.category===category), rows = scoped.filter(matches).sort(siteCompare);
       // Sites row: Open All and Add Site; the folder's Edit sits beside its name in the heading.
-      const open = bulk(favoritesView ? 'favorites' : 'folder',scoped.length);
-      html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),open+(favoritesView ? '' : '<button type="button" data-add-site>Add&nbsp;Site</button>'));
+      html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),bulk('folder',scoped.length)+'<button type="button" data-add-site>Add&nbsp;Site</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
@@ -175,8 +176,8 @@
       const value = !priced.length ? 'Not estimated' : Number.isFinite(low) && Number.isFinite(high) ? rangeText(low,high,config(data).currency) : 'Too large';
       return value + (missing && priced.length ? ' · '+missing+' not estimated' : '');
     };
-    const matches = r => [shops ? domain(r.url) : r.name,r.notes,r.brand,r.category,r.url].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
-    const sortNames = (a,b) => (shops ? domain(a.url) : a.name).localeCompare(shops ? domain(b.url) : b.name,undefined,{numeric:true,sensitivity:'base'});
+    const matches = r => [r.name,r.notes,r.brand,r.category,r.url].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
+    const sortNames = (a,b) => a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
     const compare = (a,b) => {
       const mode = $('sort').value;
       if (mode === 'name') return sortNames(a,b);
@@ -185,64 +186,34 @@
       if (x == null || y == null) return x == null && y == null ? sortNames(a,b) : x == null ? 1 : -1;
       return (mode === 'low' ? x-y : y-x) || sortNames(a,b);
     };
-    const catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-    const shopCompare = (a,b) => { const mode = shopSort(); return (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || sortNames(a,b); };
-    const categoryCompare = (a,b) => { const x=all.filter(r=>r.category===a), y=all.filter(r=>r.category===b), mode=shopSort(); const stat = rows => mode==='size' ? rows.length : mode==='most' ? rows.reduce((n,r)=>n+shopOpens(r),0) : Math.max(0,...rows.map(r=>r.openedAt || 0)); return (mode === 'name' ? 0 : stat(y)-stat(x)) || catSort(a,b); };
-    if (!shops && $('listHead')) $('listHead').hidden = window.parent !== window;
-    if (shops) $('shopViewHeading').hidden = category === null && !favoritesView && window.parent !== window;
-    $('listBack').hidden = !shops || (category === null && !favoritesView);
-    $('listTitle').innerHTML = breakText(shops ? (favoritesView ? 'Favorites' : category || (window.parent === window ? NAME : '')) : (window.parent === window ? NAME : ''));
-    $('add').hidden = shops && favoritesView;
+    if ($('listHead')) $('listHead').hidden = window.parent !== window;
+    $('listBack').hidden = true;
+    $('listTitle').innerHTML = breakText(window.parent === window ? NAME : '');
     $('sortRow').hidden = false;
-    $('categoryActions').hidden = !shops || (category === null && !favoritesView); if (shops) { $('unopenedRow').hidden = category === null && !favoritesView; $('unopenedOnly').checked = unopenedOnly; }
-    const browsing = shops && (category !== null || favoritesView);
-    if (shops) { $('siteSectionLabel').textContent = browsing ? 'SITES' : 'CATEGORIES'; $('newCategory').hidden = browsing; }
-    const siteList = browsing ? all.filter(r=> favoritesView ? r.favorite : r.category === category).sort(shopCompare) : [];
-    const visited = browsing ? openedHere : new Set();
-    const urls = [...new Set(siteList.map(r=>siteURL(r.url)).filter(Boolean))], visitedCount=urls.filter(u=>visited.has(u)).length;
-    const nextRecord = siteList.find(r => matches(r) && !visited.has(siteURL(r.url))), next = nextRecord ? siteURL(nextRecord.url) : '';
-    if (shops) $('categoryActions').target = native ? '_self' : '_blank'; else $('openNext').target = native ? '_self' : '_blank'; $('openNext').hidden = !next; $('openNext').textContent = visitedCount ? 'Open Next' : 'Open'; if ($('categoryDot')) $('categoryDot').hidden = !next; $('nextSite').textContent = next ? (domain(next).length > 30 ? domain(next).slice(0,27) + '…' : domain(next)) + ' · ' + visitedCount + ' of ' + urls.length + ' opened' : (urls.length && visitedCount === urls.length ? 'All Opened · ' + visitedCount + ' of ' + urls.length : (q && urls.length ? 'No unopened matches · ' + visitedCount + ' of ' + urls.length + ' opened' : '')); $('nextSite').title = next ? domain(next) : ''; if(next) { if (shops) $('categoryActions').action=next; else $('openNext').href=next; $('openNext').dataset.openId=nextRecord.id; } else { if (shops) $('categoryActions').removeAttribute('action'); else $('openNext').removeAttribute('href'); delete $('openNext').dataset.openId; }
-    if ($('restartBrowse')) $('restartBrowse').hidden = !!next || !urls.length || visitedCount !== urls.length;
-    const shopRow = r => {
-      const link = '<button type="submit" data-open-id="'+escape(r.id)+'">'+breakText(domain(r.url), 12)+'</button>';
-      const detail = [favoritesView ? r.category : '',visited.has(siteURL(r.url)) ? 'Opened' : '',r.notes].filter(Boolean);
-      const details = detail.length ? ' · <small>'+detail.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '';
-      const button = r.favorite ? 'Unfavorite' : 'Favorite';
-      return '<tr><td width="100%"><form action="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+link+details+'</form></td><td align="right" nowrap><button type="button" data-favorite="'+escape(r.id)+'" aria-label="'+button+' '+escape(domain(r.url))+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'" aria-label="Edit '+escape(domain(r.url))+'">Edit</button></td></tr>';
-    };
-    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="'+(shops || aims ? 'hsides' : 'below')+'" rules="rows" bordercolor="#000000">';
-    if (shops && category === null && !favoritesView && !q) {
-      const names = categories().sort(categoryCompare), favorites = all.filter(r => r.favorite).sort(shopCompare);
-      h += '<tr><td><button type="button" data-favorites>Favorites</button></td><td align="right"><small>'+favorites.length+'</small></td></tr>';
-      for (const name of names) { const sites = [...new Set(all.filter(r => r.category === name).map(r=>siteURL(r.url)).filter(Boolean))], count = String(sites.length); h += '<tr><td width="100%"><button type="button" data-category="'+escape(name)+'">'+breakText(name)+'</button></td><td align="right" nowrap><small>'+count+'</small> <button type="button" data-edit-category="'+escape(name)+'" aria-label="Edit '+escape(name)+'">Edit</button></td></tr>'; }
-      if (!names.length) h += '<tr><td colspan="2"><small>No categories yet.</small></td></tr>';
-    } else {
-      const list = all.filter(r => matches(r) && (!shops || !favoritesView || r.favorite) && (!shops || category === null || r.category === category) && (!shops || !browsing || !unopenedOnly || !visited.has(siteURL(r.url)))).sort(shops ? shopCompare : compare);
+    let h = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="'+(aims ? 'hsides' : 'below')+'" rules="rows" bordercolor="#000000">';
+    {
+      const list = all.filter(matches).sort(compare);
       let groups;
       // Checked items are never re-sorted: each goes to the bottom when checked, so a mistaken check is easy to find and undo.
       const byChecked = rows => rows.sort((a,b) => ((aims ? a.doneAt : a.ownedAt) || 0) - ((aims ? b.doneAt : b.ownedAt) || 0));
       if (aims) groups = [['To Accomplish',list.filter(r => !r.done)],['Accomplished',byChecked(list.filter(r => r.done))]];
-      else if (shops) { const names = favoritesView ? ['Favorites'] : category !== null ? [category] : [...new Set(list.map(r => r.category))].sort(catSort); groups = names.map(n => [n,favoritesView ? list : list.filter(r => r.category === n)]); }
       else groups = [['To Get',list.filter(r => !r.owned && !r.paused)],['Paused',list.filter(r => !r.owned && r.paused)],['Owned',byChecked(list.filter(r => r.owned))]];
       for (const [label,rows] of groups) {
-        if (!shops && !aims && label === 'Paused' && !rows.length) continue;
-        const sectionLabel = shops && browsing ? 'Sites' : label;
+        if (!aims && label === 'Paused' && !rows.length) continue;
         if (aims && $('aimSectionLabel') && label === 'To Accomplish') $('aimSectionLabel').textContent = 'TO ACCOMPLISH' + (rows.length ? ' (' + rows.length + ')' : '');
-        else if (!(shops && browsing)) h += header(sectionLabel + (rows.length ? ' (' + rows.length + ')' : ''),!shops && !aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!shops && !aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
-        if (shops && browsing) $('siteSectionLabel').textContent = 'SITES' + (rows.length ? ' (' + rows.length + ')' : '');
-        if (!rows.length) h += '<tr><td colspan="'+(!shops ? 3 : 2)+'"><small>'+(q ? 'No results.' : (shops ? (browsing && unopenedOnly ? 'No unopened sites.' : favoritesView ? 'No favorites yet.' : 'No sites here.') : 'Nothing here yet.'))+'</small></td></tr>';
+        else h += header(label + (rows.length ? ' (' + rows.length + ')' : ''),!aims && label === 'To Get' ? '<span id="addSlot"></span>' : '',!aims && rows.length && (rows.length > 1 || quantity(rows[0]) > 1) ? 'Estimated · '+total(rows) : '');
+        if (!rows.length) h += '<tr><td colspan="3"><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>';
         for (const r of rows) {
-          if (shops) { h += shopRow(r); continue; }
           const checked = aims ? r.done : r.owned;
-          const name = shops ? '<a href="'+escape(siteURL(r.url))+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(domain(r.url), 12)+'</a>' : checked ? '<s>'+escape(r.name)+'</s>' : escape(r.name);
+          const name = checked ? '<s>'+escape(r.name)+'</s>' : escape(r.name);
           const details = [];
-          if (!shops && !aims) details.push(r.kind === 'any' ? 'Any Brand' : (r.brand.trim() || 'Brand Not Set'));
-          const cost = !shops && costText(r); if (cost) details.push(!aims && quantity(r) > 1 ? quantity(r)+' × '+cost : cost);
+          if (!aims) details.push(r.kind === 'any' ? 'Any Brand' : (r.brand.trim() || 'Brand Not Set'));
+          const cost = costText(r); if (cost) details.push(!aims && quantity(r) > 1 ? quantity(r)+' × '+cost : cost);
           if (!aims && checked && r.paid != null && optionalNumber(r.paid)) details.push('Paid '+rangeText(r.paid,r.paid,config(data).currency));
           const duration = aims && rangeText(r.timeMin,r.timeMax,r.timeUnit); if (duration) details.push(duration);
           if (r.notes) details.push(r.notes);
           const label = aims ? (checked ? 'Mark not accomplished: ' : 'Mark accomplished: ') : (checked ? 'Mark not owned: ' : 'Mark owned: ');
-          const check = !shops ? '<td>'+(r.paused && !checked && !aims ? '' : '<input type="checkbox" data-check="'+escape(r.id)+'"'+(checked ? ' checked' : '')+' aria-label="'+escape(label+r.name)+'">')+'</td>' : '';
+          const check = '<td>'+(r.paused && !checked && !aims ? '' : '<input type="checkbox" data-check="'+escape(r.id)+'"'+(checked ? ' checked' : '')+' aria-label="'+escape(label+r.name)+'">')+'</td>';
           const pause = !aims && !checked ? '<button type="button" data-pause="'+escape(r.id)+'">'+(r.paused ? 'Resume' : 'Pause')+'</button> ' : '';
           h += '<tr>'+check+'<td width="100%">'+name+(details.length ? '<br><small>'+details.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" nowrap>'+pause+'<button type="button" data-edit="'+escape(r.id)+'">Edit</button></td></tr>';
         }
@@ -250,7 +221,7 @@
       if (!groups.length) h += '<tr><td colspan="2"><small>No results.</small></td></tr>';
     }
     // Keep the same Add control and handler when the Belongings list is redrawn.
-    const addButton = !shops && !aims ? $('add') : null;
+    const addButton = !aims ? $('add') : null;
     const addHadFocus = addButton && document.activeElement === addButton;
     if (addButton) addButton.remove();
     $('list').innerHTML = h + '</table>';
@@ -322,13 +293,12 @@
     const opened = e.target.closest('[data-open-id]'); if (opened && shops) { recordOpen(opened.dataset.openId); return; }
     const pause = e.target.closest('[data-pause]'); if (pause && !shops && !aims) { const item=alive().find(r=>r.id===pause.dataset.pause); if (!item || corrupt || item.owned) return; const t=nextStamp(); if (saveLocal({...data,items:data.items.map(r=>r.id===item.id?{...r,paused:!r.paused,modifiedAt:t}:r)})) { render(); scheduleSync(); planDaily(); } return; }
     const editCat = e.target.closest('[data-edit-category]'); if (editCat) { openCategory(editCat.dataset.editCategory); return; }
-    if (e.target.closest('[data-favorites]')) { e.preventDefault(); favoritesView = true; category = null; unopenedOnly = false; openedHere.clear(); $('search').value = ''; render(); return; }
-    const c = e.target.closest('[data-category]'); if (c) { e.preventDefault(); favoritesView = false; unopenedOnly = false; openedHere.clear(); category = c.dataset.category; $('search').value = ''; render(); return; }
+    const c = e.target.closest('[data-category]'); if (c) { e.preventDefault(); unopenedOnly = false; openedHere.clear(); category = c.dataset.category; $('search').value = ''; render(); return; }
     const b = e.target.closest('[data-edit]'); if (b) { const r = alive().find(x => x.id === b.dataset.edit); if (r) openEditor(r); }
   };
-  $('list').addEventListener('keydown', e => { if (shops && (e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=link][data-category], [role=link][data-favorites]')) { e.preventDefault(); e.target.click(); } });
+  $('list').addEventListener('keydown', e => { if (shops && (e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=link][data-category]')) { e.preventDefault(); e.target.click(); } });
   $('list').addEventListener('change', e => { const el = e.target.closest('[data-check]'); if (shops || !el || corrupt) return; const item = alive().find(x => x.id === el.dataset.check); if (!item) {render(); return;} const t = nextStamp(), state = aims ? {done:el.checked,...(el.checked ? {doneAt:Date.now()} : {})} : {owned:el.checked,...(el.checked ? {ownedAt:Date.now(),paused:false} : {})}; if (saveLocal({...data,version:2,items:data.items.map(x => x.id === item.id ? {...x,...state,modifiedAt:t} : x)})) {render(); scheduleSync(); planDaily();} else render(); });
-  $('listBack').onclick = () => { category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
+  $('listBack').onclick = () => { category=null; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
   // Add/Save is available only once the required fields (*) are filled in, as in Routine and Notes; a value in
   // the wrong form still says what's wrong when you save.
@@ -366,7 +336,7 @@
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
   };
   $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); if (!confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?')) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); };
-  $('sort').onchange = () => { if (shops) setting(category === null && !favoritesView ? {categorySort:$('sort').value} : {siteSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
+  $('sort').onchange = () => { if (shops) setting(category === null ? {categorySort:$('sort').value} : {siteSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
   function setting(patch) {
@@ -502,7 +472,7 @@
   function place() {
     if (!waiting || Date.now() > waitUntil) { waiting = ''; return; }
     const want = waiting, folder = categories().find(n => slug(n) === want);
-    if (want === 'favorites') { favoritesView = true; category = null; } else if (folder != null) { favoritesView = false; category = folder; } else return;
+    if (want === 'favorites') category = null; else if (folder != null) category = folder; else return; // the favorites are on the first page
     waiting = ''; openedHere.clear(); $('search').value = ''; tab('list');
   }
   addEventListener('hashchange', goTo);
@@ -511,13 +481,13 @@
   function recordOpen(id) {
     if (!shops || corrupt) return; const item=alive().find(r=>r.id===id); if (!item) return;
     const counts={...(item.openCounts || {})}; counts[clientId]=(counts[clientId] || 0)+1;
-    if ((favoritesView && item.favorite) || (category !== null && item.category === category)) openedHere.add(siteURL(item.url));
+    if (category !== null && item.category === category) openedHere.add(siteURL(item.url));
     if (saveLocal({...data,items:data.items.map(r=>r.id===id?{...r,openCounts:counts,openedAt:Date.now()}:r)})) scheduleSync();
     setTimeout(render,0);
   }
   $('openNext').onclick = () => recordOpen($('openNext').dataset.openId);
   if ($('restartBrowse')) $('restartBrowse').onclick = () => {
-    if ((category === null && !favoritesView) || corrupt) return;
+    if (category === null || corrupt) return;
     openedHere.clear(); render();
   };
 
@@ -563,7 +533,7 @@
   // The shell calls this on leaving. Saved data and preferences remain untouched.
   window.deskReset = () => {
     if (!$('editor').hidden || !$('categoryEditor').hidden) closeEditor();
-    category = null; favoritesView = false; unopenedOnly = false; openedHere.clear(); view = 'wanted';
+    category = null; unopenedOnly = false; openedHere.clear(); view = 'wanted';
     $('search').value = ''; tab('list'); render(); window.scrollTo(0, 0);
   };
 })();

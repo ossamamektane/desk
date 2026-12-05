@@ -23,6 +23,9 @@
     "::selection{background:#000000;color:#ffffff}" +
     // Only what's written can be selected (fields, the note being edited or read): the bar, tabs and lists can't.
     "html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable=true],[data-text]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}" +
+    // Links are black, never blue. In a list (a row's name: a site, a folder, a note) it's the row's own name, not underlined;
+    // in running text (a note being read) it's underlined, so it stands out from the words around it.
+    "a:link,a:visited{color:#000000}table[rules=rows] a{text-decoration:none}" +
     "a[data-tab]{color:#000000;text-decoration:none}" +
     // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs.
     "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle}" +
