@@ -38,14 +38,27 @@
     var salt = ""; for (var i = 0; i < 4; i++) salt += Math.random().toString(36).slice(2);
     var v = code ? { salt: salt, hash: digest(salt, code, ROUNDS), rounds: ROUNDS, at: Date.now() } : { at: Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return false; }
+    mark();
     if (window.Keys && Keys.shareNow) Keys.shareNow();
     return true;
   }
   // The lock: only the passcode box shows; Desk's page waits behind it.
-  var locked = false, awayAt = 0;
-  function lock() {
+  // Unlocked stays unlocked through a reload (Desk reloads itself for an update, when idle): this window remembers
+  // it (sessionStorage, gone when Desk closes) for this passcode (its hash) and when it was last seen, so only 5
+  // minutes away, or a passcode set or changed since (here or on another device), locks again.
+  var locked = false, awayAt = 0, SEEN = "shell-unlocked";
+  // mark(): unlocked here, with this passcode (at unlock, or when it's set here). seen(): still here, now; only
+  // for the passcode it was marked with, so one changed since on another device locks at the next reload.
+  function mark() { try { var s = saved(); if (!locked && s) sessionStorage.setItem(SEEN, s.hash + " " + Date.now()); } catch (e) {} }
+  function seen() { try { var s = saved(), v = (sessionStorage.getItem(SEEN) || "").split(" "); if (!locked && s && v[0] === s.hash) mark(); } catch (e) {} }
+  function stillOpen() {
+    try { var s = saved(), v = (sessionStorage.getItem(SEEN) || "").split(" "); return !!s && v[0] === s.hash && Date.now() - (+v[1] || 0) < AWAY_MS; } catch (e) { return false; }
+  }
+  function lock(atStart) {
     if (!saved()) { if (!locked) $("deskPage").hidden = false; return; }
     if (locked) return;
+    if (atStart && stillOpen()) { $("deskPage").hidden = false; seen(); return; }
+    try { sessionStorage.removeItem(SEEN); } catch (e) {}
     locked = true; $("deskPage").hidden = true; $("lockView").hidden = false;
     $("lockInput").value = ""; $("lockNote").textContent = ""; $("lockNote").hidden = true;
     setTimeout(function () { if (locked) $("lockInput").focus(); }, 0);
@@ -53,12 +66,12 @@
   function unlock() {
     if (!matches($("lockInput").value)) { $("lockNote").textContent = "Wrong passcode."; $("lockNote").hidden = false; $("lockInput").value = ""; $("lockInput").focus(); return; }
     var s = saved(); if (+s.rounds !== ROUNDS || !s.at) store($("lockInput").value); // saved before: the new way, then it syncs
-    locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = "";
+    locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = ""; mark();
     window.dispatchEvent(new Event("resize")); // the page lays itself out again now that it shows
   }
   $("lockForm").addEventListener("submit", function (e) { e.preventDefault(); unlock(); });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
+    if (document.hidden) { awayAt = Date.now(); seen(); } else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
   });
   // Sync's Passcode row: type it, then again (no browser dialogs: the Mac and phone apps don't show them); Save
   // once both match, Turn Off to remove it.
@@ -77,7 +90,8 @@
     store(code); $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill();
   });
   $("passcodeOff").addEventListener("click", function () { store(""); fill(); });
-  fill(); lock();
+  addEventListener("pagehide", seen); // a reload: when it left
+  fill(); lock(true);
   // From another device (keys.js): a new passcode locks this one too; turned off there, this one opens.
   var wasOn = !!saved();
   if (window.Keys) Keys.onChange(function () {
