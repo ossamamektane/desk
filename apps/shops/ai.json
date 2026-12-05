@@ -9,6 +9,5 @@
     "notes": { "type": "string" },
     "favorite": { "type": "boolean" }
   },
-  "read": ["openedAt"],
   "new": { "notes": "", "category": "", "deletedAt": 0 }
 }

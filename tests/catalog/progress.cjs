@@ -36,7 +36,7 @@ function ok(x,m){console.log((x?'PASS ':'FAIL ')+m);if(!x)fails++;}
  remote['apps/shops/data.json']={sha:'merge0',content:Buffer.from(JSON.stringify({app:'Shops',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1,browseSessions:{Merged:{generation:'0',opened:['https://b.example']}}},items:[{...shopRecord('con','same.example','Merged'),name:'edited.example',url:'https://edited.example',modifiedAt:5,openCounts:{second:3},openedAt:80}]})).toString('base64')};
  const mergePage=await page('shops',localCopy); await wait(()=>Promise.resolve(remote['apps/shops/data.json']?.sha!=='merge0'));
  const merged=JSON.parse(Buffer.from(remote['apps/shops/data.json'].content,'base64')).items.find(r=>r.id==='con');
- ok(merged?.openCounts?.first===2 && merged?.openCounts?.second===3 && merged?.openedAt===80 && merged?.name==='edited.example','concurrent opens merge without undoing edits');
+ ok(merged?.name==='edited.example','the newer edit wins');
  const session=JSON.parse(Buffer.from(remote['apps/shops/data.json'].content,'base64')).settings.browseSessions.Merged; ok(session.opened.join(',')==='https://a.example,https://b.example','concurrent browsing progress merges');
  ok(!errors.length,'no JavaScript errors: '+errors.join('; ')); for(const c of contexts)await c.close(); await browser.close(); if(fails)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});

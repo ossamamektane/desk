@@ -49,11 +49,7 @@
       const l = map.get(r.id);
       if (!l) { map.set(r.id,r); continue; }
       const winner = r.modifiedAt > l.modifiedAt || (r.modifiedAt === l.modifiedAt && JSON.stringify(r) > JSON.stringify(l)) ? r : l;
-      // Independent per-device counters keep simultaneous opens from disappearing.
-      if (shops && r.type !== 'category' && l.type !== 'category') {
-        const counts = {}; for (const id of [...new Set([...Object.keys(l.openCounts || {}),...Object.keys(r.openCounts || {})])].sort()) counts[id] = Math.max(Number(l.openCounts?.[id]) || 0,Number(r.openCounts?.[id]) || 0);
-        map.set(r.id,{...winner,...(Object.keys(counts).length ? {openCounts:counts} : {}),...(l.openedAt || r.openedAt ? {openedAt:Math.max(l.openedAt || 0,r.openedAt || 0)} : {})});
-      } else map.set(r.id,winner);
+      map.set(r.id,winner);
     }
     const localSettings = config(local), remoteSettings = config(remote);
     let settings = remoteSettings.modifiedAt > localSettings.modifiedAt || (remoteSettings.modifiedAt === localSettings.modifiedAt && JSON.stringify(remoteSettings) > JSON.stringify(localSettings)) ? remoteSettings : localSettings;
@@ -77,9 +73,8 @@
   // The sort applies to what's still to do. "recent" (an older Belongings choice) now means Name:
   // checked items always keep the order they were checked in.
   const sortMode = d => ['name','low','high'].includes(d.settings?.sort) ? d.settings.sort : 'name';
-  const shopSort = () => { const s = category === null ? config(data).categorySort : config(data).siteSort; return ['name','recent','most',...(category === null ? ['size'] : [])].includes(s) ? s : 'name'; };
+  const shopSort = () => category === null && config(data).categorySort === 'size' ? 'size' : 'name';
   const cleanSession = x => ({generation:typeof x?.generation === 'string' ? x.generation : '0',opened:Array.isArray(x?.opened) ? [...new Set(x.opened.filter(v=>typeof v==='string'))].sort() : []});
-  const shopOpens = r => Object.values(r.openCounts || {}).reduce((n,v) => n + (Number.isSafeInteger(v) && v > 0 ? v : 0),0);
   const quantity = r => Number.isSafeInteger(r.quantity) && r.quantity > 0 ? r.quantity : 1;
   function currencyOptions(selected) {
     const name = c => { try { return new Intl.DisplayNames([navigator.language],{type:'currency'}).of(c) || c; } catch (_) { return c; } };
@@ -118,21 +113,20 @@
     const browsing = category !== null;
     const matches = r => [domain(r.url),r.category,r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const byName = (a,b) => domain(a.url).localeCompare(domain(b.url),undefined,{numeric:true,sensitivity:'base'});
-    // Sort: folders by Name, Recently Opened, Most Opened or Most Sites; a folder's sites by Name, Recently Opened or
-    // Most Opened (each saved and synced: categorySort, siteSort).
+    // Sort: folders by Name or Most Sites (saved and synced: categorySort); a folder's sites by name, so no choice there.
     const mode = shopSort(), catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-    const siteCompare = (a,b) => (mode === 'recent' ? (b.openedAt || 0) - (a.openedAt || 0) : mode === 'most' ? shopOpens(b) - shopOpens(a) : 0) || byName(a,b);
-    const folderStat = n => { const rows = all.filter(r => r.category === n); return mode === 'size' ? rows.length : mode === 'most' ? rows.reduce((t,r) => t + shopOpens(r),0) : Math.max(0,...rows.map(r => r.openedAt || 0)); };
+    const siteCompare = byName;
+    const folderStat = n => all.filter(r => r.category === n).length;
     const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
     folders.sort((a,b) => (mode === 'name' ? 0 : folderStat(b) - folderStat(a)) || catSort(a,b));
-    const options = [['name','Name'],['recent','Recently Opened'],['most','Most Opened'],...(browsing ? [] : [['size','Most Sites']])];
+    const options = [['name','Name'],['size','Most Sites']];
     const optionsHTML = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
     if ($('sort').innerHTML !== optionsHTML) $('sort').innerHTML = optionsHTML;
     if (document.activeElement !== $('sort')) $('sort').value = mode;
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
     $('listBack').hidden = !browsing;
     $('listTitle').textContent = category || (window.parent === window ? NAME : '');
-    $('sortRow').hidden = false;
+    $('sortRow').hidden = browsing;
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
     $('editFolder').hidden = !browsing;
     const row = r => {
@@ -336,7 +330,7 @@
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
   };
   $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); if (!confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?')) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); };
-  $('sort').onchange = () => { if (shops) setting(category === null ? {categorySort:$('sort').value} : {siteSort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
+  $('sort').onchange = () => { if (shops) setting({categorySort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
   function setting(patch) {
@@ -476,13 +470,10 @@
     waiting = ''; openedHere.clear(); $('search').value = ''; tab('list');
   }
   addEventListener('hashchange', goTo);
-  // A browse session never wraps. Each opening is counted once, including direct links.
-  let clientId; try { clientId=sessionStorage.getItem(key+'-client'); if (!clientId) { clientId=uid(); sessionStorage.setItem(key+'-client',clientId); } } catch (_) { clientId=uid(); }
+  // A browse session never wraps: a site opened here is marked opened in this folder.
   function recordOpen(id) {
     if (!shops || corrupt) return; const item=alive().find(r=>r.id===id); if (!item) return;
-    const counts={...(item.openCounts || {})}; counts[clientId]=(counts[clientId] || 0)+1;
     if (category !== null && item.category === category) openedHere.add(siteURL(item.url));
-    if (saveLocal({...data,items:data.items.map(r=>r.id===id?{...r,openCounts:counts,openedAt:Date.now()}:r)})) scheduleSync();
     setTimeout(render,0);
   }
   $('openNext').onclick = () => recordOpen($('openNext').dataset.openId);
