@@ -8,6 +8,8 @@ Desk brings a small set of personal apps together in one product: Routine for ta
 
 **Answer fast, one job at a time.** When a message asks for several things, split them into jobs, say the list at once, easiest first, and deliver each job as soon as it's done (pushed), instead of working on everything before answering. Why: the owner's AI credits can run out while an AI is still working, and a long run that ends with no answer and no commit wastes them all; small jobs mean every bit of work is answered and saved.
 
+**Anything outdated is removed, never used.** When an icon, image, screen, control or piece of code is replaced, the old one is deleted (from the code and every copy Desk makes), not kept as a fallback or leftover. Desk's only icon is the pixel one in `native/icon.txt`. This never touches the user's data (moved or kept, never lost) or the internal names installed apps still rely on (see AGENTS.md).
+
 App names and feature requests can evolve. Check the current source and live version before treating a proposal, screenshot, or unpublished package as shipped. Source folders, app IDs, data files and local storage all use the apps' current names.
 
 ## Project structure

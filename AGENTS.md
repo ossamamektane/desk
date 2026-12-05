@@ -4,6 +4,8 @@
 
 Everything in Desk is dynamic and systemic. A request, bug or screenshot from one app is an example of a rule, not a custom fix for that screen: find the shared rule behind it, fix it in the shared place (`look.js`, `modal.js`, `catalog.js`, `shell.js`, the shared models), and make it apply to every app, every popup, every device, and every app or edit that comes later. Write the rule down here and add a test that checks it everywhere. Only keep a difference between apps when it has a clear purpose.
 
+Anything outdated is removed and never used again (the owner's rule): a replaced icon, image, screen, control or code is deleted everywhere, not kept as a fallback. The only icon is the pixel one in `native/icon.txt`. User data is never lost (migrate it), and internal names installed apps rely on are protocol, not leftovers (see Lessons).
+
 ## Quick map (read this first; it saves searching)
 
 - `index.html` + `shell.js`: Desk itself (the bar, app frames, Sync, updates, the wide-screen side with the QR code). `apps.js`: the app list (follows `apps/` folders).
