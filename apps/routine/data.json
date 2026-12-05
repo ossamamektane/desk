@@ -3372,12 +3372,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "AF2579F9-12E4-4487-811A-A5A1359EC07A",
+     "kind": "skipped",
+     "at": 1796440828503,
+     "day": "2026-12-05",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795896756363,
-   "modifiedAt": 1796315308585,
+   "modifiedAt": 1796440828503,
    "deletedAt": null
   },
   {
