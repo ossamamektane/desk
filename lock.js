@@ -8,13 +8,16 @@
 (function () {
   var KEY = "shell-passcode", AWAY_MS = 5 * 60e3, $ = function (id) { return document.getElementById(id); };
   // SHA-256 (plain JS: the Mac and phone apps' pages can't always use crypto.subtle).
+  // Its constants (from the first primes) are worked out once, not for every hash: the passcode takes 20,000 of them.
+  var K = [], H0 = [];
+  (function () { for (var p = 2, n = 0, j; n < 64; p++) { for (j = 2; j * j <= p && p % j; j++); if (j * j > p) { if (n < 8) H0[n] = (Math.pow(p, 1 / 2) % 1) * 4294967296 | 0; K[n++] = (Math.pow(p, 1 / 3) % 1) * 4294967296 | 0; } } })();
+  var w = new Int32Array(64);
+  function r(v, k) { return (v >>> k) | (v << (32 - k)); }
   function sha256(text) {
-    var m = unescape(encodeURIComponent(text)), K = [], H = [], p = 2, n = 0, i, j;
-    for (; n < 64; p++) { for (j = 2; j * j <= p && p % j; j++); if (j * j > p) { if (n < 8) H[n] = (Math.pow(p, 1 / 2) % 1) * 4294967296 | 0; K[n++] = (Math.pow(p, 1 / 3) % 1) * 4294967296 | 0; } }
+    var m = unescape(encodeURIComponent(text)), H = H0.slice(), i, j;
     var l = m.length, total = ((l + 8) >> 6) + 1 << 4, x = []; for (i = 0; i < total; i++) x[i] = 0;
     for (i = 0; i < l; i++) x[i >> 2] |= m.charCodeAt(i) << (24 - (i % 4) * 8);
     x[l >> 2] |= 0x80 << (24 - (l % 4) * 8); x[total - 1] = l * 8;
-    var r = function (v, k) { return (v >>> k) | (v << (32 - k)); }, w = [];
     for (i = 0; i < total; i += 16) {
       var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
       for (j = 0; j < 64; j++) {
