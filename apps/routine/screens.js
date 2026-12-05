@@ -61,14 +61,16 @@ const noteHTML = (item) => item.notes ? '<br><details data-note="' + esc(item.id
 // One row on Today with its More buttons (only actions that are possible for it).
 function agendaRow(e, item, clock) {
   const completable = canComplete(e);
-  const canSkip = completable && !e.goal && e.state !== "future";
+  // Skip and Later only while Settings › Skip and Later is on (off: every task is done or missed, never put off).
+  const putOff = db.settings.putOff !== false;
+  const canSkip = putOff && completable && !e.goal && e.state !== "future";
   const canUndo = isFinishedEntry(e) || (e.goal && e.logID != null);
   // Undo on an "any day" row that isn't checked today takes back the last check-off: it says which day.
   const undoLabel = !isFinishedEntry(e) && e.goal && e.logDay && e.logDay !== dayOf(clock.now) ? "Undo " + Format.shortDay(e.logDay) : "Undo";
   // Later only when there's something to put off: it's due now, due within the hour, has no set time today,
   // is late, or was already put off. A task at 6 PM seen at 10 AM has nothing to delay yet.
   const soon = e.deadlineKind !== "time" || e.deadline == null || e.deadline - clock.now <= 3600e3;
-  const canLater = completable && !e.goal && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
+  const canLater = putOff && completable && !e.goal && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
   const checked = isFinishedEntry(e);
   // Order: what you do most, first (closest to the eye and the thumb): put it off, drop it; then corrections; then
   // managing the item. No Done here: the row's box does that.
@@ -359,7 +361,7 @@ function render() {
   rowMap = {};
   // Synced settings: shown here, so a change from another device shows at once.
   HOUR24 = !!db.settings.hour24;
-  $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24;
+  $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24; $("prefPutOff").checked = db.settings.putOff !== false;
   const c = clockNow();
   const openNotes = new Set([...document.querySelectorAll("details[data-note][open]")].map((d) => d.dataset.note));
   renderToday(c); renderTasks(c); renderBills(c);

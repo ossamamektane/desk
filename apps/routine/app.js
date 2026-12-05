@@ -57,7 +57,7 @@ function defaultCurrency() {
 // True if this device shows 24-hour time. Default for the 24-Hour Time setting.
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
-function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, modifiedAt: 0 } }; }
+function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, putOff: true, modifiedAt: 0 } }; }
 // Repairs one saved/imported item: fills missing fields and drops broken log entries, so old or hand-edited files still load.
 function fixItem(o) {
   const now = Date.now();

@@ -425,6 +425,7 @@ const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = s
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
+$("prefPutOff").addEventListener("change", (ev) => changeSetting("putOff", ev.target.checked));
 $("currency").addEventListener("change", (ev) => { db.settings.currency = ev.target.value; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); });
 // Phones pause pages in the background; catch up as soon as the page is back.
 addEventListener("pageshow", () => tick());
