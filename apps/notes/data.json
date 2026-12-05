@@ -96,8 +96,8 @@
     "s": 2,
     "c": 60
    },
-   "posAt": 1796459407043,
-   "openedAt": 1796459390589,
+   "posAt": 1796460573945,
+   "openedAt": 1796460573945,
    "createdAt": 1796082752321,
    "updatedAt": 1796452537146
   },
@@ -414,6 +414,22 @@
    "createdAt": 1796460506303,
    "updatedAt": 1796460515200,
    "deletedAt": 1796460515200
+  },
+  {
+   "id": "mxa68uc9ld80u6",
+   "title": "",
+   "text": "",
+   "html": "",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1796460579412,
+   "openedAt": 1796460579412,
+   "createdAt": 1796460579225,
+   "updatedAt": 1796460582778,
+   "deletedAt": 1796460582778
   }
  ],
  "shared": {
