@@ -54,7 +54,7 @@ The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from
 
 ## Passcode
 
-Tap Desk in the bar for Desk's Settings: Passcode, Worker and the rest. With a passcode set, Desk opens on a lock that asks for it, and again when you come back after 5 minutes away (`lock.js`; this device only, kept as a salted hash). The apps keep running behind the lock. A forgotten passcode: clear this site's data in the browser (or reinstall the app), then sign in to sync again.
+Sync (always in the bar; tapping Desk opens it too) has Passcode, Worker and the rest. With a passcode set, Desk opens on a lock that asks for it, and again when you come back after 5 minutes away (`lock.js`; this device only, kept as a salted hash). The apps keep running behind the lock. A forgotten passcode: clear this site's data in the browser (or reinstall the app), then sign in to sync again.
 
 ## License
 

@@ -27,7 +27,7 @@
      [Routine                           [Today]  Tasks  Bills  Settings] -->
 <div id="bar">
 <table id="barTable" width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#000000"><tr>
-<td nowrap><table cellpadding="6" cellspacing="0"><tr><td nowrap><a id="deskHome" href="#sync" title="Settings"><font size="5"><b>Desk</b></font></a></td></tr></table></td>
+<td nowrap><table cellpadding="6" cellspacing="0"><tr><td nowrap><a id="deskHome" href="#sync" title="Sync"><font size="5"><b>Desk</b></font></a></td></tr></table></td>
 <td width="100%" align="right" valign="bottom"><nav id="appLinks" aria-label="Apps"></nav></td><td width="6"></td>
 </tr></table>
 <table id="titleBar" width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" rules="none" border="3" bordercolor="#000000">
@@ -42,7 +42,7 @@
 <div id="syncView" hidden>
 <p></p>
 <table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000" id="syncTable">
-<tr><td width="100%"><label for="passcodeInput">Passcode</label><br><input type="password" id="passcodeInput" size="22" autocomplete="new-password"><br><small id="passcodeNote"></small></td><td align="right" nowrap><button type="button" id="passcodeSave" disabled>Save</button> <button type="button" id="passcodeOff" hidden>Turn Off</button></td></tr>
+<tr><td width="100%"><label for="passcodeInput">Passcode</label> <small id="passcodeNote"></small><br><input type="password" id="passcodeInput" size="22" autocomplete="new-password"><span id="passcodeAgainRow" hidden><br><br><label for="passcodeAgain">Type It Again</label><br><input type="password" id="passcodeAgain" size="22" autocomplete="new-password"></span><span id="passcodeHintRow" hidden><br><small id="passcodeHint"></small></span></td><td align="right" nowrap><button type="button" id="passcodeSave" disabled>Save</button> <button type="button" id="passcodeOff" hidden>Turn Off</button></td></tr>
 <tr><td width="100%"><label for="workerInput">Worker</label><br>https://<input type="text" id="workerInput" size="22" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><br><small id="workerNote"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button></td></tr>
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
 <tr><td width="100%">Repository</td><td align="right" nowrap><small id="repoText"></small></td></tr>
@@ -55,7 +55,7 @@
 <script src="keys.js?v=20"></script>
 <script src="apps.js?v=145"></script>
 <script src="qr.js?v=1"></script>
-<script src="lock.js?v=1"></script>
-<script src="shell.js?v=52"></script>
+<script src="lock.js?v=2"></script>
+<script src="shell.js?v=54"></script>
 </body>
 </html>

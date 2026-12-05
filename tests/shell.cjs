@@ -71,15 +71,15 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   ok(!(await routine.evaluate(() => editor.open)) && await routine.locator('#tab-today').isVisible(), 'Routine returns to Today after switching apps');
   // Sync: a link in the bar while something needs fixing (here GitHub answers nothing, so every app's sync fails). Its page:
   // the worker's address (shown, saved for every device), whether its GitHub token works, the repository, each app's problem.
-  ok((await links()).slice(-1)[0] === 'Sync', 'Sync link in the bar while something needs fixing: ' + (await links()).join(' | '));
+  ok((await links()).slice(-1)[0] === 'Sync', 'Sync link always in the bar: ' + (await links()).join(' | '));
   await p.click('#syncLink'); await p.waitForTimeout(300); s = await st();
-  ok(s.sync && s.name === 'Settings' && s.hash === '#sync' && s.frames.every((f) => f.hidden), 'Sync link opens Desk\'s Settings: ' + s.name + ' ' + s.hash);
+  ok(s.sync && s.name === 'Sync' && s.hash === '#sync' && s.frames.every((f) => f.hidden), 'Sync link opens Sync: ' + s.name + ' ' + s.hash);
   const sy = await p.evaluate(() => ({ type: document.getElementById('workerInput').type, val: document.getElementById('workerInput').value, note: document.getElementById('workerNote').textContent,
     token: document.getElementById('tokenText').textContent, help: document.getElementById('tokenHelp').hidden, repo: document.getElementById('repoText').textContent,
     tiles: [...document.querySelectorAll('[data-tile]')].map((e) => e.dataset.tile + ': ' + e.textContent), rows: [...document.querySelectorAll('[data-problem]')].filter((e) => !e.hidden).map((e) => e.dataset.problem + ': ' + e.textContent) }));
   ok(sy.type === 'text' && sy.val === 'worker.ossamamektane.workers.dev' && sy.note === '', 'worker box: the saved address, every device uses it: ' + sy.type + ' ' + sy.val + ' / ' + sy.note);
   ok(sy.token === 'In the worker' && sy.help, 'token row: in the worker, nothing to do: ' + sy.token);
-  ok(!(await p.$('input[type="password"]:not(#passcodeInput):not(#lockInput), #tokenInput, #passInput')), 'no token box (the only password boxes are Desk\'s own passcode)');
+  ok(!(await p.$('input[type="password"]:not(#passcodeInput):not(#passcodeAgain):not(#lockInput), #tokenInput, #passInput')), 'no token box (the only password boxes are Desk\'s own passcode)');
   ok(sy.repo === 'ossamamektane/desk', 'repository shown, from the site address: ' + sy.repo);
   ok(sy.tiles.length === 0, 'no sync status beside the apps');
   ok(await p.evaluate(() => !document.getElementById('syncTable').hidden && !document.getElementById('syncView').hidden), 'Sync shows what needs fixing');
@@ -104,7 +104,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   // Start: the first app; an address naming an app opens it, #sync opens Sync; old #apps (the page of apps) the first app.
   await p.goto(SITE); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && s.hash === '#routine', 'start again: Routine');
   await p.goto(SITE + '#notes'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Notes' && !s.sync, 'address #notes opens Notes');
-  await p.goto(SITE + '#sync'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.sync && s.name === 'Settings', 'address #sync opens Desk\'s Settings');
+  await p.goto(SITE + '#sync'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.sync && s.name === 'Sync', 'address #sync opens Sync');
   await p.goto(SITE + '#apps'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && s.hash === '#routine', 'old address #apps: Routine');
   await p.goto(SITE + '#nothing'); await p.reload(); await p.waitForTimeout(600); s = await st(); ok(s.name === 'Routine' && !s.sync, 'unknown address: Routine');
   await p.setViewportSize({ width: 1200, height: 700 }); await p.waitForTimeout(300); s = await st();

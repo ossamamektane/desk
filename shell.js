@@ -37,7 +37,7 @@
     };
     // The app you're in: back to its start, as when you leave it (asking first about unsaved changes).
     APPS.forEach(function (a) { add("#" + a.id, a.name, function () { if (a.id !== current || onSync) show(a.id); else if (leaveCurrent()) render(); }).dataset.app = a.id; });
-    var sync = add("#sync", "Sync", openSync); sync.id = "syncLink"; sync.hidden = true;
+    var sync = add("#sync", "Sync", openSync); sync.id = "syncLink"; // always there: Sync and Passcode
     buildSync();
   }
 
@@ -86,19 +86,14 @@
     var w = Keys.worker(), t = TOKEN[Keys.tokenState()] || TOKEN.server, name = w.replace(/^https?:\/\//, "").split(".")[0];
     var fill = function (x) { return x.replace(/NAME/g, name).replace(/REPO/g, Keys.repo()); };
     $("tokenText").textContent = fill(t[0]); $("tokenNote").textContent = t[1] ? fill(t[1]) : ""; $("tokenHelp").hidden = !t[1];
-    var bad = false;
     $("repoText").textContent = !w ? "Needs the worker" : Keys.repo() || REPO_PROBLEM[Keys.problem()] || "Looking...";
     APPS.forEach(function (a) {
       var i = syncInfo[a.id] || {}, row = document.querySelector('[data-problem="' + a.id + '"]');
-      if (row) { row.hidden = i.state !== "bad"; if (!row.hidden) bad = true; row.querySelector("small").textContent = i.text || ""; }
+      if (row) { row.hidden = i.state !== "bad"; row.querySelector("small").textContent = i.text || ""; }
     });
     var state = Keys.tokenState(), problem = Keys.problem(), tokenOk = state === "ok";
     $("tokenText").closest("tr").hidden = !w || tokenOk || state === "checking";
     $("repoText").closest("tr").hidden = !w || !tokenOk || !!Keys.repo() || problem === "finding" || !problem;
-    // Nothing to read while it all works: the bar shows Sync only to set it up (the worker) or when something needs
-    // fixing (not while it's still checking, or offline: Desk already says that), and while you're on it.
-    var needed = !w || bad || !/^(ok|checking|offline)$/.test(state) || (tokenOk && !Keys.repo() && !!problem && !/^(finding|offline)$/.test(problem));
-    $("syncLink").hidden = !needed && !onSync;
   }
   // A message from an app's frame about its sync. "Syncing..." doesn't replace "Synced just now" (no flicker every minute).
   function syncMessage(id, m) {
@@ -439,7 +434,7 @@
     syncView.hidden = !onSync; frames.hidden = onSync;
     var waiting = showLoad(a); showNet(a && !onSync ? loadState[a.id] : "");
     for (var k in made) made[k].hidden = onSync || k !== current || waiting;
-    $("barTitle").textContent = onSync ? "Settings" : a ? a.name : NAME;
+    $("barTitle").textContent = onSync ? "Sync" : a ? a.name : NAME;
     document.title = onSync || !a ? NAME : a.name + " - " + NAME;
     showSync();
     syncTabs();

@@ -1,6 +1,6 @@
 // Read README.md and AGENTS.md before changing Desk's behavior or design.
 // Passcode: Desk asks for it when it opens, and when you come back after 5 minutes away, so someone holding your
-// phone or computer can't look inside. Set in Desk's Settings (tap Desk in the bar). This device only: only a
+// phone or computer can't look inside. Set in Sync (in the bar, or tap Desk). This device only: only a
 // salted SHA-256 of it is kept (shell-passcode). Desk's page starts hidden (index.html), so nothing shows before
 // this decides: no passcode, the page shows at once; else only the lock. The apps keep running behind it (reminders, reading aloud).
 (function () {
@@ -49,21 +49,23 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) awayAt = Date.now(); else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
   });
-  // Desk's Settings: Passcode, with Save (a new one) and Turn Off.
+  // Sync's Passcode row: type it, then again (no browser dialogs: the Mac and phone apps don't show them); Save
+  // once both match, Turn Off to remove it.
   function fill() {
-    var on = !!saved();
-    $("passcodeNote").textContent = on ? "On. Desk asks for it when it opens on this device." : "Off.";
-    $("passcodeOff").hidden = !on; $("passcodeSave").disabled = !$("passcodeInput").value;
-    $("passcodeSave").textContent = on ? "Change" : "Save";
+    var on = !!saved(), code = $("passcodeInput").value, again = $("passcodeAgain").value;
+    $("passcodeNote").textContent = on ? "· On" : "· Off";
+    $("passcodeAgainRow").hidden = !code;
+    var hint = !code ? "" : code.length < 4 ? "At least 4 characters." : again && again !== code ? "They don't match yet." : "";
+    $("passcodeHint").textContent = hint; $("passcodeHintRow").hidden = !hint;
+    $("passcodeSave").disabled = code.length < 4 || again !== code;
+    $("passcodeSave").textContent = on ? "Change" : "Save"; $("passcodeOff").hidden = !on;
   }
-  $("passcodeInput").addEventListener("input", fill);
+  $("passcodeInput").addEventListener("input", fill); $("passcodeAgain").addEventListener("input", fill);
   $("passcodeSave").addEventListener("click", function () {
-    var code = $("passcodeInput").value; if (!code) return;
-    if (code.length < 4) { alert("Use at least 4 characters."); return; }
-    if (prompt("Type the passcode again.") !== code) { alert("The passcodes don't match."); return; }
-    store(code); $("passcodeInput").value = ""; fill();
+    var code = $("passcodeInput").value; if (code.length < 4 || $("passcodeAgain").value !== code) return;
+    store(code); $("passcodeInput").value = ""; $("passcodeAgain").value = ""; fill();
   });
-  $("passcodeOff").addEventListener("click", function () { if (confirm("Turn off the passcode on this device?")) { store(""); fill(); } });
+  $("passcodeOff").addEventListener("click", function () { store(""); fill(); });
   fill(); lock();
   window.DeskLock = { lock: lock, isLocked: function () { return locked; }, sha256: sha256 };
 })();

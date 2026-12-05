@@ -83,8 +83,8 @@
    "v": 20
   },
   "lock.js": {
-   "hash": "f0b1ad40e5f78ebf",
-   "v": 1
+   "hash": "035d55859c6f6634",
+   "v": 2
   },
   "look.js": {
    "hash": "c09f89e31273c4b5",
@@ -103,8 +103,8 @@
    "v": 1
   },
   "shell.js": {
-   "hash": "c30f8f4f6e400500",
-   "v": 52
+   "hash": "4cd254e640b3a938",
+   "v": 54
   }
  },
  "native": {
