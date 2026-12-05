@@ -244,6 +244,10 @@ function keepCaret(n) {
   else if (top + r.top < 0) view.scrollBy(0, top + r.top - 16);
 }
 addEventListener("resize", fitNote);
+// A field's name works like a label: tapping Title or Text puts the caret at the end of that field.
+function caretAtEnd(el) { const d = el.ownerDocument, r = d.createRange(), sel = d.getSelection(); el.focus(); r.selectNodeContents(el); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+$("noteTitleLabel").addEventListener("click", () => caretAtEnd($("noteTitle")));
+$("noteTextLabel").addEventListener("click", () => { const b = $("noteFrame").contentDocument?.body; if (b) caretAtEnd(b); });
 $("noteTitle").addEventListener("blur", () => { if (!$("noteTitle").textContent.trim()) setNoteTitle(""); });
 $("noteTitle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const field = $("noteFrame").contentDocument?.body; if (field) field.focus(); } });
 $("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/[\r\n]+/g, " ")); });

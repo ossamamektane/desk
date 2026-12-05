@@ -107,7 +107,7 @@
     if (document.activeElement !== $('currency') && (!$('currency').options.length || $('currency').value !== settings.currency)) currencyOptions(settings.currency);
     $('reminders').checked = settings.reminders;
     const permission = native ? nativePermission : typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
-    $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : 'Keep Desk open for reminders in a browser.';
+    $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : '';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
   }
   // Shops: folders of sites (the data calls a folder a category), each with its count like Desk's bar, "Clothing (60)";

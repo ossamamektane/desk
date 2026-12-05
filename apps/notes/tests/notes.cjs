@@ -18,6 +18,8 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   const a=await setup(),p=a.p; await p.click('#addNoteBtn');
   ok(await p.isVisible('#notePanel') && !(await p.isVisible('#addPanel')) && await p.isDisabled('#noteRead'), 'simple empty note, no Save button');
   const body=p.frameLocator('#noteFrame').locator('body'); await p.fill('#noteTitle','Ideas'); await body.fill('For tomorrow'); await p.waitForTimeout(250);
+  await p.click('#noteTextLabel'); const inText=await p.evaluate(()=>document.activeElement===document.getElementById('noteFrame')); await p.click('#noteTitleLabel'); const inTitle=await p.evaluate(()=>document.activeElement.id==='noteTitle');
+  ok(inText && inTitle, 'tapping Text or Title puts the caret in that field');
   ok(await p.evaluate(()=>live().some(d=>d.isNote && d.title==='Ideas' && d.text==='For tomorrow')) && !(await p.isVisible('#noteSaved')), 'separate title and body save silently');
   const rect=await p.locator('#noteFrame').boundingBox(); await p.mouse.click(rect.x + 30, rect.y + rect.height * 0.8); await p.keyboard.type(' more'); await p.waitForTimeout(200);
   ok((await body.innerText()).includes('For tomorrow more') && rect.height > 400, 'clicking the blank writing area edits the note at full height'); await body.fill('For tomorrow'); await p.waitForTimeout(250);
