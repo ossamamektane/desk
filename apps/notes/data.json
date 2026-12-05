@@ -449,9 +449,9 @@
   },
   {
    "id": "mxa726om98ws19",
-   "title": "fv",
+   "title": "",
    "text": "",
-   "html": "<div><br></div>",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -460,7 +460,8 @@
    "posAt": 1796461948245,
    "openedAt": 1796461948547,
    "createdAt": 1796461948245,
-   "updatedAt": 1796461948547
+   "updatedAt": 1796461958647,
+   "deletedAt": 1796461958647
   }
  ],
  "shared": {
