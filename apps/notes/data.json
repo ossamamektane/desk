@@ -497,9 +497,9 @@
   },
   {
    "id": "mxacna5lw6hfam",
-   "title": "What I’d do Differently (this need an story example for each line)",
+   "title": "",
    "text": "",
-   "html": "<div><br></div>",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -508,7 +508,8 @@
    "posAt": 1796473742605,
    "openedAt": 1796473742605,
    "createdAt": 1796471330601,
-   "updatedAt": 1796473742605
+   "updatedAt": 1796473749452,
+   "deletedAt": 1796473749452
   }
  ],
  "shared": {
