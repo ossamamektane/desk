@@ -2506,7 +2506,7 @@
     "months": [],
     "nth": null
    },
-   "cost": 32,
+   "cost": 10,
    "autopay": true,
    "reminder": "off",
    "paused": false,
@@ -2516,7 +2516,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843057,
-   "modifiedAt": 1795751291892,
+   "modifiedAt": 1796463811452,
    "deletedAt": null,
    "payment": "cash"
   },
