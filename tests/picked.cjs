@@ -29,7 +29,6 @@ c=await browser.newContext({viewport:{width:1200,height:800},serviceWorkers:'blo
 await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
 p=await c.newPage();p.setDefaultTimeout(7000);await p.goto('https://desk.test/#shops');await p.waitForTimeout(800);const s=p.frameLocator('iframe[name=shops]');
 await s.locator('[data-category=Clothing]').first().click();await p.waitForTimeout(300);
-const sm=s.locator('[data-shop-more="site:1"]');await sm.click();await p.waitForTimeout(200);ok(await black(sm),'Shops: an open More is black too');
-await s.locator('tr[data-shop-menu]:not([hidden]) [data-favorite]').click();await p.waitForTimeout(300);
-ok(await s.locator('tr[data-shop-menu]:not([hidden])').count()===0,'Shops: Unfavorite (a choice in More) closes More, as in Routine');
+ok(await s.locator('[data-shop-more]').count()===0,'Shops: a site has no More');
+await s.locator('[data-favorite="1"]').click();await p.waitForTimeout(300);ok(/^Favorite$/.test(await s.locator('[data-favorite="1"]').innerText()),'Shops: Unfavorite beside the site works');
 await c.close();await browser.close();process.exit(failures?1:0)})().catch(e=>{console.error(e);process.exit(1)});

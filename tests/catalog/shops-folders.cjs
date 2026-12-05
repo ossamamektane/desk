@@ -15,10 +15,8 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(await a.locator('#unopenedRow').isHidden() && await a.locator('#categoryActions').isHidden(),width+' no opened tracking controls');
  ok(await a.locator('#list a[href="https://aldoshoes.ma"]').count()===1,width+' site is a link, not a button');
  if(width===390)await p.screenshot({path:'/tmp/shops-folder-open.png'});
- await a.locator('[data-shop-more="site:1"]').click();await a.locator('[data-shop-more="site:2"]').click();
- ok(await a.locator('[data-shop-menu="site:1"]').isHidden() && await a.locator('[data-shop-menu="site:2"]').isVisible(),width+' one More open at a time');
- ok(await oneLine(),width+' folder buttons stay on one line');if(width===390)await p.screenshot({path:'/tmp/shops-more-site.png'});
- await a.locator('[data-shop-more="site:2"]').click();ok(await a.locator('[data-shop-menu="site:2"]').isHidden(),width+' Close folds it again');
+  ok(await a.locator('[data-shop-more]').count()===0 && await a.locator('[data-favorite="1"]').isVisible() && await a.locator('[data-edit="1"]').isVisible(),width+' each site: Favorite and Edit... beside it, no More');
+ ok(await oneLine(),width+' folder buttons stay on one line');if(width===390)await p.screenshot({path:'/tmp/shops-site-buttons.png'});
  const frame=await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame());
  ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' folder does not overflow');
  await frame.evaluate(()=>{window.open=(url)=>null});await a.locator('[data-open-all=folder]').click();
@@ -39,8 +37,8 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('category').dispatchEvent(new Event('change',{bubbles:true}));g('save').click();});await p.waitForTimeout(200);
  await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
  // Editing a site lists every category (not only the one it's in), and moving it there works; New Folder… asks for a name.
- await a.locator('#list [data-shop-more]').first().click();await a.locator('#list [data-edit]:visible').first().click();await p.waitForTimeout(250);
- ok(await frame.evaluate(()=>{const m=document.querySelector('#list tr[data-shop-menu]:not([hidden])');const more=document.querySelector('#list [data-shop-more]');return !m&&more.hasAttribute('data-from')&&more.textContent==='More'&&!document.querySelector('[data-picked]');}),width+' from More: the More row closes and its More button stays black');
+ await a.locator('#list [data-edit]').first().click();await p.waitForTimeout(250);
+ ok(await frame.evaluate(()=>document.querySelector('#list [data-edit]').hasAttribute('data-from')),width+' Edit... stays black while its popup is open');
 
  const opts=await frame.evaluate(()=>[...DeskModal.get('category').options].map(o=>o.textContent));ok(opts.includes('Clothing')&&opts.includes('Sportswear')&&opts.includes('New Folder…'),width+' edit shows all categories: '+opts.join('|'));
  await frame.evaluate(()=>{const g=id=>DeskModal.get(id);g('category').value=' new';g('category').dispatchEvent(new Event('change'));});ok(await frame.evaluate(()=>!DeskModal.get('categoryNewRow').hidden),width+' New Category shows a name field');

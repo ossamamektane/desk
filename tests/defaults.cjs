@@ -18,7 +18,7 @@ for(const app of ['belongings','aims','shops']){
   await p.waitForTimeout(150);ok(await add.isEnabled(),app+': Add is available once the required fields are filled');
   await add.click();await p.waitForTimeout(400);
   if(app==='shops'){const folder=a.locator('[data-category=Clothing][role=link]');if(await folder.count())await folder.first().click();await p.waitForTimeout(300);}
-  const edit=a.locator('#list [data-edit]').first();if(!(await edit.isVisible().catch(()=>false))){const more=a.locator('#list [data-shop-more]').first();if(await more.count())await more.click();}
+  const edit=a.locator('#list [data-edit]').first();
   await a.locator('#list [data-edit]:visible').first().click();await p.waitForTimeout(300);
   ok(await fr.evaluate(()=>{const d=document.querySelector('dialog iframe');return !d||d.contentDocument.activeElement===d.contentDocument.body}),app+': editing an item focuses nothing');
   await a.locator('dialog button',{hasText:/^Cancel$/}).click();await p.waitForTimeout(200);

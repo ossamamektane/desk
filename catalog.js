@@ -27,13 +27,6 @@
   const validData = d => d && (d.app == null || typeof d.app === 'string') && [1,2].includes(d.version) && validSettings(d.settings) && Array.isArray(d.items) && d.items.every(validRecord) && new Set(d.items.map(x => x.id)).size === d.items.length;
   const fresh = () => ({app: NAME, version: 2, items: []});
   let data, corrupt = false, editing = null, editVersion = null, syncTimer, busy = false, again = false, syncState = '', api = '', repo = '', path = '', lastTag = '', reloadPending = false, lastTouch = Date.now(), view = 'wanted', category = null, editingCategory = null, categorySnapshot = '', favoritesView = false, unopenedOnly = false;
-  // Shops: the open More row (one at a time) and the screen it belongs to.
-  let shopMenu = null, shopView;
-  function showShopMenu(key) {
-    shopMenu = key;
-    for (const r of $('list').querySelectorAll('tr[data-shop-menu]')) r.hidden = r.dataset.shopMenu !== key;
-    for (const b of $('list').querySelectorAll('[data-shop-more]')) { const on = b.dataset.shopMore === key; b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Close' : 'More'; if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(More|Close)/, on ? 'Close' : 'More')); }
-  }
   // Browsing marks are temporary to the current category or Favorites view.
   const openedHere = new Set();
   try { const raw = localStorage.getItem(key); data = raw == null ? fresh() : JSON.parse(raw); if (!validData(data)) throw Error('invalid'); }
@@ -125,7 +118,6 @@
     const matches = r => [domain(r.url),r.category,r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const byName = (a,b) => domain(a.url).localeCompare(domain(b.url),undefined,{numeric:true,sensitivity:'base'});
     const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
-    const view = favoritesView ? '*' : category; if (view !== shopView) { shopView = view; shopMenu = null; }
     folders.sort((a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
     $('shopViewHeading').hidden = !browsing && window.parent !== window;
     $('listBack').hidden = !browsing;
@@ -136,11 +128,8 @@
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
       // In Favorites, the folder it's from sits beside the site (Name · Folder); notes go under it.
-      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(favoritesView && r.category ? ' <small>· '+escape(r.category)+'</small>' : '')+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top">'+more('site:'+r.id,title)+'</td></tr>'+menu('site:'+r.id,'<button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button>');
+      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(favoritesView && r.category ? ' <small>· '+escape(r.category)+'</small>' : '')+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
     };
-    // More works like Routine's Tasks: one open at a time, its actions on a row below, Close to hide them.
-    const more = (key, what) => '<button type="button" data-shop-more="'+escape(key)+'" aria-expanded="'+(shopMenu === key)+'"'+(what ? ' aria-label="'+(shopMenu === key ? 'Close' : 'More')+' for '+escape(what)+'"' : '')+'>'+(shopMenu === key ? 'Close' : 'More')+'</button>';
-    const menu = (key, buttons, colspan) => '<tr data-shop-menu="'+escape(key)+'"'+(shopMenu === key ? '' : ' hidden')+'><td colspan="'+(colspan || 2)+'" align="right">'+buttons+'</td></tr>';
     const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td valign="bottom" height="40" nowrap><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
     let html = '';
@@ -319,9 +308,6 @@
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
   if (shops) { $('newCategory').onclick = () => openCategory(null); $('editFolder').onclick = () => openCategory(category); }
   $('list').onclick = e => {
-    const toggle = shops && e.target.closest('[data-shop-more]'); if (toggle) { showShopMenu(shopMenu === toggle.dataset.shopMore ? null : toggle.dataset.shopMore); return; }
-    // A button in a More row is a choice: More closes, as in Routine (a popup it opens keeps More black: data-from).
-    if (shops && e.target.closest('tr[data-shop-menu] button')) showShopMenu(null);
     if (shops && e.target.closest('[data-add-folder]')) { openCategory(null); return; }
     if (shops && e.target.closest('[data-add-site]')) { openEditor(null); return; }
     if (shops && e.target.closest('[data-edit-folder]')) { openCategory(category); return; }
@@ -334,7 +320,6 @@
     const c = e.target.closest('[data-category]'); if (c) { e.preventDefault(); favoritesView = false; unopenedOnly = false; openedHere.clear(); category = c.dataset.category; $('search').value = ''; render(); return; }
     const b = e.target.closest('[data-edit]'); if (b) { const r = alive().find(x => x.id === b.dataset.edit); if (r) openEditor(r); }
   };
-  document.addEventListener('keydown', e => { if (shops && shopMenu && e.key === 'Escape' && !e.defaultPrevented && !DeskModal.isOpen() && $('editor').hidden) { e.preventDefault(); showShopMenu(null); } });
   $('list').addEventListener('keydown', e => { if (shops && (e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=link][data-category], [role=link][data-favorites]')) { e.preventDefault(); e.target.click(); } });
   $('list').addEventListener('change', e => { const el = e.target.closest('[data-check]'); if (shops || !el || corrupt) return; const item = alive().find(x => x.id === el.dataset.check); if (!item) {render(); return;} const t = nextStamp(), state = aims ? {done:el.checked,...(el.checked ? {doneAt:Date.now()} : {})} : {owned:el.checked,...(el.checked ? {ownedAt:Date.now(),paused:false} : {})}; if (saveLocal({...data,version:2,items:data.items.map(x => x.id === item.id ? {...x,...state,modifiedAt:t} : x)})) {render(); scheduleSync(); planDaily();} else render(); });
   $('listBack').onclick = () => { if (shops) stopOpening(); category=null; favoritesView=false; unopenedOnly=false; openedHere.clear(); $('search').value=''; render(); };

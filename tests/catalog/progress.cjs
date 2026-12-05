@@ -30,7 +30,7 @@ function ok(x,m){console.log((x?'PASS ':'FAIL ')+m);if(!x)fails++;}
  const sh=await page('shops'); await wait(async()=>await sh.locator('[data-category="Clothes"][role=link]').count());
  ok(await sh.locator('#sort:visible').count()===0,'Shops has no sorting');
  await sh.click('[data-category="Clothes"][role=link]'); ok((await sh.locator('#listTitle').innerText())==='Clothes' && await sh.locator('#openNext:visible').count()===0 && !(await sh.locator('#list').innerText()).includes('Opened'),'folder shows sites without opening progress');
- await sh.click('[data-shop-more="site:s1"]'); await sh.click('[data-favorite="s1"]'); await sh.click('#listBack'); ok(await sh.locator('[data-category="Other"][role=link]').isVisible() && await sh.locator('[data-favorites][role=link]').isVisible(),'favorites row and folders on home');
+ await sh.click('[data-favorite="s1"]'); await sh.click('#listBack'); ok(await sh.locator('[data-category="Other"][role=link]').isVisible() && await sh.locator('[data-favorites][role=link]').isVisible(),'favorites row and folders on home');
   await sh.context().close();
  const localCopy={app:'Shops',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1,browseSessions:{Merged:{generation:'0',opened:['https://a.example']}}},items:[{...shopRecord('con','same.example','Merged'),openCounts:{first:2},openedAt:50}]};
  remote['apps/shops/data.json']={sha:'merge0',content:Buffer.from(JSON.stringify({app:'Shops',version:2,settings:{currency:'MAD',reminders:false,modifiedAt:1,browseSessions:{Merged:{generation:'0',opened:['https://b.example']}}},items:[{...shopRecord('con','same.example','Merged'),name:'edited.example',url:'https://edited.example',modifiedAt:5,openCounts:{second:3},openedAt:80}]})).toString('base64')};
