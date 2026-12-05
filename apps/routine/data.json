@@ -1551,16 +1551,16 @@
   },
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
-   "title": "Symmetrize",
+   "title": "Dream & Symmetrize",
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 2,
+    "every": 1,
     "unit": "hour",
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
-    "afterWaking": 50,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": true,
@@ -1575,7 +1575,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-03",
+   "trackFrom": "2026-12-05",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -2206,6 +2206,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "CBF4D10A-E76F-4199-AE47-D2F883CD24AE",
+     "kind": "done",
+     "at": 1796487051139,
+     "day": "2026-12-05",
+     "slot": 6,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2224,7 +2234,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796479873035,
+   "modifiedAt": 1796487124442,
    "deletedAt": null
   },
   {
@@ -4713,6 +4723,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "29A1A108-9EC3-44FA-A28E-9018A495EEF3",
+     "kind": "done",
+     "at": 1796487045136,
+     "day": "2026-12-05",
+     "slot": 12,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4771,8 +4791,8 @@
    ],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796483463672,
-   "deletedAt": null
+   "modifiedAt": 1796487087025,
+   "deletedAt": 1796487087025
   },
   {
    "id": "01D947BA-308D-4AB4-BE58-F9870362D8C9",
@@ -5013,7 +5033,7 @@
   },
   {
    "start": 1796486040000,
-   "end": 1796486820000
+   "end": 1796487120000
   }
  ]
 }
