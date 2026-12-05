@@ -49,9 +49,17 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   await y.c.setOffline(false); await y.p.evaluate(() => syncNow()); await y.p.waitForTimeout(400);
   const concurrent = await y.p.evaluate(() => live().filter(d => d.isNote).map(d => d.text));
   ok(concurrent.includes('Device A offline') && concurrent.includes('Device B offline'), 'offline edits on two devices preserve both versions: ' + concurrent.join(' / '));
-  await y.p.evaluate(()=>{const d=noteEditing; merge({docs:[{id:d.id,title:'Other version',text:'Other version',html:'<p>Other version</p>',isNote:true,updatedAt:d.updatedAt+10000}]});});
-  await ybody.fill('My version'); await y.p.waitForTimeout(300);
-  ok(await y.p.evaluate(()=>live().some(d=>d.text==='Other version') && live().some(d=>d.text==='My version') && live().filter(d=>d.isNote).length>=2), 'simultaneous remote edit preserves both versions');
+  // A newer version from elsewhere (another device, the AI) while the note is open and nothing's typed: the editor shows
+  // it, and closing never leaves a copy of the old one (300 quick AI edits once did).
+  { const before=await y.p.evaluate(()=>live().filter(d=>d.isNote).length);
+    await y.p.evaluate(()=>syncNow()); await y.p.waitForTimeout(600); const id=await y.p.evaluate(()=>noteEditing.id);
+    for (const v of ['Other version','Newer version']) { const j=JSON.parse(Buffer.from(file.content,'base64').toString()), d=j.docs.find(x=>x.id===id); Object.assign(d,{title:'Ideas',text:v,html:'<p>'+v+'</p>',updatedAt:d.updatedAt+10000}); puts++; file={sha:'s'+puts,content:Buffer.from(JSON.stringify(j)).toString('base64')}; await y.p.evaluate(()=>syncNow()); await y.p.waitForTimeout(600); }
+    ok((await ybody.innerText()).trim()==='Newer version', 'an open, untouched note shows the newer version: '+await ybody.innerText());
+    await y.p.click('#noteBack'); await y.p.waitForTimeout(200);
+    {const st=await y.p.evaluate(()=>live().filter(d=>d.isNote).map(d=>d.title+':'+d.text).join(' / '));ok(await y.p.evaluate((n)=>live().filter(d=>d.isNote).length===n && live().some(d=>d.text==='Newer version') && !live().some(d=>d.text==='Other version'), before), 'closing it saves nothing and makes no copy: '+before+' '+st);}
+    await y.p.click('[data-edit-doc]'); await ybody.waitFor(); await y.p.waitForTimeout(150); }
+  await ybody.fill('My version'); await y.p.evaluate(()=>{const d=noteEditing; merge({docs:[{id:d.id,title:'Other version',text:'Other version',html:'<p>Other version</p>',isNote:true,updatedAt:d.updatedAt+10000}]});}); await y.p.waitForTimeout(300);
+  ok(await y.p.evaluate(()=>live().some(d=>d.text==='Other version') && live().some(d=>d.text==='My version')), 'typed here and changed elsewhere at once: both versions kept');
   const safe=await p.evaluate(()=>{const h=cleanNoteHTML('<p>Okay<script>alert(1)</script><a href="javascript:alert(1)">link</a><img src=x onerror=alert(1)></p>'); return !/script|javascript|img|onerror/i.test(h) && /Okay/.test(richView(h).text);});
   ok(safe, 'unsafe pasted HTML is stripped');
   ok(await p.evaluate(()=>!usable({id:'legacy',title:'Old page',text:'old',notion:'old-id'}) && usable({id:'n',title:'A',text:'a'})), 'pages from an old import are dropped');

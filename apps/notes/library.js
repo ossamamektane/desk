@@ -83,7 +83,7 @@ function merge(remote) {
         if (!l.deletedAt) {
           const n = Date.now(), copy = { ...pick(l), id: uid(), title: (l.title || "Untitled") + " (Copy)", createdAt: n, openedAt: n, updatedAt: n };
           docs.push(copy);
-          if (noteEditing && noteEditing.id === l.id && !$("notePanel").hidden) { noteEditing = copy; noteAt = copy.updatedAt; setNoteTitle(copy.title); noteMessage("A separate copy keeps your changes."); }
+          if (noteEditing && noteEditing.id === l.id && !$("notePanel").hidden) { noteEditing = copy; noteAt = copy.updatedAt; setNoteTitle(copy.title); noteShownTitle = noteTitleText(); if (noteReady) noteShownHTML = cleanNoteHTML($("noteFrame").contentDocument.body.innerHTML); noteMessage("A separate copy keeps your changes."); }
         }
         takeRemote = true; changed = true;
       }
@@ -101,6 +101,7 @@ function merge(remote) {
 }
 // Shows what came in, without moving anything while you're reading.
 function applyRemote() {
+  refreshNote();
   $("rate").value = String(shared.rate); $("follow").checked = !!shared.follow; $("skipLinks").checked = shared.skipLinks !== false; $("skipCitations").checked = shared.skipCitations !== false; renderVoices();
   if ($("mix").checked !== !!shared.mix) { $("mix").checked = !!shared.mix; tellApp(); }
   if (doc) {
@@ -223,6 +224,9 @@ $("libraryBody").addEventListener("click", (ev) => {
 
 // ---------- Notes: title and content save automatically ----------
 let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
+// What the editor shows as saved (its body, cleaned, and its title): only something typed since is a change. Opening and
+// closing a note never saves it, and a newer version from another device (or the AI) replaces it while nothing is typed.
+let noteShownHTML = null, noteShownTitle = "";
 let noteIsNew = true;
 // An empty title stays empty (its name, Title, is above it); it is saved and listed as Untitled.
 function setNoteTitle(value) { const el = $("noteTitle"); if (value) el.textContent = value; else el.innerHTML = "<br>"; noteHeading(value); }
@@ -324,12 +328,12 @@ function finishNoteList(e, n) {
 const EDIT_SPACING = "<style>body p,body div{margin:0 0 13px}body p:has(>br:only-child),body div:has(>br:only-child){margin:0}</style>"; // an empty line: no extra space
 function openNote(d) {
   stop(true); noteIsNew = !d; noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
-  setNoteTitle(d && d.title !== "Untitled" ? d.title : "");
+  setNoteTitle(d && d.title !== "Untitled" ? d.title : ""); noteShownHTML = null; noteShownTitle = noteTitleText();
   $("noteRead").disabled = !d || !readingText(d).trim(); $("noteDelete").disabled = !d;
   noteMessage("");
   const f = $("noteFrame"), html = editableHTML(d) || "<div><br></div>"; // a new note's first line is a line like the others
   f.onload = () => {
-    const n = f.contentDocument, body = n.body; noteReady = true; fitNote(); body.addEventListener("beforeinput", e => continueNoteList(e, n));
+    const n = f.contentDocument, body = n.body; noteReady = true; noteShownHTML = cleanNoteHTML(body.innerHTML); fitNote(); body.addEventListener("beforeinput", e => continueNoteList(e, n));
     body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); fitNote(); keepCaret(n); });
     body.addEventListener("paste", (e) => { e.preventDefault(); n.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
     n.addEventListener("click", (e) => { if (e.target === n.documentElement) { body.focus(); const sel = n.getSelection(), range = n.createRange(); range.selectNodeContents(body); range.collapse(false); sel.removeAllRanges(); sel.addRange(range); } });
@@ -341,6 +345,17 @@ function openNote(d) {
   f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + EDIT_SPACING + '</head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
+// The note being edited changed elsewhere and nothing's typed here: show the new version (caret at its end if writing).
+function refreshNote() {
+  const body = noteReady && $("noteFrame").contentDocument && $("noteFrame").contentDocument.body;
+  if ($("notePanel").hidden || !noteEditing || !body || noteEditing.deletedAt || (noteEditing.updatedAt || 0) === noteAt) return;
+  if (cleanNoteHTML(body.innerHTML) !== noteShownHTML || noteTitleText() !== noteShownTitle) return; // typed: saveNote keeps it
+  const writing = body.ownerDocument.hasFocus() && body.ownerDocument.activeElement === body;
+  body.innerHTML = editableHTML(noteEditing) || "<div><br></div>"; noteShownHTML = cleanNoteHTML(body.innerHTML);
+  setNoteTitle(noteEditing.title !== "Untitled" ? noteEditing.title : ""); noteShownTitle = noteTitleText();
+  noteAt = noteEditing.updatedAt || 0; $("noteRead").disabled = !readingText(noteEditing).trim(); fitNote();
+  if (writing) caretAtEnd(body);
+}
 function saveNote() {
   const frame = $("noteFrame"), body = frame.contentDocument && frame.contentDocument.body; if ($("notePanel").hidden) return;
   // The title can be typed before the editor frame finishes loading. Never discard it on a quick exit.
@@ -348,6 +363,7 @@ function saveNote() {
   const text = noteReady && body ? richView(html).text : noteEditing ? noteEditing.text : "";
   const enteredTitle = noteTitleText(), title = enteredTitle || "Untitled";
   if (!noteEditing && !text.trim() && !enteredTitle) return;
+  if (noteEditing && (!noteReady || html === noteShownHTML) && enteredTitle === noteShownTitle) return; // nothing typed
   const now = Date.now(); let copied = false;
   if (noteEditing && (noteEditing.deletedAt || (noteEditing.updatedAt || 0) !== noteAt)) { noteEditing = null; copied = true; }
   if (!noteEditing) {
@@ -359,6 +375,7 @@ function saveNote() {
   const stamp = Math.max(now, (noteEditing.updatedAt || 0) + 1), textChanged = noteEditing.text !== text || noteEditing.html !== html;
   Object.assign(noteEditing, { title, text, html, isNote: true, updatedAt: stamp, openedAt: now });
   if (textChanged) { noteEditing.pos = { s: 0, c: 0 }; noteEditing.posAt = stamp; } noteAt = stamp;
+  if (noteReady) noteShownHTML = html; noteShownTitle = enteredTitle;
   $("noteRead").disabled = !text.trim(); $("noteDelete").disabled = false;
   const seq = ++noteSeq; if (copied) noteMessage("A separate copy keeps your changes.");
   DB.set("docs", docs).then(() => { if (seq === noteSeq && $("noteSaved").textContent.startsWith("Couldn't save")) noteMessage(""); }).catch(() => { if (seq === noteSeq) noteMessage("Couldn't save. Check device storage."); });
