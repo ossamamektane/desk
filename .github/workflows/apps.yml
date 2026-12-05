@@ -44,9 +44,12 @@ jobs:
           /tmp/py/bin/pip install --quiet pillow
           /tmp/py/bin/python native/make_icons.py native/icon.txt picture
           if [ -z "$(git status --porcelain -- icon.png)" ]; then echo "icon.png is up to date."; exit 0; fi
+          # Its published copy (icon-HASH.png) and every page naming it follow (tools/versions.py).
+          python3 tools/versions.py .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add icon.png
+          git add -- icon.png icon-*.png index.html apps.js versions.json manifest.json apps/*/index.html
+          git add -u -- 'icon-*.png'
           git commit --quiet -m "icon.png, drawn from native/icon.txt"
           if git pull --quiet --rebase origin "$GITHUB_REF_NAME" && git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
             echo "Saved the new icon.png."
