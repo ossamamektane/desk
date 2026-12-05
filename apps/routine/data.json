@@ -4126,27 +4126,21 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "8791DCBE-8A28-42F7-B606-18C29B265F37",
-     "kind": "done",
-     "at": 1796468514948,
-     "day": "2026-12-05",
-     "slot": 4,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
    "logGone": [
     {
      "id": "C99AF7B6-D4D7-4884-B4F4-5A2BB68743C8",
      "at": 1796441649195
+    },
+    {
+     "id": "8791DCBE-8A28-42F7-B606-18C29B265F37",
+     "at": 1796468520632
     }
    ],
    "snoozes": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796468514949,
+   "modifiedAt": 1796468520632,
    "deletedAt": null
   },
   {
@@ -4511,132 +4505,61 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
+    }
+   ],
+   "logGone": [
     {
-     "id": "772673A4-D5A1-4AB6-A495-A29819EFD0A3",
-     "kind": "done",
-     "at": 1796468500791,
-     "day": "2026-12-05",
-     "slot": 7,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "D5CEF235-6812-4D67-80C4-CCD6829235FC",
-     "kind": "done",
-     "at": 1796468501946,
-     "day": "2026-12-05",
-     "slot": 8,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "74C16124-E918-436B-9980-BC4E87EDCBA0",
-     "kind": "done",
-     "at": 1796468502982,
-     "day": "2026-12-05",
-     "slot": 9,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "B66B0DDA-9E2F-4C90-AB05-FC1758FDB053",
-     "kind": "done",
-     "at": 1796468505715,
-     "day": "2026-12-05",
-     "slot": 10,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "FA06836D-9AC2-4901-B1A0-5C41CE5700D3",
-     "kind": "done",
-     "at": 1796468506331,
-     "day": "2026-12-05",
-     "slot": 11,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "F148A35E-C426-4ED7-89DB-A6AF2031ECBB",
-     "kind": "done",
-     "at": 1796468506748,
-     "day": "2026-12-05",
-     "slot": 12,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "418FF4C7-0B91-4825-8AA7-29FC3096B8B7",
-     "kind": "done",
-     "at": 1796468506931,
-     "day": "2026-12-05",
-     "slot": 13,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "F6D6F66B-ADD3-4995-BBC6-1F8A2F9B353D",
-     "kind": "done",
-     "at": 1796468513149,
-     "day": "2026-12-05",
-     "slot": 14,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "61710542-17F5-4DA2-960D-FB851038DAF2",
-     "kind": "done",
-     "at": 1796468513832,
-     "day": "2026-12-05",
-     "slot": 15,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
-     "id": "B07703FA-CA20-4A22-B082-71A36C65F9D5",
-     "kind": "done",
-     "at": 1796468514082,
-     "day": "2026-12-05",
-     "slot": 16,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "id": "2DB21076-A920-49B4-AEDF-6F9AF070A03A",
+     "at": 1796468521282
     },
     {
      "id": "62F3800D-C043-4B93-B484-833E9157D8FE",
-     "kind": "done",
-     "at": 1796468514432,
-     "day": "2026-12-05",
-     "slot": 17,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1796468521603
     },
     {
-     "id": "2DB21076-A920-49B4-AEDF-6F9AF070A03A",
-     "kind": "done",
-     "at": 1796468514582,
-     "day": "2026-12-05",
-     "slot": 18,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "id": "B07703FA-CA20-4A22-B082-71A36C65F9D5",
+     "at": 1796468521821
+    },
+    {
+     "id": "61710542-17F5-4DA2-960D-FB851038DAF2",
+     "at": 1796468521999
+    },
+    {
+     "id": "F6D6F66B-ADD3-4995-BBC6-1F8A2F9B353D",
+     "at": 1796468522183
+    },
+    {
+     "id": "418FF4C7-0B91-4825-8AA7-29FC3096B8B7",
+     "at": 1796468522382
+    },
+    {
+     "id": "F148A35E-C426-4ED7-89DB-A6AF2031ECBB",
+     "at": 1796468522582
+    },
+    {
+     "id": "FA06836D-9AC2-4901-B1A0-5C41CE5700D3",
+     "at": 1796468522782
+    },
+    {
+     "id": "B66B0DDA-9E2F-4C90-AB05-FC1758FDB053",
+     "at": 1796468522965
+    },
+    {
+     "id": "74C16124-E918-436B-9980-BC4E87EDCBA0",
+     "at": 1796468523170
+    },
+    {
+     "id": "D5CEF235-6812-4D67-80C4-CCD6829235FC",
+     "at": 1796468523549
+    },
+    {
+     "id": "772673A4-D5A1-4AB6-A495-A29819EFD0A3",
+     "at": 1796468524065
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "createdAt": 1796341280265,
-   "modifiedAt": 1796468514583,
+   "modifiedAt": 1796468524065,
    "deletedAt": null
   },
   {
