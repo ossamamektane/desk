@@ -17,6 +17,13 @@
       : !yes ? "Lets Claude, ChatGPT and the like read your notes, add to them and change them (never delete)."
       : "Add it in Claude or ChatGPT as a custom connector (Settings > Connectors).";
   }
+  // The buttons stay side by side; only when that would make Sync wider than the screen (a phone with bigger text)
+  // do they go one under the other.
+  function fit() {
+    var cell = $("aiOff").parentNode, d = document.documentElement; cell.noWrap = true;
+    if (d.scrollWidth > d.clientWidth) cell.noWrap = false;
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe($("syncTable")); else addEventListener("resize", fit);
   $("aiMake").addEventListener("click", function () { store(true); });
   $("aiOff").addEventListener("click", function () { store(false); });
   $("aiCopy").addEventListener("click", function () {

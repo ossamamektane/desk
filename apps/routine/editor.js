@@ -327,7 +327,6 @@ function renderEditor() {
   }
   h += "<tr><td align=\"center\"><small id=\"sumLine\">" + (missingDays() ? "" : esc(S.summary(previewSchedule()))) + "</small></td></tr>";
   if (!editor.isNew) {
-    h += fields("Pause") + '<p><label><input type="checkbox" data-f="paused"' + (d.paused ? " checked" : "") + "> Paused</label></p>" + fieldsEnd;
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
     let history = "";
     if (recent.length) {
@@ -416,7 +415,6 @@ function editorChange(t) {
       break;
     case "payment": d.payment = t.value; d.autopay = I.PAYMENTS[t.value].auto; break;
     case "counted": d.autopay = t.checked; break;
-    case "paused": d.paused = t.checked; break;
     case "offset": s.afterWaking = Math.min(1080, Math.max(0, +t.value)); break;
     default: return;
   }
@@ -434,7 +432,6 @@ function saveEditor() {
   if (I.isAutopay(item) || I.isAnyDayBill(item)) item.reminder = "off";
   if (item.reminder === "dayBefore" && !dayBeforeAllowed()) item.reminder = "onTime";
   const today = livingDay();
-  if (item.paused !== base.paused) { const p = item.paused; item.paused = base.paused; I.setPaused(item, p, today); }
   if (editor.isNew) { item.createdAt = Date.now(); item.trackFrom = today; }
   else if (JSON.stringify(item.schedule) !== JSON.stringify(S.normalized(base.schedule))) { item.trackFrom = today; item.snoozes = []; }
   closeEditor();
