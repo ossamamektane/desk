@@ -1,5 +1,5 @@
 // Read README.md and AGENTS.md before changing Desk's behavior or design.
-// AI (Sync > AI): a link that lets Claude, ChatGPT and the like read and edit your notes: the worker's /ai
+// AI (Sync > AI): a link that lets Claude, ChatGPT and the like read and edit what's in every app: the worker's /ai
 // (worker/worker.js, "AI (MCP)"). On or off is kept in Desk's file (shell-ai: { on, at }; keys.js syncs it), so it's
 // the same on every device, and the worker answers only while it's on.
 (function () {
@@ -14,7 +14,7 @@
     $("aiMake").hidden = yes; $("aiMake").disabled = !l; $("aiCopy").hidden = !yes || !l; $("aiOff").hidden = !yes;
     $("aiLinkRow").hidden = !yes || !l; $("aiLink").textContent = l;
     $("aiHint").textContent = !l ? "Needs the worker (above)."
-      : !yes ? "Lets Claude, ChatGPT and the like read your notes, add to them and change them (never delete)."
+      : !yes ? "Lets Claude, ChatGPT and the like read what's in your apps, add to it and change it (never delete)."
       : "Add it in Claude or ChatGPT as a custom connector (Settings > Connectors).";
   }
   // The buttons stay side by side; only when that would make Sync wider than the screen (a phone with bigger text)

@@ -9,7 +9,7 @@ const p=await c.newPage();await p.goto('https://desk.test/#sync');await p.waitFo
 let p=await open({});
 ok(await p.isDisabled('#aiMake')&&/Needs the worker/.test(await p.locator('#aiHint').innerText()),'no worker: Turn On waits, says why');
 p=await open({'shell-worker':'https://w.ossamamektane.workers.dev','shell-repo':'me/desk'});
-ok(await p.isVisible('#aiHead')&&/Off/.test(await p.locator('#aiNote').innerText())&&await p.isHidden('#aiCopy'),'AI section: Notes · Off');
+ok(await p.isVisible('#aiHead')&&/Off/.test(await p.locator('#aiNote').innerText())&&await p.isHidden('#aiCopy'),'AI section: Apps · Off');
 await p.click('#aiMake');await p.waitForTimeout(200);
 const link=await p.locator('#aiLink').innerText(),saved=JSON.parse(await p.evaluate(()=>localStorage.getItem('shell-ai')));
 ok(link==='https://w.ossamamektane.workers.dev/ai'&&saved.on===true&&saved.at>0,'Turn On: the short link (the worker, then /ai), on is saved to sync: '+link);

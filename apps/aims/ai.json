@@ -1,0 +1,16 @@
+{
+  "about": "Things to do one day (aims), each with an estimated cost and time.",
+  "name": "name",
+  "fields": {
+    "name": { "type": "string", "about": "What to do, in title case." },
+    "notes": { "type": "string" },
+    "costMin": { "type": "number", "min": 0, "null": true, "about": "Estimated cost, from (in settings.currency)." },
+    "costMax": { "type": "number", "min": 0, "null": true, "about": "Estimated cost, to." },
+    "timeMin": { "type": "number", "min": 0, "null": true, "about": "Estimated time, from (in timeUnit)." },
+    "timeMax": { "type": "number", "min": 0, "null": true, "about": "Estimated time, to." },
+    "timeUnit": { "enum": ["minutes", "hours", "days", "weeks", "months", "years"] },
+    "done": { "type": "boolean", "set": { "doneAt": "$now" } }
+  },
+  "read": ["doneAt"],
+  "new": { "notes": "", "done": false, "costMin": null, "costMax": null, "timeMin": null, "timeMax": null, "timeUnit": "days", "deletedAt": 0 }
+}

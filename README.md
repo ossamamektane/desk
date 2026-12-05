@@ -58,7 +58,7 @@ Sync (always in the bar; tapping Desk opens it too) has Passcode, Worker and the
 
 ## AI
 
-Sync › AI › Notes › Turn On shows the link (`ai.js`), the worker's address then `/ai`, for Claude, ChatGPT and the like: add it as a custom connector (Settings › Connectors) and the AI can list, read, add to, change part of, rename and make notes, never delete. It's an MCP server in the worker (see `worker/README.md`); changes reach every device at the next sync. On or off is synced: the same on every device. Turn Off stops it within a minute. Like the worker itself it has no sign-in: while it's on, anyone who knows the worker's address can use it.
+Sync › AI › Apps › Turn On shows the link (`ai.js`), the worker's address then `/ai`, for Claude, ChatGPT and the like: add it as a custom connector (Settings › Connectors) and the AI can read, add to and change what's in every app (notes; Routine's tasks and bills; aims, belongings and sites with their estimates), never delete. Each app says what the AI may set in its `ai.json` (see `worker/README.md`). It's an MCP server in the worker (see `worker/README.md`); changes reach every device at the next sync. On or off is synced: the same on every device. Turn Off stops it within a minute. Like the worker itself it has no sign-in: while it's on, anyone who knows the worker's address can use it.
 
 ## License
 

@@ -1,0 +1,14 @@
+{
+  "about": "Shopping websites (sites), each in a folder (category).",
+  "name": "name",
+  "skip": { "type": "category" },
+  "fields": {
+    "name": { "type": "string", "about": "The site's name." },
+    "url": { "type": "url", "about": "The site's address, https://..." },
+    "category": { "type": "string", "about": "Its folder (a new name makes a new folder)." },
+    "notes": { "type": "string" },
+    "favorite": { "type": "boolean" }
+  },
+  "read": ["openedAt"],
+  "new": { "notes": "", "category": "", "deletedAt": 0 }
+}

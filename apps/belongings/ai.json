@@ -1,0 +1,18 @@
+{
+  "about": "Things to get (belongings), each with an estimated cost; owned once got.",
+  "name": "name",
+  "fields": {
+    "name": { "type": "string", "about": "The thing, in title case." },
+    "brand": { "type": "string" },
+    "kind": { "enum": ["exact", "any"], "about": "exact: this very product; any: any one of its kind." },
+    "notes": { "type": "string" },
+    "costMin": { "type": "number", "min": 0, "null": true, "about": "Estimated cost, from (in settings.currency)." },
+    "costMax": { "type": "number", "min": 0, "null": true, "about": "Estimated cost, to." },
+    "quantity": { "type": "integer", "min": 1, "about": "How many (1 if not given)." },
+    "owned": { "type": "boolean", "set": { "ownedAt": "$now", "paused": false } },
+    "paid": { "type": "number", "min": 0, "null": true, "about": "What it cost, once owned." },
+    "paused": { "type": "boolean", "about": "Put off for now." }
+  },
+  "read": ["ownedAt"],
+  "new": { "notes": "", "brand": "", "kind": "exact", "owned": false, "quantity": 1, "paid": null, "costMin": null, "costMax": null, "deletedAt": 0 }
+}

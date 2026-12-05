@@ -14,8 +14,8 @@
 // - Live: /live?repo=OWNER/NAME is a WebSocket every open Desk keeps. After a save through the worker (an app's, or
 //   the AI's), each one connected for that repository gets { file } at once and syncs that app now, so a change on
 //   one device shows on the others within a second or two, not at their next check. Only the file's name is sent.
-// - AI: /ai is an MCP server for Claude, ChatGPT and the like: they read notes, add to them, change part of one and
-//   make new ones (never delete), while Desk > Sync > AI is on; see "AI (MCP)" below.
+// - AI: /ai is an MCP server for Claude, ChatGPT and the like: they read every app's things, add new ones and change
+//   them (never delete), while Desk > Sync > AI is on; see "AI (MCP)" below.
 // Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
 
@@ -148,8 +148,11 @@ export class Live {
 // the owner chose a short link over a secret one). It works while Desk's data.json says "ai": { "on": true }
 // (Desk > Sync > AI, synced to every device), in the repository it finds by itself: the public one the token can
 // save to, named desk (else one with a site). Kept a minute, so turning it off stops it within a minute.
-// The tools edit apps/notes/data.json in Notes's own format, as another device would (newer updatedAt, reading
-// position back to the start), so every device merges it like any edit. Only notes change; imported texts are read only.
+// Notes has its own tools: they edit apps/notes/data.json in Notes's own format, as another device would (newer
+// updatedAt, reading position back to the start), so every device merges it like any edit; imported texts are read only.
+// Every other app says in apps/ID/ai.json (on main) what its things are and which fields may be set, how (type, enum,
+// min...), and what a new one starts as; read_items, add_items and change_items follow it, for any app that has one.
+// A change is stamped newer (modifiedAt), so every device merges it like an edit of its own; nothing is deleted.
 const NOTES = "apps/notes/data.json", VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 let aiRepo = null;
 const TOOLS = [
@@ -159,6 +162,10 @@ const TOOLS = [
   { name: "change_in_note", description: "Replace one exact part of a note's text (it must appear exactly once, on one line) with new text.", inputSchema: { type: "object", properties: { id: { type: "string" }, find: { type: "string" }, replace: { type: "string" } }, required: ["id", "find", "replace"] } },
   { name: "rename_note", description: "Change a note's title.", inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" } }, required: ["id", "title"] } },
   { name: "create_note", description: "Make a new note with a title and text.", inputSchema: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } }, required: ["title"] } },
+  { name: "list_apps", description: "Desk's other apps (Routine, Aims, Belongings, Shops...): what each holds, its settings (like its currency) and the fields of its things, with what each may be set to.", inputSchema: { type: "object", properties: {} } },
+  { name: "read_items", description: "Read one app's things (id and fields, as JSON lines). Optional query filters by text.", inputSchema: { type: "object", properties: { app: { type: "string" }, query: { type: "string" } }, required: ["app"] } },
+  { name: "add_items", description: "Add things to one app: each an object of its fields (list_apps).", inputSchema: { type: "object", properties: { app: { type: "string" }, items: { type: "array", items: { type: "object" } } }, required: ["app", "items"] } },
+  { name: "change_items", description: "Change things in one app: each { id, set: { field: value } }. Only the fields given change.", inputSchema: { type: "object", properties: { app: { type: "string" }, changes: { type: "array", items: { type: "object", properties: { id: { type: "string" }, set: { type: "object" } }, required: ["id", "set"] } } }, required: ["app", "changes"] } },
 ];
 const utf8b64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 const b64utf8 = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)));
@@ -187,8 +194,113 @@ async function deskRepo(env) {
   }
   aiRepo = { at: Date.now(), repo }; return repo;
 }
+// The apps with an ai.json on main: { id: { name, spec } }, kept a minute.
+let aiSpecs = null;
+async function appSpecs(repo, env) {
+  if (aiSpecs && aiSpecs.repo === repo && Date.now() - aiSpecs.at < 60000) return aiSpecs.apps;
+  const r = await api("GET", "/repos/" + repo + "/contents/apps", env); if (r.status !== 200) throw new Error("GitHub said " + r.status);
+  const apps = {};
+  for (const d of (await r.json()).filter((x) => x && x.type === "dir")) {
+    const f = await api("GET", "/repos/" + repo + "/contents/apps/" + d.name + "/ai.json", env);
+    if (f.status !== 200) continue;
+    try { apps[d.name] = { name: d.name.charAt(0).toUpperCase() + d.name.slice(1), spec: JSON.parse(b64utf8((await f.json()).content)) }; } catch (e) {}
+  }
+  aiSpecs = { repo, at: Date.now(), apps }; return apps;
+}
+// "$now" and "$today" in an ai.json: the time and the day (UTC) of the change.
+const fill = (v, now) => v === "$now" ? now : v === "$today" ? day(now) : Array.isArray(v) ? v.map((x) => fill(x, now)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, now)])) : v;
+// A value as its field says (type, enum, min, max, null; an object's own fields; a list's items), or why not.
+function checked(def, v, path) {
+  const no = (why) => { throw new Error(path + " " + why + "."); };
+  if (v === null) return def.null ? null : no("can't be empty");
+  if (def.enum) return def.enum.includes(v) ? v : no("is one of " + def.enum.join(", "));
+  const t = def.type;
+  if (t === "string") return typeof v === "string" ? v.slice(0, 5000) : no("is text");
+  if (t === "boolean") return typeof v === "boolean" ? v : no("is true or false");
+  if (t === "number" || t === "integer") {
+    if (typeof v !== "number" || !Number.isFinite(v) || (t === "integer" && !Number.isInteger(v))) no(t === "integer" ? "is a whole number" : "is a number");
+    if (def.min != null && v < def.min) no("is at least " + def.min); if (def.max != null && v > def.max) no("is at most " + def.max); return v;
+  }
+  if (t === "day") return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) ? v : no("is a day, YYYY-MM-DD");
+  if (t === "url") { let u = null; try { u = new URL(String(v).trim()); } catch (e) {} return u && /^https?:$/.test(u.protocol) && u.hostname && !u.username && !u.password ? u.href.replace(/\/$/, "") : no("is an address, https://..."); }
+  if (t === "list") return Array.isArray(v) ? v.map((x, i) => checked(def.of, x, path + "[" + i + "]")) : no("is a list");
+  if (t === "object") {
+    if (!v || typeof v !== "object" || Array.isArray(v)) no("is an object");
+    const out = {}; for (const [k, x] of Object.entries(v)) { if (!def.fields[k]) no("has no " + k + " (it has " + Object.keys(def.fields).join(", ") + ")"); out[k] = checked(def.fields[k], x, path + "." + k); }
+    return out;
+  }
+  return no("can't be set");
+}
+// Sets the given fields on a thing (an object field: only the parts given), with what each sets along with it.
+function setFields(item, set, spec, now) {
+  if (!set || typeof set !== "object" || Array.isArray(set)) throw new Error("set is an object of fields.");
+  for (const [k, v] of Object.entries(set)) {
+    const def = spec.fields[k]; if (!def) throw new Error("There's no " + k + " to set (list_apps shows the fields).");
+    const val = checked(def, v, k);
+    item[k] = def.type === "object" && item[k] && typeof item[k] === "object" ? { ...item[k], ...val } : val;
+    if (def.set && !(def.type === "boolean" && !val)) Object.assign(item, fill(def.set, now));
+  }
+}
+// Reads an app's file, lets edit change it (returns what to say), and saves it with its sha; someone saved in
+// between: again (up to 3 times).
+async function saveFile(repo, path, env, what, message, edit) {
+  for (let tries = 0; ; tries++) {
+    const f = await readFile(repo, path, env); if (!f) throw new Error(what + " has no file yet: open " + what + " once with sync on.");
+    const said = edit(f.data);
+    const r = await api("PUT", "/repos/" + repo + "/contents/" + path, env, JSON.stringify({ message: "AI: " + message, branch: DATA, sha: f.sha, content: utf8b64(JSON.stringify(f.data, null, 1) + "\n") }));
+    if (r.status === 200 || r.status === 201) { await changed(repo, path, env); return said + " Every open device shows it at once; the others when they open."; }
+    if ((r.status !== 409 && r.status !== 422) || tries >= 2) throw new Error("Couldn't save (GitHub said " + r.status + ").");
+  }
+}
+const short = (v) => Array.isArray(v) && v.length > 60 ? v.slice(-60) : v; // a long history: its last 60
+async function useApp(name, a, repo, env) {
+  const apps = await appSpecs(repo, env);
+  if (name === "list_apps") {
+    const out = ["Notes: notes and texts (list_notes, read_note, add_to_note, change_in_note, rename_note, create_note)."];
+    for (const [id, x] of Object.entries(apps)) {
+      const f = await readFile(repo, "apps/" + id + "/data.json", env).catch(() => null), s = x.spec;
+      const n = f ? (f.data.items || []).filter((i) => i && !i.deletedAt && !skipped(i, s)).length : 0;
+      const fields = Object.entries(s.fields).map(([k, d]) => "  " + k + ": " + describe(d)).join("\n");
+      out.push(x.name + " (app: " + id + ", " + n + " things): " + s.about + (f && f.data.settings ? "\nSettings: " + JSON.stringify(f.data.settings) : "") + "\nFields:\n" + fields + (s.read && s.read.length ? "\nAlso shown (not set here): " + s.read.join(", ") : ""));
+    }
+    return out.join("\n\n");
+  }
+  const id = String(a.app || "").toLowerCase(), x = apps[id];
+  if (!x) throw new Error("No app " + a.app + " (" + Object.keys(apps).join(", ") + "; notes have their own tools).");
+  const s = x.spec, path = "apps/" + id + "/data.json";
+  if (name === "read_items") {
+    const f = await readFile(repo, path, env); if (!f) return x.name + " has nothing yet.";
+    const q = String(a.query || "").toLowerCase(), keys = ["id", ...Object.keys(s.fields), ...(s.read || [])];
+    const rows = (f.data.items || []).filter((i) => i && !i.deletedAt && !skipped(i, s)).map((i) => JSON.stringify(Object.fromEntries(keys.filter((k) => i[k] !== undefined).map((k) => [k, short(i[k])]))));
+    const hit = rows.filter((r) => !q || r.toLowerCase().includes(q));
+    return hit.length ? hit.join("\n") : "Nothing" + (q ? " matches." : " yet.");
+  }
+  return saveFile(repo, path, env, x.name, name.replace(/_/g, " ") + " in " + x.name, (file) => {
+    const items = file.items = Array.isArray(file.items) ? file.items : [];
+    let now = Math.max(Date.now(), ...items.map((i) => (i && i.modifiedAt) || 0)) + 1;
+    if (name === "add_items") {
+      if (!Array.isArray(a.items) || !a.items.length || a.items.length > 50) throw new Error("items is a list of 1 to 50 things.");
+      const made = a.items.map((given) => {
+        const item = { id: crypto.randomUUID(), [s.name]: "", ...fill(s.new || {}, now) };
+        setFields(item, given, s, now);
+        if (!String(item[s.name]).trim()) throw new Error("Each needs its " + s.name + ".");
+        for (const [k, d] of Object.entries(s.fields)) if (item[k] === undefined && !d.null && d.type !== "boolean") throw new Error(item[s.name] + " needs its " + k + ".");
+        item.modifiedAt = now++; return item;
+      });
+      items.push(...made); return "Added " + made.map((i) => i[s.name] + " (" + i.id + ")").join(", ") + ".";
+    }
+    if (!Array.isArray(a.changes) || !a.changes.length || a.changes.length > 100) throw new Error("changes is a list of 1 to 100 { id, set }.");
+    const done = a.changes.map((c) => {
+      const item = items.find((i) => i && i.id === (c && c.id) && !i.deletedAt && !skipped(i, s)); if (!item) throw new Error("No " + c.id + " in " + x.name + ".");
+      setFields(item, c.set, s, now); item.modifiedAt = now++; return item[s.name];
+    });
+    return "Changed " + done.join(", ") + ".";
+  });
+}
+const skipped = (i, s) => !!s.skip && Object.entries(s.skip).every(([k, v]) => i[k] === v);
+const describe = (d) => (d.enum ? "one of " + d.enum.join(", ") : d.type === "list" ? "list of " + describe(d.of) : d.type === "object" ? "object { " + Object.entries(d.fields).map(([k, x]) => k + ": " + describe(x)).join("; ") + " }" : d.type + (d.min != null ? " ≥ " + d.min : "") + (d.max != null ? " ≤ " + d.max : "")) + (d.null ? " or null" : "") + (d.about ? " (" + d.about + ")" : "");
 async function mcp(req, env, ctx) {
-  if (req.method !== "POST") return new Response("Desk's notes for AI. Add this address as a custom connector in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
+  if (req.method !== "POST") return new Response("Desk's apps for AI. Add this address as a custom connector in Claude or ChatGPT.\n", { status: 405, headers: { ...CORS, Allow: "POST", "Content-Type": "text/plain; charset=utf-8" } });
   if (!env.GITHUB_TOKEN) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "The worker has no GitHub token (secret GITHUB_TOKEN)." } }, 500);
   const repo = await deskRepo(env);
   if (!repo) return json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "AI is off (Desk > Sync > AI)." } }, 404);
@@ -203,8 +315,8 @@ async function mcp(req, env, ctx) {
   return json(Array.isArray(body) ? answers : answers[0]);
 }
 async function rpc(method, p, repo, env) {
-  if (method === "initialize") return { protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "Desk Notes", version: "1" },
-    instructions: "The notes in Desk's Notes app. List or read them, add to one, change part of one, rename one or make a new one. Nothing can be deleted. Every device shows changes once it syncs." };
+  if (method === "initialize") return { protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "Desk", version: "2" },
+    instructions: "Desk's apps: Notes (its own tools) and the others (list_apps first: what each holds and its fields; then read_items, add_items, change_items). Read before concluding or changing anything. Nothing can be deleted. Every device shows changes once it syncs." };
   if (method === "ping") return {};
   if (method === "tools/list") return { tools: TOOLS };
   if (method === "tools/call") {
@@ -217,6 +329,7 @@ async function rpc(method, p, repo, env) {
 const words = (t) => (String(t || "").match(/\S+/g) || []).length;
 const day = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "";
 async function use(name, a, repo, env) {
+  if (!/_note/.test(name)) return useApp(name, a, repo, env);
   const str = (v, what) => { if (typeof v !== "string") throw new Error(what + " is needed."); return v; };
   if (name === "list_notes" || name === "read_note") {
     const f = await readFile(repo, NOTES, env), docs = ((f && f.data.docs) || []).filter((d) => d && d.id && !d.deletedAt && typeof d.text === "string");
@@ -224,10 +337,8 @@ async function use(name, a, repo, env) {
     const q = String(a.query || "").toLowerCase(), hit = docs.filter((d) => !q || (d.title || "").toLowerCase().includes(q) || d.text.toLowerCase().includes(q));
     return hit.length ? hit.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0)).map((d) => d.id + " · " + (d.title || "Untitled") + " · " + (d.isNote ? "note" : "text, read only") + " · " + day(d.updatedAt) + " · " + words(d.text) + " words").join("\n") : "No notes" + (q ? " match." : " yet.");
   }
-  // Saving: read, change, save with its sha; someone saved in between: again (up to 3 times).
-  for (let tries = 0; ; tries++) {
-    const f = await readFile(repo, NOTES, env); if (!f) throw new Error("Notes has no file yet: open Notes once with sync on.");
-    const file = f.data, docs = file.docs = Array.isArray(file.docs) ? file.docs : [], now = Date.now();
+  return saveFile(repo, NOTES, env, "Notes", name.replace(/_/g, " "), (file) => {
+    const docs = file.docs = Array.isArray(file.docs) ? file.docs : [], now = Date.now();
     let said;
     if (name === "create_note") {
       const title = str(a.title, "title").trim() || "Untitled", text = String(a.text || "");
@@ -260,10 +371,8 @@ async function use(name, a, repo, env) {
       }
       d.updatedAt = Math.max(now, (d.updatedAt || 0) + 1); d.openedAt = now; d.pos = { s: 0, c: 0 }; d.posAt = d.updatedAt;
     }
-    const r = await api("PUT", "/repos/" + repo + "/contents/" + NOTES, env, JSON.stringify({ message: "AI: " + name.replace(/_/g, " "), branch: DATA, sha: f.sha, content: utf8b64(JSON.stringify(file, null, 1) + "\n") }));
-    if (r.status === 200 || r.status === 201) { await changed(repo, NOTES, env); return said + " Every open device shows it at once; the others when they open."; }
-    if ((r.status !== 409 && r.status !== 422) || tries >= 2) throw new Error("Couldn't save (GitHub said " + r.status + ").");
-  }
+    return said;
+  });
 }
 
 // ---------- AI voices ----------
