@@ -4825,7 +4825,7 @@
     "start": "2026-12-05",
     "times": [],
     "weekdays": [],
-    "afterWaking": 900,
+    "afterWaking": 1080,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -4845,7 +4845,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796462162680,
-   "modifiedAt": 1796462162701,
+   "modifiedAt": 1796491997087,
    "deletedAt": null
   }
  ],
