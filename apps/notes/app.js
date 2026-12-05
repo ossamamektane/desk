@@ -369,8 +369,9 @@ function scrollIfNeeded(s) { if (!shared.follow || busy()) return; const span = 
 // AI voice: the worker turns a line into MP3 plus word times; the next line is fetched while this one plays.
 // Two players: while one speaks, the other already holds the next stretch, so the next line starts with no gap.
 // In the page (hidden), so Desk can see that something is playing and never reloads in the middle of it.
-const players = [new Audio(), new Audio()];
-for (const p of players) { p.preload = "auto"; p.hidden = true; document.body.appendChild(p); }
+// Closing the text puts new ones in their place (see mediaOff), so the Mac/lock screen forgets the old note.
+function makePlayer() { const p = new Audio(); p.preload = "auto"; p.hidden = true; document.body.appendChild(p); wire(p); return p; }
+const players = [makePlayer(), makePlayer()];
 let audio = players[0], aiNext = null;
 const otherPlayer = () => (audio === players[0] ? players[1] : players[0]);
 // A delayed play() belongs to the player and request that started it, not the current global player.
@@ -507,10 +508,18 @@ function follow() {
   }
 }
 function tick() { cancelAnimationFrame(raf); follow(); updateTimes(); if (playing && aiChunk && !audio.paused) raf = requestAnimationFrame(tick); }
-for (const p of players) {
+function wire(p) {
   p.addEventListener("timeupdate", () => { if (p === audio) { follow(); updateTimes(); } });
   p.addEventListener("playing", () => { if (p === audio && playing) mediaState(); });
   p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) { learn(aiChunk.ch.text.length, p.duration); nextStretch(); } });
+  // Something else stopped the sound (the Mac/lock screen pause, a call, headphones out): Notes pauses too,
+  // so its button and the device's player never disagree. ("Play With Other Audio" only lets the iPhone app's
+  // sound play alongside other sound; it never starts it again.)
+  p.addEventListener("pause", () => {
+    if (ours.delete(p)) return;
+    if (p !== audio || !playing || p.ended || p.src === SILENT || !aiChunk || p.src !== aiChunk.data.url) return;
+    stop();
+  });
 }
 
 // The voice's speed: characters per second of everything it has read (whole stretches only), so one fast or slow
@@ -541,16 +550,6 @@ function setTimer(v) {
   clearTimeout(timerId); timerAt = 0; timerPara = v === "para";
   if (+v > 0) { timerAt = Date.now() + +v * 60e3; timerId = setTimeout(() => { if (playing) { stop(); setStatus("Timer ended."); } $("timer").value = "0"; timerAt = 0; }, +v * 60e3); }
 }
-// Something else stopped the sound (a video, music, a call, headphones out, the Mac's own pause key): with
-// "Play With Other Audio", Notes carries on (in the iPhone app the sound itself is shared; in a browser Notes
-// tries again); otherwise Notes pauses too, so its button and the Mac/lock screen player never disagree.
-for (const p of players) p.addEventListener("pause", () => {
-  if (ours.delete(p)) return;
-  if (p !== audio || !playing || p.ended || p.src === SILENT || !aiChunk || p.src !== aiChunk.data.url) return;
-  if (!shared.mix) { stop(); return; }
-  const my = token, chunk = aiChunk; let tries = 0; const again = () => { if (my !== token || chunk !== aiChunk || !playing || p !== audio || !p.paused || tries++ > 10) return; startPlayer(p, my).catch(() => setTimeout(again, 1500)); };
-  setTimeout(again, 400);
-});
 function tellApp() { try { window.webkit.messageHandlers.routine.postMessage({ type: "audioMix", on: !!shared.mix }); } catch (e) {} }
 // Pause keeps the place. closing = leaving the text (forget the loaded line).
 function stop(closing) {
@@ -624,8 +623,9 @@ function mediaState() {
 // Closing the text: no player is left behind for the Mac or lock screen (its buttons, a Mac waking up or
 // headphones connecting can't start it), and the audio players let go of their sound.
 function mediaOff() {
-  for (const p of players) { quiet(p); p.removeAttribute("src"); p.load(); ours.delete(p); } // load() drops the pending pause event
-  unlocked = false; aiChunk = null; aiNext = null;
+  // New players in place of the old ones: the device forgets the note as if the page had been opened again.
+  players.forEach((p, i) => { quiet(p); ours.add(p); p.removeAttribute("src"); p.load(); p.remove(); players[i] = makePlayer(); });
+  audio = players[0]; unlocked = false; aiChunk = null; aiNext = null;
   if (!("mediaSession" in navigator)) return;
   try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; navigator.mediaSession.setPositionState(); } catch (e) {}
   for (const a of ["play", "pause", "previoustrack", "nexttrack", "seekbackward", "seekforward"]) try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {}

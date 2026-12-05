@@ -197,20 +197,20 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   // opening it again carries on from there.
   const lib = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); closePanel(); showTab('library'); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
     jump(Math.floor(sents.length / 2), 0); if (!playing) $('playBtn').click(); await w(300); const at = { ...cur }, time = Math.round((charIndex(cur.s, cur.c) / charIndex(sents.length, 0)) * 100); // what the times are made of
-    $('backBtn').click(); await w(300); const released = players.every((x) => !x.getAttribute('src') && x.paused) && navigator.mediaSession.metadata === null; const row = [...$('libraryBody').querySelectorAll('[data-open]')].find((a) => a.dataset.open === d.id).closest('td').innerText;
+    const old = [...players]; $('backBtn').click(); await w(300); const released = players.every((x) => !old.includes(x) && x.isConnected) && old.every((x) => !x.isConnected) && players.every((x) => !x.getAttribute('src') && x.paused) && navigator.mediaSession.metadata === null; const row = [...$('libraryBody').querySelectorAll('[data-open]')].find((a) => a.dataset.open === d.id).closest('td').innerText;
     const r = { stopped: !playing && !doc, noNow: !/Now Reading/i.test($('libraryBody').innerText) && !$('nowPlay'), row: +(row.match(/(\d+)%/) || [])[1], time, media: navigator.mediaSession.playbackState, released };
     const s0 = findDoc(d.id).pos; r.saved = s0.s === at.s || s0.s === at.s + 1;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); await w(100); r.spaceIdle = !playing;
     openDoc(d.id); await w(300); r.back = !$('readPanel').hidden && cur.s === s0.s; $('backBtn').click(); await w(100); return r; });
-  ok(lib.stopped && lib.noNow && lib.row && Math.abs(lib.row - lib.time) <= 1 && lib.saved && lib.spaceIdle && lib.back && lib.media === 'none' && lib.released, 'Back stops reading, lets go of the sound and the Mac/lock screen player (nothing can start it after), keeps the place, one % (the player\'s), no Now Reading, opens where it was: ' + JSON.stringify(lib));
+  ok(lib.stopped && lib.noNow && lib.row && Math.abs(lib.row - lib.time) <= 1 && lib.saved && lib.spaceIdle && lib.back && lib.media === 'none' && lib.released, 'Back stops reading, lets go of the sound and the Mac/lock screen player (new players, nothing can start it after), keeps the place, one % (the player\'s), no Now Reading, opens where it was: ' + JSON.stringify(lib));
   // Mac / lock screen player: says Reading while it reads, Paused when paused,
   // and a pause from outside (the Mac's key, headphones out) pauses Notes too.
   const ms = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const d = live().find((x) => sentences(readingText(x)).length > 3) || live()[0]; openDoc(d.id); await w(300);
-    shared.mix = false; $('playBtn').click(); await w(600); const r = { playing: navigator.mediaSession.playbackState === 'playing' }; 
+    const mix = shared.mix; shared.mix = true; $('playBtn').click(); await w(600); const r = { playing: navigator.mediaSession.playbackState === 'playing' }; 
     audio.pause(); await w(200); r.outside = !playing && $('playBtn').textContent === 'Play' && navigator.mediaSession.playbackState === 'paused';
     $('playBtn').click(); await w(600); r.again = playing && navigator.mediaSession.playbackState === 'playing'; $('playBtn').click(); await w(100); r.paused = navigator.mediaSession.playbackState === 'paused';
-    $('backBtn').click(); await w(100); return r; });
-  ok(ms.playing && ms.outside && ms.again && ms.paused, 'Mac/lock screen player follows Notes, a pause from outside pauses Notes: ' + JSON.stringify(ms));
+    $('backBtn').click(); shared.mix = mix; await w(100); return r; });
+  ok(ms.playing && ms.outside && ms.again && ms.paused, 'Mac/lock screen player follows Notes, a pause from outside pauses Notes (Play With Other Audio on too): ' + JSON.stringify(ms));
   // Leaving Notes for another Desk app while it reads keeps it reading and open; paused, it goes back to the Library.
   const lv = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const d = live()[0]; openDoc(d.id); await w(300); $('playBtn').click(); await w(400);
     deskReset(); await w(100); const r = { keeps: playing && !$('readPanel').hidden }; $('playBtn').click(); await w(100); deskReset(); await w(100); r.closes = !playing && $('readPanel').hidden && !doc; return r; });
