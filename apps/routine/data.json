@@ -1774,7 +1774,7 @@
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
    "title": "New Face",
-   "notes": "Drink Water\nSymmetrize",
+   "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -2609,10 +2609,13 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Drink Water",
+    "Symmetrize"
+   ],
    "stepLog": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796593965360,
+   "modifiedAt": 1796593972667,
    "deletedAt": null
   },
   {
