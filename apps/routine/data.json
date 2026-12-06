@@ -4198,7 +4198,7 @@
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "off",
    "paused": false,
    "pauses": [
     {
@@ -4211,7 +4211,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796574787376,
+   "modifiedAt": 1796577562917,
    "deletedAt": null
   },
   {
