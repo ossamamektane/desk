@@ -577,7 +577,8 @@
   // The first app: where Desk opens, and where an old address (#apps, the page of apps there used to be) goes.
   function first() { if (APPS.length) show(current || APPS[0].id); else openSync(); }
 
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onSync) closeSync(); });
+  // Escape leaves Sync, unless it closed a popup on Sync (modal.js takes it first).
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && onSync && !e.defaultPrevented && !(window.DeskModal && DeskModal.isOpen())) closeSync(); });
   window.addEventListener("hashchange", function () {
     var id = location.hash.slice(1);
     if (id === "sync") { if (!onSync) openSync(); } else if (!route(id) && id === "apps") first();
