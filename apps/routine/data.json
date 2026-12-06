@@ -4190,7 +4190,7 @@
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
-    "goalCount": 3,
+    "goalCount": 4,
     "goalPeriod": "week",
     "monthDays": [],
     "months": [],
@@ -4211,7 +4211,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796577562917,
+   "modifiedAt": 1796577589971,
    "deletedAt": null
   },
   {
