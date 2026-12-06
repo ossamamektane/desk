@@ -5873,6 +5873,10 @@
     {
      "id": "56ECA034-9A9F-4E58-8438-DA2EAF5C8970",
      "at": 1796596323264
+    },
+    {
+     "id": "BA5C7FD7-9C0D-4FF1-BBA7-E85A5DC9A45B",
+     "at": 1796596323797
     }
    ],
    "snoozes": [],
@@ -5883,17 +5887,9 @@
     "Shave Cheeks",
     "Apply Ice"
    ],
-   "stepLog": [
-    {
-     "id": "BA5C7FD7-9C0D-4FF1-BBA7-E85A5DC9A45B",
-     "at": 1796596316665,
-     "day": "2026-12-06",
-     "slot": null,
-     "step": 0
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1796596323264,
+   "modifiedAt": 1796596323797,
    "deletedAt": null
   }
  ],
