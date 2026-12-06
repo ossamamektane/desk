@@ -354,11 +354,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Shave Those & Take a Cold Shower"
+    "Shave Those",
+    "Take a Cold Shower"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593500309,
+   "modifiedAt": 1796593542274,
    "deletedAt": null
   },
   {
