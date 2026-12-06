@@ -223,11 +223,16 @@
    "schedule": {
     "kind": "repeating",
     "every": 1,
-    "unit": "day",
-    "start": "2026-11-21",
+    "unit": "week",
+    "start": "2026-12-07",
     "times": [],
-    "weekdays": [],
-    "afterWaking": 15,
+    "weekdays": [
+     1,
+     2,
+     4,
+     6
+    ],
+    "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -242,7 +247,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "F64B7342-47A4-4E9C-8527-2A2DB8930320",
@@ -343,7 +348,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796440819869,
+   "modifiedAt": 1796575559856,
    "deletedAt": null
   },
   {
