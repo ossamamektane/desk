@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "New Scent",
+   "title": "Shower",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -481,12 +481,11 @@
     "Shave Armpits",
     "Shave Balls",
     "Shave Stomach",
-    "Wash your Body",
-    "Take a Cold Shower"
+    "Wash your Body"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796594104999,
+   "modifiedAt": 1796595425679,
    "deletedAt": null
   },
   {
@@ -6019,7 +6018,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796595360000
+   "end": 1796595420000
   }
  ]
 }
