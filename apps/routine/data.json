@@ -481,11 +481,11 @@
     "Shave Armpits",
     "Shave Balls",
     "Shave Stomach",
-    "Wash your Body"
+    "Wash Body"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796595425679,
+   "modifiedAt": 1796596077567,
    "deletedAt": null
   },
   {
@@ -788,12 +788,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Brush Your Teeth",
-    "Rinse Your Nose"
+    "Brush Teeth",
+    "Rinse Nose"
    ],
    "stepLog": [],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796595972881,
+   "modifiedAt": 1796596077568,
    "deletedAt": null
   },
   {
@@ -4637,7 +4637,7 @@
   },
   {
    "id": "7C547C13-7D37-4204-8063-EAD1DA5BD202",
-   "title": "Smoke half a Cigarette",
+   "title": "Smoke Half a Cigarette",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5001,7 +5001,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796595548477,
+   "modifiedAt": 1796596077569,
    "deletedAt": null
   },
   {
@@ -5663,7 +5663,7 @@
   },
   {
    "id": "08E01489-0A23-49BE-B153-2D6A3627F7E0",
-   "title": "Shave Face Cheeks",
+   "title": "Shave Cheeks",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5710,7 +5710,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796578909322,
-   "modifiedAt": 1796590369104,
+   "modifiedAt": 1796596077570,
    "deletedAt": null
   },
   {
@@ -5754,7 +5754,7 @@
   },
   {
    "id": "393C0349-AC9E-4782-AB28-7E4C79B06501",
-   "title": "Go To Sleep",
+   "title": "Go to Sleep",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5785,7 +5785,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796584920972,
+   "modifiedAt": 1796596077571,
    "deletedAt": null
   },
   {
