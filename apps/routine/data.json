@@ -384,6 +384,26 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "9AFB3DDB-38E9-42E2-B67B-1715C97644DF",
+     "kind": "done",
+     "at": 1796593909615,
+     "day": "2026-12-07",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    },
+    {
+     "id": "E0AEA354-BFE9-45CC-8B7E-FDD8350246C3",
+     "kind": "done",
+     "at": 1796593910268,
+     "day": "2026-12-07",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -414,6 +434,10 @@
     {
      "id": "AFBC34A8-DC2C-4A5E-B78F-67DBCF37D1F2",
      "at": 1796593897621
+    },
+    {
+     "id": "06AD6A37-25CC-4B83-BC66-03DB0DFBF8A3",
+     "at": 1796593911937
     }
    ],
    "snoozes": [],
@@ -425,13 +449,6 @@
     "Take a Cold Shower"
    ],
    "stepLog": [
-    {
-     "id": "06AD6A37-25CC-4B83-BC66-03DB0DFBF8A3",
-     "at": 1796593907220,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 0
-    },
     {
      "id": "D1F67D20-1484-4838-9E34-8DDFA9DF80CB",
      "at": 1796593907823,
@@ -452,10 +469,17 @@
      "day": "2026-12-07",
      "slot": null,
      "step": 3
+    },
+    {
+     "id": "4E0DEB91-7336-479E-B0C3-9B1D122D1B5D",
+     "at": 1796593909586,
+     "day": "2026-12-07",
+     "slot": null,
+     "step": 4
     }
    ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593909018,
+   "modifiedAt": 1796593911937,
    "deletedAt": null
   },
   {
