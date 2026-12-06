@@ -788,6 +788,10 @@
     {
      "id": "67DB2A7D-9637-43FC-B1DF-4459B1624B44",
      "at": 1796600858588
+    },
+    {
+     "id": "6604D076-6A1B-4A4C-A036-242256FE0C2F",
+     "at": 1796600862971
     }
    ],
    "snoozes": [],
@@ -795,17 +799,9 @@
     "Brush Teeth",
     "Rinse Nose"
    ],
-   "stepLog": [
-    {
-     "id": "6604D076-6A1B-4A4C-A036-242256FE0C2F",
-     "at": 1796600860120,
-     "day": "2026-12-06",
-     "slot": 1,
-     "step": 0
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796600860120,
+   "modifiedAt": 1796600862971,
    "deletedAt": null
   },
   {
