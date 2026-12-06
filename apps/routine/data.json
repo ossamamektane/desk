@@ -3575,7 +3575,7 @@
     "nth": null
    },
    "cost": 1000,
-   "autopay": true,
+   "autopay": false,
    "reminder": "off",
    "paused": false,
    "pauses": [
@@ -3600,7 +3600,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1796601256037,
+   "modifiedAt": 1796601374309,
    "deletedAt": null,
    "payment": "cash"
   },
