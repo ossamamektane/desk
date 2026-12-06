@@ -4495,7 +4495,7 @@
   },
   {
    "id": "719EE4A5-FB02-40AA-8582-023F0829F695",
-   "title": "Do 20 Push-Ups",
+   "title": "New Muscles",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -4544,10 +4544,13 @@
    ],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Do 20 Push-Ups",
+    "Do 20 Pull-Ups"
+   ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796593001549,
+   "modifiedAt": 1796594090380,
    "deletedAt": null
   },
   {
@@ -5959,7 +5962,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796593980000
+   "end": 1796594040000
   }
  ]
 }
