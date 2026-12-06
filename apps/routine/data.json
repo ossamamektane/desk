@@ -5210,6 +5210,40 @@
    "createdAt": 1796578876506,
    "modifiedAt": 1796578884915,
    "deletedAt": null
+  },
+  {
+   "id": "08E01489-0A23-49BE-B153-2D6A3627F7E0",
+   "title": "Shave Face Cheeks",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796578909322,
+   "modifiedAt": 1796578909339,
+   "deletedAt": null
   }
  ],
  "wakes": {
