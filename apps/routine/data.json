@@ -5177,7 +5177,7 @@
   },
   {
    "id": "16985FA9-CFA6-4A16-B81F-6864ED0E4683",
-   "title": "Get Haircut",
+   "title": "Get a Haircut",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5208,7 +5208,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796578876506,
-   "modifiedAt": 1796578876522,
+   "modifiedAt": 1796578884915,
    "deletedAt": null
   }
  ],
