@@ -2688,7 +2688,7 @@
   },
   {
    "id": "23E44116-6B96-430C-9A49-91069E4A695B",
-   "title": "Trim Eyebrows",
+   "title": "Trim",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2766,10 +2766,13 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Nose Hair",
+    "Eyebrows"
+   ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796586009582,
+   "modifiedAt": 1796595083704,
    "deletedAt": null
   },
   {
