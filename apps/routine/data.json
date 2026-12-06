@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Shave Those & Take a Cold Shower",
+   "title": "Wash Up",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -353,10 +353,12 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Shave Those & Take a Cold Shower"
+   ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796585971601,
+   "modifiedAt": 1796593500309,
    "deletedAt": null
   },
   {
