@@ -2472,7 +2472,7 @@
   },
   {
    "id": "23E44116-6B96-430C-9A49-91069E4A695B",
-   "title": "Trim Eyebrows Mustache & Goatee",
+   "title": "Trim Eyebrows",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2551,7 +2551,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796583820586,
+   "modifiedAt": 1796586009581,
    "deletedAt": null
   },
   {
@@ -5611,7 +5611,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796585940000
+   "end": 1796586000000
   }
  ]
 }
