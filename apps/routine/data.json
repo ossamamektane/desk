@@ -5399,6 +5399,42 @@
    "createdAt": 1796584920951,
    "modifiedAt": 1796584920972,
    "deletedAt": null
+  },
+  {
+   "id": "952F0132-ADE6-480B-9566-BE8465CA62F3",
+   "title": "ccc",
+   "notes": "",
+   "schedule": {
+    "kind": "goal",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-06",
+    "times": [
+     1320
+    ],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 6,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "whenBehind",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796587015385,
+   "modifiedAt": 1796587015407,
+   "deletedAt": null
   }
  ],
  "wakes": {
