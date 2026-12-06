@@ -438,6 +438,22 @@
     {
      "id": "06AD6A37-25CC-4B83-BC66-03DB0DFBF8A3",
      "at": 1796593911937
+    },
+    {
+     "id": "0190C1BB-FCC6-4BB2-AD83-F4D0D78FFA62",
+     "at": 1796593912903
+    },
+    {
+     "id": "4E0DEB91-7336-479E-B0C3-9B1D122D1B5D",
+     "at": 1796593913453
+    },
+    {
+     "id": "C790D931-7B3B-4B29-9307-6B32CED083C2",
+     "at": 1796593913981
+    },
+    {
+     "id": "D1F67D20-1484-4838-9E34-8DDFA9DF80CB",
+     "at": 1796593915118
     }
    ],
    "snoozes": [],
@@ -448,38 +464,9 @@
     "Wash your Body",
     "Take a Cold Shower"
    ],
-   "stepLog": [
-    {
-     "id": "D1F67D20-1484-4838-9E34-8DDFA9DF80CB",
-     "at": 1796593907823,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 1
-    },
-    {
-     "id": "C790D931-7B3B-4B29-9307-6B32CED083C2",
-     "at": 1796593908435,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 2
-    },
-    {
-     "id": "0190C1BB-FCC6-4BB2-AD83-F4D0D78FFA62",
-     "at": 1796593909018,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 3
-    },
-    {
-     "id": "4E0DEB91-7336-479E-B0C3-9B1D122D1B5D",
-     "at": 1796593909586,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 4
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593911937,
+   "modifiedAt": 1796593915118,
    "deletedAt": null
   },
   {
