@@ -97,8 +97,8 @@
     "s": 29,
     "c": 29
    },
-   "posAt": 1796585080889,
-   "openedAt": 1796585080889,
+   "posAt": 1796585150371,
+   "openedAt": 1796585150371,
    "createdAt": 1796082752321,
    "updatedAt": 1796566724059
   },
@@ -221,8 +221,8 @@
     "s": 11,
     "c": 0
    },
-   "posAt": 1796584199920,
-   "openedAt": 1796584197173,
+   "posAt": 1796585152252,
+   "openedAt": 1796585152252,
    "createdAt": 1796235758595,
    "updatedAt": 1796455141461
   },
@@ -260,17 +260,17 @@
   {
    "id": "mx6wwqbgm9de6g",
    "title": "Multilingual Phrase List",
-   "text": "- mof3am b l7ayawiya\n- djd\n-  Rebbi y3tek kolchi\n- fffj\n- MA3NDI MA N3ML",
-   "html": "<div>- mof3am b l7ayawiya</div><div>- djd</div><div>-  Rebbi y3tek kolchi</div><div>- fffj</div><div>- MA3NDI MA N3ML</div>",
+   "text": "- mof3am b l7ayawiya\n- \n-  Rebbi y3tek kolchi\n- MA3NDI MA N3ML",
+   "html": "<div>- mof3am b l7ayawiya</div><div>- </div><div>-  Rebbi y3tek kolchi</div><div>- MA3NDI MA N3ML</div>",
    "isNote": true,
    "pos": {
-    "s": 3,
+    "s": 0,
     "c": 0
    },
-   "posAt": 1796583222033,
-   "openedAt": 1796583124446,
+   "posAt": 1796585183023,
+   "openedAt": 1796585183023,
    "createdAt": 1796263499068,
-   "updatedAt": 1796580401863
+   "updatedAt": 1796585183023
   },
   {
    "id": "mx6yghi33uz1jy",
