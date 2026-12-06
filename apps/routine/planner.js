@@ -455,8 +455,18 @@ const Money = {
         return mod(weeks, n) === 0 && wd.includes(weekday(d));
       }
       default: {
-        const step = s.unit === "month" ? n : 12 * n;
-        return mod(monthIndex(d) - monthIndex(anchor), step) === 0 && d === inMonth(monthIndex(d), dParts(anchor)[2]);
+        // Monthly and yearly, like S.monthHits: its days of the month (1, 10 and 20), or a weekday (the 2nd Monday),
+        // its months for yearly ones; else the start's day.
+        const mi = monthIndex(d), [y, m] = dParts(d), at = (s.kind === "repeating" && s.nth) ? S.nthWeekday(mi, s.nth.n, s.nth.wd) : null;
+        if (s.unit === "month") {
+          if (mod(mi - monthIndex(anchor), n) !== 0) return false;
+          if (at) return d === at;
+          if (s.kind === "repeating" && s.monthDays && s.monthDays.length) return s.monthDays.includes(dParts(d)[2]);
+          return d === inMonth(mi, dParts(anchor)[2]);
+        }
+        if (mod(y - dParts(anchor)[0], n) !== 0) return false;
+        const months = s.kind === "repeating" && s.months && s.months.length ? s.months : [dParts(anchor)[1]];
+        return months.includes(m) && d === (at || inMonth(mi, dParts(anchor)[2]));
       }
     }
   },
@@ -477,6 +487,14 @@ const Money = {
       }
     }
     return 0;
+  },
+  // One bill's cost for all 12 months of this year (January to December, like the year total), paused or not; 0
+  // for a one-time bill, which has no yearly cost.
+  yearOf(item, now) {
+    if (!I.hasCost(item) || item.schedule.kind === "once") return 0;
+    const year = dParts(dayOf(now))[0]; let n = 0;
+    for (let m = 1; m <= 12; m++) n += Money.payments(item, mkDay(year, m, 1));
+    return Math.round(n * item.cost * 100) / 100;
   },
   // Bill totals for every month of this year (paused and finished bills left out).
   yearMonths(items, now) {

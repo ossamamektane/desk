@@ -315,6 +315,9 @@ function renderBills(c) {
         sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>";
       }
       sum += "</tbody><tfoot><tr><th align=\"left\">Total for " + dParts(today)[0] + "</th><th align=\"right\">" + esc(Format.money(year, code)) + "</th></tr></tfoot></table><p><small>Excludes paused bills.</small></p></details>";
+    // What pausing saves: every paused bill's yearly cost, added up ("MAD 4,745.00 a year saved by pausing 4 bills").
+    const paused = all.filter((i) => i.paused && !I.isFinished(i) && Money.yearOf(i, c.now) > 0), saved = paused.reduce((a, i) => a + Money.yearOf(i, c.now), 0);
+    if (saved > 0) sum += "<small>" + esc(Format.money(saved, code)) + " a year saved by pausing " + paused.length + (paused.length === 1 ? " bill" : " bills") + "</small>";
     setSummary("bill", sum);
     html += listOpen();
     for (const g of billGroups(found)) {
@@ -322,7 +325,11 @@ function renderBills(c) {
       for (const it of g.items) {
         const e = byItem[it.id];
         // Same pattern as Tasks: amount and the full schedule; the countdown is only on the right.
-        html += itemRow(it, e, esc(Format.money(it.cost, code)) + " · " + esc(S.summary(it.schedule)), c);
+        // Under it, what it costs in a year and its share of all bills' ("MAD 3,650.00 a year · 19% of all");
+        // a paused one, what pausing it saves.
+        const y = Money.yearOf(it, c.now), pct = year > 0 ? (y / year) * 100 : 0;
+        const yearly = !y || I.isFinished(it) ? "" : "<br>" + esc(Format.money(y, code)) + (it.paused ? " a year saved" : " a year · " + (pct < 1 ? "under 1%" : Math.round(pct) + "%") + " of all");
+        html += itemRow(it, e, esc(Format.money(it.cost, code)) + " · " + esc(S.summary(it.schedule)) + yearly, c);
       }
     }
     html += listClose();
