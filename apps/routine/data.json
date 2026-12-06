@@ -4274,16 +4274,14 @@
     "every": 1,
     "unit": "week",
     "start": "2026-12-02",
-    "times": [
-     1320
-    ],
+    "times": [],
     "weekdays": [
      2,
      4,
      6,
      7
     ],
-    "afterWaking": null,
+    "afterWaking": 300,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -4295,7 +4293,7 @@
    },
    "cost": null,
    "autopay": false,
-   "reminder": "off",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [
     {
@@ -4319,7 +4317,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796579097643,
+   "modifiedAt": 1796593001549,
    "deletedAt": null
   },
   {
