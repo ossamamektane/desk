@@ -3479,12 +3479,14 @@
    "title": "Nightlife",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
-    "unit": "month",
+    "unit": "week",
     "start": "2026-11-27",
     "times": [],
-    "weekdays": [],
+    "weekdays": [
+     7
+    ],
     "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
@@ -3496,7 +3498,7 @@
     "nth": null
    },
    "cost": 1000,
-   "autopay": false,
+   "autopay": true,
    "reminder": "off",
    "paused": true,
    "pauses": [
@@ -3505,12 +3507,12 @@
      "end": null
     }
    ],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-06",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795813843858,
-   "modifiedAt": 1796578141152,
+   "modifiedAt": 1796578500723,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5379,7 +5381,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796578380000
+   "end": 1796578500000
   }
  ]
 }
