@@ -851,9 +851,17 @@
     "Nails",
     "Eyelashes"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "5C35FBC8-2EAA-4E95-ADA6-39CC411AB582",
+     "at": 1796595711621,
+     "day": "2026-12-12",
+     "slot": null,
+     "step": 0
+    }
+   ],
    "createdAt": 1795728843046,
-   "modifiedAt": 1796595156252,
+   "modifiedAt": 1796595711622,
    "deletedAt": null
   },
   {
