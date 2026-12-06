@@ -42,7 +42,10 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok((await p.evaluate(() => [...document.querySelectorAll('[data-f=step]')].map((x) => x.value).join('|'))) === 'Shave|Cold Shower', 'the editor shows a field for each step');
   await p.click('[data-e=addStep]'); await p.keyboard.type(' Brush Teeth '); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   ok((await p.locator('[data-f=step]').count()) === 4 && await p.evaluate(() => document.activeElement.dataset.k === '3'), 'Enter adds the next step');
-  await p.click('[data-e=removeStep][value="0"]'); await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
+  ok(!(await p.locator('[data-e=upStep][value="0"]').count()), 'the first step has no Move Up');
+  await p.click('[data-e=upStep][value="1"]'); await p.waitForTimeout(100);
+  ok((await p.evaluate(() => [...document.querySelectorAll('[data-f=step]')].map((x) => x.value.trim()).join('|'))) === 'Cold Shower|Shave|Brush Teeth|', 'Move Up swaps a step with the one above');
+  await p.click('[data-e=removeStep][value="1"]'); await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
   ok((await p.evaluate(() => db.items[0].steps.join('|'))) === 'Cold Shower|Brush Teeth', 'Remove takes one out; blanks are dropped when saved');
   // Done ahead: a wake-timed task's next one (Coming Up), checked today after waking, counts for its own day.
   const ahead = await p.evaluate(() => { const it = newItem(Date.now()); it.title = 'Ahead'; it.steps = ['A', 'B']; it.schedule.unit = 'week'; it.schedule.weekdays = [weekday(addDays(liveClock().day, 1))]; it.schedule.afterWaking = 0; saveItem(it);

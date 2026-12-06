@@ -332,6 +332,7 @@ DeskModal.listen("click", (ev) => {
   else if (e === "cancel") closeEditor();
   else if (e === "addTime") { const last = editor.times.length ? Math.max(...editor.times) : null; editor.times.push(last == null ? 540 : Math.min(last + 240, 1320)); timesChanged(); renderEditor(); }
   else if (e === "addStep") { const d = editor.draft; d.steps = (d.steps || []).concat(""); renderEditor(); const f = $("editorBody").querySelector('[data-f="step"][data-k="' + (d.steps.length - 1) + '"]'); if (f) f.focus(); }
+  else if (e === "upStep") { const d = editor.draft, k = +t.value; d.steps = (d.steps || []).slice(); [d.steps[k - 1], d.steps[k]] = [d.steps[k], d.steps[k - 1]]; renderEditor(); $("editorBody").querySelector('[data-e="upStep"][value="' + (k - 1) + '"]')?.focus(); }
   else if (e === "removeStep") { const d = editor.draft; d.steps = (d.steps || []).filter((_, k) => k !== +t.value); renderEditor(); }
   else if (e === "removeTime") { editor.times.splice(+t.value, 1); timesChanged(); renderEditor(); }
   else if (e === "delete") { if (confirm("Delete “" + I.title(editor.draft) + "”?\n" + (editor.isBill ? "This bill" : "This task") + " and its history will be deleted.")) { const id = editor.draft.id; closeEditor(); deleteItem(id); } }

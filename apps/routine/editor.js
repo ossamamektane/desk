@@ -247,7 +247,8 @@ function timeRows(limit) {
 function stepRows() {
   const steps = editor.draft.steps || [];
   let h = "";
-  steps.forEach((x, k) => { h += "<p><label>Step " + (k + 1) + '<br><input data-f="step" data-k="' + k + '" value="' + esc(x) + '" autocomplete="off" size="24"></label> <button type="button" data-e="removeStep" value="' + k + '">Remove</button></p>'; });
+  // Order: Move Up on every step but the first (any order is a few taps; no dragging in Desk).
+  steps.forEach((x, k) => { h += "<p><label>Step " + (k + 1) + '<br><input data-f="step" data-k="' + k + '" value="' + esc(x) + '" autocomplete="off" size="24"></label> ' + (k ? '<button type="button" data-e="upStep" value="' + k + '">Move Up</button> ' : "") + '<button type="button" data-e="removeStep" value="' + k + '">Remove</button></p>'; });
   const say = "<small>Checked one by one on Today; the last one " + (editor.isBill ? "marks it paid" : "checks the task") + ".</small>";
   if (steps.length < 20) return h + "<p>" + (steps.length ? "" : "Steps<br>") + '<button type="button" data-e="addStep">' + (steps.length ? "Add Another" : "Add") + "</button><br>" + say + "</p>";
   return h + "<p>" + say + "</p>";
