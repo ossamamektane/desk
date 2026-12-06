@@ -57,6 +57,11 @@ function mergeItem(mine, theirs) {
   const extra = older.log.filter((e) => !have.has(e.id) && !gone.has(e.id) && out.deletedAt == null);
   const kept = out.log.filter((e) => !gone.has(e.id));
   if (extra.length || kept.length < out.log.length) out.log = kept.concat(extra).sort((a, b) => a.at - b.at || byID(a, b));
+  // Steps checked on either device: the same way (undone ones stay undone).
+  const haveSteps = new Set((out.stepLog || []).map((e) => e.id));
+  const extraSteps = (older.stepLog || []).filter((e) => !haveSteps.has(e.id) && !gone.has(e.id) && out.deletedAt == null);
+  const keptSteps = (out.stepLog || []).filter((e) => !gone.has(e.id));
+  if (extraSteps.length || keptSteps.length < (out.stepLog || []).length) out.stepLog = keptSteps.concat(extraSteps).sort((a, b) => a.at - b.at || byID(a, b));
   // "After completion" tasks move their next date when checked off; keep the later one.
   const ns = out.schedule, os = older.schedule;
   if (extra.length && ns.kind === "afterDone" && os.kind === "afterDone" && os.nextDue && (!ns.nextDue || os.nextDue > ns.nextDue)) { ns.nextDue = os.nextDue; ns.nextDueTime = os.nextDueTime; }
@@ -271,7 +276,8 @@ function onItemMenu(sel) {
 }
 DeskModal.listen("change", (ev) => {
   const t = ev.target;
-  if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "amount") editorChange(t); return; }
+  if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "steps" && t.dataset.f !== "amount") editorChange(t); return; }
+  if (t.dataset.step != null) { const e = rowMap[t.dataset.step]; if (!e || !findItem(e.itemID)) render(); else checkStep(e.itemID, e.day, e.slot, +t.value, t.checked); return; }
   if (t.dataset.check != null) {
     const e = rowMap[t.dataset.check];
     // Every tap ends with the list drawn again, so a box never stays checked or unchecked by itself.
@@ -288,6 +294,7 @@ DeskModal.listen("input", (ev) => {
   if (!$("editor").contains(t)) return;
   if (f === "title") editor.draft.title = t.value;
   else if (f === "notes") editor.draft.notes = t.value;
+  else if (f === "steps") editor.draft.steps = t.value.split("\n");
   else if (f === "amount") editor.amountText = t.value;
   else if (f === "every" || f === "goalCount") {
     const v = Math.round(+t.value), s = editor.draft.schedule;

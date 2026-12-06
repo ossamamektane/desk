@@ -427,7 +427,7 @@ const uid = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.r
 function newItem(now) {
   const today = dayOf(now);
   return { id: uid(), title: "", notes: "", schedule: newSchedule(today), cost: null, autopay: false, reminder: "onTime",
-    paused: false, pauses: [], trackFrom: today, log: [], logGone: [], snoozes: [], createdAt: now, modifiedAt: now, deletedAt: null };
+    paused: false, pauses: [], trackFrom: today, log: [], logGone: [], snoozes: [], steps: [], stepLog: [], createdAt: now, modifiedAt: now, deletedAt: null };
 }
 // True if two slot keys are the same (null and undefined count as the same).
 const sameSlot = (a, b) => (a == null ? null : a) === (b == null ? null : b);
@@ -462,6 +462,10 @@ const I = {
   // The name to show ("Untitled" if empty).
   title: (i) => (i.title || "").trim() || "Untitled",
   // The log entry (done or skipped) for one occurrence, or null.
+  // A task's steps (Shave, then Cold Shower): one task, checked off step by step on Today; done with the last.
+  steps: (i) => (I.hasCost(i) ? [] : i.steps || []),
+  // True if step k of one occurrence (day, slot) is checked.
+  stepDone: (i, day, slot, k) => (i.stepLog || []).some((e) => e.step === k && e.day === day && sameSlot(e.slot, slot)),
   entry(i, day, slot) { for (let k = i.log.length - 1; k >= 0; k--) { const e = i.log[k]; if (e.day === day && sameSlot(e.slot, slot)) return e; } return null; },
   // The "Later" for one occurrence, or null.
   snooze: (i, day, slot) => i.snoozes.find((z) => z.day === day && sameSlot(z.slot, slot)) || null,
@@ -500,6 +504,7 @@ const I = {
     i.log = i.log.filter((e) => e.at >= oldest);
     if (i.log.length > 150) { i.log.sort((a, b) => a.at - b.at); i.log.splice(0, i.log.length - 150); }
     i.snoozes = i.snoozes.filter((z) => z.until >= now - 864e5);
+    i.stepLog = (i.stepLog || []).filter((e) => e.at >= now - 3 * 864e5); // steps only matter while their task is open
   },
   // Removes log entries and Laters dated in the future (e.g. after the clock was set back).
   forgetFuture(i, now) {

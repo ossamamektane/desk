@@ -71,7 +71,9 @@ function agendaRow(e, item, clock) {
   const menu = moreMenu("act", e.id, [["later", "Later...", canLater], ["skip", "Skip", canSkip],
     ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
-  const note = noteHTML(item);
+  // Steps: each its own box under the title while the task is open; the last one checks the task.
+  const steps = !checked && completable && !e.isBill ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
+  const note = steps + noteHTML(item);
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = I.isAnyDayBill(item) || (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
   return listRow(checkBox(e), title, agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu, note);

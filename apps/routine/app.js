@@ -91,6 +91,8 @@ function fixItem(o) {
   // Check-offs that were undone ({ id, at }), so syncing doesn't bring them back.
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
   it.pauses = (it.pauses || []).filter((p) => p && p.start);
+  it.steps = it.cost != null ? [] : (Array.isArray(it.steps) ? it.steps : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
+  it.stepLog = (it.stepLog || []).filter((e) => e && e.id && validDay(e.day) && Number.isInteger(e.step)).map((e) => ({ id: e.id, at: +e.at || dNoon(e.day), day: e.day, slot: e.slot == null ? null : e.slot, step: e.step }));
   if (!validDay(it.trackFrom)) it.trackFrom = it.schedule.start;
   // Older tasks: the same change, and stamp, on every device.
   if (giveTime(it)) it.modifiedAt = (it.modifiedAt || 0) + 1;
@@ -170,13 +172,14 @@ function saveItem(item) {
   const copy = clone(item);
   copy.schedule = S.normalized(copy.schedule);
   copy.title = (copy.title || "").trim();
+  copy.steps = copy.cost != null ? [] : (copy.steps || []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
   giveTime(copy);
   // Never save an item without its start: Today's any-day rules count from these.
   if (!(copy.createdAt > 0)) copy.createdAt = Date.now();
   if (!validDay(copy.trackFrom)) copy.trackFrom = dayOf(copy.createdAt);
   const idx = db.items.findIndex((i) => i.id === copy.id);
   copy.modifiedAt = stamp(idx >= 0 ? db.items[idx].modifiedAt : null);
-  if (idx >= 0) { copy.log = db.items[idx].log; db.items[idx] = copy; } else db.items.push(copy);
+  if (idx >= 0) { copy.log = db.items[idx].log; copy.stepLog = db.items[idx].stepLog; db.items[idx] = copy; } else db.items.push(copy);
   noteActivity();
   commit();
 }
@@ -218,6 +221,18 @@ function complete(itemID, day, slot, skipped, at) {
     I.trimHistory(item, date);
   });
 }
+// Checks or unchecks one step of a task with steps; checking the last one completes the task.
+function checkStep(itemID, day, slot, step, on) {
+  let finish = false;
+  mutate(itemID, (item) => {
+    item.stepLog = item.stepLog || []; item.logGone = item.logGone || [];
+    const mine = item.stepLog.filter((e) => e.step === step && e.day === day && sameSlot(e.slot, slot));
+    if (on && !mine.length) item.stepLog.push({ id: uid(), at: Date.now(), day, slot: slot == null ? null : slot, step });
+    if (!on) for (const e of mine) { item.stepLog.splice(item.stepLog.indexOf(e), 1); item.logGone.push({ id: e.id, at: Date.now() }); }
+    finish = on && I.steps(item).every((_, k) => I.stepDone(item, day, slot, k));
+  });
+  if (finish) complete(itemID, day, slot, false);
+}
 // Removes a done/skipped log entry and puts the item back the way it was.
 function undo(itemID, logID) {
   const today = dayOf(Date.now()), current = liveClock();
@@ -235,6 +250,10 @@ function undo(itemID, logID) {
     }
     item.log.splice(i, 1);
     (item.logGone = item.logGone || []).push({ id: e.id, at: Date.now() });
+    // Its steps come back unchecked too.
+    const steps = (item.stepLog || []).filter((x) => x.day === e.day && sameSlot(x.slot, e.slot));
+    item.stepLog = (item.stepLog || []).filter((x) => !steps.includes(x));
+    for (const x of steps) item.logGone.push({ id: x.id, at: Date.now() });
   });
 }
 // The check-off a row's checkbox or Undo takes back.
@@ -373,7 +392,7 @@ function cleanUp() {
   const cutoff = date - 730 * 864e5, slim = date - 60 * 864e5;
   db.items = db.items.filter((i) => !(i.deletedAt != null && i.deletedAt < cutoff));
   for (const i of db.items) {
-    if (i.deletedAt != null && i.deletedAt < slim) { i.log = []; i.snoozes = []; i.pauses = []; i.notes = ""; i.logGone = []; }
+    if (i.deletedAt != null && i.deletedAt < slim) { i.log = []; i.snoozes = []; i.pauses = []; i.notes = ""; i.logGone = []; i.steps = []; i.stepLog = []; }
     i.logGone = (i.logGone || []).filter((g) => g.at >= slim);
   }
   const oldest = addDays(dayOf(date), -30);
@@ -442,6 +461,7 @@ function remindersPlan(from) {
     const parts = [];
     if (dayBefore) parts.push(minute != null ? "Tomorrow at " + Format.time(minute) : "Tomorrow");
     if (I.hasCost(item)) parts.push(Format.money(item.cost, db.settings.currency));
+    if (!parts.length && I.steps(item).length) parts.push(Format.list(I.steps(item)));
     if (!parts.length) { const n = (item.notes || "").split("\n")[0].slice(0, 90); if (n) parts.push(n); }
     return parts.join(" · ");
   };

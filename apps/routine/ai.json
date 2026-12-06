@@ -1,9 +1,10 @@
 {
-  "about": "Tasks and bills that repeat (a bill has a cost). log: when each was done (kind done) or skipped; day is YYYY-MM-DD, at is milliseconds. paused: paused now.",
+  "about": "Tasks and bills that repeat (a bill has a cost). log: when each was done (kind done) or skipped; stepLog: steps checked so far (step: its index); day is YYYY-MM-DD, at is milliseconds. paused: paused now.",
   "name": "title",
   "fields": {
     "title": { "type": "string", "about": "The task, in title case." },
     "notes": { "type": "string" },
+    "steps": { "type": "list", "of": { "type": "string" }, "about": "A task's steps, in order (Shave, Cold Shower): one task for things done together, instead of a title with \"&\". Checked one by one on Today; the last completes it. Never for bills." },
     "cost": { "type": "number", "min": 0, "null": true, "about": "A bill's amount (in settings.currency); null for a task." },
     "autopay": { "type": "boolean", "about": "A bill that pays itself." },
     "reminder": { "enum": ["off", "onTime", "dayBefore"] },
