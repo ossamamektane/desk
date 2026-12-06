@@ -4054,7 +4054,7 @@
     "start": "2026-12-02",
     "times": [],
     "weekdays": [],
-    "afterWaking": 120,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -4069,7 +4069,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-02",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "603982C9-888B-4495-8B8A-CE951E2CFC0E",
@@ -4155,7 +4155,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796169628074,
-   "modifiedAt": 1796574002771,
+   "modifiedAt": 1796574272628,
    "deletedAt": null
   },
   {
