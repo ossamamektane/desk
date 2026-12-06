@@ -27,7 +27,7 @@
   var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   function list() {
     var q = get("zoneSearch").value.trim().toLowerCase(), shown = zones.filter(function (z) { return !q || (" " + label(z) + " " + z).toLowerCase().replace(/[\/_,()-]/g, " ").indexOf(" " + q) >= 0; });
-    get("zoneList").innerHTML = shown.length ? shown.map(function (z) { var t = esc(label(z)); return '<tr><td width="100%"><a href="#" role="link" data-zone="' + z + '">' + (z === now ? "<b>" + t + "</b>" : t) + '</a></td><td align="right" nowrap><small>' + hm(z) + "</small></td></tr>"; }).join("") : "<tr><td><small>No time zones found.</small></td></tr>";
+    get("zoneList").innerHTML = shown.length ? shown.map(function (z) { var t = esc(label(z)); return '<tr><td width="100%"><a role="link" tabindex="0" data-zone="' + z + '">' + (z === now ? "<b>" + t + "</b>" : t) + '</a></td><td align="right" nowrap><small>' + hm(z) + "</small></td></tr>"; }).join("") : "<tr><td><small>No time zones found.</small></td></tr>";
   }
   function close() { if (window.DeskModal) DeskModal.close(); $("zoneEditor").hidden = true; }
   $("zoneChange").addEventListener("click", function () {

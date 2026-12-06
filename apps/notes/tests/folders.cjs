@@ -40,4 +40,13 @@ ok(await p.evaluate(()=>findDoc('a').folder==='Home'&&findDoc('a').text==='Alpha
 await p.click('[data-folder="Home"]');await p.waitForTimeout(200);await p.click('#addNoteBtn');await p.waitForTimeout(400);
 ok(await p.evaluate(`(${g('noteFolder')}).value==='Home'`),'a new note in Home starts in Home');
 ok(!errs.length,'no errors '+errs.join(' | '));
+ok(await p.evaluate(()=>!document.querySelector('#libraryBody a[href]')),'rows have no address (no link bubble on a long press)');
+// In Desk: the folder's Back shows in the fixed header (the Library's heading, hidden while it has no controls).
+const q=await c.newPage();await q.goto('https://desk.test/#notes');await q.waitForFunction(()=>!document.documentElement.classList.contains('deskLoading'),null,{timeout:15000});
+const n=q.frame({name:'notes'});await n.evaluate(()=>{shared.folders=['Home'];renderLibrary();});await q.waitForTimeout(300);
+await n.click('[data-folder="Home"]');await q.waitForTimeout(800);
+const back=await n.evaluate(()=>{const b=document.getElementById('libraryBack');return !b.hidden&&b.getBoundingClientRect().height>0&&!b.closest('[hidden]');});
+ok(back,'in Desk: Back shows in a folder');
+await n.click('#libraryBack');await q.waitForTimeout(500);
+ok(await n.evaluate(()=>folder===null),'Back: the Library again');
 await b.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

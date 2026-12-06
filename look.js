@@ -30,7 +30,7 @@
     // Links are black, never blue. In a list (a row's name: a site, a folder, a note) it's the row's own name, not underlined;
     // in running text (a note being read) it's underlined, so it stands out from the words around it.
     "a:link,a:visited{color:#000000}table[rules=rows] a{text-decoration:none}" +
-    "a[data-tab]{color:#000000;text-decoration:none}" +
+    "a[role=link]:not([href]){color:#000000;text-decoration:underline;cursor:pointer}table[rules=rows] a[role=link]:not([href]){text-decoration:none}a[data-tab]{color:#000000;text-decoration:none}" +
     // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs; when they wrap onto two rows the rows keep a gap (above each, so the bottom row still stands on the line).
     "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle;margin-top:4px}" +
     // Controls.
@@ -99,6 +99,12 @@
     // Cmd/Ctrl with + and - still zoom, for anyone who needs bigger text.
     doc.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false, capture: true });
     ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { doc.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false, capture: true }); });
+    // A row's link opens something in the app, not an address: it has none (role=link, no href), so a long press or
+    // a firm click never shows a link bubble ("desk://...", the app's own address). Enter and Space open it.
+    doc.addEventListener("keydown", function (e) {
+      var t = e.target; if (e.defaultPrevented || (e.key !== "Enter" && e.key !== " ") || !t || !t.matches || !t.matches("a[role=link]:not([href])")) return;
+      e.preventDefault(); t.click();
+    });
     // Delete (Backspace) outside a text field does nothing: some browsers and the Mac app's web view take it as
     // Back, and the page, or a frame in it (a note being read), goes blank.
     doc.addEventListener("keydown", function (e) {
@@ -156,7 +162,7 @@
   var HIT_MS = 150, HOLD_MS = 450, held = [], replaying = false;
   function press(doc) {
     var win = doc.defaultView || window, hitEl = null, hitAt = 0, hitT = 0;
-    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href]"); return c && !c.disabled ? c : null; };
+    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled ? c : null; };
     var unhit = function () { clearTimeout(hitT); if (hitEl) hitEl.removeAttribute("data-hit"); hitEl = null; };
     var hit = function (c) { if (hitEl !== c) unhit(); clearTimeout(hitT); hitEl = c; c.setAttribute("data-hit", ""); hitAt = Date.now(); };
     var letGo = function () { var el = hitEl; if (!el || heldFor(el)) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };

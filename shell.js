@@ -439,7 +439,7 @@
       var sections = main.children;
       for (var i = 0; i < sections.length; i++) if (sections[i].tagName === "SECTION" && !sections[i].hidden) {
         var candidate = sections[i].querySelector("[data-desk-heading]");
-        if (candidate && (!candidate.hidden || candidate.hasAttribute("data-desk-pinned"))) source = candidate;
+        if (candidate && (!candidate.hidden || candidate.hasAttribute("data-desk-pinned") || candidate.hasAttribute("data-desk-bare"))) source = candidate;
         break;
       }
     }
@@ -450,7 +450,11 @@
       if (source && source.hasAttribute("data-desk-pinned")) {
         source.removeAttribute("data-desk-pinned"); source.hidden = false;
       }
-      if (source && tabSources[current] && !source.querySelector("button:not([hidden]),a:not([hidden])")) source.hidden = true;
+      // The selected tab already says it: a heading with no controls is hidden (data-desk-bare), and shows again as
+      // soon as it has one (Notes's folder: Back), never stuck hidden.
+      var bare = !source || !source.querySelector("button:not([hidden]),a:not([hidden])");
+      if (source && tabSources[current] && bare && !source.hidden) { source.hidden = true; source.setAttribute("data-desk-bare", ""); }
+      else if (source && !bare && source.hasAttribute("data-desk-bare")) { source.hidden = false; source.removeAttribute("data-desk-bare"); }
       pageSources[current] = null;
       if (!fixedPage.hidden) { fixedPage.hidden = true; fit(); }
       return;

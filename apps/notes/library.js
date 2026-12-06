@@ -187,7 +187,7 @@ function progressOf(d) {
   return !at || !ss ? "New" : at >= ss ? "Finished" : percent(shareOf(list, at, d.pos.c));
 }
 // A row: the title (black, like Shops' sites) reads it; Edit on the right opens it in the editor popup.
-const libraryRow = (key, link, title, small) => '<tr><td width="100%"><a href="#" ' + link + '="' + esc(key) + '">' + esc(title) + "</a>" + (small ? "<br><small>" + esc(small) + "</small>" : "") + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
+const libraryRow = (key, link, title, small) => '<tr><td width="100%"><a role="link" tabindex="0" ' + link + '="' + esc(key) + '">' + esc(title) + "</a>" + (small ? "<br><small>" + esc(small) + "</small>" : "") + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
 const wordsLine = (words) => words.toLocaleString() + (words === 1 ? " word · " : " words · ") + fmtMin(minutes(words, shared.rate));
 // One look (like iOS, the same in Desk and every app): a group is a white table on the gray page, its name
 // small on the gray above it (heading), lines between rows; listClose ends it with its line. Padding 8 everywhere.
@@ -221,7 +221,7 @@ function renderLibrary() {
   if (folder === null) {
     const shown = names.filter((n) => !q || n.toLowerCase().includes(q));
     h += listOpen + heading(counted("Folders", shown.length), '<button type="button" id="addFolderBtn">Add Folder</button>');
-    h += shown.map((n) => '<tr><td width="100%"><a href="#" data-folder="' + esc(n) + '">' + esc(n) + "</a> (" + live().filter((d) => d.folder === n).length.toLocaleString() + ')</td><td align="right" valign="top"><button type="button" data-edit-folder="' + esc(n) + '" aria-label="Edit ' + esc(n) + '">Edit</button></td></tr>').join("");
+    h += shown.map((n) => '<tr><td width="100%"><a role="link" tabindex="0" data-folder="' + esc(n) + '">' + esc(n) + "</a> (" + live().filter((d) => d.folder === n).length.toLocaleString() + ')</td><td align="right" valign="top"><button type="button" data-edit-folder="' + esc(n) + '" aria-label="Edit ' + esc(n) + '">Edit</button></td></tr>').join("");
     h += shown.length ? "" : emptyRow(q ? "No matching folders." : "No folders yet.");
     h += listClose;
   }
