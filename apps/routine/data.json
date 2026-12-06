@@ -2614,9 +2614,9 @@
      "amount": null
     },
     {
-     "id": "64E41794-BF28-42B9-B190-DDCCE7DC308D",
+     "id": "554F9D98-6BEA-416F-ABF9-50BE9AC9EFA0",
      "kind": "done",
-     "at": 1796594202102,
+     "at": 1796594211356,
      "day": "2026-12-06",
      "slot": 7,
      "previousDue": null,
@@ -2652,6 +2652,10 @@
     {
      "id": "047F64B4-3109-40CC-9E16-4DA883BB151F",
      "at": 1796594199941
+    },
+    {
+     "id": "64E41794-BF28-42B9-B190-DDCCE7DC308D",
+     "at": 1796594205021
     }
    ],
    "snoozes": [],
@@ -2659,9 +2663,24 @@
     "Drink Water",
     "Symmetrize"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "DC18DCD4-934D-4695-A2E0-01CFA0D5A3E4",
+     "at": 1796594208890,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 0
+    },
+    {
+     "id": "173211F1-962A-4980-8758-1657EE333459",
+     "at": 1796594211321,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 1
+    }
+   ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796594202105,
+   "modifiedAt": 1796594211356,
    "deletedAt": null
   },
   {
