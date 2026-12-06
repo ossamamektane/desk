@@ -3690,7 +3690,7 @@
     "start": "2026-11-28",
     "times": [],
     "weekdays": [],
-    "afterWaking": 30,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -3710,7 +3710,7 @@
      "end": null
     }
    ],
-   "trackFrom": "2026-11-28",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "CB2B88C2-EB39-4FC3-8887-BBC1335750C8",
@@ -3786,7 +3786,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795896756363,
-   "modifiedAt": 1796565015764,
+   "modifiedAt": 1796575942645,
    "deletedAt": null
   },
   {
@@ -5369,7 +5369,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796575860000
+   "end": 1796575920000
   }
  ]
 }
