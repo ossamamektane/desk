@@ -3135,7 +3135,7 @@
   },
   {
    "id": "A06B9926-9335-4C84-A6A4-681B29DA1C7D",
-   "title": "Online Shopping",
+   "title": "Clothes",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -3173,8 +3173,9 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1796579168657,
-   "deletedAt": null
+   "modifiedAt": 1796579182489,
+   "deletedAt": null,
+   "payment": "cash"
   },
   {
    "id": "F5434BB9-AA4D-421E-83B0-0C7C8631C775",
