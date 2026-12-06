@@ -225,7 +225,7 @@
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
    "title": "Wash Up",
-   "notes": "ffff",
+   "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -406,7 +406,7 @@
     }
    ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593607644,
+   "modifiedAt": 1796593755780,
    "deletedAt": null
   },
   {
