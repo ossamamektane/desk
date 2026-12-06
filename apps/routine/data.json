@@ -600,6 +600,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "D989BE6E-84EE-4D96-B543-9DA7DDFAFB55",
+     "kind": "done",
+     "at": 1796563875076,
+     "day": "2026-12-06",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -634,7 +644,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796476303536,
+   "modifiedAt": 1796563875079,
    "deletedAt": null
   },
   {
@@ -1189,6 +1199,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "FC036613-DEED-4C69-82C3-297D49F6570C",
+     "kind": "done",
+     "at": 1796563883786,
+     "day": "2026-12-06",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1207,7 +1227,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843047,
-   "modifiedAt": 1796508686137,
+   "modifiedAt": 1796563883787,
    "deletedAt": null
   },
   {
@@ -2326,6 +2346,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4218F4A1-E78E-4B15-A189-23CE6CA04760",
+     "kind": "done",
+     "at": 1796563877003,
+     "day": "2026-12-06",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2344,7 +2374,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796516205466,
+   "modifiedAt": 1796563877004,
    "deletedAt": null
   },
   {
@@ -4391,6 +4421,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4D49DAA9-E6E0-4629-8B22-E1A0379AAC22",
+     "kind": "done",
+     "at": 1796563884602,
+     "day": "2026-12-06",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4433,7 +4473,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796510293024,
+   "modifiedAt": 1796563884602,
    "deletedAt": null
   },
   {
@@ -5201,7 +5241,7 @@
   },
   {
    "start": 1796563140000,
-   "end": 1796563380000
+   "end": 1796563860000
   }
  ]
 }
