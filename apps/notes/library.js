@@ -287,10 +287,10 @@ let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
 let noteShownHTML = null, noteShownTitle = "";
 let noteIsNew = true;
 // An empty title stays empty (its name, Title, is above it); it is saved and listed as Untitled.
-function setNoteTitle(value) { const el = $("noteTitle"); if (value) el.textContent = value; else el.innerHTML = "<br>"; noteHeading(value); }
+function setNoteTitle(value) { $("noteTitle").value = value || ""; noteHeading(value); }
 // The popup's top says what it is, like the other apps: New Note, or Edit Note with the note's title under it.
 function noteHeading(title) { $("noteHeading").textContent = noteIsNew ? "New Note" : "Edit Note"; $("noteScreenWrap").hidden = !title; screenTitle("noteScreenTitle", title); }
-function noteTitleText() { return $("noteTitle").textContent.trim(); }
+function noteTitleText() { return $("noteTitle").value.trim(); }
 function fitNote() {
   if ($("notePanel").hidden) return;
   // One sheet that scrolls as a whole (title with the text): the note's frame is as tall as its text, and at
@@ -312,13 +312,10 @@ function keepCaret(n) {
   else if (top + r.top < 0) view.scrollBy(0, top + r.top - 16);
 }
 addEventListener("resize", fitNote);
-// A field's name works like a label: tapping Title or Text puts the caret at the end of that field.
+// Text's name works like Title's label: tapping it puts the caret at the end of the note.
 function caretAtEnd(el) { const d = el.ownerDocument, r = d.createRange(), sel = d.getSelection(); el.focus(); r.selectNodeContents(el); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
-$("noteTitleLabel").addEventListener("click", () => caretAtEnd($("noteTitle")));
 $("noteTextLabel").addEventListener("click", () => { const b = $("noteFrame").contentDocument?.body; if (b) caretAtEnd(b); });
-$("noteTitle").addEventListener("blur", () => { if (!$("noteTitle").textContent.trim()) setNoteTitle(""); });
 $("noteTitle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const field = $("noteFrame").contentDocument?.body; if (field) field.focus(); } });
-$("noteTitle").addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain").replace(/[\r\n]+/g, " ")); });
 function noteMessage(text) { const el = $("noteSaved"); el.textContent = text; $("noteSavedRow").hidden = !text; fitNote(); }
 // Continue plain-text list markers without changing the user's formatting or document model.
 // Native lists are left to the browser. An empty item ends the list.
@@ -401,7 +398,7 @@ function openNote(d) {
     if (d) { caretAtEnd(body); body.lastElementChild?.scrollIntoView?.({block: "nearest"}); } else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
-  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + EDIT_SPACING + '</head><body bgcolor="#ffffff" marginwidth="0" leftmargin="0" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
+  f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + EDIT_SPACING + '</head><body bgcolor="#ffffff" marginwidth="3" leftmargin="3" marginheight="2" topmargin="2" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';
   openPanel("notePanel");
 }
 // The note being edited changed elsewhere and nothing's typed here: show the new version (caret at its end if writing).

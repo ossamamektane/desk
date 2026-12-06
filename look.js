@@ -41,6 +41,8 @@
     "button[data-hit]:not(:disabled),a[data-hit],a[data-hit]>table,a[data-hit]>table *{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff}" +
     "button:disabled,input:disabled,select:disabled,textarea:disabled{color:" + OFF + ";border-color:" + SOFT + ";cursor:default;opacity:1;-webkit-text-fill-color:" + OFF + "}" +
     "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}" +
+    // A field that fills its row (Notes' title and text); a frame you type in looks like a text box.
+    "[data-desk-field]{width:100%;max-width:100%;box-sizing:border-box}iframe[data-desk-field]{border:1px solid " + LINE + "}" +
     "input::-webkit-search-decoration,input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}" +
     "input[type=date]{min-height:1.5em}input::-webkit-date-and-time-value{text-align:left}" +
     "select{padding:2px 21px 2px 4px;background:#ffffff url(\"" + ARROW + "\") no-repeat right 6px center;cursor:pointer}" +

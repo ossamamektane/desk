@@ -58,6 +58,13 @@ function defaultCurrency() {
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
 function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, putOff: true, modifiedAt: 0 } }; }
+// Every task has a time: one without any (saved by an older version, imported, or written by the AI) starts "when you wake up".
+// True if it changed. Bills and "any day" tasks have none.
+function giveTime(it) {
+  const s = it.schedule;
+  if (it.cost != null || !S.supportsWake(s) || S.isHourly(s) || s.afterWaking != null || s.times.length) return false;
+  s.afterWaking = 0; return true;
+}
 // Repairs one saved/imported item: fills missing fields and drops broken log entries, so old or hand-edited files still load.
 function fixItem(o) {
   const now = Date.now();
@@ -72,6 +79,8 @@ function fixItem(o) {
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
   it.pauses = (it.pauses || []).filter((p) => p && p.start);
   if (!validDay(it.trackFrom)) it.trackFrom = it.schedule.start;
+  // Older tasks saved for any time that day: the same change, and stamp, on every device.
+  if (giveTime(it)) it.modifiedAt = (it.modifiedAt || 0) + 1;
   return it;
 }
 // Reads saved data from localStorage (or starts empty).
@@ -148,6 +157,7 @@ function saveItem(item) {
   const copy = clone(item);
   copy.schedule = S.normalized(copy.schedule);
   copy.title = (copy.title || "").trim();
+  giveTime(copy);
   // Never save an item without its start: Today's any-day rules count from these.
   if (!(copy.createdAt > 0)) copy.createdAt = Date.now();
   if (!validDay(copy.trackFrom)) copy.trackFrom = dayOf(copy.createdAt);
@@ -163,6 +173,7 @@ function mutate(id, change) {
   if (idx < 0) return;
   const copy = clone(db.items[idx]);
   change(copy);
+  giveTime(copy);
   copy.modifiedAt = stamp(db.items[idx].modifiedAt);
   db.items[idx] = copy;
   noteActivity();
@@ -458,7 +469,7 @@ function remindersPlan(from) {
       if (!S.occurs(s, d)) continue;
       if (s.kind === "repeating" && d < item.trackFrom) continue;
       const isCurrent = d === clock.day, wake = isCurrent ? clock.wake : null;
-      if (S.usesWake(s) && wake == null) continue;
+      if (S.usesWake(s) && wake == null && item.reminder !== "dayBefore") continue;
       const end = isCurrent ? C.reminderEnd(clock) : LONGEST_DAY;
       const logged = S.isHourly(s) ? P.loggedSlots(item, d, clock) : new Set();
       let slots = S.slots(s, d, wake, end);

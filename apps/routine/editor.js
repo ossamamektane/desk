@@ -23,6 +23,8 @@ function openEditor(item, isNew, isBill) {
     if (s.unit === "year" && !s.nth && !s.months.length) s.months = [dParts(s.start)[1]];
   }
   Object.assign(editor, { open: true, isNew, isBill, draft: it, baseline: clone(it), amountText: it.cost != null ? String(+it.cost) : "", times: [...s.times], confirmDelete: false });
+  // New tasks start at "when you wake up".
+  if (isNew && !isBill && S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; editor.baseline.schedule.afterWaking = 0; }
   if (isNew && !isBill) { const day = clockNow().day; if (it.schedule.start === dayOf(Date.now()) && day < it.schedule.start) { it.schedule.start = day; editor.baseline.schedule.start = day; } }
   renderEditor();
   openPanel("editor");
@@ -57,18 +59,16 @@ const allowsAutopay = () => editor.draft.schedule.kind === "repeating" || editor
 const paidAutomatically = () => editor.isBill && editor.draft.autopay && allowsAutopay();
 // True if the item has a time of day (decides "At the time" vs "In the morning").
 function hasTime() {
-  const s = editor.draft.schedule, t = editor.times.length > 0;
-  if (s.kind === "repeating") return s.unit === "hour" || s.afterWaking != null || t;
-  if (s.kind === "afterDone") return s.unit === "hour" || t;
-  return t;
+  const s = editor.draft.schedule;
+  return editor.times.length > 0 || s.afterWaking != null || S.isHourly(s);
 }
 // The Amount field as a number, or null if empty/invalid.
 function parsedAmount() { const v = parseAmount(editor.amountText); return v != null && v > 0 ? v : null; }
-// Calendar-daily and daily-after-completion tasks require a time.
-function requiresDailyTime() { const s = editor.draft.schedule; return !editor.isBill && (s.kind === "repeating" || s.kind === "afterDone") && s.unit === "day" && s.every === 1; }
+// Every task with a day needs a time: set times or "After I Wake Up" (hourly ones always have one).
+function requiresTime() { const s = editor.draft.schedule; return !editor.isBill && s.kind !== "goal" && !S.isHourly(s); }
 function canSave() {
   if (!editor.draft.title.trim()) return false;
-  if (requiresDailyTime() && editor.draft.schedule.afterWaking == null && !editor.times.length) return false;
+  if (requiresTime() && editor.draft.schedule.afterWaking == null && !editor.times.length) return false;
   if (missingDays()) return false;
   return !editor.isBill || parsedAmount() != null;
 }
@@ -243,7 +243,6 @@ const dateRow = (label, f, value) => "<p><label>" + label + '<br><input type="da
 function timeRows(limit) {
   let h = "";
   editor.times.forEach((t, k) => { h += "<p>Time " + (editor.times.length > 1 ? k + 1 : "") + "<br>" + timePicker("time" + k, t) + ' <button type="button" data-e="removeTime" value="' + k + '">Remove</button></p>'; });
-  if (!editor.times.length) h += requiresDailyTime() ? "<p>Choose a time</p>" : "<p>Time: Any time</p>";
   if (editor.times.length < limit) h += '<p><button type="button" data-e="addTime">Add a Time</button></p>';
   return h;
 }
@@ -306,16 +305,13 @@ function renderEditor() {
     }
     h += fieldsEnd;
     if (s.kind !== "goal") {
-      h += fields(requiresDailyTime() ? "Time *" : "Time");
-      if (s.kind === "afterDone" || s.kind === "once") h += timeRows(1);
-      else {
-        if (S.supportsWake(s)) {
-          h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
-          if (s.afterWaking != null) h += "<p>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking) + "</p>";
-        }
-        if (s.unit === "hour") { if (s.afterWaking == null) h += "<p>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog)) + "</p>"; }
-        else if (s.afterWaking == null) h += timeRows(12);
+      h += fields(requiresTime() ? "Time *" : "Time");
+      if (S.supportsWake(s)) {
+        h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
+        if (s.afterWaking != null) h += "<p>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking) + "</p>";
       }
+      if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog)) + "</p>"; }
+      else if (s.afterWaking == null) h += timeRows(s.kind === "repeating" ? 12 : 1);
       h += fieldsEnd;
     }
     const o = [["off", "None"]];
@@ -359,7 +355,7 @@ function rowsOf(root) {
   }
 }
 // What decides which editor fields show (changing a number redraws only if this changes).
-function editorShape() { const s = editor.draft.schedule, d = editor.draft; return JSON.stringify([S.supportsWake(s), dayBeforeAllowed(), d.reminder, s.afterWaking != null, requiresDailyTime()]); }
+function editorShape() { const s = editor.draft.schedule, d = editor.draft; return JSON.stringify([S.supportsWake(s), dayBeforeAllowed(), d.reminder, s.afterWaking != null, requiresTime()]); }
 // Handles a change to any editor field (data-f tells which), then redraws.
 function editorChange(t) {
   const d = editor.draft, s = d.schedule, f = t.dataset.f;

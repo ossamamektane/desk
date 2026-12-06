@@ -34,7 +34,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   await p.click('#noteRead'); await p.waitForTimeout(300);
   ok(await p.evaluate(()=>fdoc.body.innerText.includes('For tomorrow')), 'note can be read');
   await p.click('#editBtn'); await body.waitFor(); await p.waitForTimeout(150);
-  ok((await p.locator('#noteTitle').textContent())==='Ideas' && await body.evaluate(el=>el.innerText.includes('For tomorrow')), 'editing restores title and body');
+  ok((await p.locator('#noteTitle').inputValue())==='Ideas' && await body.evaluate(el=>el.innerText.includes('For tomorrow')), 'editing restores title and body');
   await p.click('#noteBack'); await p.reload(); await p.waitForTimeout(500);
   await p.fill('#librarySearch','tomorrow'); ok((await p.textContent('#libraryBody')).includes('Ideas'), 'search and local reload retain note'); await p.fill('#librarySearch','');
   await p.click('[data-tab="settings"]'); ok(await p.locator("#exportAll").count()===0, "no export control");

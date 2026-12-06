@@ -105,7 +105,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
     '8 reminders: behind yes, on track no, done today no (tomorrow yes) (' + plan.slice(0, 8).join(', ') + ')');
   await close(p);
 
-  // 9. Today's groups: Overdue (earlier days) first, Any Time, Up Next (today's times, a little late included). Snoozed overdue goes to Up Next.
+  // 9. Today's groups: Overdue (earlier days) first, any-day tasks, Up Next (today's times, a little late included). Snoozed overdue goes to Up Next.
   const once = (id, title, day, times) => Object.assign(goal(id, title, 1, 'month'), { schedule: Object.assign(goal().schedule, { kind: 'once', start: day, times: times || [] }) });
   p = await page(T('2026-12-10T12:00:00'), [once('O', 'Door', '2026-12-08'), once('A', 'Read', '2026-12-10'), once('U', 'Call', '2026-12-10', [11 * 60]), goal('G', 'Mom', 4, 'month'),
     Object.assign(once('Z', 'Snoozed', '2026-12-09'), { snoozes: [{ day: '2026-12-09', slot: null, until: T('2026-12-10T15:00:00') }] })]);
@@ -113,7 +113,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   const next9 = t9['UP NEXT'] || [];
   ok(keys9.startsWith('UP NEXT / COMPLETED'), '9a two sections (' + keys9 + ')');
   ok(next9.length === 5 && /^Door /.test(next9[0]), '9b earlier overdue first (' + next9.join(' | ') + ')');
-  ok(/^Read /.test(next9[1] || '') && /^Mom /.test(next9[2] || ''), '9c anytime tasks follow (' + next9.join(' | ') + ')');
+  ok(/^Mom /.test(next9[1] || '') && /^Read .*After waking/.test(next9[4] || ''), '9c any-day tasks follow; a task saved without a time waits for the wake-up (' + next9.join(' | ') + ')');
   ok(next9.some(x => /^Call .*1h late/.test(x)) && next9.some(x => /^Snoozed /.test(x)), '9d scheduled and snoozed tasks retained (' + next9.join(' | ') + ')');
   await close(p);
 

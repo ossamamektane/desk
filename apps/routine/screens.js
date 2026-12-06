@@ -117,7 +117,7 @@ function itemDetails(it, group) {
   else if (s.kind === "goal") how = "Any time";
   else if (s.afterWaking != null) how = "After waking";
   else if (restarts && s.unit === "hour") how = "From last done";
-  else how = timed ? "At set times" : "Any time";
+  else how = "At set times";
   let reminder;
   if (bill && I.isCounted(it)) reminder = "Counted as paid";
   else if (bill && I.isAutopay(it)) reminder = "Pays itself";

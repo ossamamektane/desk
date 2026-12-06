@@ -20,7 +20,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
     await p.clock.install({ time }); await p.goto(SITE + '#today'); await p.waitForTimeout(300);
     p.ctx = ctx; return p;
   }
-  const task = goal('t1', 'Stretch', 1, 'week', { schedule: { kind: 'once', every: 1, unit: 'day', start: '2026-03-02', times: ['09:00'], weekdays: [], afterWaking: null, nextDue: '2026-03-02', nextDueTime: '09:00', fromDone: false, goalCount: null, goalPeriod: null, monthDays: [], months: [], nth: null } });
+  const task = goal('t1', 'Stretch', 1, 'week', { schedule: { kind: 'once', every: 1, unit: 'day', start: '2026-03-02', times: [540], weekdays: [], afterWaking: null, nextDue: '2026-03-02', nextDueTime: 540, fromDone: false, goalCount: null, goalPeriod: null, monthDays: [], months: [], nth: null } });
   const p = await page(T('2026-03-02T09:30:00'), [task]);
   const menu = () => p.evaluate(() => [...document.querySelectorAll('#todayBody tr[data-menu] button')].map((x) => x.textContent));
   const before = await menu(); ok(before.includes('Skip') && before.includes('Later...'), 'on: Skip and Later... ' + before.join(', '));

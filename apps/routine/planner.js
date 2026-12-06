@@ -416,7 +416,7 @@ const P = {
     const tone = calm ? "calm" : "normal";
     switch (e.deadlineKind) {
       case "time": return { text: "In " + Format.span(left), tone };
-      case "endOfDay": return { text: Format.span(left) + " left", tone };
+      case "endOfDay": return null;
       case "period": {
         const lastDay = dayOf(e.deadline - 1000);
         const days = dIndex(lastDay) - dIndex(dayOf(now)) + 1;
@@ -425,9 +425,10 @@ const P = {
       }
       case "missed": return { text: Format.span(Math.max(lateBy, 1)) + " late", tone: calm ? "calm" : "late" };
       case "later": {
-        if (e.afterWake) return { text: "After waking", tone };
-        if (e.minute != null && seconds > 0 && seconds < 86400) return { text: "In " + Format.span(left), tone };
         const days = dIndex(e.day) - dIndex(today);
+        // Timed from waking up: the next wake-up may be later today, so not "Tomorrow".
+        if (e.afterWake && days <= 1) return { text: "After waking", tone };
+        if (e.minute != null && seconds > 0 && seconds < 86400) return { text: "In " + Format.span(left), tone };
         if (days <= 0) return { text: "Today", tone };
         if (days === 1) return { text: "Tomorrow", tone };
         return { text: "In " + Format.days(days), tone };
