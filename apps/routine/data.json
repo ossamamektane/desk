@@ -2608,6 +2608,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "2793AFE1-8A0C-40A4-A734-7E136AEA31F6",
+     "kind": "done",
+     "at": 1796594193524,
+     "day": "2026-12-06",
+     "slot": 7,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2633,9 +2643,24 @@
     "Drink Water",
     "Symmetrize"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "2067A0E5-CFC7-4F18-A9F1-1AE3E1FD9E2C",
+     "at": 1796594192971,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 0
+    },
+    {
+     "id": "047F64B4-3109-40CC-9E16-4DA883BB151F",
+     "at": 1796594193487,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 1
+    }
+   ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796593972667,
+   "modifiedAt": 1796594193527,
    "deletedAt": null
   },
   {
