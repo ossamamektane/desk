@@ -235,11 +235,12 @@ function weekdayRow() {
 }
 // A labelled date field.
 const dateRow = (label, f, value) => "<p><label>" + label + '<br><input type="date" data-f="' + f + '" value="' + esc(value) + '" required></label></p>';
-// Time pickers with Add a Time / Remove (up to `limit` times).
+// Time pickers with Add / Add Another / Remove (up to `limit` times).
 function timeRows(limit) {
   let h = "";
-  editor.times.forEach((t, k) => { h += "<p>Time " + (editor.times.length > 1 ? k + 1 : "") + "<br>" + timePicker("time" + k, t) + ' <button type="button" data-e="removeTime" value="' + k + '">Remove</button></p>'; });
-  if (editor.times.length < limit) h += '<p><button type="button" data-e="addTime">Add a Time</button></p>';
+  editor.times.forEach((t, k) => { h += "<p><label>Time" + (editor.times.length > 1 ? " " + (k + 1) : "") + "<br>" + timePicker("time" + k, t, requiresTime()) + '</label> <button type="button" data-e="removeTime" value="' + k + '">Remove</button></p>'; });
+  // None yet: the button is where the time goes, so it carries the field's name (and its * when one is needed).
+  if (editor.times.length < limit) h += "<p>" + (editor.times.length ? "" : "Time" + (requiresTime() ? " *" : "") + "<br>") + '<button type="button" data-e="addTime">' + (editor.times.length ? "Add Another" : "Add") + "</button></p>";
   return h;
 }
 // Draws the editor. Called again after every change so only relevant fields show.
@@ -255,8 +256,8 @@ function renderEditor() {
   let h = navRow('<button type="button" data-e="cancel">Cancel</button>', editorHeading,
     '<button type="submit" id="saveBtn"' + (canSave() ? "" : " disabled") + ">" + (editor.isNew ? "Add" : "Save") + "</button>");
   h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
-  h += fields("Name") + "<p><label>Title *<br><input data-f=\"title\" value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
-  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ") *<br><input data-f=\"amount\" inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
+  h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
+  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>" + fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
@@ -296,12 +297,12 @@ function renderEditor() {
       if (s.unit !== "hour" || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
     }
     h += fieldsEnd;
-    h += fields(requiresTime() ? "Time *" : "Time");
+    h += fields("Time");
     if (S.supportsWake(s)) {
       h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
-      if (s.afterWaking != null) h += "<p>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking) + "</p>";
+      if (s.afterWaking != null) h += "<p><label>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking, true) + "</label></p>";
     }
-    if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog)) + "</p>"; }
+    if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p><label>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog), true) + "</label></p>"; }
     else if (s.afterWaking == null) h += timeRows(s.kind === "repeating" ? 12 : 1);
     h += fieldsEnd;
     const o = [["off", "None"], ["onTime", hasTime() ? "At the time" : "In the morning"]];

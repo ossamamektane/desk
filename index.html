@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="time.js?v=2"></script><script src="look.js?v=34"></script>
+<meta charset="utf-8"><script src="time.js?v=2"></script><script src="look.js?v=35"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="manifest" href="manifest.json?v=2">
 <!-- Shared catalog is included here so Desk’s native offline copy downloads it. -->
-<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=76"><link rel="preload" as="script" href="modal.js?v=28">
+<!-- Files the apps share (../../): listed here too, so the Mac, iPhone and iPad apps download their updates. --><link rel="preload" as="script" href="catalog.js?v=77"><link rel="preload" as="script" href="modal.js?v=28">
 <link rel="icon" type="image/png" href="icon-677649e561.png">
 <link rel="apple-touch-icon" href="icon-677649e561.png">
 <title>Desk</title>
@@ -20,7 +20,7 @@
 </head>
 <body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><div id="deskLoading">Loading…</div><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
      as tall as the window between two thin gray lines (the header has Desk's thick black line), right of the middle like SodaGift's
-     site, and on its left (when there's room) Desk's name, its apps and a code to open it on a phone (#deskSide). --><!-- The lock (lock.js): Desk's page starts hidden; lock.js shows it, or (with a passcode set) only this until it's typed. --><div id="lockView" hidden><form id="lockForm"><table width="100%" cellpadding="8" cellspacing="0"><tr><td height="120"></td></tr><tr><td align="center"><font size="5"><b>Desk</b></font></td></tr><tr><td align="center"><label for="lockInput">Passcode</label><br><input type="password" id="lockInput" size="20" autocomplete="off"></td></tr><tr><td align="center"><button type="submit">Unlock</button></td></tr><tr><td align="center"><small id="lockNote" role="alert" hidden></small></td></tr></table></form></div><table id="deskPage" hidden width="100%" cellpadding="0" cellspacing="0"><tr><td id="deskSide" align="center" valign="middle" hidden></td><td width="1" bgcolor="#000000" hidden></td><td id="deskBox" data-modal-room valign="top" bgcolor="#f2f2f7">
+     site, and on its left (when there's room) Desk's name, its apps and a code to open it on a phone (#deskSide). --><!-- The lock (lock.js): Desk's page starts hidden; lock.js shows it, or (with a passcode set) only this until it's typed. --><div id="lockView" hidden><form id="lockForm"><table width="100%" cellpadding="8" cellspacing="0"><tr><td height="120"></td></tr><tr><td align="center"><font size="5"><b>Desk</b></font></td></tr><tr><td align="center"><label for="lockInput">Passcode</label><br><input type="password" id="lockInput" required size="20" autocomplete="off"></td></tr><tr><td align="center"><button type="submit">Unlock</button></td></tr><tr><td align="center"><small id="lockNote" role="alert" hidden></small></td></tr></table></form></div><table id="deskPage" hidden width="100%" cellpadding="0" cellspacing="0"><tr><td id="deskSide" align="center" valign="middle" hidden></td><td width="1" bgcolor="#000000" hidden></td><td id="deskBox" data-modal-room valign="top" bgcolor="#f2f2f7">
 <!-- Desk: the bar, Sync and one frame per app. Each app is its own page in apps/NAME/
      (own code, storage and sync); nothing here reaches into an app. Plain HTML only (see README.md).
      The bar is laid out like thefacebook's from 2005, in Desk's black and white: Desk where its name was, every app
@@ -54,10 +54,10 @@
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
 <tr><td width="100%">Repository</td><td align="right" nowrap><small id="repoText"></small></td></tr>
 <tr id="aiHead"><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>AI</small></td></tr>
-<tr><td width="100%">Apps <small id="aiNote"></small><span id="aiLinkRow" hidden><br><small id="aiLink"></small><br></span><br><small id="aiHint"></small></td><td align="right" nowrap valign="top"><button type="button" id="aiMake">Turn On</button> <button type="button" id="aiCopy" hidden>Copy Link</button> <button type="button" id="aiOff" hidden>Turn Off</button></td></tr>
+<tr><td width="100%">Use in Claude or ChatGPT <small id="aiNote"></small><br><small id="aiPurpose"></small><span id="aiLinkRow" hidden><br><small id="aiLink"></small></span><span id="aiHintRow" hidden><br><small id="aiHint"></small></span></td><td align="right" nowrap valign="top"><button type="button" id="aiMake">Turn On</button> <button type="button" id="aiCopy" hidden>Copy Link</button> <button type="button" id="aiOff" hidden>Turn Off</button></td></tr>
 </table>
 <!-- The passcode's popup (lock.js), like Shops's New Folder: type it, then again; Save once both match. -->
-<section id="passcodeEditor" hidden><form id="passcodeForm"><table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%"><button type="button" id="passcodeCancel" data-modal-cancel>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="passcodeTitle">New Passcode</font></b></td><td width="20%" align="right"><button type="submit" id="passcodeSave" disabled>Save</button></td></tr></table><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="passcodeInput">Enter</label><br><input type="password" id="passcodeInput" size="22" autocomplete="new-password"><span id="passcodeAgainRow" hidden><br><br><label for="passcodeAgain">Confirm</label><br><input type="password" id="passcodeAgain" size="22" autocomplete="new-password"></span><br><small id="passcodeHint">At least 4 characters.</small></td></tr></table></form></section>
+<section id="passcodeEditor" hidden><form id="passcodeForm"><table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%"><button type="button" id="passcodeCancel" data-modal-cancel>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="passcodeTitle">New Passcode</font></b></td><td width="20%" align="right"><button type="submit" id="passcodeSave" disabled>Save</button></td></tr></table><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="passcodeInput">Enter</label><br><input type="password" id="passcodeInput" required size="22" autocomplete="new-password"><span id="passcodeAgainRow" hidden><br><br><label for="passcodeAgain">Confirm</label><br><input type="password" id="passcodeAgain" required size="22" autocomplete="new-password"></span><br><small id="passcodeHint">At least 4 characters.</small></td></tr></table></form></section>
 <section id="zoneEditor" hidden><table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%"><button type="button" id="zoneCancel" data-modal-cancel>Cancel</button></td><td width="60%" align="center"><b><font size="4">Time Zone</font></b></td><td width="20%"></td></tr></table><table width="100%" cellpadding="8" cellspacing="0"><tr><td align="center"><label for="zoneSearch">Search</label> <input type="search" id="zoneSearch" size="18" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></td></tr></table><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000" id="zoneList"></table></section>
 </div>
 <div id="fixedPage" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#000000"><tr><td id="fixedPageContent"></td></tr></table></div>
@@ -65,11 +65,11 @@
 </td><td width="1" bgcolor="#000000" hidden></td><td id="deskEnd" hidden></td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=3"></script>
 <script src="keys.js?v=25"></script>
-<script src="apps.js?v=195"></script>
+<script src="apps.js?v=197"></script>
 <script src="qr.js?v=1"></script>
 <script src="modal.js?v=28"></script>
 <script src="lock.js?v=9"></script><script src="zone.js?v=5"></script>
-<script src="ai.js?v=7"></script>
+<script src="ai.js?v=8"></script>
 <script src="shell.js?v=64"></script>
 </body>
 </html>

@@ -6,6 +6,10 @@
   var KEY = "shell-ai", $ = function (id) { return document.getElementById(id); };
   try { localStorage.removeItem("shell-ai-key"); } catch (e) {} // the first version's key: the link has none now
   function on() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); return !!(s && s.on === true); } catch (e) { return false; } }
+  function names() {
+    var n = (window.APPS || []).map(function (a) { var id = a.path.split("/").filter(Boolean).pop(); return a.name || id.charAt(0).toUpperCase() + id.slice(1); });
+    try { return new Intl.ListFormat("en", { type: "conjunction" }).format(n); } catch (e) { return n.join(", "); }
+  }
   function link() { return Keys.worker() ? Keys.worker() + "/ai" : ""; }
   function store(v) { try { localStorage.setItem(KEY, JSON.stringify({ on: v, at: Date.now() })); } catch (e) {} Keys.shareNow(); fill(); }
   function fill() {
@@ -13,9 +17,10 @@
     $("aiNote").textContent = yes ? "· On" : "· Off";
     $("aiMake").hidden = yes; $("aiMake").disabled = !l; $("aiCopy").hidden = !yes || !l; $("aiOff").hidden = !yes;
     $("aiLinkRow").hidden = !yes || !l; $("aiLink").textContent = l; fit();
-    $("aiHint").textContent = !l ? "Needs the worker (above)."
-      : !yes ? "Lets Claude, ChatGPT and the like read what's in your apps, add to it and change it (never delete)."
-      : "Add it in Claude or ChatGPT as a custom connector (Settings > Connectors).";
+    // What it's for, always: the apps it reaches come from Desk's own list (apps.js).
+    $("aiPurpose").textContent = "Lets an AI chat read what's in " + names() + ", add to it and change it (never delete).";
+    var hint = !l ? "Needs the worker (above)." : yes ? "Add the link there as a custom connector (Settings > Connectors)." : "";
+    $("aiHint").textContent = hint; $("aiHintRow").hidden = !hint;
   }
   // The buttons stay side by side; only when Sync's own table would be wider than the screen (a narrow phone with bigger
   // text) do they go one under the other (with a gap, look.js).

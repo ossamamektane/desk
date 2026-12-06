@@ -264,7 +264,7 @@
     box.innerHTML = names.map(n => '<option value="'+escape(n)+'">'+escape(n)+'</option>').join('') + '<option value="'+NEW_CATEGORY+'">New Folder…</option>';
     box.value = value || (names.length ? names[0] : NEW_CATEGORY); $('categoryNew').value = ''; showNewCategory();
   }
-  function showNewCategory() { $('categoryNewRow').hidden = $('category').value !== NEW_CATEGORY; }
+  function showNewCategory() { $('categoryNewRow').hidden = $('category').value !== NEW_CATEGORY; $('categoryNew').required = !$('categoryNewRow').hidden; }
   const categoryValue = () => ($('category').value === NEW_CATEGORY ? $('categoryNew').value : $('category').value).trim();
   if ($('category').tagName === 'SELECT') $('category').onchange = () => { showNewCategory(); if (!$('categoryNewRow').hidden) $('categoryNew').focus(); };
   function updateFields() { $('brandRow').hidden = shops || aims || $('kind').value !== 'exact'; $('brand').required = false; $('category').required = shops; $('url').required = shops; }

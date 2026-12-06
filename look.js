@@ -99,6 +99,26 @@
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
+    // A required field says so, everywhere: the label of every control marked `required` ends with " *", added and
+    // taken off here as fields become required or not (pages only set `required`). A required choice with no one
+    // control (Routine's Time: set times or After I Wake Up) puts the * in its own name.
+    var marking = false, mark = function () {
+      if (marking) return; marking = true;
+      var labels = doc.getElementsByTagName("label");
+      for (var i = 0; i < labels.length; i++) {
+        var l = labels[i], c = l.control, star = l.querySelector("[data-desk-star]");
+        var want = !!(c && c.required && !c.disabled && c.type !== "checkbox" && c.type !== "radio");
+        if (want && !star) {
+          star = doc.createElement("span"); star.setAttribute("data-desk-star", ""); star.textContent = " *";
+          var at = null; // before the field's line break (or the field) when the label holds it, else at the end
+          if (l.contains(c)) for (var n = l.firstChild; n; n = n.nextSibling) if (n.nodeType === 1 && (n.tagName === "BR" || n === c || n.contains(c))) { at = n; break; }
+          l.insertBefore(star, at);
+        } else if (!want && star) star.parentNode.removeChild(star);
+      }
+      marking = false;
+    };
+    if (typeof MutationObserver !== "undefined") new MutationObserver(mark).observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ["required", "disabled", "for"] });
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mark); else mark();
     // Desk doesn't zoom by pinching, anywhere (the page, its side with the QR code, every frame and popup): the
     // viewport stops it on phones; this stops a trackpad pinch (a wheel with ctrl, or Safari's gestures) on computers.
     // Cmd/Ctrl with + and - still zoom, for anyone who needs bigger text.

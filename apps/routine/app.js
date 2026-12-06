@@ -505,9 +505,10 @@ function updateBadge() {
 }
 
 // ---------- Time pickers: hour, minute, AM/PM ----------
-function timePicker(name, minute) {
+// required: the hour carries `required`, so a label around the picker gets its " *" (look.js).
+function timePicker(name, minute, required) {
   const h24 = Math.floor(minute / 60), m = minute % 60, pm = h24 >= 12, h12 = h24 % 12 || 12;
-  let html = '<span data-tp="' + esc(name) + '"><select data-part="h" aria-label="Hour">';
+  let html = '<span data-tp="' + esc(name) + '"><select data-part="h" aria-label="Hour"' + (required ? " required" : "") + '>';
   if (HOUR24) for (let h = 0; h < 24; h++) html += '<option value="' + h + '"' + (h === h24 ? " selected" : "") + ">" + pad(h) + "</option>";
   else for (let h = 1; h <= 12; h++) html += "<option" + (h === h12 ? " selected" : "") + ">" + h + "</option>";
   html += '</select> : <select data-part="m" aria-label="Minute">';
@@ -524,12 +525,12 @@ function readPicker(span) {
 // Select a duration without a giant list; retain the existing 18-hour limit.
 // One menu, in words: "Right after waking", "5 min after waking" ... "18 hr after waking"
 // (5-minute steps in the first hour, then 15). A time saved off these steps stays in the menu.
-function wakeOffsetMenu(minutes) {
+function wakeOffsetMenu(minutes, required) {
   const word = (v) => !v ? "Right after waking" : (v >= 60 ? Math.floor(v / 60) + " hr" + (v % 60 ? " " : "") : "") + (v % 60 ? v % 60 + " min" : "") + " after waking";
   const steps = [];
   for (let v = 0; v < 60; v += 5) steps.push(v);
   for (let v = 60; v <= 1080; v += 15) steps.push(v);
   if (!steps.includes(minutes)) { steps.push(minutes); steps.sort((a, b) => a - b); }
-  return '<select data-f="offset" aria-label="Time after waking">' + steps.map((v) => '<option value="' + v + '"' + (v === minutes ? " selected" : "") + ">" + word(v) + "</option>").join("") + "</select>";
+  return '<select data-f="offset" aria-label="Time after waking"' + (required ? " required" : "") + ">" + steps.map((v) => '<option value="' + v + '"' + (v === minutes ? " selected" : "") + ">" + word(v) + "</option>").join("") + "</select>";
 }
 

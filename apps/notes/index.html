@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="../../time.js?v=2"></script><script src="../../look.js?v=34"></script>
+<meta charset="utf-8"><script src="../../time.js?v=2"></script><script src="../../look.js?v=35"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -49,7 +49,7 @@
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="addCancel">Cancel</button></td><td width="60%" align="center"><b><font size="4" id="addTitle">New Text</font></b></td><td width="20%" align="right"><button type="submit" id="addSave">Add</button></td></tr></table>
 <table width="100%" cellpadding="6" cellspacing="0">
 <tr><td align="center"><label for="docTitle">Title</label><br><input id="docTitle" size="44" autocomplete="off"></td></tr>
-<tr><td align="center"><label for="docText">Text</label><br><textarea id="docText" rows="16" cols="36"></textarea></td></tr>
+<tr><td align="center"><label for="docText">Text</label><br><textarea id="docText" required rows="16" cols="36"></textarea></td></tr>
 <tr><td align="center"><label for="docFolder">Folder</label><br><select id="docFolder"></select></td></tr>
 <tr><td align="center"><button type="button" id="pasteBtn">Paste</button> <button type="button" id="fileBtn">Open File...</button><input type="file" id="fileInput" accept=".txt,.md,.html,.htm,.srt,.vtt,text/plain,text/html" hidden></td></tr>
 <tr><td align="center"><small id="addCount">Plain text, Markdown, web pages and subtitles.</small></td></tr>
@@ -75,7 +75,7 @@
 <section id="folderPanel" hidden>
 <form id="folderForm">
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="folderCancel">Cancel</button></td><td width="60%" align="center"><b><font size="4" id="folderHeading">New Folder</font></b></td><td width="20%" align="right"><button type="submit" id="folderSave">Add</button></td></tr></table>
-<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="folderName">Name</label><br><input id="folderName" size="32" maxlength="100" autocomplete="off"><br><small id="folderMessage" role="status"></small></td></tr></table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="folderName">Name</label><br><input id="folderName" required size="32" maxlength="100" autocomplete="off"><br><small id="folderMessage" role="status"></small></td></tr></table>
 <p align="center" id="folderDeleteRow" data-desk-delete hidden><button type="button" id="folderDelete">Delete</button></p>
 </form>
 </section>

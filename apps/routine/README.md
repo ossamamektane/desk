@@ -13,7 +13,7 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
    Table headings (`<th>`) are bold by browser default; that's fine.
 4. **Italic** = overdue details and paused items. **Strikethrough** = done or finished. **Greyed out** (disabled checkbox) = can't be done right now.
 5. **Only show what's possible.** The More buttons list only actions that work for that row. Never show disabled choices.
-6. **Wording:** short and plain, like Apple's apps. Title Case for buttons and headings ("Add a Time", "Other Time..."),
+6. **Wording:** short and plain, like Apple's apps. Title Case for buttons and headings ("Add Another", "Other Time..."),
    "..." after a button that opens something else. No explaining sentences unless really needed. No suggestions or presets.
 7. **Made for anyone**, not one person: currency, language and 24-hour time come from the user's own browser.
 8. **Symmetric layout:** page titles centered with equal side columns (Cancel left, Add/Save right), centered single items, full-width lists.
