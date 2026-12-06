@@ -5238,22 +5238,16 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-06",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "0686C9DD-7B02-4437-AE7C-79495229EA4D",
-     "kind": "done",
-     "at": 1796579011743,
-     "day": "2026-12-06",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1796579015822
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "createdAt": 1796578909322,
-   "modifiedAt": 1796579011744,
+   "modifiedAt": 1796579015822,
    "deletedAt": null
   }
  ],
