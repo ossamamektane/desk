@@ -5832,6 +5832,46 @@
    "createdAt": 1796587015385,
    "modifiedAt": 1796587035391,
    "deletedAt": 1796587035390
+  },
+  {
+   "id": "67C3F18A-DEB3-4AD4-95D0-2495AD219D94",
+   "title": "Wash Face",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Shave Cheeks",
+    "Shave Face Using Tinkle Razor",
+    "Apply Shaving Foam"
+   ],
+   "stepLog": [],
+   "createdAt": 1796596160648,
+   "modifiedAt": 1796596160678,
+   "deletedAt": null
   }
  ],
  "wakes": {
