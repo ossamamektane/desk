@@ -795,9 +795,17 @@
     "Brush Teeth",
     "Rinse Nose"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "6604D076-6A1B-4A4C-A036-242256FE0C2F",
+     "at": 1796600860120,
+     "day": "2026-12-06",
+     "slot": 1,
+     "step": 0
+    }
+   ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796600858588,
+   "modifiedAt": 1796600860120,
    "deletedAt": null
   },
   {
