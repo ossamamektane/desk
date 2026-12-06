@@ -5318,6 +5318,43 @@
    "createdAt": 1796578909322,
    "modifiedAt": 1796580954287,
    "deletedAt": null
+  },
+  {
+   "id": "48CDA296-0AE9-4761-ADE3-11631EA6C39E",
+   "title": "Cut You’re Eyelashes",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "month",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [
+     1,
+     15
+    ],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796583912057,
+   "modifiedAt": 1796583912082,
+   "deletedAt": null
   }
  ],
  "wakes": {
