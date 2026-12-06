@@ -3157,7 +3157,7 @@
    "cost": 1000,
    "autopay": false,
    "reminder": "off",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-11-26",
@@ -3165,15 +3165,15 @@
     },
     {
      "start": "2026-11-28",
-     "end": null
+     "end": "2026-12-06"
     }
    ],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-06",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1795898668633,
+   "modifiedAt": 1796579168657,
    "deletedAt": null
   },
   {
@@ -5468,7 +5468,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796579040000
+   "end": 1796579160000
   }
  ]
 }
