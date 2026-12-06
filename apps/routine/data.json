@@ -799,7 +799,7 @@
   },
   {
    "id": "AE31280E-531D-4D8F-B18F-EBCA61287B34",
-   "title": "Cut Your Nails & Trim Nose Hair",
+   "title": "Trim",
    "notes": "",
    "schedule": {
     "kind": "afterDone",
@@ -848,10 +848,13 @@
    ],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Trim Nose Hair",
+    "Cut Your Nail"
+   ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1796575837210,
+   "modifiedAt": 1796594949076,
    "deletedAt": null
   },
   {
