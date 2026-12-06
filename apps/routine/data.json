@@ -5122,6 +5122,40 @@
    "createdAt": 1796462162680,
    "modifiedAt": 1796510316820,
    "deletedAt": 1796510316820
+  },
+  {
+   "id": "F1A40E83-2DAD-468D-B47B-DE92BF0CD943",
+   "title": "Watch Killing Videos",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 1080,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796574503427,
+   "modifiedAt": 1796574503441,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -5334,7 +5368,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796574420000
+   "end": 1796574480000
   }
  ]
 }
