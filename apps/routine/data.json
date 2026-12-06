@@ -3518,7 +3518,7 @@
     "kind": "repeating",
     "every": 1,
     "unit": "month",
-    "start": "2026-11-21",
+    "start": "2026-12-21",
     "times": [],
     "weekdays": [],
     "afterWaking": null,
@@ -3527,15 +3527,16 @@
     "fromDone": false,
     "goalCount": 1,
     "goalPeriod": "month",
-    "monthDays": [
-     1
-    ],
+    "monthDays": [],
     "months": [],
-    "nth": null
+    "nth": {
+     "n": -1,
+     "wd": 2
+    }
    },
    "cost": 1000,
-   "autopay": false,
-   "reminder": "onTime",
+   "autopay": true,
+   "reminder": "off",
    "paused": false,
    "pauses": [
     {
@@ -3551,10 +3552,15 @@
    "log": [],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Pants",
+    "Jacket",
+    "Socks",
+    "Underwear"
+   ],
    "stepLog": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1796579182490,
+   "modifiedAt": 1796597835607,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -6186,7 +6192,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796597760000
+   "end": 1796597820000
   }
  ]
 }
