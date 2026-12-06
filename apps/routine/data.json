@@ -4602,11 +4602,12 @@
    "snoozes": [],
    "steps": [
     "Chest",
-    "Arms"
+    "Arms",
+    "Legs"
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796595339837,
+   "modifiedAt": 1796595452713,
    "deletedAt": null
   },
   {
