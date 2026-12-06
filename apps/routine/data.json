@@ -5365,6 +5365,40 @@
    "createdAt": 1796583912057,
    "modifiedAt": 1796583912082,
    "deletedAt": null
+  },
+  {
+   "id": "393C0349-AC9E-4782-AB28-7E4C79B06501",
+   "title": "Go To Sleep",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 1080,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796584920951,
+   "modifiedAt": 1796584920972,
+   "deletedAt": null
   }
  ],
  "wakes": {
