@@ -1,11 +1,14 @@
-// Desk's clock: Casablanca time on every device, whatever the device's own time zone is set to. Loaded first in
+// Desk's clock: one time zone on every device (Casablanca, or the one picked in Sync > TIME, zone.js), whatever the
+// device's own is set to. Loaded first in
 // Desk and in every app, it makes the browser's Date (hours, days, "today", what Date(y, m, d, h) means, written
-// dates) and Intl's date formats work in Africa/Casablanca (UTC+1, UTC+0 in Ramadan, as Morocco does). The moment
+// dates) and Intl's date formats work in that zone (Casablanca: UTC+1, UTC+0 in Ramadan, as Morocco does). The moment
 // itself (Date.now(), getTime(), what's saved and synced) never changes, so devices in any zone agree to the minute.
 (function () {
   "use strict";
   var ZONE = "Africa/Casablanca", N = window.Date, P = N.prototype;
   if (N.deskZone) return;
+  // The picked zone (shell-zone: { zone, at }, synced in Desk's file by keys.js); a name this browser doesn't know: Casablanca.
+  try { var picked = JSON.parse(localStorage.getItem("shell-zone") || "null"); if (picked && picked.zone) { new Intl.DateTimeFormat("en", { timeZone: picked.zone }); ZONE = picked.zone; } } catch (e) {}
   var parts;
   try { parts = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }); }
   catch (e) { return; } // no time zones here: the device's own clock
@@ -43,9 +46,10 @@
     };
   });
   // Written out: "Sat Dec 05 2026 11:41:05 GMT+0100 (Casablanca)", like the browser's own, and in Casablanca.
+  var CITY = ZONE.split("/").pop().replace(/_/g, " ");
   var pad = function (n) { return (n < 10 ? "0" : "") + n; }, DAYS = "Sun Mon Tue Wed Thu Fri Sat".split(" "), MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   var dateText = function (w) { var y = O.getUTCFullYear.call(w); return DAYS[O.getUTCDay.call(w)] + " " + MONTHS[O.getUTCMonth.call(w)] + " " + pad(O.getUTCDate.call(w)) + " " + (y < 0 ? "-" : "") + ("000" + Math.abs(y)).slice(-4); };
-  var timeText = function (t, w) { var o = off(t) / 6e4, a = Math.abs(o); return pad(O.getUTCHours.call(w)) + ":" + pad(O.getUTCMinutes.call(w)) + ":" + pad(O.getUTCSeconds.call(w)) + " GMT" + (o < 0 ? "-" : "+") + pad(Math.floor(a / 60)) + pad(a % 60) + " (Casablanca)"; };
+  var timeText = function (t, w) { var o = off(t) / 6e4, a = Math.abs(o); return pad(O.getUTCHours.call(w)) + ":" + pad(O.getUTCMinutes.call(w)) + ":" + pad(O.getUTCSeconds.call(w)) + " GMT" + (o < 0 ? "-" : "+") + pad(Math.floor(a / 60)) + pad(a % 60) + " (" + CITY + ")"; };
   P.toString = function () { var t = time(this); if (t !== t) return "Invalid Date"; var w = wall(t); return dateText(w) + " " + timeText(t, w); };
   P.toDateString = function () { var t = time(this); return t !== t ? "Invalid Date" : dateText(wall(t)); };
   P.toTimeString = function () { var t = time(this); return t !== t ? "Invalid Date" : timeText(t, wall(t)); };
