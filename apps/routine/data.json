@@ -3126,8 +3126,8 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843064,
-   "modifiedAt": 1795751411722,
-   "deletedAt": null,
+   "modifiedAt": 1796584513690,
+   "deletedAt": 1796584513690,
    "payment": "cash"
   },
   {
@@ -5567,7 +5567,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796584440000
+   "end": 1796584500000
   }
  ]
 }
