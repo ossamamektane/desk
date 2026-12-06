@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Shower",
+   "title": "Body",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -485,7 +485,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796596077567,
+   "modifiedAt": 1796596293866,
    "deletedAt": null
   },
   {
