@@ -13,7 +13,7 @@
     "start": "2026-11-27",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -33,7 +33,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795738467984,
-   "modifiedAt": 1795738487511,
+   "modifiedAt": 1795738487512,
    "deletedAt": 1795738487511
   },
   {
@@ -232,7 +232,7 @@
      4,
      6
     ],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -348,7 +348,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796585971600,
+   "modifiedAt": 1796585971601,
    "deletedAt": null
   },
   {
@@ -364,7 +364,7 @@
     "weekdays": [
      7
     ],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -405,7 +405,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1796440275771,
+   "modifiedAt": 1796440275772,
    "deletedAt": null
   },
   {
@@ -663,7 +663,7 @@
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": "2026-12-12",
     "nextDueTime": null,
     "fromDone": false,
@@ -704,7 +704,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1796575837209,
+   "modifiedAt": 1796575837210,
    "deletedAt": null
   },
   {
@@ -1604,7 +1604,7 @@
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": "2026-12-02",
     "nextDueTime": null,
     "fromDone": false,
@@ -1635,7 +1635,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843049,
-   "modifiedAt": 1795729572556,
+   "modifiedAt": 1795729572557,
    "deletedAt": 1795729572556
   },
   {
@@ -2495,7 +2495,7 @@
      5,
      7
     ],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -2561,7 +2561,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796586009581,
+   "modifiedAt": 1796586009582,
    "deletedAt": null
   },
   {
@@ -3412,7 +3412,7 @@
     "start": "2026-11-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -3443,7 +3443,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795734387912,
-   "modifiedAt": 1795734398037,
+   "modifiedAt": 1795734398038,
    "deletedAt": 1795734398037
   },
   {
@@ -3905,7 +3905,7 @@
     "start": "2026-11-30",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -3936,7 +3936,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795975228174,
-   "modifiedAt": 1796075487478,
+   "modifiedAt": 1796075487479,
    "deletedAt": null
   },
   {
@@ -5281,7 +5281,7 @@
     "weekdays": [
      2
     ],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -5306,7 +5306,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796578876506,
-   "modifiedAt": 1796583379909,
+   "modifiedAt": 1796583379910,
    "deletedAt": 1796583379909
   },
   {
@@ -5370,7 +5370,7 @@
     "start": "2026-12-06",
     "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -5393,7 +5393,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796583912057,
-   "modifiedAt": 1796583912082,
+   "modifiedAt": 1796583912083,
    "deletedAt": null
   },
   {
