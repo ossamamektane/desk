@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Wash Up",
+   "title": "New Smell",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -386,7 +386,10 @@
    ],
    "snoozes": [],
    "steps": [
-    "Shave Those",
+    "Shave Armpits",
+    "Shave Balls",
+    "Shave Stomach",
+    "Wash your Body",
     "Take a Cold Shower"
    ],
    "stepLog": [
@@ -406,7 +409,7 @@
     }
    ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593755780,
+   "modifiedAt": 1796593892532,
    "deletedAt": null
   },
   {
@@ -5876,7 +5879,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796593800000
+   "end": 1796593860000
   }
  ]
 }
