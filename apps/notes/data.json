@@ -262,19 +262,19 @@
   {
    "id": "mx6wwqbgm9de6g",
    "title": "Multilingual Phrase List",
-   "text": "Phrases I want to remember and use, written in Arabic letters.\n-  مفعم بالحيوية\n- ربي يعطيك كلشي\n- ما عندي ما نعمل",
-   "html": "<div>Phrases I want to remember and use, written in Arabic letters.</div><div>-  مفعم بالحيوية</div><div>- ربي يعطيك كلشي</div><p>- ما عندي ما نعمل</p>",
+   "text": "Phrases I want to remember and use, written in Arabic letters.\n- مفعم بالحيوية\n- ربي يعطيك كلشي\n- ما عندي ما نعمل",
+   "html": "<div>Phrases I want to remember and use, written in Arabic letters.</div><div>- مفعم بالحيوية</div><div>- ربي يعطيك كلشي</div><p>- ما عندي ما نعمل</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796593136438,
+   "posAt": 1796593392146,
    "folder": "",
    "folderAt": 1796588287751,
-   "openedAt": 1796593136438,
+   "openedAt": 1796593392146,
    "createdAt": 1796263499068,
-   "updatedAt": 1796593136370
+   "updatedAt": 1796593392146
   },
   {
    "id": "mx6yghi33uz1jy",
