@@ -3026,10 +3026,14 @@
    ],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Vegetables",
+    "Eggs",
+    "Toss"
+   ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796583963679,
+   "modifiedAt": 1796595288654,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -6015,7 +6019,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796595180000
+   "end": 1796595240000
   }
  ]
 }
