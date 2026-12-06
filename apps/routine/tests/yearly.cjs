@@ -1,4 +1,4 @@
-// Bills: each bill's cost for the year and its share of all bills' ("MAD 3,650.00 a year · 72% of all"; one-time bills count in all), a paused
+// Bills: each bill's cost for the year and its share of all bills' ("3,650 MAD a year · 72% of all"; one-time bills count in all), a paused
 // one's "a year saved", and the line for all paused ones; a bill due on several days a month counts each of them.
 const { chromium } = require('/vercel/sandbox/node_modules/playwright'); const fs = require('fs'), path = require('path');
 const WEB = process.env.WEB || path.join(__dirname, '..'), SITE = 'https://ossamamektane.github.io/desk/apps/routine/';
@@ -15,7 +15,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
     const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'UTC', locale: 'en-US', permissions: ['notifications'] });
     await ctx.route('https://ossamamektane.github.io/**', (r) => { const u = new URL(r.request().url()); const f = u.pathname.replace(/^.*\/routine\//, '') || 'index.html'; let fp = path.join(WEB, f); if (f === 'keys.js' || u.pathname.endsWith('/desk/keys.js')) fp = KEYS; else if (u.pathname === '/desk/look.js') fp = path.join(__dirname, '../../../look.js'); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }); });
     await ctx.route(/api\.github\.com|raw\.githubusercontent|workers\.dev/, (r) => r.abort());
-    const data = { items, wakes: opts.wakes || {}, wakeStamps: Object.fromEntries(Object.keys(opts.wakes || {}).map((k) => [k, 1])), wakesModifiedAt: 1, settings: { reminders: true, modifiedAt: 1 } };
+    const data = { items, wakes: opts.wakes || {}, wakeStamps: Object.fromEntries(Object.keys(opts.wakes || {}).map((k) => [k, 1])), wakesModifiedAt: 1, settings: { reminders: true, modifiedAt: 1, currency: 'MAD' } };
     await ctx.addInitScript((dd) => { if (!localStorage.getItem('routine-data')) localStorage.setItem('routine-data', dd); }, JSON.stringify(data));
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('dialog', (x) => x.accept());
     await p.clock.install({ time }); await p.goto(SITE + '#today'); await p.waitForTimeout(300);
@@ -27,12 +27,12 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   await p.click('[data-tab=bills]'); await p.waitForTimeout(200);
   const row = (t) => p.evaluate((t) => { const r = [...document.querySelectorAll('#billsBody tr')].find((x) => x.textContent.includes(t)); return r ? r.innerText : ''; }, t);
   const h = await row('Haircut'), c = await row('Cigarettes'), v = await row('Vape'), o = await row('Passport');
-  ok(/900\.00 a year · 18% of all/.test(h), 'three days a month: 36 haircuts a year, its share ' + JSON.stringify(h));
-  ok(/3,650\.00 a year · 72% of all/.test(c), 'every day: its year and share ' + JSON.stringify(c));
-  ok(/1,825\.00 a year saved/.test(v) && !/of all/.test(v), 'paused: what pausing saves, no share ' + JSON.stringify(v));
+  ok(/900 MAD a year · 18% of all/.test(h), 'three days a month: 36 haircuts a year, its share ' + JSON.stringify(h));
+  ok(/3,650 MAD a year · 72% of all/.test(c), 'every day: its year and share ' + JSON.stringify(c));
+  ok(/1,825 MAD a year saved/.test(v) && !/of all/.test(v), 'paused: what pausing saves, no share ' + JSON.stringify(v));
   ok(!!o && !/a year/.test(o), 'one-time: no yearly cost ' + JSON.stringify(o));
   const sum = await p.evaluate(() => document.getElementById('billSummary').innerText);
-  ok(/5,050\.00 this year/.test(sum) && /1,825\.00 a year saved by pausing 1 bill\b/.test(sum), 'summary: the year, and what pausing saves ' + JSON.stringify(sum));
+  ok(/5,050 MAD this year/.test(sum) && /1,825 MAD a year saved by pausing 1 bill\b/.test(sum), 'summary: the year, and what pausing saves ' + JSON.stringify(sum));
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

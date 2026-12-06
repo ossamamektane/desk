@@ -105,7 +105,8 @@ function stateText(it, e, clock) {
 // Under every row on Tasks and Bills: what kind of item it is. Always 2 lines of 2 parts, in the same order:
 //   Type · How it repeats
 //   Timing (tasks) or Payment (bills) · Reminder
-function itemDetails(it) {
+// group: the heading it's under; its repeat style isn't said again under a heading that says it (On a Schedule).
+function itemDetails(it, group) {
   const s = it.schedule, bill = I.hasCost(it);
   const restarts = s.kind === "afterDone" || (s.kind === "repeating" && s.fromDone);
   // Same words as the group headings and the editor.
@@ -127,12 +128,14 @@ function itemDetails(it) {
   else if (bill) reminder = "Reminder on the day";
   else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
   // Each part stays on one line; a line only breaks after a "·".
-  const line = (a, b) => [a, b].map((t) => esc(t).replace(/ /g, "&nbsp;")).join("&nbsp;\u00b7 ");
-  return line(bill ? "Bill" : "Task", repeat) + "<br>" + line(how, reminder);
+  // One line, no "Bill" or "Task" (the tab says which): "On a schedule · Cash · Counted as paid".
+  // The repeat style is left out when the schedule above already says it ("4 times a month · any day": not "Any day" again).
+  const said = S.summary(s).toLowerCase().includes(repeat.toLowerCase()) || (group || "").toLowerCase() === repeat.toLowerCase();
+  return [said ? "" : repeat, how, reminder].filter(Boolean).map((t) => esc(t).replace(/ /g, "&nbsp;")).join("&nbsp;\u00b7 ");
 }
 // One row on the Tasks or Bills tab.
-function itemRow(it, e, sub, clock) {
-  sub = (sub ? sub + "<br>" : "") + itemDetails(it);
+function itemRow(it, e, sub, clock, group) {
+  sub = (sub ? sub + "<br>" : "") + itemDetails(it, group);
   const title = I.isFinished(it) ? "<s>" + esc(I.title(it)) + "</s>" : it.paused ? "<i>" + esc(I.title(it)) + "</i>" : esc(I.title(it));
   if (it.paused && pausedSince(it)) sub = "<i>" + esc(pausedSince(it)) + "</i> · " + sub;
   return listRow(null, title, sub, stateText(it, e, clock), itemMenu(it), noteHTML(it));
@@ -282,7 +285,7 @@ function renderTasks(c) {
     html += listOpen();
     for (const g of itemGroups(found, "After Completion")) {
       html += heading(g.title + " (" + g.items.length + ")");
-      for (const it of g.items) html += itemRow(it, byItem[it.id], esc(S.summary(it.schedule)), c);
+      for (const it of g.items) html += itemRow(it, byItem[it.id], esc(S.summary(it.schedule)), c, g.title);
     }
     html += listClose();
     if (q && !found.length) html += "<p>No results for “" + esc(q) + "”.</p>";
@@ -315,7 +318,7 @@ function renderBills(c) {
         sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>";
       }
       sum += "</tbody><tfoot><tr><th align=\"left\">Total for " + dParts(today)[0] + "</th><th align=\"right\">" + esc(Format.money(year, code)) + "</th></tr></tfoot></table><p><small>Excludes paused bills.</small></p></details>";
-    // What pausing saves: every paused bill's yearly cost, added up ("MAD 4,745.00 a year saved by pausing 4 bills").
+    // What pausing saves: every paused bill's yearly cost, added up ("4,745 MAD a year saved by pausing 4 bills").
     const paused = all.filter((i) => i.paused && !I.isFinished(i) && Money.yearOf(i, c.now) > 0), saved = paused.reduce((a, i) => a + Money.yearOf(i, c.now), 0);
     if (saved > 0) sum += "<small>" + esc(Format.money(saved, code)) + " a year saved by pausing " + paused.length + (paused.length === 1 ? " bill" : " bills") + "</small>";
     setSummary("bill", sum);
@@ -325,11 +328,11 @@ function renderBills(c) {
       for (const it of g.items) {
         const e = byItem[it.id];
         // Same pattern as Tasks: amount and the full schedule; the countdown is only on the right.
-        // Under it, what it costs in a year and its share of all bills' ("MAD 3,650.00 a year · 19% of all");
+        // Under it, what it costs in a year and its share of all bills' ("3,650 MAD a year · 19% of all");
         // a paused one, what pausing it saves.
         const y = Money.yearOf(it, c.now), pct = year > 0 ? (y / year) * 100 : 0;
         const yearly = !y || I.isFinished(it) ? "" : "<br>" + esc(Format.money(y, code)) + (it.paused ? " a year saved" : " a year · " + (pct < 1 ? "under 1%" : Math.round(pct) + "%") + " of all");
-        html += itemRow(it, e, esc(Format.money(it.cost, code)) + " · " + esc(S.summary(it.schedule)) + yearly, c);
+        html += itemRow(it, e, esc(Format.money(it.cost, code)) + " · " + esc(S.summary(it.schedule)) + yearly, c, g.title);
       }
     }
     html += listClose();

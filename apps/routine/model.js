@@ -104,10 +104,12 @@ const Format = {
     if (n >= 2 && n <= 6) return new Date(dNoon(iso)).toLocaleDateString(LOC, { weekday: "long" });
     return Format.day(iso);
   },
-  // Amount -> money text in the chosen currency, like "MAD 249.00".
+  // Amount -> money text, like the other apps' ("249 MAD", "12.50 MAD"): the number, then the currency's code.
+  // Cents only when there are some.
   money(amount, code) {
-    try { return new Intl.NumberFormat(LOC, { style: "currency", currency: code }).format(amount); }
-    catch (e) { return code + " " + amount.toFixed(2); }
+    const cents = Math.round(amount * 100) % 100 !== 0;
+    try { return new Intl.NumberFormat(LOC, { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 }).format(amount) + " " + code; }
+    catch (e) { return amount.toFixed(cents ? 2 : 0) + " " + code; }
   },
   // Currency symbol only, like "$" or "MAD". Shown next to the Amount field.
   symbol(code) {
