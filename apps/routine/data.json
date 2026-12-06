@@ -2462,17 +2462,21 @@
   },
   {
    "id": "23E44116-6B96-430C-9A49-91069E4A695B",
-   "title": "Trim Eyebrows, Eyelashes Mustache & Goatee",
+   "title": "Trim Eyebrows Mustache & Goatee",
    "notes": "",
    "schedule": {
-    "kind": "afterDone",
+    "kind": "repeating",
     "every": 1,
     "unit": "week",
-    "start": "2026-11-21",
+    "start": "2026-12-09",
     "times": [],
-    "weekdays": [],
+    "weekdays": [
+     2,
+     5,
+     7
+    ],
     "afterWaking": null,
-    "nextDue": "2026-12-09",
+    "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -2486,7 +2490,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-02",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "23086EB4-670D-4122-A97A-29FDE8E41887",
@@ -2537,7 +2541,7 @@
    ],
    "snoozes": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796575862124,
+   "modifiedAt": 1796583820586,
    "deletedAt": null
   },
   {
@@ -5526,7 +5530,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796583720000
+   "end": 1796583780000
   }
  ]
 }
