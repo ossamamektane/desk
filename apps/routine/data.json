@@ -470,7 +470,7 @@
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
-   "title": "Brush Your Teeth & Rinse Your Nose",
+   "title": "New Voice",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -708,10 +708,13 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Brush Your Teeth",
+    "Rinse Your Nose"
+   ],
    "stepLog": [],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796575830064,
+   "modifiedAt": 1796593833378,
    "deletedAt": null
   },
   {
@@ -5873,7 +5876,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796593740000
+   "end": 1796593800000
   }
  ]
 }
