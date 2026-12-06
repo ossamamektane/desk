@@ -4,7 +4,7 @@
   "fields": {
     "title": { "type": "string", "about": "The task, in title case." },
     "notes": { "type": "string" },
-    "steps": { "type": "list", "of": { "type": "string" }, "about": "A task's steps, in order (Shave, Cold Shower): one task for things done together, instead of a title with \"&\". Checked one by one on Today; the last completes it. Never for bills." },
+    "steps": { "type": "list", "of": { "type": "string" }, "about": "A task's steps, in order (Shave, Cold Shower): one task for things done together, instead of a title with \"&\". Checked one by one on Today; the last completes it. For a bill, its list (Groceries: what to buy; Car Repair: what to fix); the last marks it paid." },
     "cost": { "type": "number", "min": 0, "null": true, "about": "A bill's amount (in settings.currency); null for a task." },
     "autopay": { "type": "boolean", "about": "A bill that pays itself." },
     "reminder": { "enum": ["off", "onTime", "dayBefore"] },

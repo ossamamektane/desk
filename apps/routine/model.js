@@ -462,8 +462,8 @@ const I = {
   // The name to show ("Untitled" if empty).
   title: (i) => (i.title || "").trim() || "Untitled",
   // The log entry (done or skipped) for one occurrence, or null.
-  // A task's steps (Shave, then Cold Shower): one task, checked off step by step on Today; done with the last.
-  steps: (i) => (I.hasCost(i) ? [] : i.steps || []),
+  // Steps (Shave, then Cold Shower; a bill's shopping list): checked one by one on Today; done (paid) with the last.
+  steps: (i) => i.steps || [],
   // True if step k of one occurrence (day, slot) is checked.
   stepDone: (i, day, slot, k) => (i.stepLog || []).some((e) => e.step === k && e.day === day && sameSlot(e.slot, slot)),
   entry(i, day, slot) { for (let k = i.log.length - 1; k >= 0; k--) { const e = i.log[k]; if (e.day === day && sameSlot(e.slot, slot)) return e; } return null; },

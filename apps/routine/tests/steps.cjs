@@ -48,6 +48,11 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   const ahead = await p.evaluate(() => { const it = newItem(Date.now()); it.title = 'Ahead'; it.steps = ['A', 'B']; it.schedule.unit = 'week'; it.schedule.weekdays = [weekday(addDays(liveClock().day, 1))]; it.schedule.afterWaking = 0; saveItem(it);
     setWake(Date.now() - 3600e3); commitWakes(); const row = () => P.agenda(db.items, liveClock()).tasks.find((e) => e.itemID === it.id); const r = row(); checkStep(it.id, r.day, r.slot, 0, true); checkStep(it.id, r.day, r.slot, 1, true); const after = row(); return { before: r.day, after: after && after.day, ahead: findItem(it.id).log.every((e) => e.ahead) }; });
   ok(ahead.ahead && ahead.after > ahead.before, 'a Coming Up row done ahead counts for its day (' + JSON.stringify(ahead) + ')');
+  // A bill's steps are its list (Groceries: what to buy); the last one marks it paid.
+  const bill = await p.evaluate(() => { const it = newItem(Date.now()); it.title = 'Groceries'; it.cost = 100; it.steps = ['Milk', 'Bread']; it.schedule.start = liveClock().day; saveItem(it); render();
+    const row = P.agenda(db.items, liveClock()).tasks.concat(P.agenda(db.items, liveClock()).bills || []).find((e) => e.itemID === it.id); const shown = document.querySelectorAll('#todayBody [data-step="' + row.id + '"]').length;
+    checkStep(it.id, row.day, row.slot, 0, true); checkStep(it.id, row.day, row.slot, 1, true); return { shown, paid: findItem(it.id).log.filter((e) => e.kind === 'done').length }; });
+  ok(bill.shown === 2 && bill.paid === 1, 'a bill shows its list as boxes; the last one marks it paid (' + JSON.stringify(bill) + ')');
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

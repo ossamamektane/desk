@@ -91,7 +91,7 @@ function fixItem(o) {
   // Check-offs that were undone ({ id, at }), so syncing doesn't bring them back.
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
   it.pauses = (it.pauses || []).filter((p) => p && p.start);
-  it.steps = it.cost != null ? [] : (Array.isArray(it.steps) ? it.steps : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
+  it.steps = (Array.isArray(it.steps) ? it.steps : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
   it.stepLog = (it.stepLog || []).filter((e) => e && e.id && validDay(e.day) && Number.isInteger(e.step)).map((e) => ({ id: e.id, at: +e.at || dNoon(e.day), day: e.day, slot: e.slot == null ? null : e.slot, step: e.step }));
   if (!validDay(it.trackFrom)) it.trackFrom = it.schedule.start;
   // Older tasks: the same change, and stamp, on every device.
@@ -172,7 +172,7 @@ function saveItem(item) {
   const copy = clone(item);
   copy.schedule = S.normalized(copy.schedule);
   copy.title = (copy.title || "").trim();
-  copy.steps = copy.cost != null ? [] : (copy.steps || []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
+  copy.steps = (copy.steps || []).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
   giveTime(copy);
   // Never save an item without its start: Today's any-day rules count from these.
   if (!(copy.createdAt > 0)) copy.createdAt = Date.now();

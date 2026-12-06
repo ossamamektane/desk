@@ -248,7 +248,7 @@ function stepRows() {
   const steps = editor.draft.steps || [];
   let h = "";
   steps.forEach((x, k) => { h += "<p><label>Step " + (k + 1) + '<br><input data-f="step" data-k="' + k + '" value="' + esc(x) + '" autocomplete="off" size="24"></label> <button type="button" data-e="removeStep" value="' + k + '">Remove</button></p>'; });
-  const say = "<small>Checked one by one on Today; the last one checks the task.</small>";
+  const say = "<small>Checked one by one on Today; the last one " + (editor.isBill ? "marks it paid" : "checks the task") + ".</small>";
   if (steps.length < 20) return h + "<p>" + (steps.length ? "" : "Steps<br>") + '<button type="button" data-e="addStep">' + (steps.length ? "Add Another" : "Add") + "</button><br>" + say + "</p>";
   return h + "<p>" + say + "</p>";
 }
@@ -268,8 +268,8 @@ function renderEditor() {
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>";
-  // Two things done together (Shave, then Cold Shower) are one task with steps, not a title with "&".
-  if (!editor.isBill) h += stepRows();
+  // Two things done together (Shave, then Cold Shower) are one task with steps, not a title with "&"; a bill's steps are its list (what to buy, what to fix).
+  h += stepRows();
   h += fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
