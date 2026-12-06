@@ -246,7 +246,6 @@ function onAction(sel) {
   if (!e || !v) return;
   const item = findItem(e.itemID);
   if (!item) return;
-  if (v === "again" && e.goal && e.state === "done" && e.doneToday) complete(e.itemID, e.day, e.slot, false, null, true);
   else if (v === "skip") complete(e.itemID, e.day, e.slot, true);
   else if (v === "undo") undoRow(e);
   else if (v === "edit") openEditor(item, false, I.hasCost(item));

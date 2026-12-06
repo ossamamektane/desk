@@ -58,12 +58,25 @@ function defaultCurrency() {
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
 function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, putOff: true, modifiedAt: 0 } }; }
-// Every task has a time: one without any (saved by an older version, imported, or written by the AI) starts "when you wake up".
-// True if it changed. Bills and "any day" tasks have none.
+// Every task has a day and a time. One without (saved by an older version, imported, or written by the AI):
+// - "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
+// - no time: "when you wake up".
+// True if it changed. Bills keep "any day" (everyday spending) and have no time.
 function giveTime(it) {
   const s = it.schedule;
-  if (it.cost != null || !S.supportsWake(s) || S.isHourly(s) || s.afterWaking != null || s.times.length) return false;
-  s.afterWaking = 0; return true;
+  if (it.cost != null) return false;
+  let changed = false;
+  if (s.kind === "goal") {
+    const spread = (n, length) => [...new Set(Array.from({ length: Math.min(n, length) }, (_, k) => Math.round(k * length / Math.min(n, length))))];
+    s.kind = "repeating"; s.every = 1; s.fromDone = false; s.nth = null; s.weekdays = []; s.monthDays = []; s.months = [];
+    if (s.goalPeriod === "week") { s.unit = "week"; s.weekdays = spread(s.goalCount, 7).map((k) => ((FIRST_WEEKDAY - 1 + k) % 7) + 1).sort((a, b) => a - b); }
+    else if (s.goalPeriod === "month") { s.unit = "month"; s.monthDays = spread(s.goalCount, 28).map((k) => k + 1); }
+    else { s.unit = "day"; if (s.goalCount > 1) s.times = spread(s.goalCount, 12).map((k) => 9 * 60 + k * 60); }
+    if (it.reminder === "whenBehind") it.reminder = "onTime";
+    changed = true;
+  }
+  if (S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; changed = true; }
+  return changed;
 }
 // Repairs one saved/imported item: fills missing fields and drops broken log entries, so old or hand-edited files still load.
 function fixItem(o) {
@@ -79,7 +92,7 @@ function fixItem(o) {
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
   it.pauses = (it.pauses || []).filter((p) => p && p.start);
   if (!validDay(it.trackFrom)) it.trackFrom = it.schedule.start;
-  // Older tasks saved for any time that day: the same change, and stamp, on every device.
+  // Older tasks: the same change, and stamp, on every device.
   if (giveTime(it)) it.modifiedAt = (it.modifiedAt || 0) + 1;
   return it;
 }
@@ -120,7 +133,7 @@ function fixedTimes(day) {
   for (const item of db.items) {
     if (!I.isActive(item) || I.hasCost(item)) continue;
     const s = item.schedule;
-    if (s.kind === "goal" || S.isHourly(s) || S.usesWake(s) || !S.occurs(s, day)) continue;
+    if (S.isHourly(s) || S.usesWake(s) || !S.occurs(s, day)) continue;
     if (s.kind === "repeating" && day < item.trackFrom) continue;
     for (const sl of S.slots(s, day, null)) if (sl.minute != null && !I.entry(item, day, sl.key)) out.push(sl.minute);
   }
@@ -187,15 +200,12 @@ function setPausedItem(id, paused) {
   mutate(id, (i) => I.setPaused(i, paused, I.hasCost(i) ? cal : today));
 }
 // at: optional time it was really done (for "Done at a Different Time").
-function complete(itemID, day, slot, skipped, at, again) {
+function complete(itemID, day, slot, skipped, at) {
   const date = at != null ? Math.min(at, Date.now()) : Date.now();
   const current = liveClock();
   const living = at != null ? makeClock(date, rulesAt(date)).day : current.day;
   mutate(itemID, (item) => {
-    if (item.schedule.kind !== "goal" && P.isLogged(item, day, slot, current)) return;
-    // "Any day" (3 times a week/month): counted on the calendar day it was done, once a day unless it can't be
-    // finished that way, never past the goal. A second tap, an old row or another device can't count it twice.
-    if (item.schedule.kind === "goal") { day = dayOf(date); const g = P.goalState(item, day); if (skipped || g.met || (again && !g.doneToday) || (!P.goalOpen(item, day) && !again)) return; }
+    if (P.isLogged(item, day, slot, current)) return;
     const e = { id: uid(), kind: skipped ? "skipped" : "done", at: date, day, slot: slot == null ? null : slot, previousDue: null, previousDueTime: null, amount: null };
     if (!skipped) e.amount = item.cost;
     if (item.schedule.kind === "afterDone") {
@@ -227,18 +237,8 @@ function undo(itemID, logID) {
     (item.logGone = item.logGone || []).push({ id: e.id, at: Date.now() });
   });
 }
-// Takes back several check-offs at once (an "any day" row checked today, maybe from two devices).
-function undoAll(itemID, logIDs) {
-  const ids = new Set(logIDs);
-  mutate(itemID, (item) => {
-    const gone = item.log.filter((e) => ids.has(e.id));
-    item.log = item.log.filter((e) => !ids.has(e.id));
-    item.logGone = item.logGone || [];
-    for (const e of gone) item.logGone.push({ id: e.id, at: Date.now() });
-  });
-}
-// The check-offs a row's checkbox or Undo takes back.
-const undoRow = (e) => (e.goal && e.todayLogIDs && e.todayLogIDs.length ? undoAll(e.itemID, e.todayLogIDs) : undo(e.itemID, e.logID));
+// The check-off a row's checkbox or Undo takes back.
+const undoRow = (e) => undo(e.itemID, e.logID);
 // Change the time of something already checked off.
 function changeLogTime(itemID, logID, at) {
   const date = Math.min(at, Date.now());
@@ -448,21 +448,6 @@ function remindersPlan(from) {
   for (const item of db.items) {
     if (!I.isActive(item) || item.reminder === "off" || I.isAutopay(item) || I.isAnyDayBill(item)) continue;
     const s = item.schedule;
-    if (s.kind === "goal") {
-      if (!s.times.length) continue;
-      for (let o = 0; o < 7; o++) {
-        // The same rules as Today (P.goalState): a reminder only when its row would be open in Any Time.
-        const d = addDays(today, o), g = P.goalState(item, d);
-        if (!P.goalOpen(item, d)) continue;
-        if (item.reminder === "whenBehind" && !g.behind && !g.mustToday) continue;
-        const fire = dDate(d, s.times[0]);
-        if (fire <= date) continue;
-        let b = Format.goalProgress(Math.min(g.count, g.target), g.target, s.goalPeriod);
-        if (s.goalPeriod !== "day") b += " · " + Format.days(g.daysLeft) + " left";
-        out.push({ id: "g|" + item.id + "|" + d, date: fire, title: I.title(item), body: b });
-      }
-      continue;
-    }
     const days = S.isHourly(s) ? 3 : 9;
     for (let o = 0; o < days; o++) {
       const d = addDays(clock.day, o);

@@ -152,14 +152,10 @@ const Format = {
     const names = { hour: "hour", day: "day", week: "week", month: "month", year: "year" };
     return n === 1 ? "Every " + names[unit] : "Every " + n + " " + names[unit] + "s";
   },
-  // "Twice a week", "3 times a month", ... for "any day" items.
+  // "Twice a week", "3 times a month", ... for "any day" bills.
   goal(count, period) {
     const t = count === 1 ? "Once" : count === 2 ? "Twice" : count + " times";
     return t + " a " + period;
-  },
-  // "1 of 3 this week".
-  goalProgress(done, total, period) {
-    return done + " of " + total + (period === "day" ? " today" : period === "week" ? " this week" : " this month");
   },
   // Joins words like a sentence: "a, b and c" (uses the locale's own list format).
   list(arr) {
@@ -369,14 +365,6 @@ const S = {
     }
     if (!s.times.length) s.nextDueTime = null;
     else if (dayOf(date) === from) s.nextDueTime = minOfDay(date);
-  },
-  // For "any day" items: how many should be done by day d to stay on track.
-  goalPace(s, d) {
-    const [lo, hi] = S.goalRange(s, d);
-    const length = dIndex(hi) - dIndex(lo) + 1, elapsed = dIndex(d) - dIndex(lo) + 1;
-    if (length <= 0) return s.goalCount;
-    // Whole check-offs only: once a week is behind on the last day, 3 a week from day 3.
-    return Math.min(s.goalCount, Math.max(0, Math.floor(s.goalCount * elapsed / length)));
   },
   // "when you wake up" or "2h after waking".
   wakeWords: (s) => (s.afterWaking === 0 ? "when you wake up" : Format.duration(s.afterWaking) + " after waking"),

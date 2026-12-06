@@ -10,8 +10,8 @@ const occurrenceID = (id, day, slot) => id + "|" + day + "|" + (slot == null ? "
 // One row on Today or Bills (an "agenda entry") with all fields defaulted.
 function entry(o) {
   return Object.assign({ id: "", itemID: "", title: "", day: "", slot: null, minute: null, state: "due", overdue: false, progress: 0, total: 0,
-    snoozedUntil: null, logID: null, at: null, hourly: false, goal: false, deadline: null, deadlineKind: "time", windowStart: null,
-    sortDate: Infinity, doneToday: false, isBill: false, goalPeriod: null, afterWake: false, today: null }, o);
+    snoozedUntil: null, logID: null, at: null, hourly: false, deadline: null, deadlineKind: "time", windowStart: null,
+    sortDate: Infinity, isBill: false, afterWake: false, today: null }, o);
 }
 // Done or skipped.
 const isFinishedEntry = (e) => e.state === "done" || e.state === "skipped";
@@ -32,9 +32,8 @@ const P = {
       // your wake-up (the day of your latest wake-up time), so staying up late doesn't redo or lose them.
       const ck = S.usesWake(s) ? clock : Object.assign({}, cal, { usualDay: clock.usualDay });
       // Collect completions for the calendar and waking day; filter task rows below.
-      if (s.kind !== "goal") for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(P.doneRow(e, item));
+      for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(P.doneRow(e, item));
       if (I.isFinished(item)) continue;
-      if (s.kind === "goal") { P.addGoal(item, ck, ag); for (let k = first; k < ag.tasks.length; k++) ag.tasks[k].today = ck.day; continue; }
       const before = ag.tasks.length;
       if (S.isHourly(s)) P.addHourly(item, ck, ag);
       else { P.addOverdue(item, ck, ag); P.addToday(item, ck, ag); }
@@ -42,9 +41,9 @@ const P = {
       // Countdowns ("Tomorrow", "2 days late") count from the row's own day: the calendar, or your wake-up day.
       for (let k = first; k < ag.tasks.length; k++) ag.tasks[k].today = ck.day;
     }
-    // Ordinary task completions are for this waking day. Bills and goals keep their period behavior.
+    // Task completions are for this waking day. Bills keep their calendar day.
     // This only changes the display; history and scheduling remain unchanged.
-    ag.done = ag.done.filter(e => e.isBill || e.goal || (Number.isFinite(e.at) && e.at >= clock.began && e.at <= clock.now + 60e3));
+    ag.done = ag.done.filter(e => e.isBill || (Number.isFinite(e.at) && e.at >= clock.began && e.at <= clock.now + 60e3));
     ag.tasks.sort(P.listOrder);
     ag.done.sort((a, b) => (a.at || 0) - (b.at || 0));
     return ag;
@@ -226,66 +225,6 @@ const P = {
     if (minute >= C.end(clock)) return null;
     return { key, minute };
   },
-  // Everything about an "any day" task (3 times a week, 4 times a month) on one day, in one place:
-  // Today, the badge, reminders and checking off all read it, so they always agree. Days are calendar days.
-  // - Always the number you set ("0 of 4"). A week or month it was added partway through is a free start:
-  //   it never asks for every day that's left and is never behind (added on the 30th: "0 of 4", no rush).
-  // - doneToday: checked off today. Once a day is enough, unless it couldn't be finished that way (mustToday).
-  // - mustToday: what's left needs every day that's left, today included (2 to go, 2 days left).
-  // - behind: fewer done than there should be by now. Only changes the order.
-  goalState(item, today) {
-    const s = item.schedule, [lo, hi] = S.goalRange(s, today), target = s.goalCount;
-    // Counted from the day it was added (or started counting, if that's earlier).
-    const first = [item.createdAt ? dayOf(item.createdAt) : null, item.trackFrom].filter(Boolean).sort()[0] || lo;
-    // A week or month it didn't fully have (added partway, or paused for part of it) never rushes you.
-    let partial = s.goalPeriod !== "day" && first > lo;
-    if (s.goalPeriod !== "day" && !partial && item.pauses.length) for (let d = lo; d < today && !partial; d = addDays(d, 1)) partial = I.wasPaused(item, d);
-    const checks = item.log.filter((e) => e.kind === "done" && e.day >= lo && e.day <= hi);
-    const todayChecks = checks.filter((e) => e.day === today);
-    const count = checks.length, left = Math.max(0, target - count), daysLeft = dIndex(hi) - dIndex(today) + 1;
-    const length = dIndex(hi) - dIndex(lo) + 1, elapsed = dIndex(today) - dIndex(lo) + 1;
-    const met = count >= target, pace = Math.floor(target * elapsed / length);
-    const latest = checks.length ? checks.reduce((a, b) => (b.at > a.at ? b : a)) : null;
-    return {
-      lo, hi, count, target, left, daysLeft, met, partial, checks, todayChecks, latest,
-      doneToday: s.goalPeriod !== "day" && todayChecks.length > 0,
-      mustToday: !met && !partial && s.goalPeriod !== "day" && left >= daysLeft,
-      behind: !met && !partial && count < pace
-    };
-  },
-  // True if checking off an "any day" task on this day would count (not done enough, not done today already).
-  goalOpen(item, day) {
-    const g = P.goalState(item, day);
-    if (g.met) return false;
-    return item.schedule.goalPeriod === "day" || !g.doneToday || g.mustToday;
-  },
-  // Adds an "any day" row: Any Time while it's open today, Completed once it's done for today,
-  // Coming Up once the week or month is done (back when the next one starts).
-  addGoal(item, clock, ag) {
-    const s = item.schedule, today = clock.day, g = P.goalState(item, today);
-    const e = entry({ id: item.id + "|goal", itemID: item.id, title: I.title(item), day: today, minute: s.times.length ? s.times[0] : null,
-      progress: Math.min(g.count, g.target), total: g.target, goal: true, goalPeriod: s.goalPeriod });
-    // Must be done today: counts down to midnight like any task for today. Otherwise to the end of the week or month.
-    e.deadline = g.mustToday ? dEnd(today) : dEnd(g.hi); e.deadlineKind = "period";
-    e.windowStart = dStart(g.lo); e.sortDate = e.deadline;
-    e.behind = g.behind; e.mustToday = g.mustToday;
-    e.logID = g.latest ? g.latest.id : null; e.logDay = g.latest ? g.latest.day : null;
-    e.todayLogIDs = [];
-    if (g.met && !g.todayChecks.length) {
-      // Done for this week or month: comes back when the next one starts.
-      const next = addDays(g.hi, 1);
-      Object.assign(e, { id: item.id + "|goal|" + next, day: next, state: "future", deadline: dStart(next), deadlineKind: "later", sortDate: dStart(next), progress: 0 });
-      ag.tasks.push(e);
-      return;
-    }
-    if (g.met || (g.doneToday && !g.mustToday)) {
-      // Unchecking it takes back today's check-offs (even two from different devices), so it always leaves Completed.
-      // Times a day are each their own: unchecking takes back the last one.
-      e.state = "done"; e.at = g.latest ? g.latest.at : null; e.doneToday = !g.met;
-      e.todayLogIDs = s.goalPeriod === "day" ? [] : g.todayChecks.map((x) => x.id);
-      ag.done.push(e);
-    } else ag.tasks.push(e);
-  },
   // The next future occurrence, for "Coming Up".
   nextRow(item, clock, day) {
     const s = item.schedule;
@@ -323,25 +262,14 @@ const P = {
     if (s.kind === "afterDone") { const l = I.lastDone(item); return l ? l.at : item.createdAt; }
     return item.createdAt;
   },
-  // No set time: today's tasks without a time and "any day" tasks (3 times a month...), not done yet.
-  // They have their own group on Today, Any Time, above Up Next.
   // From an earlier day and still not done: its own group on Today, Overdue, at the top.
   isOverdue(e) { return !!e.overdue && !isFinishedEntry(e) && e.state !== "snoozed" && e.state !== "future" && e.state !== "waiting"; },
-  isAnyTime(e) { return !isFinishedEntry(e) && !e.isBill && (e.state === "due" || e.state === "upcoming") && (e.goal || e.deadlineKind === "endOfDay"); },
-  // Sort group: no set time first, then due now, then waiting for wake-up, then future.
+  // Sort group: due now, then waiting for wake-up, then future.
   rank(e) { if (e.state === "waiting") return 1; if (e.state === "future") return 3; return 0; },
-  // Order of rows on Today: by rank, then anytime items first, then by due time.
-  // Any Time: today's first (with "any day" ones that must be done today), then "any day" ones that are behind,
-  // then the ones with the closest end (this week before this month).
+  // Order of rows on Today: by rank, then by due time.
   listOrder(a, b) {
     const l = P.rank(a), r = P.rank(b);
     if (l !== r) return l - r;
-    const aa = P.isAnyTime(a) ? 0 : 1, ba = P.isAnyTime(b) ? 0 : 1;
-    if (l === 0 && aa !== ba) return aa - ba;
-    if (l === 0 && aa === 0) {
-      const ag = a.goal && !a.mustToday ? (a.behind ? 1 : 2) : 0, bg = b.goal && !b.mustToday ? (b.behind ? 1 : 2) : 0;
-      if (ag !== bg) return ag - bg;
-    }
     // Coming Up: by day, and on the same day things at wake-up come before set times.
     if (l === 3 && a.day !== b.day) return a.day < b.day ? -1 : 1;
     if (l === 3 && !!a.afterWake !== !!b.afterWake) return a.afterWake ? -1 : 1;
@@ -371,7 +299,7 @@ const P = {
   },
   // The quick "Later" choices (In 1 Hour, In 3 Hours, This Evening, Tomorrow Morning) that still fit before the next turn.
   laterOptions(e, item, clock) {
-    if (e.goal || isFinishedEntry(e)) return [];
+    if (isFinishedEntry(e)) return [];
     if (e.state === "info" || e.state === "future" || e.state === "waiting") return [];
     const now = clock.now, limit = P.laterLimit(e, item, clock);
     let c;
@@ -394,7 +322,6 @@ const P = {
   billCountdown(e, now, today) {
     if (["info", "done", "skipped", "waiting"].includes(e.state)) return null;
     if (e.state === "snoozed") return P.countdown(e, now, today);
-    if (e.goal) return null;
     const away = dIndex(e.day) - dIndex(today);
     if (away < 0) return { text: Format.days(-away) + " late", tone: "late" };
     if (away === 0) return { text: "Today", tone: "now" };

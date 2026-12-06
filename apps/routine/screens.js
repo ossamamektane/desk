@@ -11,16 +11,12 @@ function countdownHTML(c) {
 function canComplete(e) {
   if (isFinishedEntry(e) || e.state === "info") return false;
   if (e.hourly && (e.state === "waiting" || e.state === "future")) return false;
-  // An "any day" task done for this week or month: greyed out in Coming Up until the next one starts.
-  if (e.goal && e.state === "future") return false;
   return true;
 }
 // The small line under a Today row: amount, time, schedule. Overdue = italic.
 function agendaSubtitle(e, item, today) {
   const parts = [], cur = db.settings.currency;
   if (e.isBill && I.hasCost(item)) parts.push(Format.money(item.cost, cur));
-  if (e.goal && e.state === "future") { parts.push(Format.day(e.day), S.shortSummary(item.schedule)); return esc(parts.filter(Boolean).join(" · ")); }
-  if (e.goal) { parts.push(Format.goalProgress(e.progress, e.total, item.schedule.goalPeriod)); return esc(parts.join(" · ")); }
   switch (e.state) {
     case "done":
       if (e.at != null) {
@@ -63,19 +59,17 @@ function agendaRow(e, item, clock) {
   const completable = canComplete(e);
   // Skip and Later only while Settings › Skip and Later is on (off: every task is done or missed, never put off).
   const putOff = db.settings.putOff !== false;
-  const canSkip = putOff && completable && !e.goal && e.state !== "future";
-  const canUndo = isFinishedEntry(e) || (e.goal && e.logID != null);
-  // Undo on an "any day" row that isn't checked today takes back the last check-off: it says which day.
-  const undoLabel = !isFinishedEntry(e) && e.goal && e.logDay && e.logDay !== dayOf(clock.now) ? "Undo " + Format.shortDay(e.logDay) : "Undo";
+  const canSkip = putOff && completable && e.state !== "future";
+  const canUndo = isFinishedEntry(e);
   // Later only when there's something to put off: it's due now, due within the hour, has no set time today,
   // is late, or was already put off. A task at 6 PM seen at 10 AM has nothing to delay yet.
   const soon = e.deadlineKind !== "time" || e.deadline == null || e.deadline - clock.now <= 3600e3;
-  const canLater = putOff && completable && !e.goal && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
+  const canLater = putOff && completable && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
   const checked = isFinishedEntry(e);
   // Order: what you do most, first (closest to the eye and the thumb): put it off, drop it; then corrections; then
   // managing the item. No Done here: the row's box does that.
-  const menu = moreMenu("act", e.id, [["again", "Done Again", checked && e.goal && e.doneToday && e.progress < e.total], ["later", "Later...", canLater], ["skip", "Skip", canSkip],
-    ["undo", undoLabel, canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID && !e.goal],
+  const menu = moreMenu("act", e.id, [["later", "Later...", canLater], ["skip", "Skip", canSkip],
+    ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
   const note = noteHTML(item);
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
@@ -114,7 +108,6 @@ function itemDetails(it, group) {
   const timed = s.unit === "hour" || s.afterWaking != null || s.times.length > 0 || (s.kind === "afterDone" && s.nextDueTime != null);
   let how;
   if (bill) how = I.PAYMENTS[I.payment(it)].short;
-  else if (s.kind === "goal") how = "Any time";
   else if (s.afterWaking != null) how = "After waking";
   else if (restarts && s.unit === "hour") how = "From last done";
   else how = "At set times";
@@ -123,8 +116,6 @@ function itemDetails(it, group) {
   else if (bill && I.isAutopay(it)) reminder = "Pays itself";
   else if (it.reminder === "off" || I.isAnyDayBill(it)) reminder = "No reminder";
   else if (it.reminder === "dayBefore" && !S.isHourly(s)) reminder = "Reminder the day before";
-  else if (it.reminder === "whenBehind") reminder = "Reminder when behind";
-  else if (s.kind === "goal") reminder = "Reminder every day";
   else if (bill) reminder = "Reminder on the day";
   else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
   // Each part stays on one line; a line only breaks after a "·".
@@ -177,17 +168,15 @@ function renderToday(c) {
   if (hasTasks || ag.tasks.length || ag.done.length) {
     if (hasTasks) html += dayHeaderHTML(c);
     const list = ag.tasks.filter((e) => byID[e.itemID]), later = list.filter((e) => e.state === "future");
-    // Overdue: from earlier days. Any Time: no set time (today's undated tasks, then "any day" ones like 3 times a month).
-    // Up Next: today's, by time (a little late today included).
-    const now = list.filter((e) => e.state !== "future"), overdue = now.filter(P.isOverdue);
-    const anyTime = now.filter((e) => !P.isOverdue(e) && P.isAnyTime(e)), soon = now.filter((e) => !P.isOverdue(e) && !P.isAnyTime(e));
+    // Overdue (from earlier days) first, then today's by time (a little late today included).
+    const now = list.filter((e) => e.state !== "future"), overdue = now.filter(P.isOverdue), soon = now.filter((e) => !P.isOverdue(e));
     // One table for the whole list so every column lines up.
     const rows = (list) => list.map((e) => agendaRow(e, byID[e.itemID], c)).join("");
     const done = ag.done.filter((e) => byID[e.itemID]);
     html += listOpen();
-    const pending = overdue.length + anyTime.length + soon.length + later.length;
+    const pending = overdue.length + soon.length + later.length;
     html += heading(pending ? "Up Next (" + pending + ")" : "Up Next");
-    html += rows(overdue) + rows(anyTime) + rows(soon) + rows(later);
+    html += rows(overdue) + rows(soon) + rows(later);
     if (!pending) html += '<tr><td colspan="4">Nothing left to do.</td></tr>';
     html += heading(done.length ? "Completed (" + done.length + ")" : "Completed");
     if (done.length) html += rows(done);
@@ -219,17 +208,16 @@ const fields = (name) => listOpen() + heading(name, 1) + "<tr><td>";
 const fieldsEnd = "</td></tr>" + listClose(1);
 // Splits items into the groups shown on Tasks and Bills (Every Day, On a Schedule, ...).
 function itemGroups(items, afterDoneTitle) {
-  const g = { daily: [], repeating: [], anyDay: [], afterDone: [], once: [], paused: [] };
+  const g = { daily: [], repeating: [], afterDone: [], once: [], paused: [] };
   for (const it of items) {
     const s = it.schedule;
     if (I.isFinished(it)) continue;
     if (it.paused) { g.paused.push(it); continue; }
     if (s.kind === "repeating") { if (s.fromDone) g.afterDone.push(it); else if (S.isEveryDay(s) || S.isHourly(s)) g.daily.push(it); else g.repeating.push(it); }
     else if (s.kind === "afterDone") g.afterDone.push(it);
-    else if (s.kind === "goal") g.anyDay.push(it);
     else g.once.push(it);
   }
-  const titles = [["daily", "Every Day"], ["repeating", "On a Schedule"], ["anyDay", "Any Day"], ["afterDone", afterDoneTitle], ["once", "One Time"], ["paused", "Paused"]];
+  const titles = [["daily", "Every Day"], ["repeating", "On a Schedule"], ["afterDone", afterDoneTitle], ["once", "One Time"], ["paused", "Paused"]];
   return titles.filter(([k]) => g[k].length).map(([k, t]) => ({ title: t, items: g[k] }));
 }
 // Bills split by what they ask of you: To Pay (on Today, Paid, reminders) or Automatic (pay themselves or are counted).
@@ -245,7 +233,7 @@ function billGroups(items) {
   return titles.filter(([k]) => g[k].length).map(([k, t]) => ({ title: t, items: g[k] }));
 }
 // Only what's possible for this row, in one line. Panels (Done At, Later, Edit) end with "...".
-const MOVES = ["again", "skip", "undo", "pause", "undoPay"];
+const MOVES = ["skip", "undo", "pause", "undoPay"];
 function moreMenu(kind, id, choices) {
   // One button inside a More row.
   // A button that moves its row (to Done, Paused, back...) is held a moment first (data-moves, look.js), so you see it.

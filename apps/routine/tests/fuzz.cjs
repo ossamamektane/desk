@@ -57,21 +57,19 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
           if (act === 'more' && rows.length) { const e = pick(rows); const btns = [...document.querySelectorAll('[data-act="' + CSS.escape(e.id) + '"]')]; const bt = btns.filter((x) => ['done', 'skip', 'undo'].includes(x.value) || x.value.startsWith('later:')); if (bt.length) { const bb = pick(bt); out.act += ' ' + bb.value + ' ' + e.id; onAction(bb); } else { const lo = P.laterOptions(e, findItem(e.itemID), liveClock()); if (lo.length) { out.act += ' later ' + e.id; snooze(e.itemID, e.day, e.slot, pick(lo).date); } } }
           const live = db.items.filter((i) => i.deletedAt == null);
           if (act === 'pause' && live.length) { const i = pick(live); out.act += ' ' + i.id; setPausedItem(i.id, !i.paused); }
-          if (act === 'edit' && live.length) { const i = clone(pick(live)); out.act += ' ' + i.id; if (i.schedule.kind === 'goal') i.schedule.goalCount = 1 + Math.floor(rnd() * 6); else i.title += '!'; saveItem(i); }
+          if (act === 'edit' && live.length) { const i = clone(pick(live)); out.act += ' ' + i.id; i.title += '!'; saveItem(i); }
           if (act === 'delete' && live.length > 8) { const i = pick(live); out.act += ' ' + i.id; deleteItem(i.id); }
           if (act === 'dup' && live.length) { const c = clone(pick(live)); Object.assign(c, { id: uid(), log: [], logGone: [], snoozes: [], paused: false, pauses: [], deletedAt: null, createdAt: Date.now(), trackFrom: clockNow().day }); saveItem(c); }
           if (act === 'add') saveItem(makeRandom(100 + Math.floor(rnd() * 900)));
-          // Check a row, then uncheck it: Today must be exactly as before (any-day rows already checked today
-          // are left out: unchecking takes back all of today's, by design).
+          // Check a row, then uncheck it: Today must be exactly as before.
           if (act === 'roundtrip') {
             const snap = () => [...document.querySelectorAll('#todayBody tr')].filter((r) => !r.hidden).map((r) => r.innerText.replace(/\s+/g, ' ').trim() + (r.querySelector('input') ? (r.querySelector('input').checked ? ' [x]' : ' [ ]') + (r.querySelector('input').disabled ? ' (grey)' : '') : '')).join('\n');
-            const cand = boxes.filter((x) => { if (x.checked || x.disabled) return false; const e = rowMap[x.dataset.check], it = e && findItem(e.itemID); return it && !(e.goal && P.goalState(it, dayOf(Date.now())).todayChecks.length); });
+            const cand = boxes.filter((x) => { if (x.checked || x.disabled) return false; const e = rowMap[x.dataset.check], it = e && findItem(e.itemID); return !!it; });
             if (cand.length) {
               const bx = pick(cand), e = rowMap[bx.dataset.check], before = snap(), had = new Set(boxes.filter((x) => x.checked).map((x) => x.dataset.check));
               out.act += ' ' + e.id; bx.click();
               const now = [...document.querySelectorAll('#todayBody input[type=checkbox]')].filter((x) => x.checked && !had.has(x.dataset.check) && rowMap[x.dataset.check] && rowMap[x.dataset.check].itemID === e.itemID);
               if (now.length === 1) now[0].click();
-              else if (!now.length && e.goal) { const g = Object.values(rowMap).find((x) => x.itemID === e.itemID && x.logID); if (g) onAction({ value: 'undo', dataset: { act: g.id } }); else out.bad.push('checked any-day row has nothing to undo'); }
               else out.bad.push('checking made ' + now.length + ' new checked rows');
               const back = snap();
               if (back !== before) { const bl = before.split('\n'), al = back.split('\n'); const k = bl.findIndex((l, i) => l !== al[i]); out.bad.push('check then uncheck changed Today: ' + bl[k] + ' -> ' + al[k]); }
@@ -114,7 +112,6 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
             if (sec === 'COMPLETED' && !box.checked) out.bad.push('Completed row not checked: ' + tr.innerText.split('\n')[0]);
             if (sec !== 'COMPLETED' && box.checked) out.bad.push(sec + ' row checked: ' + tr.innerText.split('\n')[0]);
             if (box.dataset.check && !rowMap[box.dataset.check]) out.bad.push('box without a row: ' + box.dataset.check);
-            if (entry && entry.state === 'future' && entry.goal && !box.disabled) out.bad.push('future any-day row can be checked');
           }
           check();
           // Bold = needs you now = the number on the app icon.
@@ -126,14 +123,8 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
           remindersPlan(Date.now()).forEach((x) => { if (!(x.date > 0) || !x.title) out.bad.push('bad reminder ' + JSON.stringify(x)); });
           // Another device sending the same data changes nothing.
           const before = sameText(db); mergeData(clone(db)); if (sameText(db) !== before) out.bad.push('merging the same data changed it');
-          // Goals: what Today shows matches the rules.
-          for (const it of db.items) {
-            if (it.deletedAt != null || it.paused || it.schedule.kind !== 'goal' || I.hasCost(it)) continue;
-            const g = P.goalState(it, dayOf(Date.now())), row = [...ag.tasks, ...ag.done].find((e) => e.itemID === it.id);
-            if (!row) { out.bad.push('any-day task missing from Today: ' + it.title); continue; }
-            if (row.total !== it.schedule.goalCount) out.bad.push('shows "of ' + row.total + '" for ' + it.schedule.goalCount);
-            if (row.progress > row.total) out.bad.push('shows ' + row.progress + ' of ' + row.total);
-          }
+          // Every task has a day and a time (old "any day" and untimed ones are given one when saved).
+          for (const it of db.items) if (!I.hasCost(it) && (it.schedule.kind === 'goal' || (S.supportsWake(it.schedule) && !S.isHourly(it.schedule) && it.schedule.afterWaking == null && !it.schedule.times.length))) out.bad.push('task without a day and time: ' + it.title);
         } catch (e) { out.bad.push('THROW in checks: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
         return out;
       });

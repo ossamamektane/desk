@@ -5,7 +5,6 @@ const editor = { open: false, isNew: true, isBill: false, draft: null, baseline:
 // Today for the editor: the day you're living for tasks, the calendar day for bills.
 const livingDay = () => dayOf(Date.now()); // a day is the calendar day
 // Default reminder time for "any day" tasks: your evening (5-10 PM).
-const eveningMinute = () => Math.min(Math.max(Sleep.usualWake(sleepLog) + Sleep.usualDay(sleepLog) - 240, 1020), 1320);
 // Now, rounded up to 5 minutes.
 const roundedNow = () => Math.min(Math.floor((minOfDay(Date.now()) + 4) / 5) * 5, 23 * 60 + 55);
 // A blank bill (monthly, reminds the day before).
@@ -43,7 +42,6 @@ function previewSchedule() {
   if (editor.isBill) { s.afterWaking = null; if (s.kind !== "goal" && s.unit === "hour") s.unit = "day"; s.times = []; }
   if (s.kind === "repeating" && s.unit === "hour" && s.afterWaking == null && !s.times.length) s.times = [Sleep.usualWake(sleepLog)];
   if (s.kind === "afterDone" && s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow();
-  if (!editor.isBill && s.kind === "goal" && d.reminder !== "off" && !s.times.length) s.times = [eveningMinute()];
   return S.normalized(s);
 }
 // True if "The day before" makes sense as a reminder.
@@ -65,7 +63,7 @@ function hasTime() {
 // The Amount field as a number, or null if empty/invalid.
 function parsedAmount() { const v = parseAmount(editor.amountText); return v != null && v > 0 ? v : null; }
 // Every task with a day needs a time: set times or "After I Wake Up" (hourly ones always have one).
-function requiresTime() { const s = editor.draft.schedule; return !editor.isBill && s.kind !== "goal" && !S.isHourly(s); }
+function requiresTime() { const s = editor.draft.schedule; return !editor.isBill && !S.isHourly(s); }
 function canSave() {
   if (!editor.draft.title.trim()) return false;
   if (requiresTime() && editor.draft.schedule.afterWaking == null && !editor.times.length) return false;
@@ -89,14 +87,13 @@ function keepConsistent() {
   if (s.kind === "afterDone") { if (s.nextDue == null) s.nextDue = livingDay(); if (s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow(); }
   if (!S.supportsWake(s) && s.afterWaking != null) s.afterWaking = null;
   if (d.reminder === "dayBefore" && !dayBeforeAllowed()) d.reminder = "onTime";
-  if (d.reminder === "whenBehind" && s.kind !== "goal") d.reminder = "onTime";
 }
 // Puts back a sensible reminder when the old one no longer applies.
 function restoreReminder() {
   const d = editor.draft;
-  if (d.reminder !== "off" && d.reminder !== "whenBehind") return;
+  if (d.reminder !== "off") return;
   const o = editor.baseline;
-  if (o.schedule.kind === "goal" || o.reminder === "whenBehind") d.reminder = editor.isBill ? "dayBefore" : "onTime";
+  if (o.schedule.kind === "goal") d.reminder = "dayBefore";
   else d.reminder = o.reminder;
 }
 // Switches schedule kind (repeating, once, after completion, any day).
@@ -136,7 +133,7 @@ function setRepeatAfter(on) {
   else if (on) { const next = S.nextOccurrence(previewSchedule(), livingDay()) || livingDay(); s.kind = "afterDone"; s.nextDue = next; }
   else { s.kind = "repeating"; s.fromDone = false; s.start = s.nextDue || livingDay(); }
 }
-// "Any Day" vs "Specific Day" for weekly/monthly items.
+// "Any Day" vs "Specific Day" for weekly/monthly bills (everyday spending). Tasks always have a day and a time.
 function setAnyDay(anyDay) {
   const d = editor.draft, s = d.schedule;
   if (anyDay === (s.kind === "goal")) return;
@@ -146,8 +143,7 @@ function setAnyDay(anyDay) {
     const wasEvery = s.every, wd = S.effectiveWeekdays(s).length;
     s.kind = "goal"; s.goalPeriod = period;
     s.goalCount = o.schedule.kind === "goal" && o.schedule.goalPeriod === period ? o.schedule.goalCount : unit === "week" && wasEvery === 1 ? wd : 1;
-    d.reminder = o.schedule.kind === "goal" ? o.reminder : editor.isBill ? "off" : "whenBehind";
-    if (!editor.isBill && d.reminder !== "off" && !editor.times.length) editor.times = [eveningMinute()];
+    d.reminder = o.schedule.kind === "goal" ? o.reminder : "off";
   } else { s.kind = "repeating"; s.unit = unit; restoreReminder(); }
 }
 // Repeat menu for bills.
@@ -295,30 +291,22 @@ function renderEditor() {
     if (s.kind === "afterDone") h += everyRow() + afterToggle("Repeat After Completion") + dateRow("Next Date", "nextDue", s.nextDue || s.start);
     else if (s.kind === "once") h += dateRow("Date", "start", s.start);
     else {
-      if (f === "week" || f === "month") h += anyDayPicker();
-      if (s.kind === "goal") h += goalRow();
-      else {
-        h += everyRow() + afterToggle("Repeat After Completion");
-        h += repeatDetails();
-        if (s.unit !== "hour" || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
-      }
+      h += everyRow() + afterToggle("Repeat After Completion");
+      h += repeatDetails();
+      if (s.unit !== "hour" || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
     }
     h += fieldsEnd;
-    if (s.kind !== "goal") {
-      h += fields(requiresTime() ? "Time *" : "Time");
-      if (S.supportsWake(s)) {
-        h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
-        if (s.afterWaking != null) h += "<p>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking) + "</p>";
-      }
-      if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog)) + "</p>"; }
-      else if (s.afterWaking == null) h += timeRows(s.kind === "repeating" ? 12 : 1);
-      h += fieldsEnd;
+    h += fields(requiresTime() ? "Time *" : "Time");
+    if (S.supportsWake(s)) {
+      h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
+      if (s.afterWaking != null) h += "<p>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking) + "</p>";
     }
-    const o = [["off", "None"]];
-    if (s.kind === "goal") o.push(["whenBehind", "When I'm behind"], ["onTime", "Every day"]);
-    else { o.push(["onTime", hasTime() ? "At the time" : "In the morning"]); if (dayBeforeAllowed()) o.push(["dayBefore", "The day before"]); }
+    if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog)) + "</p>"; }
+    else if (s.afterWaking == null) h += timeRows(s.kind === "repeating" ? 12 : 1);
+    h += fieldsEnd;
+    const o = [["off", "None"], ["onTime", hasTime() ? "At the time" : "In the morning"]];
+    if (dayBeforeAllowed()) o.push(["dayBefore", "The day before"]);
     h += fields("Reminder") + "<p><label>Remind Me<br>" + sel("reminder", o, d.reminder) + "</label></p>";
-    if (s.kind === "goal" && d.reminder !== "off") h += "<p>Time<br>" + timePicker("single", editor.times.length ? editor.times[0] : eveningMinute()) + "</p>";
     h += fieldsEnd;
   }
   h += "<tr><td align=\"center\"><small id=\"sumLine\">" + (missingDays() ? "" : esc(S.summary(previewSchedule()))) + "</small></td></tr>";
@@ -407,7 +395,6 @@ function editorChange(t) {
     case "wake": s.afterWaking = t.checked ? (s.afterWaking != null ? s.afterWaking : 0) : null; break;
     case "reminder":
       d.reminder = t.value;
-      if (!editor.isBill && s.kind === "goal" && d.reminder !== "off" && !editor.times.length) editor.times = [eveningMinute()];
       break;
     case "payment": d.payment = t.value; d.autopay = I.PAYMENTS[t.value].auto; break;
     case "counted": d.autopay = t.checked; break;

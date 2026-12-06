@@ -22,8 +22,8 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 ## Files
 
 - `tests/sleep/`: lifestyle simulator that fits the sleep question's weights.
-- `tests/goals.cjs`: "any day" tasks and Today's Up Next and Completed sections.
 - `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, Undo, Later, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
+- `tests/every-task-timed.cjs`: every task has a day and a time (old "any day" and untimed tasks fixed; bills keep "any day").
 - `tests/rare.cjs`: rare-case checks (day and wake-up, Later, reminders, Coming Up order, tab bar, payments, repeat editor, updates, 5-second sync), run with Playwright + Chromium (paths at the top).
 - The Mac and iPhone/iPad apps are Desk's (see Apps).
 
@@ -71,7 +71,7 @@ schedule: { kind, every, unit, start, times, weekdays, afterWaking, nextDue, nex
 cost      null for tasks; a number makes it a bill
 payment   how the money leaves: autoRenew | directDebit | standingOrder (pay themselves) | cash | card | transfer | mobile (by hand)
 autopay   marked paid on its due date without a check-off (methods that pay themselves, or by hand + "Count as Paid")
-reminder  "off" | "onTime" | "dayBefore" | "whenBehind"
+reminder  "off" | "onTime" | "dayBefore"
 paused, pauses: [{ start, end }]
 trackFrom first day that counts (missed days before it are ignored)
 log:      [{ id, kind: "done"|"skipped", at, day, slot, ... }]   history
@@ -84,9 +84,9 @@ createdAt, modifiedAt, deletedAt (deleted items are kept a while so imports don'
 - `repeating`: every N hours/days/weeks/months/years (`every`: any number 1-999, typed like Apple's Reminders; `unit`, `weekdays`, `times`, `afterWaking` = minutes after waking up). Monthly: `monthDays` (days 1-31; a day a month doesn't have is skipped) or `nth` = `{ n: 1-5 or -1 (last), wd: 1 (Sun)-7 }` ("On the last Friday"). Yearly: `months` (1-12) and optional `nth`. Empty = the start date's day and month.
 - `once`: one time, on `start`.
 - `afterDone`: next due N units after it was last done (`nextDue`, `nextDueTime`).
-- `goal`: "any day": `goalCount` times per `goalPeriod` (day/week/month).
+- `goal`: "any day", bills only (everyday spending): `goalCount` times per `goalPeriod` (day/week/month).
 
-Every task has a time: set `times`, or `afterWaking` (minutes after waking up on its day; any kind but `goal`, never bills, not after-completion hourly ones). New tasks start at "When I wake up"; older tasks saved for any time that day became "When I wake up" when loaded (`fixItem`, the same change and stamp on every device). Only "any day" tasks have no time, so they have no countdown.
+Every task has a day and a time ("any day" just meant not doing it): set `times`, or `afterWaking` (minutes after waking up on its day; never bills, not after-completion hourly ones). New tasks start at "When I wake up". Older tasks are fixed when loaded or saved (`giveTime`, the same change and stamp on every device): no time becomes "When I wake up"; an "any day" task becomes set days spread over its week or month (4 a week: Mon, Wed, Fri, Sat), at its reminder time if it had one.
 
 ## Updates and caching
 
@@ -139,9 +139,9 @@ No fixed night: it learns your own pattern, so night shifts, split sleep, naps, 
 
 ## Same pattern everywhere
 
-- **Today** (doing): two main sections: Up Next and Completed (today's check-offs). Up Next lists pending tasks in order, without subgroup headings. Notes fold out under their task. Completed rows do not count down. "Any day" tasks (3 times a week, 4 times a month) follow one set of rules, `P.goalState` in model.js, used by Today, the badge, reminders and checking off: once a day is enough (Completed for today, back in Up Next tomorrow), unless what's left needs every day that's left (then it stays, counting down to midnight); done for the week or month: shown greyed out in Up Next, until the next one starts; a month that ends short just starts fresh. It always shows your number ("0 of 4", even when added on the 30th); a week or month it didn't fully have (added partway, or paused for part of it) never rushes you and never counts as behind. It never shows more than its number ("2 of 2", even after lowering the goal). More > Done Again records another completion on the same day while a weekly or monthly goal remains. Unchecking takes back today's check-offs (times a day: the last one), so it always leaves Completed; Undo on a row not checked today says which day ("Undo Dec 10"). Done At... can log a forgotten day. Tests: `tests/goals.cjs`. Each row: title; under it when (time or date, never "Tomorrow") and the short repeat; right column: a countdown ("In 37m", "11m late", "Today", "In 2 days", "After waking"). Checkboxes only here.
-- **Tasks and Bills** (managing): no checkboxes. Title; line 1: [amount ·] full schedule (`S.summary`); amounts like the other apps', "249 MAD", cents only when there are some (`Format.money`); bills: line 2, its year (see Bills below); then one line (`itemDetails`, breaking only after a ·, no Task or Bill: the tab says which): Repeat style (On a schedule, Any day, After completion/payment, One time — the same words as the group headings) · Timing (After waking, At set times, From last done; Any day tasks: Any time) or Payment method · Reminder (the editor's own words: Reminder at the time, in the morning, the day before, on the day, when behind, every day, No reminder; bills: Pays itself, Counted as paid). Right column: the countdown to the next one, or one word when there is none (Paused, Completed).
-- Group headings: Every Day, On a Schedule, Any Day, After Completion/Payment, One Time and Paused. Finished one-time tasks no longer appear on Tasks; their records remain, and today’s completion can be undone on Today. Bills retain their Completed group.
+- **Today** (doing): two main sections: Up Next and Completed (today's check-offs). Up Next lists pending tasks in order, without subgroup headings. Notes fold out under their task. Completed rows do not count down. Unchecking or Undo takes back the check-off. Done At... can log a forgotten day. Each row: title; under it when (time or date, never "Tomorrow") and the short repeat; right column: a countdown ("In 37m", "11m late", "Today", "In 2 days", "After waking"). Checkboxes only here.
+- **Tasks and Bills** (managing): no checkboxes. Title; line 1: [amount ·] full schedule (`S.summary`); amounts like the other apps', "249 MAD", cents only when there are some (`Format.money`); bills: line 2, its year (see Bills below); then one line (`itemDetails`, breaking only after a ·, no Task or Bill: the tab says which): Repeat style (On a schedule, Any day (bills), After completion/payment, One time — the same words as the group headings) · Timing (After waking, At set times, From last done) or Payment method · Reminder (the editor's own words: Reminder at the time, in the morning, the day before, on the day, when behind, every day, No reminder; bills: Pays itself, Counted as paid). Right column: the countdown to the next one, or one word when there is none (Paused, Completed).
+- Group headings: Every Day, On a Schedule, After Completion/Payment, One Time and Paused. Finished one-time tasks no longer appear on Tasks; their records remain, and today’s completion can be undone on Today. Bills retain their Completed group.
 
 ## More buttons
 
@@ -152,8 +152,6 @@ Later... opens its own page (date, time, and quick choices that fill them in). I
 A Later can't go past the next one (`P.laterLimit`: the next turn, or midnight for things that don't carry over); the picker says "Choose an earlier time." A Later only rings if its row is still on Today then, so an old Later never rings. Long Laters (Next Week) are kept.
 
 Wake-based items: a check-off made since you woke up counts for today, whatever day it was saved under (`P.checkDay`, `P.entryAt`), so a device that briefly thought a new day had started can't shift the next reminder or tick off tomorrow. `remindersPlan` works out the day for right now (its 90 s look-back only picks which reminders to show).
-
-Reminder "When I'm behind" counts whole check-offs (`S.goalPace`, rounded down): once a week rings on the last day, 3 a week from day 3.
 
 **Bills: what each costs in a year.** Under a bill's amount and schedule: its cost for this year (all 12 months, like the year total; `Money.yearOf`) and its share of all bills' ("3,650 MAD a year · 19% of all"); a paused one says what pausing it saves ("a year saved"), and the totals' fold-out adds them up under its table ("Excludes 4 paused bills: 21,185 MAD a year saved."), seen only when opened. One-time bills have no yearly cost. Monthly bills count every day of the month they're due (1, 10 and 20) and yearly ones every month picked.
 
