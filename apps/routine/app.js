@@ -86,7 +86,7 @@ function fixItem(o) {
   it.cost = it.cost != null && +it.cost > 0 ? +it.cost : null;
   it.log = (it.log || []).filter((e) => e && validDay(e.day)).map((e) => ({ id: e.id || uid(), kind: e.kind === "skipped" ? "skipped" : "done",
     at: typeof e.at === "number" ? e.at : Date.parse(e.at) || dNoon(e.day), day: e.day, slot: e.slot == null ? null : e.slot,
-    previousDue: e.previousDue || null, previousDueTime: e.previousDueTime == null ? null : e.previousDueTime, amount: e.amount == null ? null : +e.amount }));
+    previousDue: e.previousDue || null, previousDueTime: e.previousDueTime == null ? null : e.previousDueTime, amount: e.amount == null ? null : +e.amount, ...(e.ahead === true ? { ahead: true } : {}) }));
   it.snoozes = (it.snoozes || []).filter((z) => z && validDay(z.day));
   // Check-offs that were undone ({ id, at }), so syncing doesn't bring them back.
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
@@ -210,6 +210,8 @@ function complete(itemID, day, slot, skipped, at) {
   mutate(itemID, (item) => {
     if (P.isLogged(item, day, slot, current)) return;
     const e = { id: uid(), kind: skipped ? "skipped" : "done", at: date, day, slot: slot == null ? null : slot, previousDue: null, previousDueTime: null, amount: null };
+    // Done ahead (a Coming Up row): it counts for its own day, never for today's (P.checkDay).
+    if (day > living) e.ahead = true;
     if (!skipped) e.amount = item.cost;
     if (item.schedule.kind === "afterDone") {
       e.previousDue = item.schedule.nextDue;

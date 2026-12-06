@@ -243,6 +243,15 @@ function timeRows(limit) {
   if (editor.times.length < limit) h += "<p>" + (editor.times.length ? "" : "Time" + (requiresTime() ? " *" : "") + "<br>") + '<button type="button" data-e="addTime">' + (editor.times.length ? "Add Another" : "Add") + "</button></p>";
   return h;
 }
+// Steps, like times: one field each with Remove, then Add / Add Another. What they do is said once, under them.
+function stepRows() {
+  const steps = editor.draft.steps || [];
+  let h = "";
+  steps.forEach((x, k) => { h += "<p><label>Step " + (k + 1) + '<br><input data-f="step" data-k="' + k + '" value="' + esc(x) + '" autocomplete="off" size="24"></label> <button type="button" data-e="removeStep" value="' + k + '">Remove</button></p>'; });
+  const say = "<small>Checked one by one on Today; the last one checks the task.</small>";
+  if (steps.length < 20) return h + "<p>" + (steps.length ? "" : "Steps<br>") + '<button type="button" data-e="addStep">' + (steps.length ? "Add Another" : "Add") + "</button><br>" + say + "</p>";
+  return h + "<p>" + say + "</p>";
+}
 // Draws the editor. Called again after every change so only relevant fields show.
 function renderEditor() {
   const d = editor.draft, s = d.schedule, code = db.settings.currency;
@@ -260,7 +269,7 @@ function renderEditor() {
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>";
   // Two things done together (Shave, then Cold Shower) are one task with steps, not a title with "&".
-  if (!editor.isBill) h += "<p><label>Steps<br><textarea data-f=\"steps\" rows=\"3\" cols=\"30\">" + esc((d.steps || []).join("\n")) + "</textarea></label><br><small>One a line, checked one by one on Today: the last one completes the task.</small></p>";
+  if (!editor.isBill) h += stepRows();
   h += fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();

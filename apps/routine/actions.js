@@ -276,7 +276,7 @@ function onItemMenu(sel) {
 }
 DeskModal.listen("change", (ev) => {
   const t = ev.target;
-  if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "steps" && t.dataset.f !== "amount") editorChange(t); return; }
+  if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "step" && t.dataset.f !== "amount") editorChange(t); return; }
   if (t.dataset.step != null) { const e = rowMap[t.dataset.step]; if (!e || !findItem(e.itemID)) render(); else checkStep(e.itemID, e.day, e.slot, +t.value, t.checked); return; }
   if (t.dataset.check != null) {
     const e = rowMap[t.dataset.check];
@@ -289,12 +289,20 @@ DeskModal.listen("change", (ev) => {
     else render();
   }
 });
+// Enter in a step goes to the next one, or adds one after the last (it never saves the task half typed).
+DeskModal.listen("keydown", (ev) => {
+  const t = ev.target;
+  if (ev.key !== "Enter" || !t.dataset || t.dataset.f !== "step") return;
+  ev.preventDefault();
+  const next = $("editorBody").querySelector('[data-f="step"][data-k="' + (+t.dataset.k + 1) + '"]');
+  if (next) next.focus(); else if (t.value.trim()) $("editorBody").querySelector('[data-e="addStep"]')?.click();
+});
 DeskModal.listen("input", (ev) => {
   const t = ev.target, f = t.dataset && t.dataset.f;
   if (!$("editor").contains(t)) return;
   if (f === "title") editor.draft.title = t.value;
   else if (f === "notes") editor.draft.notes = t.value;
-  else if (f === "steps") editor.draft.steps = t.value.split("\n");
+  else if (f === "step") { editor.draft.steps = (editor.draft.steps || []).slice(); editor.draft.steps[+t.dataset.k] = t.value; }
   else if (f === "amount") editor.amountText = t.value;
   else if (f === "every" || f === "goalCount") {
     const v = Math.round(+t.value), s = editor.draft.schedule;
@@ -323,6 +331,8 @@ DeskModal.listen("click", (ev) => {
   else if (act === "addBill") openEditor(billTemplate(), true, true);
   else if (e === "cancel") closeEditor();
   else if (e === "addTime") { const last = editor.times.length ? Math.max(...editor.times) : null; editor.times.push(last == null ? 540 : Math.min(last + 240, 1320)); timesChanged(); renderEditor(); }
+  else if (e === "addStep") { const d = editor.draft; d.steps = (d.steps || []).concat(""); renderEditor(); const f = $("editorBody").querySelector('[data-f="step"][data-k="' + (d.steps.length - 1) + '"]'); if (f) f.focus(); }
+  else if (e === "removeStep") { const d = editor.draft; d.steps = (d.steps || []).filter((_, k) => k !== +t.value); renderEditor(); }
   else if (e === "removeTime") { editor.times.splice(+t.value, 1); timesChanged(); renderEditor(); }
   else if (e === "delete") { if (confirm("Delete “" + I.title(editor.draft) + "”?\n" + (editor.isBill ? "This bill" : "This task") + " and its history will be deleted.")) { const id = editor.draft.id; closeEditor(); deleteItem(id); } }
 });

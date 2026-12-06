@@ -39,8 +39,15 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok(merged, 'a step checked on another device merges in, the same both ways');
   ok(await p.evaluate(() => remindersPlan(Date.parse('2026-03-02T08:00:00Z')).some((r) => /Shave and Cold Shower/.test(r.body))), 'the reminder names the steps');
   await p.evaluate(() => openEditor(db.items[0], false, false)); await p.waitForTimeout(100);
-  await p.fill('[data-f=steps]', ' Shave \n\nCold Shower\nBrush Teeth '); await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
-  ok((await p.evaluate(() => db.items[0].steps.join('|'))) === 'Shave|Cold Shower|Brush Teeth', 'the editor saves the steps, one a line, blanks dropped');
+  ok((await p.evaluate(() => [...document.querySelectorAll('[data-f=step]')].map((x) => x.value).join('|'))) === 'Shave|Cold Shower', 'the editor shows a field for each step');
+  await p.click('[data-e=addStep]'); await p.keyboard.type(' Brush Teeth '); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+  ok((await p.locator('[data-f=step]').count()) === 4 && await p.evaluate(() => document.activeElement.dataset.k === '3'), 'Enter adds the next step');
+  await p.click('[data-e=removeStep][value="0"]'); await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
+  ok((await p.evaluate(() => db.items[0].steps.join('|'))) === 'Cold Shower|Brush Teeth', 'Remove takes one out; blanks are dropped when saved');
+  // Done ahead: a wake-timed task's next one (Coming Up), checked today after waking, counts for its own day.
+  const ahead = await p.evaluate(() => { const it = newItem(Date.now()); it.title = 'Ahead'; it.steps = ['A', 'B']; it.schedule.unit = 'week'; it.schedule.weekdays = [weekday(addDays(liveClock().day, 1))]; it.schedule.afterWaking = 0; saveItem(it);
+    setWake(Date.now() - 3600e3); commitWakes(); const row = () => P.agenda(db.items, liveClock()).tasks.find((e) => e.itemID === it.id); const r = row(); checkStep(it.id, r.day, r.slot, 0, true); checkStep(it.id, r.day, r.slot, 1, true); const after = row(); return { before: r.day, after: after && after.day, ahead: findItem(it.id).log.every((e) => e.ahead) }; });
+  ok(ahead.ahead && ahead.after > ahead.before, 'a Coming Up row done ahead counts for its day (' + JSON.stringify(ahead) + ')');
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

@@ -190,7 +190,7 @@ const P = {
   // Which day a check-off counts for. Wake-based items: anything checked since you woke up counts for today,
   // and anything before it doesn't, whatever day it was saved under (e.g. a device that briefly thought a new day had started).
   checkDay(item, e, clock) {
-    if (!clock || clock.wake == null || !S.usesWake(item.schedule)) return e.day;
+    if (!clock || clock.wake == null || !S.usesWake(item.schedule) || e.ahead) return e.day;
     if (e.at >= clock.began && e.at <= clock.now + 60e3) return clock.day;
     // Saved under today (or later) but done before you woke up: it was for the day before, not this one.
     if (e.at < clock.began && e.day >= clock.day) return addDays(clock.day, -1);
