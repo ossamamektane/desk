@@ -2995,7 +2995,7 @@
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
-    "goalCount": 3,
+    "goalCount": 4,
     "goalPeriod": "month",
     "monthDays": [],
     "months": [],
@@ -3011,12 +3011,12 @@
      "end": null
     }
    ],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-06",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843061,
-   "modifiedAt": 1796348414149,
+   "modifiedAt": 1796584528268,
    "deletedAt": null,
    "payment": "cash"
   },
