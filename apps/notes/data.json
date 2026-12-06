@@ -260,17 +260,17 @@
   {
    "id": "mx6wwqbgm9de6g",
    "title": "Multilingual Phrase List",
-   "text": "- mof3am b l7ayawiya\n- djdj\n-  Rebbi y3tek kolchi\n- fffj\n- MA3NDI MA N3ML",
-   "html": "<div>- mof3am b l7ayawiya</div><div>- djdj</div><div>-  Rebbi y3tek kolchi</div><div>- fffj</div><div>- MA3NDI MA N3ML</div>",
+   "text": "- mof3am b l7ayawiya\n- djd\n-  Rebbi y3tek kolchi\n- fffj\n- MA3NDI MA N3ML",
+   "html": "<div>- mof3am b l7ayawiya</div><div>- djd</div><div>-  Rebbi y3tek kolchi</div><div>- fffj</div><div>- MA3NDI MA N3ML</div>",
    "isNote": true,
    "pos": {
-    "s": 0,
+    "s": 3,
     "c": 0
    },
-   "posAt": 1796580401428,
-   "openedAt": 1796580401428,
+   "posAt": 1796580404556,
+   "openedAt": 1796580403645,
    "createdAt": 1796263499068,
-   "updatedAt": 1796580401428
+   "updatedAt": 1796580401863
   },
   {
    "id": "mx6yghi33uz1jy",
