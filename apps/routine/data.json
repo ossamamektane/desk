@@ -5835,7 +5835,7 @@
   },
   {
    "id": "67C3F18A-DEB3-4AD4-95D0-2495AD219D94",
-   "title": "Wash Face",
+   "title": "Face",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5864,13 +5864,15 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Shave Cheeks",
+    "Rub Clean the Face",
     "Shave Face Using Tinkle Razor",
-    "Apply Shaving Foam"
+    "Apply Shaving Foam",
+    "Shave Cheeks",
+    "Apply Ice"
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1796596160678,
+   "modifiedAt": 1796596285255,
    "deletedAt": null
   }
  ],
@@ -6084,7 +6086,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796596140000
+   "end": 1796596260000
   }
  ]
 }
