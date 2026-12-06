@@ -2768,11 +2768,13 @@
    "snoozes": [],
    "steps": [
     "Nose Hair",
-    "Eyebrows"
+    "Eyebrows",
+    "Mustache",
+    "Goatee"
    ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796595083704,
+   "modifiedAt": 1796595206202,
    "deletedAt": null
   },
   {
@@ -6013,7 +6015,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796595120000
+   "end": 1796595180000
   }
  ]
 }
