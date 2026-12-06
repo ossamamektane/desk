@@ -2774,19 +2774,19 @@
    "cost": 500,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-04",
-     "end": null
+     "end": "2026-12-06"
     }
    ],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-06",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843056,
-   "modifiedAt": 1796348445598,
+   "modifiedAt": 1796577112897,
    "deletedAt": null
   },
   {
@@ -5369,7 +5369,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796577000000
+   "end": 1796577060000
   }
  ]
 }
