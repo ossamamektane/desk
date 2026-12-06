@@ -47,7 +47,7 @@
     "start": "2026-11-29",
     "times": [],
     "weekdays": [],
-    "afterWaking": 0,
+    "afterWaking": 900,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -67,7 +67,7 @@
      "end": null
     }
    ],
-   "trackFrom": "2026-12-02",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "C0B84CBC-0BF4-41DC-B59D-7AA2EA1F2D67",
@@ -123,7 +123,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843041,
-   "modifiedAt": 1796238815884,
+   "modifiedAt": 1796577837025,
    "deletedAt": null
   },
   {
