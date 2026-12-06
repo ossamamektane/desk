@@ -327,7 +327,8 @@ async function rpc(method, p, repo, env) {
   throw Object.assign(new Error("No method " + method), { code: -32601 });
 }
 const words = (t) => (String(t || "").match(/\S+/g) || []).length;
-const day = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "";
+// The day in Casablanca, like the apps (time.js).
+const day = (ms) => ms ? new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca" }).format(ms) : "";
 async function use(name, a, repo, env) {
   if (!/_note/.test(name)) return useApp(name, a, repo, env);
   const str = (v, what) => { if (typeof v !== "string") throw new Error(what + " is needed."); return v; };

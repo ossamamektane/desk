@@ -10,7 +10,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  if(width===390)await p.screenshot({path:'/tmp/shops-folder-list.png'});
  const oneLine=async()=>(await p.locator('iframe[name=shops]').elementHandle().then(h=>h.contentFrame())).evaluate(()=>[...document.querySelectorAll('#list button')].filter(b=>b.offsetParent).every(b=>b.getBoundingClientRect().height<34));
  ok(await a.locator('#list [data-add-site]:visible').count()===1 && await a.locator('#list [data-add-folder]:visible').count()===1 && (await a.locator('#sort option').evaluateAll(o=>o.map(x=>x.value).join()))==='name,size',width+' home shows Add Site and Add Folder; folders sort by Name, Recently Opened, Most Opened, Most Sites');ok(await oneLine(),width+' home buttons stay on one line');
- ok(await a.locator('[data-category=Clothing][role=link]').count()===1 && await a.locator('[data-category=Clothing] button').count()===0,width+' folder is not a button');
+ ok(await a.locator('[data-category=Clothing][role=link]').count()===1 && (await a.locator('[data-category=Clothing] button').allInnerTexts()).join()==='Edit',width+' folder is a link, with only its Edit beside it');
  ok(await a.locator('iframe').count()>=0,width+' app is available');
  await a.locator('[data-category=Clothing][role=link]').press('Enter');
  ok((await a.locator('#listTitle').innerText())==='Clothing',width+' folder keyboard navigation');
