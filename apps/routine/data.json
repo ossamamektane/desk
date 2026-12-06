@@ -464,9 +464,17 @@
     "Wash your Body",
     "Take a Cold Shower"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "73C252D0-1621-4AD5-9C3C-BD1FCD6607D3",
+     "at": 1796594021353,
+     "day": "2026-12-07",
+     "slot": null,
+     "step": 0
+    }
+   ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593915118,
+   "modifiedAt": 1796594021354,
    "deletedAt": null
   },
   {
