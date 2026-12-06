@@ -5861,7 +5861,20 @@
    "pauses": [],
    "trackFrom": "2026-12-06",
    "log": [],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "74EAF9BF-FF71-4C4F-8F36-C656CC0F15FD",
+     "at": 1796596321246
+    },
+    {
+     "id": "F58C9BCE-2598-4642-A4D3-9ACB9691107A",
+     "at": 1796596322696
+    },
+    {
+     "id": "56ECA034-9A9F-4E58-8438-DA2EAF5C8970",
+     "at": 1796596323264
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Rub Clean the Face",
@@ -5877,24 +5890,10 @@
      "day": "2026-12-06",
      "slot": null,
      "step": 0
-    },
-    {
-     "id": "56ECA034-9A9F-4E58-8438-DA2EAF5C8970",
-     "at": 1796596318115,
-     "day": "2026-12-06",
-     "slot": null,
-     "step": 1
-    },
-    {
-     "id": "74EAF9BF-FF71-4C4F-8F36-C656CC0F15FD",
-     "at": 1796596319468,
-     "day": "2026-12-06",
-     "slot": null,
-     "step": 2
     }
    ],
    "createdAt": 1796596160648,
-   "modifiedAt": 1796596319468,
+   "modifiedAt": 1796596323264,
    "deletedAt": null
   }
  ],
