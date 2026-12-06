@@ -2755,14 +2755,14 @@
    "cost": 300,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-04",
-     "end": null
+     "end": "2026-12-06"
     }
    ],
-   "trackFrom": "2026-11-20",
+   "trackFrom": "2026-12-06",
    "log": [
     {
      "id": "7BFCE966-1BDB-4BC2-9384-A5CE64B0E0B0",
@@ -2788,7 +2788,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796348439131,
+   "modifiedAt": 1796583963679,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5567,7 +5567,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796583900000
+   "end": 1796583960000
   }
  ]
 }
