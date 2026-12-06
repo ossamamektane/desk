@@ -4188,7 +4188,7 @@
   },
   {
    "id": "719EE4A5-FB02-40AA-8582-023F0829F695",
-   "title": "Work Out",
+   "title": "Do 100 Push-Ups",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -4224,7 +4224,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796577589971,
+   "modifiedAt": 1796578945457,
    "deletedAt": null
   },
   {
@@ -5452,7 +5452,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796578860000
+   "end": 1796578920000
   }
  ]
 }
