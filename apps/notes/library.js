@@ -337,7 +337,7 @@ function openNote(d) {
     body.addEventListener("input", e => { finishNoteList(e, n); saveNote(); fitNote(); keepCaret(n); });
     body.addEventListener("paste", (e) => { e.preventDefault(); n.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
     n.addEventListener("click", (e) => { if (e.target === n.documentElement) { body.focus(); const sel = n.getSelection(), range = n.createRange(); range.selectNodeContents(body); range.collapse(false); sel.removeAllRanges(); sel.addRange(range); } });
-    n.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); $("noteBack").click(); } });
+    n.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); $("noteBack").click(); } }); if (window.DeskLook) DeskLook.wire(n);
     // Editing a note starts at its end, where you add to it (like Google Keep, and Apple Notes tapped below the text).
     if (d) { caretAtEnd(body); body.lastElementChild?.scrollIntoView?.({block: "nearest"}); } else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
@@ -565,6 +565,7 @@ async function boot() {
     booted = true; DB.set = (k, v) => { if (k === "docs") localStorage.setItem(DOCS, JSON.stringify(v)); return Promise.resolve(); };
   }
   showTab(prefs.tab);
+  if (window.DeskLook) DeskLook.ready(); // drawn with its saved notes: Desk shows it (look.js)
   scheduleSync(0);
 }
 boot();

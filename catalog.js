@@ -519,7 +519,7 @@
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));
   window.consigliere={updateReady(){reloadPending=true; reloadIfIdle();}}; setInterval(reloadIfIdle,5000);
   if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Changes are disabled to protect it.'; $('add').disabled=true; } else { goTo(); render(); }
-  tab('list'); planDaily();
+  tab('list'); planDaily(); if (window.DeskLook) DeskLook.ready(); // drawn with its saved things: Desk shows it (look.js)
   // The shell calls this on leaving. Saved data and preferences remain untouched.
   window.deskReset = () => {
     if (!$('editor').hidden || !$('categoryEditor').hidden) closeEditor();

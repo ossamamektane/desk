@@ -512,6 +512,7 @@ addEventListener("orientationchange", fitPage);
   showTab(location.hash.slice(1) || prefs.tab || "today");
   tick();
   fitReady = true;
+  if (window.DeskLook) DeskLook.ready(); // drawn with its saved things: Desk shows it (look.js)
   // Every minute, right after the minute changes, so "Now" turns into "1m late" on time.
   (function everyMinute() { setTimeout(() => { tick(); everyMinute(); }, 60e3 - (Date.now() % 60e3) + 250); })();
   // Sync: now, then every minute while the page is showing (60 of GitHub's 5,000 requests an hour). Hidden in the

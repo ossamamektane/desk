@@ -99,6 +99,14 @@
     // Cmd/Ctrl with + and - still zoom, for anyone who needs bigger text.
     doc.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false, capture: true });
     ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { doc.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false, capture: true }); });
+    // Delete (Backspace) outside a text field does nothing: some browsers and the Mac app's web view take it as
+    // Back, and the page, or a frame in it (a note being read), goes blank.
+    doc.addEventListener("keydown", function (e) {
+      if (e.key !== "Backspace" && e.key !== "Delete") return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable) || (doc.designMode === "on")) return;
+      e.preventDefault();
+    }, true);
     var start = null;
     var pick = function (e) {
       var s = e.target && e.target.closest && e.target.closest("select,input[type=date]");
@@ -343,7 +351,22 @@
   // An app's page ends one paragraph space (16px) below its last part, the same as its first sits below the header:
   // a list's last row never touches the window's bottom. (A closing line, "17 Tasks", already has that space: the
   // margins share it.) Only an app's own page, not Desk's or a popup.
-  var page = /\/apps\/[^/]+\//.test(location.pathname) ? "body::after{content:\"\";display:block;height:1px;margin-top:15px}" : "";
+  var app = /\/apps\/[^/]+\//.test(location.pathname);
+  var page = app ? "body::after{content:\"\";display:block;height:1px;margin-top:15px}" : "";
+  // Loading: an app's page shows only "Loading…" until it says it's drawn with its saved things in
+  // (DeskLook.ready(), once, after its first screen), then all of it at once: never an empty list that fills a
+  // moment later. Desk keeps the app hidden until then too (shell.js, "ready"). An app that never says it still
+  // shows after READY_MAX, never stuck on Loading….
+  if (app) {
+    page += "html.deskWait body>*{visibility:hidden!important}html.deskWait body::before{content:\"Loading\2026\";position:fixed;left:0;right:0;top:45%;text-align:center;visibility:visible}";
+    document.documentElement.className += " deskWait";
+    var READY_MAX = 8000, readyTimer = setTimeout(function () { DeskLook.ready(); }, READY_MAX);
+    window.DeskLook.ready = function () {
+      if (window.deskReady) return; window.deskReady = true; clearTimeout(readyTimer);
+      document.documentElement.className = document.documentElement.className.replace(/\s*\bdeskWait\b/g, "");
+      try { if (window.parent !== window) window.parent.postMessage({ consigliere: "ready" }, "*"); } catch (e) {}
+    };
+  } else window.DeskLook.ready = function () {};
   var s = document.createElement("style"); s.textContent = css + page; (document.head || document.documentElement).appendChild(s);
   wire(document);
 })();

@@ -189,7 +189,7 @@ function frameReady(html, after) {
   f.onload = () => {
     fdoc = f.contentDocument; fwin = f.contentWindow;
     fdoc.addEventListener("click", onTextClick);
-    fdoc.addEventListener("keydown", onKey);
+    fdoc.addEventListener("keydown", onKey); if (window.DeskLook) DeskLook.wire(fdoc);
     fitFrame(); if (after) after();
   };
   f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + '</head><body data-text marginwidth="8" marginheight="8" leftmargin="8" topmargin="8"><font size="4">' + html + "</font><br><br><br></body></html>";

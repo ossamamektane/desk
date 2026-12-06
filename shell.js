@@ -122,10 +122,11 @@
 
   // ---------- Opening an app ----------
   // Until its page arrives, the app's place says what's happening instead of staying blank:
-  // "Opening..." after a moment, a note when there's no internet (it opens by itself once there is),
+  // "Loading…" after a moment (and until the app says it's drawn), a note when there's no internet (it opens by itself once there is),
   // or Try Again when it takes too long or fails. Apps that already opened keep working offline.
   var loadState = {}, loadTimers = {}, LOAD_TEXT = {
-    loading: function (a) { return ["Opening " + a.name + "...", ""]; },
+    loading: function () { return ["Loading\u2026", ""]; },
+    drawing: function () { return ["Loading\u2026", ""]; },
     slow: function (a) { return [a.name + " Is Taking a While", "Check your internet connection, or try again."]; },
     offline: function (a) { return [(window.DeskNet && DeskNet.title) || "No Internet Connection", a.name + " will open by itself when you're back online."]; },
     failed: function (a) { return [a.name + " Couldn't Open", "Something went wrong while loading it."]; }
@@ -139,7 +140,7 @@
   function reveal() {
     var html = document.documentElement; if (!/\bdeskLoading\b/.test(html.className)) { clearInterval(revealTimer); return; }
     var a = find(current), st = a && loadState[a.id], late = Date.now() - loadStart > LOAD_MAX;
-    var shown = onSync || !$("lockView").hidden || (a && st && st !== "starting" && st !== "loading");
+    var shown = onSync || !$("lockView").hidden || (a && st && st !== "starting" && st !== "loading" && st !== "drawing");
     if (!shown && !late) return;
     clearInterval(revealTimer);
     var docs = [document]; if (a && st === "ready" && !onSync) try { docs.push(made[a.id].contentDocument); } catch (e) {}
@@ -164,8 +165,14 @@
     if (web && (!readable || !d)) {
       setLoad(a.id, navigator.onLine === false ? "offline" : "failed"); return false;
     }
-    setLoad(a.id, "ready"); return true;
+    // The page is in; it shows once it says it's drawn with its saved things (look.js, DeskLook.ready), or
+    // after DRAW_MAX at most. A page without Desk's look (a missing folder's) shows at once.
+    var drawn = true; try { drawn = !!f.contentWindow.deskReady || !f.contentWindow.DeskLook; } catch (e) {}
+    setLoad(a.id, drawn ? "ready" : "drawing");
+    if (!drawn) loadTimers[a.id] = setTimeout(function () { if (loadState[a.id] === "drawing") setLoad(a.id, "ready"); }, DRAW_MAX);
+    return true;
   }
+  var DRAW_MAX = 9000;
   function showLoad(a) {
     var box = $("appState"), state = a && !onSync ? loadState[a.id] : "ready", text = LOAD_TEXT[state];
     if (!text) { if (!box.hidden) box.hidden = true; return false; }
@@ -174,7 +181,7 @@
       box.setAttribute("data-state", key);
       box.innerHTML = '<p>&nbsp;</p><p align="center"><b><font size="4"></font></b><br><small></small></p><p align="center"></p>';
       box.querySelector("font").textContent = t[0]; box.querySelector("small").textContent = t[1];
-      if (state !== "loading") {
+      if (state !== "loading" && state !== "drawing") {
         var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
         again.addEventListener("click", function () { retry(a); }); box.lastChild.appendChild(again);
       }
@@ -350,10 +357,11 @@
   function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nudgeSoon(); });
   window.addEventListener("message", function (e) {
-    var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission" && m.consigliere !== "woke" && m.consigliere !== "active")) return;
+    var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission" && m.consigliere !== "woke" && m.consigliere !== "active" && m.consigliere !== "ready")) return;
     for (var id in made) if (made[id].contentWindow === e.source) {
       if (m.consigliere === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
       if (m.consigliere === "active") { nudge(); return; }
+      if (m.consigliere === "ready") { if (loadState[id] === "drawing") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
       if (m.consigliere === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } return; }
       if (m.consigliere === "sync") { syncMessage(id, m); return; }
       if (m.consigliere === "open-app") { show(id); return; }
