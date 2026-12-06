@@ -19,9 +19,9 @@ const WEB = path.join(__dirname, '..'), SITE = 'https://ossamamektane.github.io/
     const night=makeClock(t('2026-12-03T03:00:00'),rules);
     return {waking,noWake,night:ids(night), history:old.log.length};
   });
-  assert.deepStrictEqual(result.waking,['bill','current']);
+  assert.deepStrictEqual(result.waking,['current']); // bills are planned like tasks: paid before waking is yesterday's
   assert.deepStrictEqual(result.noWake,['bill','current','old']);
   assert(result.night.includes('current')); assert(!result.night.includes('old')); assert.strictEqual(result.history,1);
-  assert.deepStrictEqual(errors,[]); console.log('PASS wake, midnight fallback, overnight, bill, history');
+  assert.deepStrictEqual(errors,[]); console.log('PASS wake, midnight fallback, overnight, bill like a task, history');
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});

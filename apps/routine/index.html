@@ -52,7 +52,6 @@
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>GENERAL</small></td></tr>
 <tr><td width="100%" id="curLeft"><label for="currency">Currency</label><span id="curBreak"><br></span><select id="currency"></select></td><td align="right" nowrap id="curRight"></td></tr>
 <tr><td width="100%"><label for="pref24">24-Hour Time</label></td><td align="right" nowrap><input type="checkbox" id="pref24"></td></tr>
-<tr><td width="100%"><label for="prefPutOff">Skip and Later</label><br><small>Off: a task is done or missed, never put off.</small></td><td align="right" nowrap><input type="checkbox" id="prefPutOff"></td></tr>
 <tr id="updateRow" hidden><td width="100%">New Desk App<br><small>This device's Desk app needs replacing once so it keeps getting changes. Your data stays.</small></td><td align="right" nowrap><button type="button" id="updateBtn" data-needs-internet>Download</button></td></tr>
 <tr><td width="100%">Language</td><td align="right" nowrap id="language"></td></tr>
 <tr id="keysRow" hidden><td width="100%">Keyboard Shortcuts<br><small>1&ndash;4 Tabs &middot; N Add &middot; / Search &middot; Esc Cancel</small></td><td align="right" nowrap></td></tr>
@@ -70,7 +69,6 @@
 <section id="atDialog" hidden>
 <form id="atForm">
 <table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button value="cancel" formnovalidate>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="atTitle">Done At</font></b></td><td width="20%" align="right"><button value="save">Save</button></td></tr></table>
-<p align="center" id="atQuick" hidden></p>
 <p align="center"><label>Date<br><input type="date" name="date" required></label></p>
 <p align="center">Time *<br><span id="atTime"></span></p>
 </form>
@@ -84,11 +82,11 @@
 
 <!-- The ?v= numbers are set by the build (tools/versions.py): a new one whenever a file changes, so no old copy is used. -->
 <script src="../../modal.js?v=28"></script><script src="../../connection.js?v=3"></script><script src="../../keys.js?v=25"></script>
-<script src="model.js?v=63"></script>
-<script src="planner.js?v=10"></script>
-<script src="app.js?v=86"></script>
-<script src="screens.js?v=26"></script>
-<script src="editor.js?v=20"></script>
-<script src="actions.js?v=26"></script>
+<script src="model.js?v=64"></script>
+<script src="planner.js?v=11"></script>
+<script src="app.js?v=87"></script>
+<script src="screens.js?v=27"></script>
+<script src="editor.js?v=21"></script>
+<script src="actions.js?v=27"></script>
 </body>
 </html>

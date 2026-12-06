@@ -57,7 +57,7 @@ function defaultCurrency() {
 // True if this device shows 24-hour time. Default for the 24-Hour Time setting.
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
-function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, putOff: true, modifiedAt: 0 } }; }
+function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, modifiedAt: 0 } }; }
 // Every task has a day and a time. One without (saved by an older version, imported, or written by the AI):
 // - "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
 // - no time: "when you wake up".
@@ -75,7 +75,6 @@ function giveTime(it) {
     if (it.reminder === "whenBehind" || bill) it.reminder = "onTime";
     changed = true;
   }
-  if (bill) return changed;
   if (S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; changed = true; }
   return changed;
 }
@@ -88,7 +87,7 @@ function fixItem(o) {
   it.log = (it.log || []).filter((e) => e && validDay(e.day)).map((e) => ({ id: e.id || uid(), kind: e.kind === "skipped" ? "skipped" : "done",
     at: typeof e.at === "number" ? e.at : Date.parse(e.at) || dNoon(e.day), day: e.day, slot: e.slot == null ? null : e.slot,
     previousDue: e.previousDue || null, previousDueTime: e.previousDueTime == null ? null : e.previousDueTime, amount: e.amount == null ? null : +e.amount, ...(e.ahead === true ? { ahead: true } : {}) }));
-  it.snoozes = (it.snoozes || []).filter((z) => z && validDay(z.day));
+  it.snoozes = []; // no more Later: a task is done, or paused
   // Check-offs that were undone ({ id, at }), so syncing doesn't bring them back.
   it.logGone = (it.logGone || []).filter((g) => g && g.id);
   it.pauses = (it.pauses || []).filter((p) => p && p.start);
@@ -200,8 +199,8 @@ function mutate(id, change) {
 function deleteItem(id) { mutate(id, (i) => { i.deletedAt = Date.now(); i.snoozes = []; }); }
 // Pauses or resumes an item from the More buttons.
 function setPausedItem(id, paused) {
-  const today = liveClock().day, cal = dayOf(Date.now());
-  mutate(id, (i) => I.setPaused(i, paused, I.hasCost(i) ? cal : today));
+  const today = liveClock().day;
+  mutate(id, (i) => I.setPaused(i, paused, today));
 }
 // at: optional time it was really done (for "Done at a Different Time").
 function complete(itemID, day, slot, skipped, at) {
@@ -217,7 +216,7 @@ function complete(itemID, day, slot, skipped, at) {
     if (item.schedule.kind === "afterDone") {
       e.previousDue = item.schedule.nextDue;
       e.previousDueTime = item.schedule.nextDueTime;
-      S.advanceAfterDone(item.schedule, date, I.hasCost(item) ? dayOf(date) : living);
+      S.advanceAfterDone(item.schedule, date, living);
     }
     item.log.push(e);
     item.snoozes = item.snoozes.filter((z) => !(z.day === day && sameSlot(z.slot, slot)));
@@ -272,15 +271,8 @@ function changeLogTime(itemID, logID, at) {
     if (item.schedule.kind === "afterDone" && i === item.log.length - 1 && e.previousDue) {
       item.schedule.nextDue = e.previousDue;
       item.schedule.nextDueTime = e.previousDueTime;
-      S.advanceAfterDone(item.schedule, date, I.hasCost(item) ? dayOf(date) : makeClock(date, rulesAt(date)).day);
+      S.advanceAfterDone(item.schedule, date, makeClock(date, rulesAt(date)).day);
     }
-  });
-}
-// "Later": hides one occurrence until `until` (timestamp).
-function snooze(itemID, day, slot, until) {
-  mutate(itemID, (item) => {
-    item.snoozes = item.snoozes.filter((z) => !(z.day === day && sameSlot(z.slot, slot)));
-    item.snoozes.push({ day, slot: slot == null ? null : slot, until });
   });
 }
 // Records that you're using Routine right now.
@@ -456,9 +448,6 @@ function remindersPlan(from) {
   // `from` only sets which reminders to list (the page looks back 90 s); the day itself is worked out for right now.
   const date = from, now = Math.max(from, Date.now()), today = dayOf(now), clock = makeClock(now, rulesAt(now));
   const dayEnds = dDate(clock.day, C.reminderEnd(clock)), out = [], anytime = {};
-  // A "Later" only rings if its row is still on Today and it's still before the next one is due (an old Later never rings).
-  const live = new Set();
-  for (const e of P.agenda(db.items, clock).tasks) if (e.state === "snoozed") { const it = findItem(e.itemID); if (it && e.snoozedUntil < P.laterLimit(e, it, clock)) live.add(e.id); }
   // Notification text for one item.
   const body = (item, dayBefore, minute) => {
     const parts = [];
@@ -490,8 +479,6 @@ function remindersPlan(from) {
         else if (P.entryAt(item, d, slot.key, clock)) continue;
         if (!isCurrent && S.isHourly(s) && C.isUp(clock) && slot.minute != null && dDate(d, slot.minute) <= dayEnds) continue;
         const occ = occurrenceID(item.id, d, slot.key);
-        const z = I.snooze(item, d, slot.key);
-        if (z) { if (z.until > date && live.has(occ)) out.push({ id: "s|" + occ + "|" + z.until, date: z.until, title: I.title(item), body: body(item, false) }); continue; }
         if (item.reminder === "dayBefore" && !S.isHourly(s)) {
           const fire = dDate(addDays(d, -1), slot.minute != null ? slot.minute : 540);
           if (fire > date) out.push({ id: "b|" + occ, date: fire, title: I.title(item), body: body(item, true, slot.minute) });
@@ -502,8 +489,6 @@ function remindersPlan(from) {
         if (fire > date) out.push({ id: "o|" + occ, date: fire, title: I.title(item), body: body(item, false) });
       }
     }
-    for (const z of item.snoozes) if (z.day < clock.day && z.until > date && !I.entry(item, z.day, z.slot) && live.has(occurrenceID(item.id, z.day, z.slot)))
-      out.push({ id: "s|" + occurrenceID(item.id, z.day, z.slot) + "|" + z.until, date: z.until, title: I.title(item), body: body(item, false) });
   }
   for (const [d, list] of Object.entries(anytime)) {
     const fire = dDate(d, 540);

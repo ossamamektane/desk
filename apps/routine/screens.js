@@ -25,7 +25,6 @@ function agendaSubtitle(e, item, today) {
       }
       break;
     case "skipped": parts.push("Skipped"); break;
-    case "snoozed": if (e.snoozedUntil != null) parts.push("Later · " + Format.timeMs(e.snoozedUntil)); break;
     case "waiting": { const o = item.schedule.afterWaking || 0; parts.push(o === 0 ? "When you wake up" : Format.duration(o) + " after waking"); break; }
     case "future": if (e.afterWake) { const o = item.schedule.afterWaking || 0; parts.push(o === 0 ? "Next wake-up" : Format.duration(o) + " after next wake-up"); break; } else { let w = Format.day(e.day); if (e.minute != null) w += " · " + Format.time(e.minute); parts.push(w); break; }
     case "info": break;
@@ -35,7 +34,7 @@ function agendaSubtitle(e, item, today) {
   }
   if (!isFinishedEntry(e) && e.state !== "waiting") { const o = S.shortSummary(item.schedule); if (o) parts.push(o); }
   let text = parts.join(" · ");
-  if (e.overdue && !isFinishedEntry(e) && e.state !== "snoozed") text = "<i>" + esc(text) + "</i>";
+  if (e.overdue && !isFinishedEntry(e)) text = "<i>" + esc(text) + "</i>";
   else text = esc(text);
   return text;
 }
@@ -57,18 +56,11 @@ const noteHTML = (item) => item.notes ? '<br><details data-note="' + esc(item.id
 // One row on Today with its More buttons (only actions that are possible for it).
 function agendaRow(e, item, clock) {
   const completable = canComplete(e);
-  // Skip and Later only while Settings › Skip and Later is on (off: every task is done or missed, never put off).
-  const putOff = db.settings.putOff !== false;
-  const canSkip = putOff && completable && e.state !== "future";
   const canUndo = isFinishedEntry(e);
-  // Later only when there's something to put off: it's due now, due within the hour, has no set time today,
-  // is late, or was already put off. A task at 6 PM seen at 10 AM has nothing to delay yet.
-  const soon = e.deadlineKind !== "time" || e.deadline == null || e.deadline - clock.now <= 3600e3;
-  const canLater = putOff && completable && (e.state === "late" || e.state === "snoozed" || e.state === "due" || (e.state === "upcoming" && soon));
   const checked = isFinishedEntry(e);
-  // Order: what you do most, first (closest to the eye and the thumb): put it off, drop it; then corrections; then
-  // managing the item. No Done here: the row's box does that.
-  const menu = moreMenu("act", e.id, [["later", "Later...", canLater], ["skip", "Skip", canSkip],
+  // Order: corrections first, then managing the item. No Done here: the row's box does that; no Skip or Later:
+  // a task is done, or paused.
+  const menu = moreMenu("act", e.id, [
     ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
   // Steps: each its own box under the title while the task is open; the last one checks the task.
@@ -236,7 +228,7 @@ function billGroups(items) {
   return titles.filter(([k]) => g[k].length).map(([k, t]) => ({ title: t, items: g[k] }));
 }
 // Only what's possible for this row, in one line. Panels (Done At, Later, Edit) end with "...".
-const MOVES = ["skip", "undo", "pause", "undoPay"];
+const MOVES = ["undo", "pause", "undoPay"];
 function moreMenu(kind, id, choices) {
   // One button inside a More row.
   // A button that moves its row (to Done, Paused, back...) is held a moment first (data-moves, look.js), so you see it.
@@ -288,7 +280,7 @@ function renderTasks(c) {
 function renderBills(c) {
   const code = db.settings.currency, today = dayOf(c.now), all = visible().filter(I.hasCost);
   const q = $("billSearch").value.trim().toLowerCase();
-  const due = P.bills(db.items, c.now), byItem = {}, rank = {};
+  const due = P.bills(db.items, c), byItem = {}, rank = {};
   due.forEach((e, k) => { if (!byItem[e.itemID]) { byItem[e.itemID] = e; rank[e.itemID] = k; } });
   const found = all.filter((i) => !q || i.title.toLowerCase().includes(q) || (i.notes || "").toLowerCase().includes(q)).sort((a, b) => {
     const l = rank[a.id] != null ? rank[a.id] : 1e9, r = rank[b.id] != null ? rank[b.id] : 1e9;
@@ -361,7 +353,7 @@ function render() {
   rowMap = {};
   // Synced settings: shown here, so a change from another device shows at once.
   HOUR24 = !!db.settings.hour24;
-  $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24; $("prefPutOff").checked = db.settings.putOff !== false;
+  $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24;
   const c = clockNow();
   const openNotes = new Set([...document.querySelectorAll("details[data-note][open]")].map((d) => d.dataset.note));
   renderToday(c); renderTasks(c); renderBills(c);
@@ -429,16 +421,12 @@ function readWake() {
 // Opens the Done At / Change Time / Later panel for one row.
 function openAt(target, title, initial) {
   atTarget = target;
-  const f = $("atForm"), today = dayOf(Date.now()), later = target.kind === "later";
+  const f = $("atForm");
   $("atTitle").textContent = title;
   f.date.value = dayOf(initial);
-  f.date.min = later ? today : "";
-  f.date.max = later ? "" : today;
+  f.date.min = "";
+  f.date.max = dayOf(Date.now());
   $("atTime").innerHTML = timePicker("at", minOfDay(initial));
-  // Later: the usual choices fill in the date and time; Save confirms.
-  const quick = later && target.quick ? target.quick : [];
-  $("atQuick").innerHTML = quick.map((o) => '<button type="button" data-quick="' + o.date + '">' + esc(o.label) + "</button>").join(" ");
-  $("atQuick").hidden = !quick.length;
   openPanel("atDialog");
 }
 

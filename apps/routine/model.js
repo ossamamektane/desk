@@ -454,7 +454,6 @@ const I = {
   stepDone: (i, day, slot, k) => (i.stepLog || []).some((e) => e.step === k && e.day === day && sameSlot(e.slot, slot)),
   entry(i, day, slot) { for (let k = i.log.length - 1; k >= 0; k--) { const e = i.log[k]; if (e.day === day && sameSlot(e.slot, slot)) return e; } return null; },
   // The "Later" for one occurrence, or null.
-  snooze: (i, day, slot) => i.snoozes.find((z) => z.day === day && sameSlot(z.slot, slot)) || null,
   // How many times it was done between two days (inclusive).
   doneCount: (i, lo, hi) => i.log.filter((e) => e.kind === "done" && e.day >= lo && e.day <= hi).length,
   // The most recent "done" log entry, or null.

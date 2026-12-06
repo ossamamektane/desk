@@ -10,7 +10,7 @@ const occurrenceID = (id, day, slot) => id + "|" + day + "|" + (slot == null ? "
 // One row on Today or Bills (an "agenda entry") with all fields defaulted.
 function entry(o) {
   return Object.assign({ id: "", itemID: "", title: "", day: "", slot: null, minute: null, state: "due", overdue: false, progress: 0, total: 0,
-    snoozedUntil: null, logID: null, at: null, hourly: false, deadline: null, deadlineKind: "time", windowStart: null,
+    logID: null, at: null, hourly: false, deadline: null, deadlineKind: "time", windowStart: null,
     sortDate: Infinity, isBill: false, afterWake: false, today: null }, o);
 }
 // Done or skipped.
@@ -25,49 +25,47 @@ const P = {
     for (const item of items) {
       if (item.deletedAt != null || item.paused) continue;
       const first = ag.tasks.length;
-      if (I.hasCost(item)) { P.addBill(item, clock, cal, ag); for (let k = first; k < ag.tasks.length; k++) ag.tasks[k].today = cal.day; continue; }
+      // Bills are planned like tasks (a day and a time, or after waking); one that pays itself isn't on Today.
+      const bill = I.hasCost(item);
+      if (bill && I.isAutopay(item)) continue;
       const s = item.schedule;
       if (S.usesWake(s) && !I.isFinished(item)) ag.hasWakeItems = true;
       // A day is a calendar day: after midnight it's the new date. Only items timed from waking up follow
       // your wake-up (the day of your latest wake-up time), so staying up late doesn't redo or lose them.
       const ck = S.usesWake(s) ? clock : Object.assign({}, cal, { usualDay: clock.usualDay });
       // Collect completions for the calendar and waking day; filter task rows below.
-      for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(P.doneRow(e, item));
+      for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(Object.assign(P.doneRow(e, item), { isBill: bill }));
       if (I.isFinished(item)) continue;
       const before = ag.tasks.length;
       if (S.isHourly(s)) P.addHourly(item, ck, ag);
       else { P.addOverdue(item, ck, ag); P.addToday(item, ck, ag); }
       if (ag.tasks.length === before) { const next = P.nextRow(item, ck, ck.day); if (next) ag.tasks.push(next); }
       // Countdowns ("Tomorrow", "2 days late") count from the row's own day: the calendar, or your wake-up day.
-      for (let k = first; k < ag.tasks.length; k++) ag.tasks[k].today = ck.day;
+      for (let k = first; k < ag.tasks.length; k++) { ag.tasks[k].today = ck.day; ag.tasks[k].isBill = bill; }
     }
-    // Task completions are for this waking day. Bills keep their calendar day.
-    // This only changes the display; history and scheduling remain unchanged.
-    ag.done = ag.done.filter(e => e.isBill || (Number.isFinite(e.at) && e.at >= clock.began && e.at <= clock.now + 60e3));
+    // Completions are for this waking day. This only changes the display; history and scheduling remain unchanged.
+    ag.done = ag.done.filter(e => (Number.isFinite(e.at) && e.at >= clock.began && e.at <= clock.now + 60e3));
     ag.tasks.sort(P.listOrder);
     ag.done.sort((a, b) => (a.at || 0) - (b.at || 0));
     return ag;
   },
   // Rows for the Bills list: each bill's current or next payment.
-  bills(items, now) {
-    const clock = calendarClock(now), rows = [];
+  bills(items, live) {
+    const cal = calendarClock(live.now), rows = [];
     for (const item of items) {
       if (!I.isActive(item) || !I.hasCost(item)) continue;
-      if (I.isAutopay(item)) {
-        const row = P.nextRow(item, clock, addDays(clock.day, -1));
-        if (row) { row.state = "info"; row.isBill = true; rows.push(row); }
-        continue;
-      }
-      const ag = { tasks: [], done: [] };
-      P.addOverdue(item, clock, ag);
-      P.addToday(item, clock, ag);
+      // Same day as on Today: your wake-up day for a bill timed from waking, else the calendar.
+      const clock = S.usesWake(item.schedule) ? live : Object.assign({}, cal, { usualDay: live.usualDay });
       let pick = null;
-      if (ag.tasks.length) pick = [...ag.tasks].sort(P.billOrder)[0];
-      else if (ag.done.length) pick = ag.done[0];
-      else pick = P.nextRow(item, clock, clock.day);
-      if (pick) { pick.isBill = true; rows.push(pick); }
+      if (I.isAutopay(item)) { pick = P.nextRow(item, clock, addDays(clock.day, -1)); if (pick) pick.state = "info"; }
+      else {
+        const ag = { tasks: [], done: [] };
+        P.addOverdue(item, clock, ag);
+        P.addToday(item, clock, ag);
+        pick = ag.tasks.length ? [...ag.tasks].sort(P.billOrder)[0] : P.nextRow(item, clock, clock.day);
+      }
+      if (pick) { pick.isBill = true; pick.today = clock.day; rows.push(pick); }
     }
-    for (const r of rows) r.today = clock.day;
     return rows.sort(P.billOrder);
   },
   // Turns a log entry into a "Completed" row.
@@ -77,17 +75,6 @@ const P = {
   },
   // From when a check-off counts for this occurrence.
   windowStart(previous, due, clock) { if (previous != null && previous < due) return previous; return clock.began < due ? clock.began : dStart(clock.day); },
-  // Adds a bill's rows to the agenda.
-  addBill(item, clock, cal, ag) {
-    if (I.isAutopay(item)) return;
-    for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) { const r = P.doneRow(e, item); r.isBill = true; ag.done.push(r); }
-    if (I.isFinished(item)) return;
-    const due = { tasks: [], done: [] };
-    P.addOverdue(item, cal, due);
-    P.addToday(item, cal, due);
-    if (!due.tasks.length) { const n = P.nextRow(item, cal, cal.day); if (n) due.tasks.push(n); }
-    for (const r of due.tasks) { r.isBill = true; ag.tasks.push(r); }
-  },
   // Adds today's occurrences of a task.
   addToday(item, clock, ag) {
     const s = item.schedule, today = clock.day;
@@ -104,7 +91,6 @@ const P = {
       if (waiting) { e.state = "waiting"; e.sortDate = dEnd(today); ag.tasks.push(e); continue; }
       if (due != null) { e.state = P.timeState(due, clock.now); e.deadline = due; e.deadlineKind = "time"; e.windowStart = P.windowStart(before, due, clock); }
       else { e.deadline = dEnd(today); e.deadlineKind = "endOfDay"; e.windowStart = clock.began; }
-      P.applySnooze(item, e, clock);
       e.sortDate = e.deadline != null ? e.deadline : dEnd(today);
       ag.tasks.push(e);
     }
@@ -129,19 +115,8 @@ const P = {
       const e = entry({ id: occurrenceID(item.id, missed, slot.key), itemID: item.id, title: I.title(item), day: missed, slot: slot.key, minute: slot.minute, state: "late", overdue: true });
       e.deadline = slot.minute != null ? dDate(missed, slot.minute) : dEnd(missed);
       e.deadlineKind = "missed";
-      P.applySnooze(item, e, clock);
       e.sortDate = e.deadline != null ? e.deadline : dEnd(missed);
       ag.tasks.push(e);
-    }
-  },
-  // If "Later" was chosen for this row, moves it to that time.
-  applySnooze(item, e, clock) {
-    const z = I.snooze(item, e.day, e.slot);
-    if (!z) return;
-    if (z.until > clock.now) {
-      e.state = "snoozed"; e.snoozedUntil = z.until; e.minute = minOfDay(z.until); e.deadline = z.until; e.deadlineKind = "time"; e.windowStart = null;
-    } else if (!e.overdue) {
-      e.minute = minOfDay(z.until); e.state = P.timeState(z.until, clock.now); e.deadline = z.until; e.deadlineKind = "time"; e.windowStart = null;
     }
   },
   // Adds the current turn of an hourly task.
@@ -162,7 +137,6 @@ const P = {
       const checks = P.hourlyChecks(item, today, clock);
       const last = checks.length ? checks.reduce((a, b) => (b.at > a.at ? b : a)) : null;
       e.windowStart = P.windowStart(last ? last.at : C.wakeDate(clock), due, clock);
-      P.applySnooze(item, e, clock);
       e.sortDate = e.deadline;
       ag.tasks.push(e);
       return;
@@ -181,7 +155,6 @@ const P = {
     let previous = C.wakeDate(clock);
     if (index > 0 && slots[index - 1].minute != null) previous = dDate(today, slots[index - 1].minute);
     e.windowStart = P.windowStart(previous, due, clock);
-    P.applySnooze(item, e, clock);
     e.sortDate = e.deadline;
     ag.tasks.push(e);
   },
@@ -262,7 +235,7 @@ const P = {
     return item.createdAt;
   },
   // From an earlier day and still not done: its own group on Today, Overdue, at the top.
-  isOverdue(e) { return !!e.overdue && !isFinishedEntry(e) && e.state !== "snoozed" && e.state !== "future" && e.state !== "waiting"; },
+  isOverdue(e) { return !!e.overdue && !isFinishedEntry(e) && e.state !== "future" && e.state !== "waiting"; },
   // Sort group: due now, then waiting for wake-up, then future.
   rank(e) { if (e.state === "waiting") return 1; if (e.state === "future") return 3; return 0; },
   // Order of rows on Today: by rank, then by due time.
@@ -280,54 +253,20 @@ const P = {
     if (a.sortDate !== b.sortDate) return a.sortDate < b.sortDate ? -1 : 1;
     return a.title.localeCompare(b.title, undefined, { numeric: true });
   },
-  // The latest a "Later" can go: before the next one comes (and by midnight if it doesn't carry over).
-  laterLimit(e, item, clock) {
-    const s = item.schedule;
-    let limit = Infinity;
-    if (s.kind === "repeating") {
-      const same = S.slots(s, e.day, e.day === clock.day ? clock.wake : null, C.end(clock));
-      const next = e.slot != null ? same.find((x) => (x.key == null ? -1 : x.key) > e.slot) : null;
-      if (next && next.minute != null) limit = dDate(e.day, next.minute);
-      else {
-        const nd = S.nextOccurrence(s, addDays(e.day, 1));
-        if (nd) { const f = S.slots(s, nd, null)[0]; limit = dDate(nd, f && f.minute != null ? f.minute : 0); }
-      }
-      if (!S.carriesOver(s)) limit = Math.min(limit, dEnd(e.day));
-    }
-    return limit;
-  },
-  // The quick "Later" choices (In 1 Hour, In 3 Hours, This Evening, Tomorrow Morning) that still fit before the next turn.
-  laterOptions(e, item, clock) {
-    if (isFinishedEntry(e)) return [];
-    if (e.state === "info" || e.state === "future" || e.state === "waiting") return [];
-    const now = clock.now, limit = P.laterLimit(e, item, clock);
-    let c;
-    // Bills are about days, not hours.
-    if (e.isBill) { const t = dayOf(now); c = [["Tomorrow", dDate(addDays(t, 1), 9 * 60)], ["In 3 Days", dDate(addDays(t, 3), 9 * 60)], ["Next Week", dDate(addDays(t, 7), 9 * 60)]]; }
-    else {
-      c = [["In 1 Hour", now + 3600e3], ["In 3 Hours", now + 3 * 3600e3]];
-      if (clock.minute < 18 * 60) c.push(["This Evening", dDate(clock.day, 19 * 60)]);
-      c.push(["Tomorrow Morning", dDate(addDays(clock.day, 1), 9 * 60)]);
-    }
-    // Only times after it's due (putting off a 6 PM task "In 1 Hour" at 4 PM would make it earlier).
-    const floor = e.deadlineKind === "time" && e.deadline != null && e.state !== "late" ? Math.max(now, e.deadline) : now;
-    return c.filter((x) => x[1] > floor && x[1] < limit).map((x) => ({ label: x[0], date: x[1] }));
-  },
   // The countdown text for a row, like "in 20m" or "2 days late", with a tone (now/late/normal).
-  label(e, now, today) { if (e.today) today = e.today; return e.isBill ? P.billCountdown(e, now, today) : P.countdown(e, now, today); },
+  label(e, now, today) { if (e.today) today = e.today; return P.countdown(e, now, today); },
   // Due now or late. These are bold and counted on the Today tab.
   needsAttention(e, now, today) { const l = P.label(e, now, today); return !!l && (l.tone === "now" || l.tone === "late"); },
-  // Countdown for bills, in days ("Today", "Tomorrow", "3 days late").
+  // Countdown in days ("Today", "Tomorrow", "3 days late"), for bills that pay themselves (nothing to do at a time).
   billCountdown(e, now, today) {
     if (["info", "done", "skipped", "waiting"].includes(e.state)) return null;
-    if (e.state === "snoozed") return P.countdown(e, now, today);
     const away = dIndex(e.day) - dIndex(today);
     if (away < 0) return { text: Format.days(-away) + " late", tone: "late" };
     if (away === 0) return { text: "Today", tone: "now" };
     if (away === 1) return { text: "Tomorrow", tone: "normal" };
     return { text: "In " + Format.days(away), tone: "normal" };
   },
-  // Countdown for tasks, in minutes/hours/days.
+  // Countdown for tasks and bills, in minutes/hours/days.
   countdown(e, now, today) {
     if (e.deadline == null) return null;
     if (e.state === "skipped" || e.state === "waiting") return null;

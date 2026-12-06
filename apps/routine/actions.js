@@ -251,14 +251,11 @@ function onAction(sel) {
   if (!e || !v) return;
   const item = findItem(e.itemID);
   if (!item) return;
-  else if (v === "skip") complete(e.itemID, e.day, e.slot, true);
   else if (v === "undo") undoRow(e);
   else if (v === "edit") openEditor(item, false, I.hasCost(item));
   else if (v === "doneAt") openAt({ kind: "done", e }, (e.isBill ? "Paid" : "Done") + " At", Date.now());
   else if (v === "changeAt") openAt({ kind: "change", e }, "Change Time", e.at);
   else if (v === "pause") setPausedItem(e.itemID, true);
-  else if (v.startsWith("later:")) snooze(e.itemID, e.day, e.slot, +v.slice(6));
-  else if (v === "later") openAt({ kind: "later", e, quick: P.laterOptions(e, item, liveClock()) }, "Later", e.snoozedUntil != null && e.snoozedUntil > Date.now() ? e.snoozedUntil : Date.now() + 3600e3);
 }
 // Runs a More button from a Tasks or Bills row.
 function onItemMenu(sel) {
@@ -352,13 +349,6 @@ $("wakeForm").addEventListener("submit", (ev) => {
   if (b === "save") answerWoke(readWake());
 });
 $("notUp").addEventListener("click", () => { closePanel("wakeDialog"); clearWake(); });
-$("atQuick").addEventListener("click", (ev) => {
-  const b = ev.target.closest("[data-quick]");
-  if (!b) return;
-  const at = +b.dataset.quick;
-  $("atForm").date.value = dayOf(at);
-  $("atTime").innerHTML = timePicker("at", minOfDay(at));
-});
 $("atForm").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const b = ev.submitter && ev.submitter.value, f = $("atForm");
@@ -368,12 +358,7 @@ $("atForm").addEventListener("submit", (ev) => {
   const timeField = () => $("atTime").querySelector("select,input") || f.date;
   if (!validDay(f.date.value)) { say(f.date, "Choose a date."); return; }
   const n = Date.now(), at = dDate(f.date.value, readPicker($("atTime").querySelector("[data-tp]"))), e = atTarget.e;
-  if (atTarget.kind === "later") {
-    if (at <= n) { say(timeField(), "Choose a time later than now."); return; }
-    const it = findItem(e.itemID);
-    if (it && at >= P.laterLimit(e, it, liveClock())) { say(timeField(), "Choose an earlier time. The next one is due by then."); return; }
-    snooze(e.itemID, e.day, e.slot, at);
-  } else if (atTarget.kind === "done") complete(e.itemID, e.day, e.slot, false, Math.min(at, n));
+  if (atTarget.kind === "done") complete(e.itemID, e.day, e.slot, false, Math.min(at, n));
   else changeLogTime(e.itemID, e.logID, Math.min(at, n));
   closePanel("atDialog");
   atTarget = null;
@@ -441,7 +426,6 @@ const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = s
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
-$("prefPutOff").addEventListener("change", (ev) => changeSetting("putOff", ev.target.checked));
 $("currency").addEventListener("change", (ev) => { db.settings.currency = ev.target.value; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); });
 // Phones pause pages in the background; catch up as soon as the page is back.
 addEventListener("pageshow", () => tick());

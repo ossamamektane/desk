@@ -22,9 +22,9 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 ## Files
 
 - `tests/sleep/`: lifestyle simulator that fits the sleep question's weights.
-- `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, Undo, Later, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
+- `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, Undo, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
 - `tests/every-task-timed.cjs`: every task has a day and a time (old "any day" and untimed tasks fixed; bills keep "any day").
-- `tests/rare.cjs`: rare-case checks (day and wake-up, Later, reminders, Coming Up order, tab bar, payments, repeat editor, updates, 5-second sync), run with Playwright + Chromium (paths at the top).
+- `tests/rare.cjs`: rare-case checks (day and wake-up, reminders, Coming Up order, tab bar, payments, repeat editor, updates, 5-second sync), run with Playwright + Chromium (paths at the top).
 - The Mac and iPhone/iPad apps are Desk's (see Apps).
 
 | File | What's in it |
@@ -75,7 +75,7 @@ reminder  "off" | "onTime" | "dayBefore"
 paused, pauses: [{ start, end }]
 trackFrom first day that counts (missed days before it are ignored)
 log:      [{ id, kind: "done"|"skipped", at, day, slot, ... }]   history
-snoozes:  [{ day, slot, until }]                                 "Later"
+snoozes:  []                                                   always empty (Later was removed)
 createdAt, modifiedAt, deletedAt (deleted items are kept a while so imports don't bring them back)
 ```
 
@@ -85,6 +85,8 @@ createdAt, modifiedAt, deletedAt (deleted items are kept a while so imports don'
 - `once`: one time, on `start`.
 - `afterDone`: next due N units after it was last done (`nextDue`, `nextDueTime`).
 - `goal`: old "any day" (`goalCount` times per `goalPeriod`); none are left: `giveTime` turns tasks and bills into specific days on load (weekly: spread weekdays; monthly: days 1, 8, 15, 22; bills are then reminded on the day). Nothing shows "left this week".
+
+**Bills have a time, like tasks.** A bill is planned exactly like a task (`P.agenda`, `P.bills`): a day and a time (after waking or set times, required in the editor's Time section), so on Up Next bills sit among tasks by time and count down the same way ("In 2h", "5m late"); paid before waking counts for yesterday, like a task. Old bills without a time get "when you wake up" (`giveTime`). Only bills that pay themselves keep a day countdown (`P.billCountdown`). Test: `tests/bill-time.cjs`.
 
 **Steps.** Things done together (Shave, then Cold Shower) are one task with `steps` (the editor's Steps: a field each, Add / Add Another, Move Up (every step but the first), Remove; Enter goes to the next or adds one), not a title with "&". A bill can have steps too: its list (Groceries: what to buy; Car Repair: what to fix); the last one marks it paid. On Today each step is its own box under the title while the task is open; checking the last one completes the task (`checkStep`), and unchecking the task unchecks its steps. A Coming Up row can be done ahead (steps too): its check-off says `ahead` and counts for its own day, even for tasks timed from waking (which otherwise count anything since you woke up for today). Checked steps are `stepLog` entries ({ id, at, day, slot, step }), synced and merged like check-offs (undone ones in `logGone`), kept 3 days. Reminders name the steps. Where they show: boxes on Today only, while the task is open (checking is per day; once done, Completed just shows the task); on the Tasks and Bills tabs a Steps (N) fold-out lists them, like Notes, so you see what each includes without opening Edit. Test: `tests/steps.cjs`.
 
@@ -102,7 +104,7 @@ No caching: there is no service worker, and every visit loads the newest files. 
 2. `tick()` updates the time, checks whether to ask "Did you sleep?", then `render()` and `planReminders()`.
 3. `render()` rebuilds Today, Tasks and Bills as HTML strings from the data (`renderToday`, `renderTasks`, `renderBills`).
 4. Clicks are handled by a few listeners at the bottom of app.js (`data-do`, `data-act`, `data-item`, `data-more`, `data-check`, `data-e`, `data-f` attributes say what a control does).
-5. Every change goes through an action (`complete`, `undo`, `snooze`, `saveItem`, `mutate`...), which ends with `commit()`: save, render, re-plan reminders.
+5. Every change goes through an action (`complete`, `undo`, `saveItem`, `mutate`...), which ends with `commit()`: save, render, re-plan reminders.
 
 ## Adding something
 
@@ -142,16 +144,14 @@ No fixed night: it learns your own pattern, so night shifts, split sleep, naps, 
 ## Same pattern everywhere
 
 - **Today** (doing): two main sections: Up Next and Completed (today's check-offs). Up Next lists pending tasks in order, without subgroup headings. Notes fold out under their task. Completed rows do not count down. Unchecking or Undo takes back the check-off. Done At... can log a forgotten day. Each row: title; under it when (time or date, never "Tomorrow") and the short repeat; right column: a countdown ("In 37m", "11m late", "Today", "In 2 days", "After waking"). Checkboxes only here.
-- **Tasks and Bills** (managing): no checkboxes. Title; line 1: [amount ·] full schedule (`S.summary`); amounts like the other apps', "249 MAD", cents only when there are some (`Format.money`); bills: line 2, its year (see Bills below); then one line (`itemDetails`, breaking only after a ·, no Task or Bill: the tab says which): Repeat style (On a schedule, Any day (bills), After completion/payment, One time — the same words as the group headings) · Timing (After waking, At set times, From last done) or Payment method · Reminder (the editor's own words: Reminder at the time, in the morning, the day before, on the day, when behind, every day, No reminder; bills: Pays itself, Counted as paid). Right column: the countdown to the next one, or one word when there is none (Paused, Completed).
+- **Tasks and Bills** (managing): no checkboxes. Title; line 1: [amount ·] full schedule (`S.summary`); amounts like the other apps', "249 MAD", cents only when there are some (`Format.money`); bills: line 2, its year (see Bills below); then one line (`itemDetails`, breaking only after a ·, no Task or Bill: the tab says which): Repeat style (On a schedule, After completion/payment, One time — the same words as the group headings) · Timing (After waking, At set times, From last done) or Payment method · Reminder (the editor's own words: Reminder at the time, in the morning, the day before, on the day, when behind, every day, No reminder; bills: Pays itself, Counted as paid). Right column: the countdown to the next one, or one word when there is none (Paused, Completed).
 - Group headings: Every Day, On a Schedule, After Completion/Payment, One Time and Paused. Finished one-time tasks no longer appear on Tasks; their records remain, and today’s completion can be undone on Today. Bills retain their Completed group.
 
 ## More buttons
 
-One line, only what makes sense right now, most used first and the one you can't take back last. Today: Done (Paid for bills), Later..., Skip, Undo, Done At..., Change Time..., Edit..., Pause. Tasks and Bills: Edit..., Undo Payment, Pause/Resume, Duplicate..., Delete... Panels end with "...".
+One line, only what makes sense right now, most used first and the one you can't take back last. Today: Done (Paid for bills), Undo, Done At..., Change Time..., Edit..., Pause. Tasks and Bills: Edit..., Undo Payment, Pause/Resume, Duplicate..., Delete... Panels end with "...".
 
-Later... opens its own page (date, time, and quick choices that fill them in). It shows when there's something to put off: due now, within the hour, no set time today, late, or already put off (also for tasks every few hours); not for a 6 PM task at 10 AM. Quick choices are always after the due time; bills get days (Tomorrow, In 3 Days, Next Week). New daily bills start with no reminder.
-
-A Later can't go past the next one (`P.laterLimit`: the next turn, or midnight for things that don't carry over); the picker says "Choose an earlier time." A Later only rings if its row is still on Today then, so an old Later never rings. Long Laters (Next Week) are kept.
+No Skip or Later: a task or bill is done, or paused (old snoozes are dropped on load; `snoozes` stays [] in the data for older devices).
 
 Wake-based items: a check-off made since you woke up counts for today, whatever day it was saved under (`P.checkDay`, `P.entryAt`), so a device that briefly thought a new day had started can't shift the next reminder or tick off tomorrow. `remindersPlan` works out the day for right now (its 90 s look-back only picks which reminders to show).
 
@@ -160,11 +160,11 @@ Wake-based items: a check-off made since you woke up counts for today, whatever 
 **Bills: To Pay or Automatic.** Every bill either needs you or doesn't (`I.isAutomatic`):
 - To Pay: paid by hand on a set date. Shows on Today, has Paid and reminders, can be late.
 - Automatic: pays itself (Auto-Renew, Direct Debit, Standing Order), Count as Paid is ticked, or it's on any day (no date to pay it on, so always counted: the editor shows the box ticked and greyed out). Never on Today, no reminders, still in the totals.
-The Bills tab groups by this (To Pay, Automatic, Paused, Completed). Automatic rows are never bold; the right column says when the money counts: "Daily" for every day (not a daily "Today"), "This week"/"This month" for any day, else the date countdown (In 17 days).
+The Bills tab groups by this (To Pay, Automatic, Paused, Completed). Automatic rows are never bold; the right column says when the money counts: "Daily" for every day (not a daily "Today"), else the date countdown (In 17 days).
 
 Coming Up: by day; on the same day, things at wake-up ("After waking") come before set times.
 
-Panels (Edit, Later, Done At, Wake-Up Time) replace the whole page, tab bar included, like a sheet: Cancel or Save brings the tabs back. Number keys don't switch tabs while one is open.
+Panels (Edit, Done At, Wake-Up Time) replace the whole page, tab bar included, like a sheet: Cancel or Save brings the tabs back. Number keys don't switch tabs while one is open.
 
 Wake-up wording is the same everywhere: "After waking", "When I wake up", "15 min after waking".
 
