@@ -53,6 +53,8 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
     const row = P.agenda(db.items, liveClock()).tasks.concat(P.agenda(db.items, liveClock()).bills || []).find((e) => e.itemID === it.id); const shown = document.querySelectorAll('#todayBody [data-step="' + row.id + '"]').length;
     checkStep(it.id, row.day, row.slot, 0, true); checkStep(it.id, row.day, row.slot, 1, true); return { shown, paid: findItem(it.id).log.filter((e) => e.kind === 'done').length }; });
   ok(bill.shown === 2 && bill.paid === 1, 'a bill shows its list as boxes; the last one marks it paid (' + JSON.stringify(bill) + ')');
+  const tab = await p.evaluate(() => { location.hash = '#bills'; render(); return [...document.querySelectorAll('#billsBody details summary')].map((x) => x.innerText + ':' + x.parentNode.innerText.replace(/\s+/g, ' ')).join(); });
+  ok(/Steps \(2\).*1\. Milk.*2\. Bread/.test(tab), 'the Bills tab lists a bill\'s steps in a fold-out (' + tab + ')');
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

@@ -314,11 +314,24 @@ async function mcp(req, env, ctx) {
   if (!answers.length) return new Response(null, { status: 202, headers: CORS });
   return json(Array.isArray(body) ? answers : answers[0]);
 }
+// The app tools name the apps that have an ai.json now ("Routine (Tasks and bills that repeat...)"), and app is one of
+// their ids, so an AI sees what it can edit without guessing; a new app shows up by itself.
+const appsLine = (apps) => Object.values(apps).map((x) => x.name).join(", ") || "the other apps";
+function toolsFor(apps) {
+  const ids = Object.keys(apps), said = Object.values(apps).map((x) => x.name + " (" + String(x.spec.about || "").split(/[.;(]/)[0].trim() + ")").join(", ");
+  return TOOLS.map((t) => {
+    if (!/_apps|_items/.test(t.name) || !ids.length) return t;
+    const u = JSON.parse(JSON.stringify(t));
+    if (t.name === "list_apps") u.description = "Desk's apps besides Notes: " + said + ". What each holds, its settings (like its currency) and the fields of its things, with what each may be set to.";
+    else { u.description += " Apps: " + appsLine(apps) + "."; u.inputSchema.properties.app = { type: "string", enum: ids }; }
+    return u;
+  });
+}
 async function rpc(method, p, repo, env) {
   if (method === "initialize") return { protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: "Desk", version: "2" },
-    instructions: "Desk's apps: Notes (its own tools) and the others (list_apps first: what each holds and its fields; then read_items, add_items, change_items). Read before concluding or changing anything. Nothing can be deleted. Every device shows changes once it syncs." };
+    instructions: "Desk's apps: Notes (its own tools) and " + appsLine(await appSpecs(repo, env).catch(() => ({}))) + " (list_apps first: what each holds and its fields; then read_items, add_items, change_items). Read before concluding or changing anything. Nothing can be deleted. Every device shows changes once it syncs." };
   if (method === "ping") return {};
-  if (method === "tools/list") return { tools: TOOLS };
+  if (method === "tools/list") return { tools: toolsFor(await appSpecs(repo, env).catch(() => ({}))) };
   if (method === "tools/call") {
     const tool = TOOLS.find((t) => t.name === p.name); if (!tool) throw Object.assign(new Error("No tool " + p.name), { code: -32602 });
     try { return { content: [{ type: "text", text: await use(p.name, p.arguments || {}, repo, env) }] }; }

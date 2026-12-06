@@ -131,7 +131,9 @@ function itemRow(it, e, sub, clock, group) {
   sub = (sub ? sub + "<br>" : "") + itemDetails(it, group);
   const title = I.isFinished(it) ? "<s>" + esc(I.title(it)) + "</s>" : it.paused ? "<i>" + esc(I.title(it)) + "</i>" : esc(I.title(it));
   if (it.paused && pausedSince(it)) sub = "<i>" + esc(pausedSince(it)) + "</i> · " + sub;
-  return listRow(null, title, sub, stateText(it, e, clock), itemMenu(it), noteHTML(it));
+  // Steps are checked on Today only (they're per day); here a fold-out says what the task or bill includes, like Notes.
+  const steps = I.steps(it).length ? "<br><details><summary><small>Steps (" + I.steps(it).length + ")</small></summary><small>" + I.steps(it).map((x, k) => k + 1 + ". " + esc(x)).join("<br>") + "</small></details>" : "";
+  return listRow(null, title, sub, stateText(it, e, clock), itemMenu(it), steps + noteHTML(it));
 }
 // "Since 7:30 AM" / "Since yesterday, 11:00 PM" for the Up For line.
 function sinceText(c) {
