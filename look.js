@@ -105,6 +105,13 @@
       var t = e.target; if (e.defaultPrevented || (e.key !== "Enter" && e.key !== " ") || !t || !t.matches || !t.matches("a[role=link]:not([href])")) return;
       e.preventDefault(); t.click();
     });
+    // Nothing is dragged out of Desk: pressing on a row and moving drags its title and address (the bubble with
+    // "consigliere://app/..." on the Mac). Text boxes still drag their own text.
+    doc.addEventListener("dragstart", function (e) {
+      var t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+      if (t && t.closest && t.closest("input,textarea,[contenteditable=true]")) return;
+      e.preventDefault();
+    }, true);
     // Delete (Backspace) outside a text field does nothing: some browsers and the Mac app's web view take it as
     // Back, and the page, or a frame in it (a note being read), goes blank.
     doc.addEventListener("keydown", function (e) {

@@ -41,6 +41,7 @@ await p.click('[data-folder="Home"]');await p.waitForTimeout(200);await p.click(
 ok(await p.evaluate(`(${g('noteFolder')}).value==='Home'`),'a new note in Home starts in Home');
 ok(!errs.length,'no errors '+errs.join(' | '));
 ok(await p.evaluate(()=>!document.querySelector('#libraryBody a[href]')),'rows have no address (no link bubble on a long press)');
+ok(await p.evaluate(()=>{const a=document.querySelector('#libraryBody [data-open]');const e=new DragEvent('dragstart',{bubbles:true,cancelable:true});a.dispatchEvent(e);return e.defaultPrevented;}),'a row can\'t be dragged out (its title and address in a bubble)');
 // In Desk: the folder's Back shows in the fixed header (the Library's heading, hidden while it has no controls).
 const q=await c.newPage();await q.goto('https://desk.test/#notes');await q.waitForFunction(()=>!document.documentElement.classList.contains('deskLoading'),null,{timeout:15000});
 const n=q.frame({name:'notes'});await n.evaluate(()=>{shared.folders=['Home'];renderLibrary();});await q.waitForTimeout(300);
