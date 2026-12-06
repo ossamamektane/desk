@@ -5174,6 +5174,42 @@
    "createdAt": 1796574503427,
    "modifiedAt": 1796577514295,
    "deletedAt": 1796577514295
+  },
+  {
+   "id": "16985FA9-CFA6-4A16-B81F-6864ED0E4683",
+   "title": "Get Haircut",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-06",
+    "times": [],
+    "weekdays": [
+     2
+    ],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-06",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1796578876506,
+   "modifiedAt": 1796578876522,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -5382,7 +5418,7 @@
   },
   {
    "start": 1796573040000,
-   "end": 1796578740000
+   "end": 1796578860000
   }
  ]
 }
