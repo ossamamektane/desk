@@ -27,7 +27,7 @@ const P = {
       const first = ag.tasks.length;
       // Bills are planned like tasks (a day and a time, or after waking); one that pays itself isn't on Today.
       const bill = I.hasCost(item);
-      if (bill && I.isAutopay(item)) continue;
+      if (bill && I.isAutomatic(item)) continue;
       const s = item.schedule;
       if (S.usesWake(s) && !I.isFinished(item)) ag.hasWakeItems = true;
       // A day is a calendar day: after midnight it's the new date. Only items timed from waking up follow
@@ -57,7 +57,8 @@ const P = {
       // Same day as on Today: your wake-up day for a bill timed from waking, else the calendar.
       const clock = S.usesWake(item.schedule) ? live : Object.assign({}, cal, { usualDay: live.usualDay });
       let pick = null;
-      if (I.isAutopay(item)) { pick = P.nextRow(item, clock, addDays(clock.day, -1)); if (pick) pick.state = "info"; }
+      if (I.isAnyDayBill(item)) pick = entry({ id: item.id + "|info", itemID: item.id, title: I.title(item), day: clock.day, state: "info" });
+      else if (I.isAutopay(item)) { pick = P.nextRow(item, clock, addDays(clock.day, -1)); if (pick) pick.state = "info"; }
       else {
         const ag = { tasks: [], done: [] };
         P.addOverdue(item, clock, ag);
@@ -336,6 +337,11 @@ const Money = {
     switch (s.kind) {
       case "once": return s.start >= first && s.start <= last ? 1 : 0;
       case "repeating": return month.filter((d) => Money.onRepeat(d, s, s.start)).length;
+      case "goal": {
+        if (s.goalPeriod === "day") return s.goalCount * month.length;
+        if (s.goalPeriod === "week") return s.goalCount * month.filter((d) => S.goalRange(s, d)[0] === d).length;
+        return s.goalCount;
+      }
       case "afterDone": {
         if (s.unit === "hour") return month.length * Math.max(1, Math.floor(24 / Math.max(1, s.every)));
         return month.filter((d) => Money.onRepeat(d, s, s.nextDue || s.start)).length;

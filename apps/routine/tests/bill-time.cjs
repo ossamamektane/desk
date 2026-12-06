@@ -13,12 +13,18 @@ const T = (s) => new Date(s + 'Z').getTime();
   // An old bill without a time gets "when you wake up", like tasks.
   const old = await p.evaluate(() => { const it = fixItem({ id: 'b0', title: 'Old', cost: 5, schedule: { kind: 'repeating', unit: 'month', monthDays: [1], start: '2026-01-01' }, modifiedAt: 1 }); return { w: it.schedule.afterWaking, m: it.modifiedAt }; });
   ok(old.w === 0 && old.m === 2, 'a bill without a time gets when you wake up (same stamp on every device)');
-  // The editor: a Time section, required.
+  // A new bill starts with Cash and Count as Paid: no Time (nothing to do at a time).
   await p.evaluate(() => { const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true); });
   await p.waitForTimeout(100);
-  ok(await p.locator('[data-f=wake]').count() === 1 && await p.locator('[data-f=wake]').isChecked(), 'a new bill has Time: After I Wake Up, checked');
-  await p.fill('[data-f=title]', 'Rent'); await p.fill('[data-f=amount]', '100'); await p.uncheck('[data-f=wake]'); await p.waitForTimeout(700);
-  ok(await p.locator('#saveBtn').isDisabled(), 'with no time, a bill can\'t be saved (Time is required)');
+  const start = await p.evaluate(() => ({ pay: document.querySelector('[data-f=payment]').value, counted: document.querySelector('[data-f=counted]').checked, time: !!document.querySelector('[data-f=wake]') }));
+  ok(start.pay === 'cash' && start.counted && !start.time, 'a new bill: Cash, Count as Paid, no Time (' + JSON.stringify(start) + ')');
+  await p.fill('[data-f=title]', 'Rent'); await p.fill('[data-f=amount]', '100');
+  ok(!(await p.locator('#saveBtn').isDisabled()), 'a counted bill saves without a time');
+  // Count as Paid off: it's on Today at a time, so Time shows (After I Wake Up) and is required.
+  await p.uncheck('[data-f=counted]'); await p.waitForTimeout(700);
+  ok(await p.locator('[data-f=wake]').isChecked(), 'Count as Paid off: Time shows, After I Wake Up');
+  await p.uncheck('[data-f=wake]'); await p.waitForTimeout(700);
+  ok(await p.locator('#saveBtn').isDisabled(), 'with no time, a bill you check off can\'t be saved (Time is required)');
   await p.click('[data-e=addTime]'); await p.waitForTimeout(100);
   ok(!(await p.locator('#saveBtn').isDisabled()), 'with a time it can');
   await p.evaluate(() => { editor.times = [10 * 60]; saveEditor(); }); await p.waitForTimeout(200);
@@ -31,6 +37,16 @@ const T = (s) => new Date(s + 'Z').getTime();
   ok(order === 'Nine,Rent$,Eleven', 'Up Next is by time, bills among tasks (' + order + ')');
   const label = await p.evaluate(() => { const e = P.agenda(db.items, liveClock()).tasks.find((x) => x.isBill); return P.label(e, Date.now()).text; });
   ok(label === 'In 2h', 'the bill counts down to its time (' + label + ')');
+  // Any Day comes back for bills: always counted, no time, not on Today.
+  await p.evaluate(() => { const it = newItem(Date.now()); it.cost = 2; openEditor(it, true, true); }); await p.waitForTimeout(100);
+  await p.fill('[data-f=title]', 'Coffee'); await p.fill('[data-f=amount]', '2');
+  await p.selectOption('[data-f=billRepeat]', 'week'); await p.waitForTimeout(100);
+  await p.selectOption('[data-f=anyDay]', 'yes'); await p.waitForTimeout(100);
+  const any = await p.evaluate(() => ({ goal: !!document.querySelector('[data-f=goalCount]'), time: !!document.querySelector('[data-f=wake]'), counted: !!document.querySelector('input[type=checkbox][disabled][checked]') }));
+  ok(any.goal && !any.time && any.counted, 'Any Day: times a week, no Time, always counted (' + JSON.stringify(any) + ')');
+  await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
+  const coffee = await p.evaluate(() => { const i = db.items.find((x) => x.title === 'Coffee'); return { kind: i.schedule.kind, onToday: P.agenda(db.items, liveClock()).tasks.some((e) => e.itemID === i.id), reminder: i.reminder }; });
+  ok(coffee.kind === 'goal' && !coffee.onToday && coffee.reminder === 'off', 'an any-day bill is saved, not on Today, no reminder (' + JSON.stringify(coffee) + ')');
   const menu = await p.evaluate(() => [...document.querySelectorAll('#todayBody [data-act]')].map((x) => x.value || x.textContent).join() + (document.getElementById('prefPutOff') ? ',setting' : ''));
   ok(menu && !/skip|later|setting/i.test(menu), 'no Skip or Later anywhere: done, or paused (' + menu + ')');
   ok(!errs.length, 'no JS errors ' + errs.join('; '));

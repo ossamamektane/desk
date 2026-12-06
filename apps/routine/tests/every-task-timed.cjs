@@ -31,16 +31,13 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok(w.s.kind === 'repeating' && w.s.unit === 'week' && w.s.weekdays.length === 4 && w.s.times[0] === 1320 && w.reminder === 'onTime', '4 a week: 4 set days at its reminder time (' + w.summary + ')');
   ok(m.s.kind === 'repeating' && m.s.unit === 'month' && m.s.monthDays.join() === '1,8,15,22' && m.s.afterWaking === 0, '4 a month: days 1, 8, 15, 22 when you wake up (' + m.summary + ')');
   ok(o.s.afterWaking === 0 && /when you wake up/.test(o.summary), 'one-time task without a time: when you wake up (' + o.summary + ')');
-  ok(r.s.kind === 'repeating' && r.s.monthDays.join() === '1,8,15,22' && r.s.afterWaking === 0 && r.reminder === 'onTime', 'bills too: 4 a month is days 1, 8, 15, 22 when you wake up, reminded at the time (' + r.summary + ')');
-  ok(w.modifiedAt === 2 && r.modifiedAt === 2, 'changed tasks get the same stamp on every device');
+  ok(r.s.kind === 'goal' && r.s.afterWaking == null && !r.s.times.length, 'an any-day bill stays any day, with no time (it\'s counted as paid) (' + r.summary + ')');
+  ok(w.modifiedAt === 2 && r.modifiedAt === 1, 'changed tasks get the same stamp on every device');
   const text = await p.evaluate(() => document.body.innerText);
   ok(!/of 4 this|Any Day/.test(text), 'no any-day rows or group left');
   await p.click('[data-tab=tasks]'); await p.evaluate(() => openEditor(newItem(Date.now()), true, false)); await p.waitForTimeout(100);
   await p.selectOption('[data-f=taskRepeat]', 'week');
   ok(!(await p.locator('[data-f=anyDay]').count()), 'the task editor has no Any Day');
-  await p.evaluate(() => { closeEditor(); const it = newItem(Date.now()); it.cost = 5; openEditor(it, true, true); }); await p.waitForTimeout(100);
-  await p.selectOption('[data-f=billRepeat]', 'month');
-  ok(!(await p.locator('[data-f=anyDay]').count()) && !(await p.locator('[data-f=goalCount]').count()), 'the bill editor has no Any Day either');
   ok(!/left/.test(await p.evaluate(() => document.body.innerText)), 'nothing says time left');
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

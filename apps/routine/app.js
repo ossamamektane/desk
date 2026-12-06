@@ -59,20 +59,20 @@ const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { ho
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
 function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, modifiedAt: 0 } }; }
 // Every task has a day and a time. One without (saved by an older version, imported, or written by the AI):
-// - "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
+// - a task's "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
 // - no time: "when you wake up".
-// True if it changed. Bills keep "any day" (everyday spending) and have no time.
+// True if it changed. A bill that needs nothing from you (any day, Count as Paid, pays itself) needs no time.
 function giveTime(it) {
-  const s = it.schedule, bill = it.cost != null;
+  const s = it.schedule;
+  if (it.cost != null && I.isAutomatic(it)) return false;
   let changed = false;
   if (s.kind === "goal") {
     const spread = (n, length) => [...new Set(Array.from({ length: Math.min(n, length) }, (_, k) => Math.round(k * length / Math.min(n, length))))];
     s.kind = "repeating"; s.every = 1; s.fromDone = false; s.nth = null; s.weekdays = []; s.monthDays = []; s.months = [];
     if (s.goalPeriod === "week") { s.unit = "week"; s.weekdays = spread(s.goalCount, 7).map((k) => ((FIRST_WEEKDAY - 1 + k) % 7) + 1).sort((a, b) => a - b); }
     else if (s.goalPeriod === "month") { s.unit = "month"; s.monthDays = spread(s.goalCount, 28).map((k) => k + 1); }
-    else { s.unit = "day"; if (s.goalCount > 1 && !bill) s.times = spread(s.goalCount, 12).map((k) => 9 * 60 + k * 60); }
-    // A bill gets a date to pay on, so it's reminded on the day like any other (any-day bills had none).
-    if (it.reminder === "whenBehind" || bill) it.reminder = "onTime";
+    else { s.unit = "day"; if (s.goalCount > 1) s.times = spread(s.goalCount, 12).map((k) => 9 * 60 + k * 60); }
+    if (it.reminder === "whenBehind") it.reminder = "onTime";
     changed = true;
   }
   if (S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; changed = true; }
@@ -458,7 +458,7 @@ function remindersPlan(from) {
     return parts.join(" · ");
   };
   for (const item of db.items) {
-    if (!I.isActive(item) || item.reminder === "off" || I.isAutopay(item)) continue;
+    if (!I.isActive(item) || item.reminder === "off" || I.isAutomatic(item)) continue;
     const s = item.schedule;
     const days = S.isHourly(s) ? 3 : 9;
     for (let o = 0; o < days; o++) {

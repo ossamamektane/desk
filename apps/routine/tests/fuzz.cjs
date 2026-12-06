@@ -123,8 +123,8 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
           remindersPlan(Date.now()).forEach((x) => { if (!(x.date > 0) || !x.title) out.bad.push('bad reminder ' + JSON.stringify(x)); });
           // Another device sending the same data changes nothing.
           const before = sameText(db); mergeData(clone(db)); if (sameText(db) !== before) out.bad.push('merging the same data changed it');
-          // Every task has a day and a time (old "any day" and untimed ones are given one when saved).
-          for (const it of db.items) if ((it.schedule.kind === 'goal' || !I.hasCost(it)) && (it.schedule.kind === 'goal' || (S.supportsWake(it.schedule) && !S.isHourly(it.schedule) && it.schedule.afterWaking == null && !it.schedule.times.length))) out.bad.push('task without a day and time: ' + it.title);
+          // Every task, and every bill you check off, has a day and a time (old "any day" tasks and untimed ones are given one when saved).
+          for (const it of db.items) if (I.hasCost(it) ? !I.isAutomatic(it) && S.supportsWake(it.schedule) && it.schedule.afterWaking == null && !it.schedule.times.length : (it.schedule.kind === 'goal' || (S.supportsWake(it.schedule) && !S.isHourly(it.schedule) && it.schedule.afterWaking == null && !it.schedule.times.length))) out.bad.push('task without a day and time: ' + it.title);
         } catch (e) { out.bad.push('THROW in checks: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
         return out;
       });

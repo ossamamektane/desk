@@ -301,10 +301,11 @@ DeskModal.listen("input", (ev) => {
   else if (f === "notes") editor.draft.notes = t.value;
   else if (f === "step") { editor.draft.steps = (editor.draft.steps || []).slice(); editor.draft.steps[+t.dataset.k] = t.value; }
   else if (f === "amount") editor.amountText = t.value;
-  else if (f === "every") {
+  else if (f === "every" || f === "goalCount") {
     const v = Math.round(+t.value), s = editor.draft.schedule;
     if (!(v >= 1)) return;
-    s.every = Math.min(v, +t.max || 999); $("everyUnit").textContent = unitName(s);
+    if (f === "every") { s.every = Math.min(v, +t.max || 999); $("everyUnit").textContent = unitName(s); }
+    else { s.goalCount = Math.min(v, 99); $("goalUnit").textContent = goalWord(s); }
     $("sumLine").textContent = S.summary(previewSchedule());
     const save = $("saveBtn"); if (save) save.disabled = !canSave();
     return;

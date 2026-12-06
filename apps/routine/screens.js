@@ -82,7 +82,9 @@ function stateText(it, e, clock) {
   if (it.paused) return "Paused";
   if (I.isFinished(it)) return "Completed";
   const s = it.schedule, today = dayOf(clock.now);
-  // Automatic bills ask nothing, so never bold. Every day: "Daily", not a daily "Today".
+  // Automatic bills ask nothing, so never bold. Every day: "Daily", not a daily "Today". Any day: nothing to count
+  // down to (the line under the title already says "3 times a week · any day").
+  if (I.isAnyDayBill(it)) return "";
   if (I.isAutopay(it) && S.isEveryDay(s)) return "Daily";
   if (!e) return "";
   if (I.isAutopay(it) && (e.state === "info" || !isFinishedEntry(e))) { const c = P.billCountdown(Object.assign({}, e, { state: "due" }), clock.now, today); return c ? esc(c.text) : ""; }
@@ -97,7 +99,7 @@ function itemDetails(it, group) {
   const s = it.schedule, bill = I.hasCost(it);
   const restarts = s.kind === "afterDone" || (s.kind === "repeating" && s.fromDone);
   // Same words as the group headings and the editor.
-  const repeat = s.kind === "once" ? "One time" : restarts ? (bill ? "After payment" : "After completion") : "On a schedule";
+  const repeat = s.kind === "once" ? "One time" : s.kind === "goal" ? "Any day" : restarts ? (bill ? "After payment" : "After completion") : "On a schedule";
   const timed = s.unit === "hour" || s.afterWaking != null || s.times.length > 0 || (s.kind === "afterDone" && s.nextDueTime != null);
   let how;
   if (bill) how = I.PAYMENTS[I.payment(it)].short;

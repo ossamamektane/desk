@@ -6,10 +6,10 @@
     "notes": { "type": "string" },
     "steps": { "type": "list", "of": { "type": "string" }, "about": "A task's steps, in order (Shave, Cold Shower): one task for things done together, instead of a title with \"&\". Checked one by one on Today; the last completes it. For a bill, its list (Groceries: what to buy; Car Repair: what to fix); the last marks it paid." },
     "cost": { "type": "number", "min": 0, "null": true, "about": "A bill's amount (in settings.currency); null for a task." },
-    "autopay": { "type": "boolean", "about": "A bill that pays itself." },
+    "autopay": { "type": "boolean", "about": "A bill counted as paid on its dates without a check-off (Count as Paid, or a method that pays itself); needs no time. false: it is on Today at a time, to check off." },
     "reminder": { "enum": ["off", "onTime", "dayBefore"] },
     "schedule": { "type": "object", "set": { "trackFrom": "$today", "snoozes": [] }, "about": "When it's due. Only the parts given change.", "fields": {
-      "kind": { "enum": ["repeating", "once"], "about": "repeating: every N units; once: one day (nextDue). Tasks and bills always have a day (tasks a time too); several times a week or month is weekdays or monthDays." },
+      "kind": { "enum": ["repeating", "once", "goal"], "about": "repeating: every N units; once: one day (nextDue); goal (bills only, everyday spending): goalCount times per goalPeriod, any day, always counted as paid, no time. Tasks always have a day and a time (times or afterWaking); so does a bill you check off (autopay false)." },
       "every": { "type": "integer", "min": 1, "max": 999 },
       "unit": { "enum": ["hour", "day", "week", "month", "year"] },
       "start": { "type": "day", "about": "The first day, YYYY-MM-DD." },
@@ -20,7 +20,9 @@
       "afterWaking": { "type": "integer", "min": 0, "max": 1439, "null": true, "about": "Due this many minutes after waking up on its day (0: when you wake up; null: at its times). Never for bills." },
       "nextDue": { "type": "day", "null": true, "about": "kind once: its day." },
       "nextDueTime": { "type": "integer", "min": 0, "max": 1439, "null": true, "about": "kind once: its time, minutes after midnight." },
-      "fromDone": { "type": "boolean", "about": "The next one counts from when it was done." }
+      "fromDone": { "type": "boolean", "about": "The next one counts from when it was done." },
+      "goalCount": { "type": "integer", "min": 1, "max": 99 },
+      "goalPeriod": { "enum": ["day", "week", "month"] }
     } }
   },
   "read": ["paused", "log", "trackFrom", "createdAt"],

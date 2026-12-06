@@ -147,6 +147,11 @@ const Format = {
     const ord = { 1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", "-1": "last" }[x.n];
     return ord + " " + new Date(2001, 0, 7 + x.wd - 1, 12).toLocaleDateString(LOC, { weekday: "long" });
   },
+  // "Twice a week", "3 times a month", ... for "any day" bills.
+  goal(count, period) {
+    const t = count === 1 ? "Once" : count === 2 ? "Twice" : count + " times";
+    return t + " a " + period;
+  },
   // "Every day", "Every 2 weeks", ...
   every(n, unit) {
     const names = { hour: "hour", day: "day", week: "week", month: "month", year: "year" };
@@ -341,6 +346,12 @@ const S = {
     while (minute < end && k < 48) { out.push({ key: k, minute }); minute += step; k++; }
     return out;
   },
+  // For "any day" bills: [first day, last day] of the day/week/month that d is in.
+  goalRange(s, d) {
+    if (s.goalPeriod === "day") return [d, d];
+    if (s.goalPeriod === "week") { const first = addDays(d, -mod(weekday(d) - FIRST_WEEKDAY, 7)); return [first, addDays(first, 6)]; }
+    return [firstOfMonth(d), lastOfMonth(d)];
+  },
   // For "after completion" items: moves the next due date forward from when it was done.
   advanceAfterDone(s, date, day) {
     const n = Math.max(1, s.every);
@@ -360,6 +371,7 @@ const S = {
   // The full schedule in words, like "Every day at 9:00 AM". Shown under each task.
   summary(s) {
     switch (s.kind) {
+      case "goal": return Format.goal(s.goalCount, s.goalPeriod) + " · " + (s.goalPeriod === "day" ? "any time" : "any day");
       case "once": { let t = "Once · " + Format.day(s.start); if (s.afterWaking != null) t += " · " + S.wakeWords(s); else if (s.times.length) t += " · " + Format.time(s.times[0]); return t; }
       case "afterDone": { let t = Format.every(s.every, s.unit); if (s.afterWaking != null) t += " · " + S.wakeWords(s); else if (s.unit !== "hour" && s.times.length) t += " · " + Format.time(s.times[0]); return t; }
     }
@@ -394,6 +406,7 @@ const S = {
   shortSummary(s) {
     switch (s.kind) {
       case "once": return null;
+      case "goal": return Format.goal(s.goalCount, s.goalPeriod);
       case "afterDone": return Format.every(s.every, s.unit);
     }
     if (s.fromDone) return Format.every(s.every, s.unit);
@@ -438,9 +451,11 @@ const I = {
   payment: (i) => (I.PAYMENTS[i.payment] ? i.payment : i.autopay ? "autoRenew" : "cash"),
   // Paid by hand but counted as paid on its date without a check-off (everyday spending like coffee).
   // Counted without a check-off, though you pay it by hand (a set date with Count as Paid, or any day: there's no date to pay it on).
-  isCounted: (i) => I.isAutopay(i) && !I.PAYMENTS[I.payment(i)].auto,
+  isCounted: (i) => (I.isAutopay(i) && !I.PAYMENTS[I.payment(i)].auto) || I.isAnyDayBill(i),
+  // Any day (3 times a week, any day): bills only, always counted as paid (there's no date to pay it on), no time.
+  isAnyDayBill: (i) => I.hasCost(i) && i.schedule.kind === "goal",
   // Bills that need nothing from you: they pay themselves or are counted. Never on Today, no reminders.
-  isAutomatic: (i) => I.isAutopay(i),
+  isAutomatic: (i) => I.isAutopay(i) || I.isAnyDayBill(i),
   // A one-time item that's been done or skipped.
   isFinished: (i) => i.schedule.kind === "once" && i.log.some((e) => e.day === i.schedule.start),
   // Not deleted, not paused, not finished: shows up on Today.
