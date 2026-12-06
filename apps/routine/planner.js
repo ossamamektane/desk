@@ -53,7 +53,6 @@ const P = {
     const clock = calendarClock(now), rows = [];
     for (const item of items) {
       if (!I.isActive(item) || !I.hasCost(item)) continue;
-      if (I.isAnyDayBill(item)) { rows.push(entry({ id: item.id + "|info", itemID: item.id, title: I.title(item), day: clock.day, state: "info", isBill: true })); continue; }
       if (I.isAutopay(item)) {
         const row = P.nextRow(item, clock, addDays(clock.day, -1));
         if (row) { row.state = "info"; row.isBill = true; rows.push(row); }
@@ -80,7 +79,7 @@ const P = {
   windowStart(previous, due, clock) { if (previous != null && previous < due) return previous; return clock.began < due ? clock.began : dStart(clock.day); },
   // Adds a bill's rows to the agenda.
   addBill(item, clock, cal, ag) {
-    if (I.isAutopay(item) || I.isAnyDayBill(item)) return;
+    if (I.isAutopay(item)) return;
     for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) { const r = P.doneRow(e, item); r.isBill = true; ag.done.push(r); }
     if (I.isFinished(item)) return;
     const due = { tasks: [], done: [] };
@@ -344,12 +343,6 @@ const P = {
     switch (e.deadlineKind) {
       case "time": return { text: "In " + Format.span(left), tone };
       case "endOfDay": return null;
-      case "period": {
-        const lastDay = dayOf(e.deadline - 1000);
-        const days = dIndex(lastDay) - dIndex(dayOf(now)) + 1;
-        if (days > 1) return { text: Format.days(days) + " left", tone };
-        return { text: Format.span(left) + " left", tone };
-      }
       case "missed": return { text: Format.span(Math.max(lateBy, 1)) + " late", tone: calm ? "calm" : "late" };
       case "later": {
         const days = dIndex(e.day) - dIndex(today);
@@ -407,11 +400,6 @@ const Money = {
       case "afterDone": {
         if (s.unit === "hour") return month.length * Math.max(1, Math.floor(24 / Math.max(1, s.every)));
         return month.filter((d) => Money.onRepeat(d, s, s.nextDue || s.start)).length;
-      }
-      case "goal": {
-        if (s.goalPeriod === "day") return s.goalCount * month.length;
-        if (s.goalPeriod === "week") return s.goalCount * month.filter((d) => S.goalRange(s, d)[0] === d).length;
-        return s.goalCount;
       }
     }
     return 0;

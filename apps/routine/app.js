@@ -63,18 +63,19 @@ function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModif
 // - no time: "when you wake up".
 // True if it changed. Bills keep "any day" (everyday spending) and have no time.
 function giveTime(it) {
-  const s = it.schedule;
-  if (it.cost != null) return false;
+  const s = it.schedule, bill = it.cost != null;
   let changed = false;
   if (s.kind === "goal") {
     const spread = (n, length) => [...new Set(Array.from({ length: Math.min(n, length) }, (_, k) => Math.round(k * length / Math.min(n, length))))];
     s.kind = "repeating"; s.every = 1; s.fromDone = false; s.nth = null; s.weekdays = []; s.monthDays = []; s.months = [];
     if (s.goalPeriod === "week") { s.unit = "week"; s.weekdays = spread(s.goalCount, 7).map((k) => ((FIRST_WEEKDAY - 1 + k) % 7) + 1).sort((a, b) => a - b); }
     else if (s.goalPeriod === "month") { s.unit = "month"; s.monthDays = spread(s.goalCount, 28).map((k) => k + 1); }
-    else { s.unit = "day"; if (s.goalCount > 1) s.times = spread(s.goalCount, 12).map((k) => 9 * 60 + k * 60); }
-    if (it.reminder === "whenBehind") it.reminder = "onTime";
+    else { s.unit = "day"; if (s.goalCount > 1 && !bill) s.times = spread(s.goalCount, 12).map((k) => 9 * 60 + k * 60); }
+    // A bill gets a date to pay on, so it's reminded on the day like any other (any-day bills had none).
+    if (it.reminder === "whenBehind" || bill) it.reminder = "onTime";
     changed = true;
   }
+  if (bill) return changed;
   if (S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; changed = true; }
   return changed;
 }
@@ -468,7 +469,7 @@ function remindersPlan(from) {
     return parts.join(" · ");
   };
   for (const item of db.items) {
-    if (!I.isActive(item) || item.reminder === "off" || I.isAutopay(item) || I.isAnyDayBill(item)) continue;
+    if (!I.isActive(item) || item.reminder === "off" || I.isAutopay(item)) continue;
     const s = item.schedule;
     const days = S.isHourly(s) ? 3 : 9;
     for (let o = 0; o < days; o++) {

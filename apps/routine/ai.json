@@ -9,7 +9,7 @@
     "autopay": { "type": "boolean", "about": "A bill that pays itself." },
     "reminder": { "enum": ["off", "onTime", "dayBefore"] },
     "schedule": { "type": "object", "set": { "trackFrom": "$today", "snoozes": [] }, "about": "When it's due. Only the parts given change.", "fields": {
-      "kind": { "enum": ["repeating", "once", "goal"], "about": "repeating: every N units; once: one day (nextDue); goal (bills only, everyday spending): goalCount times per goalPeriod, any day. Tasks always have a day and a time." },
+      "kind": { "enum": ["repeating", "once"], "about": "repeating: every N units; once: one day (nextDue). Tasks and bills always have a day (tasks a time too); several times a week or month is weekdays or monthDays." },
       "every": { "type": "integer", "min": 1, "max": 999 },
       "unit": { "enum": ["hour", "day", "week", "month", "year"] },
       "start": { "type": "day", "about": "The first day, YYYY-MM-DD." },
@@ -20,9 +20,7 @@
       "afterWaking": { "type": "integer", "min": 0, "max": 1439, "null": true, "about": "Due this many minutes after waking up on its day (0: when you wake up; null: at its times). Never for bills." },
       "nextDue": { "type": "day", "null": true, "about": "kind once: its day." },
       "nextDueTime": { "type": "integer", "min": 0, "max": 1439, "null": true, "about": "kind once: its time, minutes after midnight." },
-      "fromDone": { "type": "boolean", "about": "The next one counts from when it was done." },
-      "goalCount": { "type": "integer", "min": 1, "max": 99 },
-      "goalPeriod": { "enum": ["day", "week", "month"] }
+      "fromDone": { "type": "boolean", "about": "The next one counts from when it was done." }
     } }
   },
   "read": ["paused", "log", "trackFrom", "createdAt"],

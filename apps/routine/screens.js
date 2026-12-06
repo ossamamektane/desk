@@ -75,7 +75,7 @@ function agendaRow(e, item, clock) {
   const steps = !checked && completable ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
   const note = steps + noteHTML(item);
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
-  const right = I.isAnyDayBill(item) || (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
+  const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
   return listRow(checkBox(e), title, agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu, note);
 }
 // Tasks and Bills rows look like Today's: paused and finished ones get a greyed-out checkbox,
@@ -90,8 +90,7 @@ function stateText(it, e, clock) {
   if (it.paused) return "Paused";
   if (I.isFinished(it)) return "Completed";
   const s = it.schedule, today = dayOf(clock.now);
-  // Automatic bills ask nothing, so never bold. Any day: the stretch it's counted in. Every day: "Daily", not a daily "Today".
-  if (I.isAnyDayBill(it)) return s.goalPeriod === "day" ? "Daily" : s.goalPeriod === "week" ? "This week" : "This month";
+  // Automatic bills ask nothing, so never bold. Every day: "Daily", not a daily "Today".
   if (I.isAutopay(it) && S.isEveryDay(s)) return "Daily";
   if (!e) return "";
   if (I.isAutopay(it) && (e.state === "info" || !isFinishedEntry(e))) { const c = P.billCountdown(Object.assign({}, e, { state: "due" }), clock.now, today); return c ? esc(c.text) : ""; }
@@ -106,7 +105,7 @@ function itemDetails(it, group) {
   const s = it.schedule, bill = I.hasCost(it);
   const restarts = s.kind === "afterDone" || (s.kind === "repeating" && s.fromDone);
   // Same words as the group headings and the editor.
-  const repeat = s.kind === "once" ? "One time" : s.kind === "goal" ? "Any day" : restarts ? (bill ? "After payment" : "After completion") : "On a schedule";
+  const repeat = s.kind === "once" ? "One time" : restarts ? (bill ? "After payment" : "After completion") : "On a schedule";
   const timed = s.unit === "hour" || s.afterWaking != null || s.times.length > 0 || (s.kind === "afterDone" && s.nextDueTime != null);
   let how;
   if (bill) how = I.PAYMENTS[I.payment(it)].short;
@@ -116,7 +115,7 @@ function itemDetails(it, group) {
   let reminder;
   if (bill && I.isCounted(it)) reminder = "Counted as paid";
   else if (bill && I.isAutopay(it)) reminder = "Pays itself";
-  else if (it.reminder === "off" || I.isAnyDayBill(it)) reminder = "No reminder";
+  else if (it.reminder === "off") reminder = "No reminder";
   else if (it.reminder === "dayBefore" && !S.isHourly(s)) reminder = "Reminder the day before";
   else if (bill) reminder = "Reminder on the day";
   else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
