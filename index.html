@@ -48,7 +48,7 @@
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>LOCK</small></td></tr>
 <tr><td width="100%">Passcode <small id="passcodeNote"></small></td><td align="right" nowrap><button type="button" id="passcodeSet">Turn On</button> <button type="button" id="passcodeOff" hidden>Turn Off</button></td></tr>
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>TIME</small></td></tr>
-<tr><td width="100%"><label for="zone">Time Zone</label><br><select id="zone"></select></td><td align="right" valign="top" nowrap><small id="zoneNote"></small></td></tr>
+<tr><td width="100%">Time Zone <small id="zoneName"></small><br><small id="zoneNote"></small></td><td align="right" nowrap><button type="button" id="zoneChange">Change</button></td></tr>
 <tr><td colspan="2" bgcolor="#f2f2f7" valign="bottom" height="40"><small>CONNECTION</small></td></tr>
 <tr><td width="100%"><label for="workerInput">Worker</label><br>https://<wbr><input type="text" id="workerInput" size="22" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><br><small id="workerNote"></small></td><td align="right" nowrap><button type="button" id="workerSave" disabled>Save</button></td></tr>
 <tr><td width="100%">GitHub Token<span id="tokenHelp" hidden><br><small id="tokenNote"></small></span></td><td align="right" nowrap><small id="tokenText"></small></td></tr>
@@ -58,6 +58,7 @@
 </table>
 <!-- The passcode's popup (lock.js), like Shops's New Folder: type it, then again; Save once both match. -->
 <section id="passcodeEditor" hidden><form id="passcodeForm"><table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%"><button type="button" id="passcodeCancel" data-modal-cancel>Cancel</button></td><td width="60%" align="center"><b><font size="4" id="passcodeTitle">New Passcode</font></b></td><td width="20%" align="right"><button type="submit" id="passcodeSave" disabled>Save</button></td></tr></table><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="passcodeInput">Enter</label><br><input type="password" id="passcodeInput" size="22" autocomplete="new-password"><span id="passcodeAgainRow" hidden><br><br><label for="passcodeAgain">Confirm</label><br><input type="password" id="passcodeAgain" size="22" autocomplete="new-password"></span><br><small id="passcodeHint">At least 4 characters.</small></td></tr></table></form></section>
+<section id="zoneEditor" hidden><table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%"><button type="button" id="zoneCancel" data-modal-cancel>Cancel</button></td><td width="60%" align="center"><b><font size="4">Time Zone</font></b></td><td width="20%"></td></tr></table><table width="100%" cellpadding="8" cellspacing="0"><tr><td align="center"><label for="zoneSearch">Search</label> <input type="search" id="zoneSearch" size="18" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></td></tr></table><table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000" id="zoneList"></table></section>
 </div>
 <div id="fixedPage" hidden><table width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" frame="below" bordercolor="#000000"><tr><td id="fixedPageContent"></td></tr></table></div>
 <div id="frames"></div>
@@ -67,7 +68,7 @@
 <script src="apps.js?v=174"></script>
 <script src="qr.js?v=1"></script>
 <script src="modal.js?v=27"></script>
-<script src="lock.js?v=9"></script><script src="zone.js?v=2"></script>
+<script src="lock.js?v=9"></script><script src="zone.js?v=4"></script>
 <script src="ai.js?v=7"></script>
 <script src="shell.js?v=60"></script>
 </body>
