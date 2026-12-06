@@ -1,20 +1,22 @@
 // Desk apps (Mac, iPhone, iPad): the part shared by the Mac app and the iPhone/iPad app.
 // The app is a window around the Desk website (the shell and every app in apps.js).
 // It never needs rebuilding for changes to the site:
-// - The page is shown from the app's own copy (desk://app/...), so it opens instantly and offline. Until Desk's
-//   rename it was consigliere://app/: once, the saved notes there (IndexedDB) are moved to desk:// (moveToDesk).
+// - The page is shown from the app's own copy (desk://app/...), so it opens instantly and offline.
+// - Names: the app's address (desk://) and folder (Application Support/Desk) come from its name (APP_NAME, from the
+//   site's manifest.json), never written here. Renamed, the next start moves the folder and the saved notes from the
+//   previous ones by itself (moveToNewAddress), so nothing keeps an old name and nothing saved is lost.
 // - Site: on opening, on coming back, and every 5 minutes, the app downloads the site's files: index.html
 //   and what it uses, then every app folder listed in apps.js (its index.html and what that uses).
-//   If anything changed it swaps in the new copy and Desk reloads when idle (consigliere.updateReady).
+//   If anything changed it swaps in the new copy and Desk reloads when idle (shell.updateReady).
 // - Safety: a new copy must say "ready" within 20 seconds; if it doesn't (broken update), the app goes
 //   back to the previous copy and skips that version until the site changes again.
 // - Data: localStorage lives in the app (storage.json plus a backup of the last good one), so the data
 //   never depends on the browser engine keeping it. The page reads it fresh on every load.
 // - Reminders (from Routine) are real notifications (they ring when the app is closed); the badge is the Today count.
 //   Messages come from Routine's frame ("routine" handler); calls back go to that same frame (appFrame).
-// - Own folder "Desk" (data and site copy). It was "Consigliere" (Desk's first name): that folder is moved, once, to
-//   "Desk". The old apps used "Routine" (and "RightHand"): their data is copied over once, then that folder is never
-//   touched again, so an old Routine app still on the Mac can't change Desk.
+// - Own folder, named like the app (data and site copy). The old Routine apps' folders (old name list below): their
+//   data is copied over once, then that folder is never touched again, so an old Routine app still on
+//   the Mac can't change Desk.
 // - Only a Desk copy is ever shown or kept (its index.html loads shell.js); anything else is ignored.
 // SHELL: the apps' build. It goes up by itself when anything in native/ changes (tools/versions.py, Android's code too):
 // Routine reads it from the site and offers the new app in Settings.
@@ -24,9 +26,15 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 19
+let SHELL = 20
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
+// The app's address: its name in small letters and digits ("Desk": desk://app/). A name WebKit keeps for itself gets "app" added.
+let APP_SCHEME: String = {
+    let s = String(APP_NAME.lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) })
+    let first = s.first.map { $0.isLetter } ?? false
+    return !first || ["http", "https", "file", "about", "data", "blob", "javascript", "ftp", "ws", "wss"].contains(s) ? s + "app" : s
+}()
 
 @MainActor
 final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLSchemeHandler {
@@ -67,15 +75,18 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     init(platform: String) {
         self.platform = platform
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        // Desk's folder; until the rename it was "Consigliere": moved once (kept where it is if moving fails).
-        let fm = FileManager.default, desk = support.appendingPathComponent("Desk", isDirectory: true), first = support.appendingPathComponent("Consigliere", isDirectory: true)
-        if !fm.fileExists(atPath: desk.path) && fm.fileExists(atPath: first.path) { try? fm.moveItem(at: first, to: desk) }
-        dir = fm.fileExists(atPath: desk.path) || !fm.fileExists(atPath: first.path) ? desk : first
+        // The folder is named like the app; the one used before (kept in "folder") moves to it once. If moving fails,
+        // the old one stays in use (nothing lost) and the next start tries again.
+        let fm = FileManager.default, ud = UserDefaults.standard
+        let named = support.appendingPathComponent(APP_NAME, isDirectory: true)
+        let before = support.appendingPathComponent(ud.string(forKey: "folder") ?? "Consigliere", isDirectory: true) // old name: the folder before names came from APP_NAME
+        if before.path != named.path && !fm.fileExists(atPath: named.path) && fm.fileExists(atPath: before.path) { try? fm.moveItem(at: before, to: named) }
+        if fm.fileExists(atPath: named.path) || !fm.fileExists(atPath: before.path) { dir = named; ud.set(APP_NAME, forKey: "folder") } else { dir = before }
         super.init()
         try? fm.createDirectory(at: siteDir, withIntermediateDirectories: true)
         // First start: bring the old Routine app's data (only the data, never its site copy).
-        // (Newest first: "RightHand" from the first builds of this app, then "Routine".)
-        for oldName in ["RightHand", "Routine"] {
+        // (Newest first: the first builds of this app, then Routine's.)
+        for oldName in ["RightHand", "Routine"] { // old name: the first apps' folders, only read
             let old = support.appendingPathComponent(oldName, isDirectory: true)
             for name in ["storage.json", "storage-backup.json"] where !fm.fileExists(atPath: dir.appendingPathComponent(name).path) {
                 try? fm.copyItem(at: old.appendingPathComponent(name), to: dir.appendingPathComponent(name))
@@ -120,8 +131,8 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     // ---------- Web view ----------
     func makeWebView() -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(self, forURLScheme: "desk")
-        config.setURLSchemeHandler(self, forURLScheme: "consigliere") // only to move the notes saved there (moveToDesk)
+        config.setURLSchemeHandler(self, forURLScheme: APP_SCHEME)
+        if oldScheme != APP_SCHEME { config.setURLSchemeHandler(self, forURLScheme: oldScheme) } // only to move the notes saved there
         config.userContentController.add(self, name: "routine")
         // Notes: plays the next part by itself, also inline on iPhone.
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -133,7 +144,7 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         let w = WKWebView(frame: .zero, configuration: config)
         w.navigationDelegate = self
         // No link previews: a long press or a firm click on a row (a note, a task) shows its address in a bubble
-        // ("desk://app/apps/notes/") instead of acting. Desk's rows are buttons, not pages to peek at.
+        // (its address) instead of acting. Desk's rows are buttons, not pages to peek at.
         w.allowsLinkPreview = false
         if #available(macOS 13.3, iOS 16.4, *) { w.isInspectable = true }
         web = w
@@ -150,16 +161,18 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     }
     func load() {
         refreshScript()
-        if defaults.bool(forKey: "movedToDesk") || moving == .failed { web.load(URLRequest(url: URL(string: (moving == .failed ? "consigliere" : "desk") + "://app/index.html")!)); return }
-        moveToDesk()
+        if moving == .failed || oldScheme == APP_SCHEME { web.load(URLRequest(url: URL(string: (moving == .failed ? oldScheme : APP_SCHEME) + "://app/index.html")!)); return }
+        moveToNewAddress()
     }
 
-    // ---------- desk:// (it was consigliere://) ----------
+    // ---------- A new address (the app renamed) ----------
+    // The address Desk used before (kept in "scheme"; before that setting existed it was Desk's first name).
+    private var oldScheme: String { defaults.string(forKey: "scheme") ?? "consigliere" } // old name: the address before names came from APP_NAME
     // localStorage lives in the app (storage.json), so it doesn't care about the address. Notes keeps its notes in
     // IndexedDB, which belongs to the address: once, a page at the old address reads every database out (moveOut),
     // the app keeps them in moved-notes.json, and a page at the new one writes them in (moveIn, never over something
-    // already there). Only then is the move marked done. Anything failing or taking over 20 seconds: Desk opens at
-    // the old address this time, nothing lost, and tries again next start. The old address's data is never erased.
+    // already there). Only then is the new address kept ("scheme"). Anything failing or taking over 20 seconds: Desk
+    // opens at the old address this time, nothing lost, and tries again next start. The old address's data is never erased.
     private enum Moving { case no, out, into, failed }
     private var moving = Moving.no
     private var movedURL: URL { dir.appendingPathComponent("moved-notes.json") }
@@ -213,9 +226,9 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     })();
     </script>
     """
-    private func moveToDesk() {
+    private func moveToNewAddress() {
         moving = .out
-        web.load(URLRequest(url: URL(string: "consigliere://app/desk-move-out")!))
+        web.load(URLRequest(url: URL(string: oldScheme + "://app/move-out")!))
         DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
             guard let self = self, self.moving == .out || self.moving == .into else { return }
             self.moveFailed()
@@ -227,9 +240,9 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         if type == "moveOut", moving == .out {
             guard let text = body["data"] as? String, (try? text.write(to: movedURL, atomically: true, encoding: .utf8)) != nil else { moveFailed(); return }
             moving = .into
-            web.load(URLRequest(url: URL(string: "desk://app/desk-move-in")!))
+            web.load(URLRequest(url: URL(string: APP_SCHEME + "://app/move-in")!))
         } else if type == "moveIn", moving == .into {
-            moving = .no; defaults.set(true, forKey: "movedToDesk"); load()
+            moving = .no; defaults.set(APP_SCHEME, forKey: "scheme"); load()
         }
     }
     func start() {
@@ -257,11 +270,11 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         checkSite()
     }
 
-    // Serves the copy's files (desk://app/...). Never cached.
+    // Serves the copy's files (APP_SCHEME://app/...). Never cached.
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
-        if url.path == "/desk-move-out" || url.path == "/desk-move-in" {
-            let data = Data((url.path == "/desk-move-out" ? Core.MOVE_OUT : Core.MOVE_IN).utf8)
+        if url.path == "/move-out" || url.path == "/move-in" {
+            let data = Data((url.path == "/move-out" ? Core.MOVE_OUT : Core.MOVE_IN).utf8)
             task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Length": String(data.count)])!)
             task.didReceive(data); task.didFinish(); return
         }
@@ -308,7 +321,7 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         let scheme = (url.scheme ?? "").lowercased()
-        if scheme == "desk" || scheme == "consigliere" || scheme == "about" || scheme == "blob" || scheme == "data" { decisionHandler(.allow); return }
+        if scheme == APP_SCHEME || scheme == oldScheme || scheme == "about" || scheme == "blob" || scheme == "data" { decisionHandler(.allow); return }
         onOpen(url)
         decisionHandler(.cancel)
     }
@@ -378,16 +391,16 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     }()
     // The apps, as the shell lists them (from apps.js): { id, name, path }. Nothing about the apps is written here.
     private var apps: [(id: String, name: String, path: String)] = []
-    // Which app a frame is: the one whose folder its address is in ("desk" for the shell itself).
+    // Which app a frame is: the one whose folder its address is in ("shell" for Desk's own page).
     private func appOf(_ frame: WKFrameInfo) -> String {
         let path = String((URLComponents(url: frame.request.url ?? URL(fileURLWithPath: "/"), resolvingAgainstBaseURL: false)?.percentEncodedPath ?? "/").dropFirst())
         if let a = apps.filter({ !$0.path.isEmpty && path.hasPrefix($0.path) }).max(by: { $0.path.count < $1.path.count }) { return a.id }
         let parts = path.split(separator: "/").map(String.init) // before the shell has said: apps/ID/
-        return parts.count >= 2 && parts[0] == "apps" ? parts[1] : "desk"
+        return parts.count >= 2 && parts[0] == "apps" ? parts[1] : "shell"
     }
     private func nameOf(_ app: String) -> String {
         if let a = apps.first(where: { $0.id == app }) { return a.name }
-        return app == "desk" ? APP_NAME : app.prefix(1).uppercased() + app.dropFirst()
+        return app == "shell" ? APP_NAME : app.prefix(1).uppercased() + app.dropFirst()
     }
     private func setReminders(app: String, _ items: [[String: Any]]) {
         // The former Goals app is now Aims. Retire its saved schedule when Aims sends its own.
@@ -423,7 +436,7 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
     }
     // A notification was tapped: show its app.
     func openApp(_ app: String) {
-        guard app != "desk", app.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil else { return }
+        guard app != "shell", app.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil else { return }
         web.evaluateJavaScript("location.hash = '#" + app + "'", completionHandler: nil)
     }
     // Tells the page whether notifications are allowed ("granted", "denied" or "default").
@@ -464,7 +477,7 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         }
         onSiteChanged()
         // Desk reloads (all apps) when idle: nothing touched, no editor open, nothing playing (shell.js).
-        web.evaluateJavaScript("window.consigliere && consigliere.updateReady ? consigliere.updateReady() : location.reload()", completionHandler: nil)
+        web.evaluateJavaScript("window.shell && shell.updateReady ? shell.updateReady() : location.reload()", completionHandler: nil)
     }
     // The new copy didn't start: go back to the previous one and skip this version.
     private func rollBack() {

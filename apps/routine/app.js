@@ -26,7 +26,7 @@ window.routineNative = {
   // Notifications: "granted", "denied" or "default".
   permission(p) {
     nativePermission = p;
-    if (window.parent !== window) window.parent.postMessage({ consigliere: "native-permission", permission: p }, "*");
+    if (window.parent !== window) window.parent.postMessage({ shell: "native-permission", permission: p }, "*");
     if (p === "default" && db.settings.reminders && !prefs.askedNative) { prefs.askedNative = true; savePrefs(); toNative({ type: "askPermission" }); }
     renderNotify(); planReminders();
   },
@@ -499,10 +499,10 @@ let badgeSent = -1, wokeSent;
 function updateBadge() {
   const c = clockNow();
   // Desk also learns when you woke up (it times Aims's and Belongings's daily reminders from it).
-  if (window.parent !== window) { const w = lastWakeDate(); if (w !== wokeSent) { wokeSent = w; try { window.parent.postMessage({ consigliere: "woke", at: w }, "*"); } catch (e) {} } }
+  if (window.parent !== window) { const w = lastWakeDate(); if (w !== wokeSent) { wokeSent = w; try { window.parent.postMessage({ shell: "woke", at: w }, "*"); } catch (e) {} } }
   const n = db.settings.badge ? P.agenda(db.items, c).tasks.filter((e) => P.needsAttention(e, c.now, c.day)).length : 0;
   // Inside Desk: the count goes to it (its Apps button and its icon, with every app's counts added).
-  if (window.parent !== window) { if (n !== badgeSent) { badgeSent = n; try { window.parent.postMessage({ consigliere: "badge", count: n }, "*"); } catch (e) {} } return; }
+  if (window.parent !== window) { if (n !== badgeSent) { badgeSent = n; try { window.parent.postMessage({ shell: "badge", count: n }, "*"); } catch (e) {} } return; }
   if (!NATIVE && !navigator.setAppBadge) return;
   if (NATIVE) { toNative({ type: "badge", count: n }); return; }
   (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});

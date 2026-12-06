@@ -231,13 +231,13 @@ function syncStatusText() {
 // ok, syncing, off, offline or bad (a problem the user may need to fix).
 function syncStateName() { return !syncOn() ? "off" : syncState === "syncing" || syncState === "offline" ? syncState : SYNC_PROBLEMS[syncState] ? "bad" : "ok"; }
 // The status goes to Desk (Sync), which shows it with Try Again after a problem.
-// Try Again there sends { consigliere: "sync-now" } back.
+// Try Again there sends { shell: "sync-now" } back.
 function renderSync() {
   if (window.parent === window) return;
-  try { window.parent.postMessage({ consigliere: "sync", state: syncStateName(), text: syncStatusText() }, "*"); } catch (e) {}
+  try { window.parent.postMessage({ shell: "sync", state: syncStateName(), text: syncStatusText() }, "*"); } catch (e) {}
 }
 setInterval(renderSync, 60e3); // "Synced 2 min ago" stays true
-addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.consigliere === "sync-now") syncNow(); });
+addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "sync-now") syncNow(); });
 
 // ---------- Events ----------
 function onAction(sel) {
@@ -280,7 +280,7 @@ DeskModal.listen("change", (ev) => {
     // The box has already shown its new state for a moment (look.js holds every box's change), so the row moving
     // (to Done, or back) doesn't hide it.
     if (isFinishedEntry(e)) undoRow(e);
-    else if (canComplete(e)) { complete(e.itemID, e.day, e.slot, false); if (window.parent !== window) try { window.parent.postMessage({ consigliere: "active" }, "*"); } catch (x) {} } // you're up and on your phone
+    else if (canComplete(e)) { complete(e.itemID, e.day, e.slot, false); if (window.parent !== window) try { window.parent.postMessage({ shell: "active" }, "*"); } catch (x) {} } // you're up and on your phone
     else render();
   }
 });

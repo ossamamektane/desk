@@ -51,13 +51,13 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
   await p.click('#appLinks a[data-app="routine"]'); s = await st(); ok(s.name === 'Routine', 'back to Routine');
   await p.click('#appLinks a[data-app="notes"]'); s = await st(); ok(s.name === 'Notes', 'and to Notes');
   // What needs you shows on its app's link, "Routine (3)", in that app too (like a mail app's Inbox (3)); name and count never part.
-  await routine.evaluate(() => { badgeSent = -1; window.parent.postMessage({ consigliere: 'badge', count: 0 }, '*'); window.parent.postMessage({ consigliere: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
+  await routine.evaluate(() => { badgeSent = -1; window.parent.postMessage({ shell: 'badge', count: 0 }, '*'); window.parent.postMessage({ shell: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
   let ls = await links(); ok(ls[0] === 'Routine (3)' && ls[1] === 'Notes', 'in Notes: Routine (3): ' + ls.join(' | '));
   ok(/^Routine\u00a0\(3\)$/.test(await p.textContent('#appLinks a[data-app="routine"]')), 'name and count stay together (no break between)');
   // (Shown again, Routine sends its own count first: none here.)
-  await p.click('#appLinks a[data-app="routine"]'); await p.waitForTimeout(400); await routine.evaluate(() => { window.parent.postMessage({ consigliere: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
+  await p.click('#appLinks a[data-app="routine"]'); await p.waitForTimeout(400); await routine.evaluate(() => { window.parent.postMessage({ shell: 'badge', count: 3 }, '*'); }); await p.waitForTimeout(150);
   ls = await links(); ok(ls[0] === 'Routine (3)', 'in Routine too: ' + ls[0]);
-  await routine.evaluate(() => { window.parent.postMessage({ consigliere: 'badge', count: 0 }, '*'); }); await p.waitForTimeout(150);
+  await routine.evaluate(() => { window.parent.postMessage({ shell: 'badge', count: 0 }, '*'); }); await p.waitForTimeout(150);
   ls = await links(); ok(ls[0] === 'Routine', 'nothing waiting: just Routine');
   await p.click('#appLinks a[data-app="notes"]');
   // The bar always stays: in an editor or a text you still see which app you're in.
@@ -140,7 +140,7 @@ const type = (f) => f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') 
     await q.waitForTimeout(500); ok(loads === 2, 'no reload loop');
     bump = 2; await q.evaluate(() => { const r = p => p; }); 
     await q.frame({ name: 'notes' }) && await q.frame({ name: 'notes' }).evaluate(() => { navigator.mediaSession.playbackState = 'playing'; });
-    await q.evaluate(() => consigliere.updateReady()); await q.waitForTimeout(6000);
+    await q.evaluate(() => shell.updateReady()); await q.waitForTimeout(6000);
     ok(loads === 2, 'no reload while something plays');
     await q.frame({ name: 'notes' }).evaluate(() => { navigator.mediaSession.playbackState = 'paused'; });
     await q.waitForTimeout(11000); ok(loads >= 3, 'reloads when idle (' + loads + ')');

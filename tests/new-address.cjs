@@ -1,5 +1,5 @@
-// The Mac/iPhone app's one-time move from consigliere:// to desk:// (Core.swift MOVE_OUT/MOVE_IN): Notes's saved
-// notes (IndexedDB) read out at the old address and written in at the new one, never over something already there.
+// The Mac/iPhone app renamed (a new address, APP_SCHEME): its one-time move (Core.swift MOVE_OUT/MOVE_IN). Notes's
+// saved notes (IndexedDB) read out at the old address and written in at the new one, never over something already there.
 const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs');
 const sw=fs.readFileSync('/data/desk/native/Shared/Core.swift','utf8');
 const grab=n=>{const m=sw.match(new RegExp('static let '+n+' = """\\n([\\s\\S]*?)\\n    """'));return m[1].split('\n').map(l=>l.replace(/^    /,'')).join('\n');};

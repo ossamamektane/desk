@@ -1,0 +1,6 @@
+# Names Desk no longer uses (its first names). Never write them again: names come from one place (manifest.json's
+# "name" for Desk, each app's folder for an app; AGENTS.md: Names come from one place). tests/retired-names.cjs fails on any line with one,
+# except a line that moves something away from it and says so with the words "old name".
+# Renaming Desk or an app: add the name it had here.
+consigliere
+righthand

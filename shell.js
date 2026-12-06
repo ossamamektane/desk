@@ -45,9 +45,9 @@
   // ---------- Sync (a link in the bar: only while it needs setting up or fixing) ----------
   // The worker's address is entered here once, for every device (keys.js saves it in Desk's file). The GitHub token
   // is in the worker, never on a device: its row says if it works, and what to do if not. The repository is found by
-  // itself (keys.js). Each app sends how its sync is going: { consigliere: "sync", state, text }, state = ok | syncing |
+  // itself (keys.js). Each app sends how its sync is going: { shell: "sync", state, text }, state = ok | syncing |
   // off | offline | bad. A problem gets a row here with the whole sentence and
-  // Try Again, which asks that app to sync now ({ consigliere: "sync-now" }).
+  // Try Again, which asks that app to sync now ({ shell: "sync-now" }).
   var syncInfo = {};
   var REPO_PROBLEM = { finding: "Looking...", token: "Check the worker's token", none: "None the token can save to", offline: "Offline", worker: "Can't reach the worker", server: "Couldn't reach GitHub" };
   // The token's row (keys.js: Keys.tokenState()): [right side, what to do]. NAME: the worker's name in Cloudflare
@@ -70,7 +70,7 @@
       left.appendChild(document.createElement("small"));
       right.align = "right"; right.noWrap = true;
       var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
-      again.addEventListener("click", function () { var f = made[a.id]; if (f) try { f.contentWindow.postMessage({ consigliere: "sync-now" }, "*"); } catch (e) {} });
+      again.addEventListener("click", function () { var f = made[a.id]; if (f) try { f.contentWindow.postMessage({ shell: "sync-now" }, "*"); } catch (e) {} });
       right.appendChild(again);
       $("syncTable").tBodies[0].insertBefore(row, $("aiHead")); // under Connection, above AI
     });
@@ -115,7 +115,7 @@
     f.src = address(a); delete place[a.id]; f.setAttribute("aria-label", a.name); f.name = a.id; f.width = "100%"; f.setAttribute("frameborder", "0");
     f.setAttribute("allow", "autoplay; clipboard-read; clipboard-write");
     f.hidden = true; made[a.id] = f; loading(a);
-    f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!arrived(a, f)) return; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } fit(); });
+    f.addEventListener("load", function () { delete tabSources[a.id]; delete pageDocs[a.id]; delete pageSources[a.id]; if (!arrived(a, f)) return; if (!missing(a, f)) { watch(a.id, f); listen(f); if (permissionState) f.contentWindow.postMessage({ shell: "native-permission", permission: permissionState }, "*"); } fit(); });
     frames.appendChild(f);
     return f;
   }
@@ -262,7 +262,7 @@
   // soon as it's idle: nothing touched for 10 seconds, no editor or text open (bar showing) and nothing playing.
   // Any change to an app gives it a new version in apps.js (the build does it), so apps.js's number changes too: one
   // check covers Desk and every app. Each app also updates itself (Routine: checkForUpdate; Notes: its offline helper).
-  // The Mac and iPhone apps call consigliere.updateReady() when they have downloaded a new copy.
+  // The Mac and iPhone apps call shell.updateReady() when they have downloaded a new copy.
   var lastInput = Date.now(), reloadWhenIdle = false, IDLE_MS = 10000;
   function touched() { lastInput = Date.now(); }
   function listen(f) { try { ["pointerdown", "keydown", "input"].forEach(function (t) { f.contentDocument.addEventListener(t, touched, true); }); } catch (e) {} }
@@ -310,7 +310,7 @@
     if (current === APPS[0].id) return false;
     show(APPS[0].id); return true;
   }
-  window.consigliere = { updateReady: function () { reloadWhenIdle = true; reloadIfIdle(); }, version: SHELL_VERSION, back: back };
+  window.shell = { updateReady: function () { reloadWhenIdle = true; reloadIfIdle(); }, version: SHELL_VERSION, back: back };
   setInterval(reloadIfIdle, 5000);
   var lastCheck = 0;
   function checkSoon() { if (Date.now() - lastCheck > 15000) { lastCheck = Date.now(); checkForUpdate(false); } }
@@ -319,11 +319,11 @@
   window.addEventListener("focus", checkSoon);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkSoon(); else reloadIfIdle(); });
 
-  // What needs you in each app (an app sends { consigliere: "badge", count } to this page; "sync": see Sync above). Shown
+  // What needs you in each app (an app sends { shell: "badge", count } to this page; "sync": see Sync above). Shown
   // on its link in the bar, "Routine (3)" (in it too, like a mail app's Inbox (3)), so nothing waits unseen.
   var counts = {}, permissionState = "";
-  // Moments you're surely up and using your phone: a task checked off ({ consigliere: "active" }) or Desk opened. Each
-  // tells every app { consigliere: "nudge", woke } (woke: when you woke up, from { consigliere: "woke", at }), so a
+  // Moments you're surely up and using your phone: a task checked off ({ shell: "active" }) or Desk opened. Each
+  // tells every app { shell: "nudge", woke } (woke: when you woke up, from { shell: "woke", at }), so a
   // daily reminder (Aims, Belongings) comes then, on top, not buried under notifications that came while you weren't looking.
   // Live: Desk keeps one connection to the worker (/live, worker.js) while it's open and showing. After a save from
   // any device (or the AI) it hears which file changed, and that app syncs now: a box checked, a setting changed or
@@ -344,7 +344,7 @@
     s.onmessage = function (e) { var m = null; try { m = JSON.parse(e.data); } catch (x) {} if (m && typeof m.file === "string") heard(m.file); };
     s.onclose = function () { if (sock !== s) return; sock = null; clearInterval(sockPing); sockTimer = setTimeout(connect, sockWait); sockWait = Math.min(sockWait * 2, 60000); };
   }
-  function syncApp(id) { if (made[id]) try { made[id].contentWindow.postMessage({ consigliere: "sync-now" }, "*"); } catch (e) {} }
+  function syncApp(id) { if (made[id]) try { made[id].contentWindow.postMessage({ shell: "sync-now" }, "*"); } catch (e) {} }
   function heard(file) {
     if (file === "data.json") { Keys.shareNow(); return; } // Desk's own file: the worker, the passcode, AI on or off
     var id = (/^apps\/([^/]+)\//.exec(file) || [])[1]; if (id) syncApp(id);
@@ -353,18 +353,18 @@
   window.addEventListener("online", connect);
   Keys.onChange(connect);
   var woke = null, nudgeTimer = 0;
-  function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ consigliere: "nudge", woke: woke }, "*"); } catch (e) {} }
+  function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ shell: "nudge", woke: woke }, "*"); } catch (e) {} }
   function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nudgeSoon(); });
   window.addEventListener("message", function (e) {
-    var m = e.data; if (!m || (m.consigliere !== "badge" && m.consigliere !== "sync" && m.consigliere !== "open-app" && m.consigliere !== "native-permission" && m.consigliere !== "woke" && m.consigliere !== "active" && m.consigliere !== "ready")) return;
+    var m = e.data; if (!m || (m.shell !== "badge" && m.shell !== "sync" && m.shell !== "open-app" && m.shell !== "native-permission" && m.shell !== "woke" && m.shell !== "active" && m.shell !== "ready")) return;
     for (var id in made) if (made[id].contentWindow === e.source) {
-      if (m.consigliere === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
-      if (m.consigliere === "active") { nudge(); return; }
-      if (m.consigliere === "ready") { if (loadState[id] === "drawing") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
-      if (m.consigliere === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ consigliere: "native-permission", permission: permissionState }, "*"); } return; }
-      if (m.consigliere === "sync") { syncMessage(id, m); return; }
-      if (m.consigliere === "open-app") { show(id); return; }
+      if (m.shell === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
+      if (m.shell === "active") { nudge(); return; }
+      if (m.shell === "ready") { if (loadState[id] === "drawing") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
+      if (m.shell === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ shell: "native-permission", permission: permissionState }, "*"); } return; }
+      if (m.shell === "sync") { syncMessage(id, m); return; }
+      if (m.shell === "open-app") { show(id); return; }
       counts[id] = Math.max(0, Math.floor(+m.count) || 0); render(); iconBadge(); return;
     }
   });

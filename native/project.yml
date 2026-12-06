@@ -3,7 +3,7 @@
 # address (Shared/Site.swift) and gives Xcode what it reads from the repository: APP_NAME ("name" in manifest.json),
 # SITE_OWNER (the repository's owner, lowercase), MARKETING_VERSION and CURRENT_PROJECT_VERSION (the build's number).
 # Desk, Desk-Mac and Desk-iOS below are only the project's own names; the app is called APP_NAME.
-# Mac: own bundle ID (io.github.OWNER.desk). It was io.github.OWNER.consigliere until macOS kept that app's old icon
+# Mac: own bundle ID (io.github.OWNER.desk). It was io.github.OWNER.consigliere until macOS kept that app's old icon (old name)
 # for notifications; MacApp.swift carries the old ID's settings over once.
 # iPhone/iPad: keeps io.github.OWNER.routine, so installing Desk replaces the old Routine app there.
 name: Desk

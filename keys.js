@@ -48,8 +48,8 @@
     if (stored("repo")) return;
     if (navigator.onLine === false) { problem = "offline"; tokenIs("offline"); changed(); return; }
     finding = true; problem = "finding"; changed();
-    // Named like the app (Desk), or its first name until the repository is renamed (README: Names).
-    var names = [((document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || "").toLowerCase(), "consigliere"];
+    // Named like the app (its name in the page, from manifest.json: Desk), whatever that is.
+    var name = ((document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content || "").toLowerCase();
     fetch(api() + "/user/repos?per_page=100&sort=pushed", { cache: "no-store", headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) {
         if (r.status === 401 || r.status === 403 || r.status === 404) return r.json().catch(function () { return {}; }).then(function (j) {
@@ -62,7 +62,7 @@
         tokenIs("ok");
         var can = (list || []).filter(function (x) { return x && x.permissions && x.permissions.push; });
         var named = function (n) { return can.filter(function (x) { return x.name.toLowerCase() === n; })[0]; };
-        var pick = named(names[0]) || named(names[1]) || (can.length === 1 ? can[0] : can.filter(function (x) { return x.has_pages; })[0]);
+        var pick = named(name) || (can.length === 1 ? can[0] : can.filter(function (x) { return x.has_pages; })[0]);
         if (!pick) throw new Error("none");
         finding = false; problem = ""; save("repo", pick.full_name);
       })
@@ -96,7 +96,7 @@
     try { put(localStorage); } catch (e) {}
     for (var i = 0; i < window.frames.length; i++) {
       try { if (window.frames[i].localStorage !== localStorage) put(window.frames[i].localStorage); } catch (e) {}
-      try { window.frames[i].postMessage({ consigliere: "keys" }, "*"); } catch (e) {}
+      try { window.frames[i].postMessage({ shell: "keys" }, "*"); } catch (e) {}
     }
     changed();
     if (name === "worker") find();
@@ -106,7 +106,7 @@
   // Keys only this page uses (not copied into the apps' frames).
   function keep(name, value) { try { if (value) localStorage.setItem(NAMES[name], value); else localStorage.removeItem(NAMES[name]); } catch (e) {} }
   addEventListener("storage", function (e) { if (e.key === NAMES.worker || e.key === NAMES.repo || e.key === null) { changed(); checkToken(false); } });
-  addEventListener("message", function (e) { if (e.source === window.parent && e.source !== window && e.data && e.data.consigliere === "keys") changed(); });
+  addEventListener("message", function (e) { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "keys") changed(); });
   // A key's box: shows what's saved. Typing changes nothing yet: Save lights up, and only Save uses the new
   // value (Enter saves, Escape puts the saved one back). The line under it says what's in use right now.
   // Returns fill(): call it when the saved value changed elsewhere.

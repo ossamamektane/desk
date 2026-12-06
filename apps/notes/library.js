@@ -156,7 +156,7 @@ async function pollSync() {
   } catch (e) {}
 }
 // Sync is automatic: this only says how it went, in Desk (Sync), which shows Try Again after a problem
-// (it also retries by itself after 30 seconds). Try Again there sends { consigliere: "sync-now" } back.
+// (it also retries by itself after 30 seconds). Try Again there sends { shell: "sync-now" } back.
 // State: ok, syncing, off, offline or bad (a problem the user may need to fix).
 let syncRetry = 0, syncShown = { text: "", bad: false, state: "" }, syncProblem = "";
 function agoText(t) {
@@ -172,11 +172,11 @@ function setSync(problem) {
   syncShown = { text, bad: state === "bad", state };
   const warning = state === "bad" || state === "offline" || state === "off" ? text : "";
   $("noteSync").textContent = warning; $("noteSyncRow").hidden = !warning; fitNote();
-  if (window.parent !== window) try { window.parent.postMessage({ consigliere: "sync", state, text }, "*"); } catch (e) {}
+  if (window.parent !== window) try { window.parent.postMessage({ shell: "sync", state, text }, "*"); } catch (e) {}
   clearTimeout(syncRetry); if (state === "bad") syncRetry = setTimeout(() => scheduleSync(0), 30000);
 }
 setInterval(() => setSync(), 60e3); // "Synced 2 min ago" stays true
-addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.consigliere === "sync-now") syncNow(); });
+addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "sync-now") syncNow(); });
 
 // ---------- Library ----------
 // Like Apple Books: each row is the title (a link: it opens the text) and one small line: words, minutes and

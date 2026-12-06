@@ -53,15 +53,15 @@ const SHELL = +/let SHELL = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'native/
   await routine.evaluate(() => { location.hash = '#tasks'; }); await p.waitForTimeout(200);
   await routine.click('#addTask2'); await p.waitForTimeout(200);
   ok(await routine.evaluate(() => (window.DeskModal && DeskModal.isOpen() || !(document.getElementById('editor')||{hidden:true}).hidden)), 'editor open');
-  let back = await p.evaluate(() => consigliere.back());
+  let back = await p.evaluate(() => shell.back());
   ok(back === true && await routine.evaluate(() => !(window.DeskModal && DeskModal.isOpen()) && (document.getElementById('editor')||{hidden:true}).hidden) && await p.evaluate(() => location.hash) === '#routine', 'Back: closes the editor, stays in Routine');
-  back = await p.evaluate(() => consigliere.back());
+  back = await p.evaluate(() => shell.back());
   ok(back === false && await p.evaluate(() => location.hash) === '#routine', 'Back again, in Routine (the first app): false (the app goes to the background)');
   await p.evaluate(() => { location.hash = '#notes'; }); await p.waitForTimeout(300);
-  back = await p.evaluate(() => consigliere.back());
+  back = await p.evaluate(() => shell.back());
   ok(back === true && await p.evaluate(() => location.hash) === '#routine', 'Back in another app: Routine');
   await p.evaluate(() => { location.hash = '#sync'; }); await p.waitForTimeout(300);
-  back = await p.evaluate(() => consigliere.back());
+  back = await p.evaluate(() => shell.back());
   ok(back === true && await p.evaluate(() => location.hash) === '#routine', 'Back on Sync: the app');
 
   // Each app's frame has its version in the address, so a changed app loads its newest page.

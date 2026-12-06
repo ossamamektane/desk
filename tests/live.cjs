@@ -4,7 +4,7 @@ const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('
 (async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:1000,height:800},serviceWorkers:'block'});
 await c.addInitScript(()=>{localStorage.setItem('shell-worker','https://w.ossamamektane.workers.dev');localStorage.setItem('shell-repo','ossamamektane/desk');
   if(window===window.top){window.__socks=[];window.WebSocket=class{constructor(u){this.url=u;this.sent=[];this.closed=false;__socks.push(this);setTimeout(()=>this.onopen&&this.onopen(),10);}send(m){this.sent.push(m);}close(){this.closed=true;}};}
-  else addEventListener('message',e=>{if(e.data&&e.data.consigliere==='sync-now')window.top.__heard=(window.top.__heard||[]).concat(window.name);});});
+  else addEventListener('message',e=>{if(e.data&&e.data.shell==='sync-now')window.top.__heard=(window.top.__heard||[]).concat(window.name);});});
 await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
 await c.route(/workers\.dev|githubusercontent|api\.github/,r=>r.abort());
 const p=await c.newPage();await p.goto('https://desk.test/#routine');await p.waitForTimeout(2500);

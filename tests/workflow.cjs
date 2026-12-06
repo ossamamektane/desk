@@ -76,15 +76,15 @@ exec ${real} "$@"
 }
 
 // publish.sh: puts the new files in place of the old; an old name goes only for a kind that was just published.
-const ASSETS = 'consigliere-mac.zip consigliere-ios.ipa desk-mac.zip desk.apk consigliere.apk notes.txt';
+const ASSETS = 'before-mac.zip before-ios.ipa desk-mac.zip desk.apk before.apk notes.txt';
 d = repo(); fs.mkdirSync(path.join(d, 'release')); ['desk-mac.zip', 'desk-ios.ipa'].forEach((f) => fs.writeFileSync(path.join(d, 'release', f), 'x'));
 r = run(step('apple', 'Publish'), d, { GH_ASSETS: ASSETS });
 const del = (calls) => calls.filter((c) => c[1] === 'delete-asset').map((c) => c[3]).sort().join(' ');
 ok(r.code === 0 && has(r.gh, 'upload', 'release/desk-mac.zip', 'release/desk-ios.ipa', '--clobber'), 'Apple: both files uploaded, in place of the old');
-ok(del(r.gh) === 'consigliere-ios.ipa consigliere-mac.zip', 'Apple: old Mac/iPhone names go, Android and others stay (' + del(r.gh) + ')');
+ok(del(r.gh) === 'before-ios.ipa before-mac.zip', 'Apple: old Mac/iPhone names go, Android and others stay (' + del(r.gh) + ')');
 d = repo(); fs.mkdirSync(path.join(d, 'release')); fs.writeFileSync(path.join(d, 'release/desk.apk'), 'x');
 r = run(step('android', 'Publish'), d, { GH_ASSETS: ASSETS });
-ok(r.code === 0 && has(r.gh, 'upload', 'release/desk.apk') && del(r.gh) === 'consigliere.apk', 'Android: old name goes, the rest stays (' + del(r.gh) + ')');
+ok(r.code === 0 && has(r.gh, 'upload', 'release/desk.apk') && del(r.gh) === 'before.apk', 'Android: old name goes, the rest stays (' + del(r.gh) + ')');
 // Renamed "Desk Mac" (file desk-mac): desk-mac.zip is the old Mac file, not the new one.
 d = repo(); const m = JSON.parse(fs.readFileSync(path.join(d, 'manifest.json'), 'utf8')); m.name = 'Desk Mac'; fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify(m));
 fs.mkdirSync(path.join(d, 'release')); ['desk-mac-mac.zip', 'desk-mac-ios.ipa'].forEach((f) => fs.writeFileSync(path.join(d, 'release', f), 'x'));

@@ -128,7 +128,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (web == null) { super.onBackPressed(); return; }
-        web.evaluateJavascript("!!(window.consigliere && consigliere.back && consigliere.back())", new ValueCallback<String>() {
+        web.evaluateJavascript("!!(window.shell && shell.back && shell.back())", new ValueCallback<String>() {
             @Override public void onReceiveValue(String handled) { if (!"true".equals(handled)) moveTaskToBack(true); }
         });
     }
@@ -161,7 +161,7 @@ public final class MainActivity extends Activity {
         else if ("askPermission".equals(type)) askPermission();
         else if ("export".equals(type)) export(m.optString("name", "export.json"), m.optString("text", ""));
         else if ("open".equals(type)) leave(Uri.parse(m.optString("url", "")));
-        else if ("checkSite".equals(type) && web != null) web.evaluateJavascript("window.consigliere && consigliere.updateReady && consigliere.updateReady()", null);
+        else if ("checkSite".equals(type) && web != null) web.evaluateJavascript("window.shell && shell.updateReady && shell.updateReady()", null);
         else if ("playing".equals(type)) setPlaying(from, m.optBoolean("on"), m.optString("title", ""));
         // "store", "unstore" (the Mac and iPhone apps keep the pages' storage; Android's WebView keeps its own),
         // "badge" (Android has no number on app icons for this) and "audioMix" (iPhone only): nothing to do.

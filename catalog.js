@@ -349,7 +349,7 @@
   });
   // The daily reminder comes when you're surely up and using your phone, so it's seen on top, not buried under
   // notifications that came while you weren't looking: once a day, at a moment Desk sees you active (a task checked off
-  // in Routine, or Desk opened: shell.js sends { consigliere: 'nudge', woke }) once this app's own wait since you woke up
+  // in Routine, or Desk opened: shell.js sends { shell: 'nudge', woke }) once this app's own wait since you woke up
   // has passed (from Routine's wake-up time, else from the first such moment today): 1.5 to 4 hours, different each day
   // and for each app. Aims and Belongings never come together: one waits 20 minutes after the other (desk-nudged-at).
   // Nothing is ever set for a guessed time: the phone app only gets a reminder that's due now.
@@ -375,10 +375,10 @@
     try { localStorage.setItem(k, JSON.stringify(state)); if (due) localStorage.setItem('desk-nudged-at', String(t)); } catch (_) { return; }
     if (!due) return;
     if (native) { nativeItems = [{id:'review-'+day, date:t + 2000, title:NAME, body:review()}]; planDaily(); return; }
-    try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({consigliere:'open-app',id:ID},'*'); }; } catch (_) {}
+    try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
   }
   window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); }, poll() {}};
-  window.addEventListener('message', e => { if (e.source !== window.parent || !e.data) return; if (e.data.consigliere === 'native-permission') window.routineNative.permission(e.data.permission); else if (e.data.consigliere === 'nudge') nudge(e.data.woke); });
+  window.addEventListener('message', e => { if (e.source !== window.parent || !e.data) return; if (e.data.shell === 'native-permission') window.routineNative.permission(e.data.permission); else if (e.data.shell === 'nudge') nudge(e.data.woke); });
   document.addEventListener('visibilitychange',planDaily);
   function snapshotCategory(name) { return JSON.stringify(data.items.filter(r => !r.deletedAt && (r.type === 'category' ? r.name === name : r.category === name)).sort((a,b)=>a.id.localeCompare(b.id))); }
   function openCategory(name) {
@@ -486,7 +486,7 @@
   const unb64 = t => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g,'')),c=>c.charCodeAt(0)));
   const on = () => !!(api && repo);
   async function gh(method,p,body) { try { const r = await fetch(api+p,{method,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}); let b=null; try { b=await r.json(); } catch (_) {} return {status:r.status,body:b}; } catch (_) { return {status:0}; } }
-  function message(state,text) { syncState=state; if (window.parent !== window) window.parent.postMessage({consigliere:'sync',state,text},'*'); }
+  function message(state,text) { syncState=state; if (window.parent !== window) window.parent.postMessage({shell:'sync',state,text},'*'); }
   function setKeys() { api=Keys.api(); repo=Keys.repo(); path='/repos/'+repo+'/contents/'+file; lastTag=''; if (!on()) message('off','Off: no worker or repository.'); else scheduleSync(0); }
   async function ensureBranch() {
     let r=await gh('GET','/repos/'+repo+'/branches/'+branch); if (r.status===200) return; if (r.status!==404) throw Error('Could not check the data branch.');
@@ -512,12 +512,12 @@
     finally {busy=false; if(again) {again=false; scheduleSync(500);} }
   }
   async function poll() { if(!on() || corrupt || busy || !navigator.onLine) return; try { const r=await fetch(api+path+'?ref='+branch,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(lastTag?{'If-None-Match':lastTag}:{})}}); if(r.status===200) {const tag=r.headers.get('etag') || ''; if(!tag || tag!==lastTag) {lastTag=tag; scheduleSync(0);} } else if(r.status!==304) scheduleSync(0); } catch(_) {scheduleSync(0);} }
-  addEventListener('message',e=>{if(e.source===window.parent && e.source!==window && e.data?.consigliere==='sync-now') scheduleSync(0);});
+  addEventListener('message',e=>{if(e.source===window.parent && e.source!==window && e.data?.shell==='sync-now') scheduleSync(0);});
   Keys.onChange(setKeys); setKeys(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
   // Desk defers site updates while its header is hidden; standalone native apps do the same.
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));
-  window.consigliere={updateReady(){reloadPending=true; reloadIfIdle();}}; setInterval(reloadIfIdle,5000);
+  window.shell={updateReady(){reloadPending=true; reloadIfIdle();}}; setInterval(reloadIfIdle,5000);
   if(corrupt) { message('bad','Saved data could not be read.'); $('list').textContent='Saved data could not be read. Changes are disabled to protect it.'; $('add').disabled=true; } else { goTo(); render(); }
   tab('list'); planDaily(); if (window.DeskLook) DeskLook.ready(); // drawn with its saved things: Desk shows it (look.js)
   // The shell calls this on leaving. Saved data and preferences remain untouched.

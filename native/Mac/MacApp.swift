@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         window.contentView = web
         window.isReleasedWhenClosed = false
         window.center()
-        window.setFrameAutosaveName("Consigliere")
+        window.setFrameAutosaveName(APP_NAME)
         window.makeKeyAndOrderFront(nil)
 
         buildMenu()
@@ -175,13 +175,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
 @main
 @MainActor
 enum Main {
-    // The app's ID changed (io.github.OWNER.consigliere to .desk): macOS keeps an app's icon by its ID and kept the
+    // The app's ID changed (io.github.OWNER.consigliere to .desk; old name): macOS keeps an app's icon by its ID and kept the
     // old one for notifications, so to macOS this is a new app. Its settings (reminders, window, the good site copy)
-    // come along once; the data itself is in Application Support/Consigliere, the same for both. Notifications are
+    // come along once; the data itself is in Application Support, the same for both. Notifications are
     // allowed again once.
     static func carryOverSettings() {
         guard let id = Bundle.main.bundleIdentifier, id.hasSuffix(".desk") else { return }
-        let old = String(id.dropLast("desk".count)) + "consigliere", defaults = UserDefaults.standard
+        let old = String(id.dropLast("desk".count)) + "consigliere", defaults = UserDefaults.standard // old name
         guard defaults.object(forKey: "carriedOver") == nil else { return }
         if let settings = defaults.persistentDomain(forName: old) {
             for (key, value) in settings where defaults.object(forKey: key) == nil { defaults.set(value, forKey: key) }

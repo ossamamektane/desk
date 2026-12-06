@@ -75,6 +75,9 @@
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
   window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
+  // The Mac, iPhone and Android apps call window.shell (updateReady, back; shell.js, catalog.js). Builds made before
+  // SHELL 20 call it by Desk's first name: the same thing.
+  try { Object.defineProperty(window, "consigliere", { configurable: true, get: function () { return window.shell; } }); } catch (e) {} // old name
 
   // Tabs, the 2005 way: each tab in its own cell (a one-cell table); the current one is bold, not a link, white on
   // black (picked, like a pressed button); the others get the same room, so nothing moves. Tabs are black, not blue or underlined (a[data-tab], above).
@@ -377,7 +380,7 @@
     window.DeskLook.ready = function () {
       if (window.deskReady) return; window.deskReady = true; clearTimeout(readyTimer);
       document.documentElement.className = document.documentElement.className.replace(/\s*\bdeskWait\b/g, "");
-      try { if (window.parent !== window) window.parent.postMessage({ consigliere: "ready" }, "*"); } catch (e) {}
+      try { if (window.parent !== window) window.parent.postMessage({ shell: "ready" }, "*"); } catch (e) {}
     };
   } else window.DeskLook.ready = function () {};
   var s = document.createElement("style"); s.textContent = css + page; (document.head || document.documentElement).appendChild(s);
