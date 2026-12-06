@@ -5271,9 +5271,15 @@
      "at": 1796579015822
     }
    ],
-   "snoozes": [],
+   "snoozes": [
+    {
+     "day": "2026-12-06",
+     "slot": null,
+     "until": 1796591700000
+    }
+   ],
    "createdAt": 1796578909322,
-   "modifiedAt": 1796579015822,
+   "modifiedAt": 1796580954287,
    "deletedAt": null
   }
  ],
