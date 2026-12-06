@@ -106,7 +106,7 @@
       e.preventDefault(); t.click();
     });
     // Nothing is dragged out of Desk: pressing on a row and moving drags its title and address (the bubble with
-    // "consigliere://app/..." on the Mac). Text boxes still drag their own text.
+    // "desk://app/..." on the Mac). Text boxes still drag their own text.
     doc.addEventListener("dragstart", function (e) {
       var t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
       if (t && t.closest && t.closest("input,textarea,[contenteditable=true]")) return;
