@@ -3195,7 +3195,7 @@
     "start": "2026-11-22",
     "times": [],
     "weekdays": [],
-    "afterWaking": 0,
+    "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -3210,14 +3210,14 @@
    "reminder": "off",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-27",
+   "trackFrom": "2026-12-06",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843057,
-   "modifiedAt": 1796463811453,
+   "modifiedAt": 1796601351366,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -3385,7 +3385,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843061,
-   "modifiedAt": 1796601256035,
+   "modifiedAt": 1796601323971,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -3699,7 +3699,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843068,
-   "modifiedAt": 1796601256038,
+   "modifiedAt": 1796601335284,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -6227,11 +6227,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796600940000
-  },
-  {
-   "start": 1796601240000,
-   "end": 1796601240000
+   "end": 1796601300000
   }
  ]
 }
