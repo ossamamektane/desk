@@ -549,7 +549,7 @@
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
-   "title": "New Voice",
+   "title": "Fresh Up",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -793,7 +793,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796593833378,
+   "modifiedAt": 1796595972881,
    "deletedAt": null
   },
   {
@@ -6044,7 +6044,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796595840000
+   "end": 1796595960000
   }
  ]
 }
