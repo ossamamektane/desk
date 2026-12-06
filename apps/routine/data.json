@@ -3944,7 +3944,7 @@
    "title": "c",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "month",
     "start": "2026-11-30",
@@ -3958,13 +3958,19 @@
     "fromDone": false,
     "goalCount": 5,
     "goalPeriod": "month",
-    "monthDays": [],
+    "monthDays": [
+     1,
+     7,
+     12,
+     18,
+     23
+    ],
     "months": [],
     "nth": null
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
@@ -3983,7 +3989,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796057819062,
-   "modifiedAt": 1796062450857,
+   "modifiedAt": 1796062450858,
    "deletedAt": 1796062450857
   },
   {
@@ -3991,7 +3997,7 @@
    "title": "dd",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "month",
     "start": "2026-11-30",
@@ -4005,13 +4011,19 @@
     "fromDone": false,
     "goalCount": 5,
     "goalPeriod": "month",
-    "monthDays": [],
+    "monthDays": [
+     1,
+     7,
+     12,
+     18,
+     23
+    ],
     "months": [],
     "nth": null
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
@@ -4032,7 +4044,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796071093614,
-   "modifiedAt": 1796074761627,
+   "modifiedAt": 1796074761628,
    "deletedAt": 1796074761627
   },
   {
@@ -4040,7 +4052,7 @@
    "title": "vf",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "month",
     "start": "2026-11-30",
@@ -4054,13 +4066,17 @@
     "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "month",
-    "monthDays": [],
+    "monthDays": [
+     1,
+     10,
+     20
+    ],
     "months": [],
     "nth": null
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-11-30",
@@ -4084,7 +4100,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796076284916,
-   "modifiedAt": 1796078788409,
+   "modifiedAt": 1796078788410,
    "deletedAt": 1796078788409
   },
   {
@@ -4092,7 +4108,7 @@
    "title": "cc",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "month",
     "start": "2026-11-30",
@@ -4106,13 +4122,19 @@
     "fromDone": false,
     "goalCount": 5,
     "goalPeriod": "month",
-    "monthDays": [],
+    "monthDays": [
+     1,
+     7,
+     12,
+     18,
+     23
+    ],
     "months": [],
     "nth": null
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-01",
@@ -4125,7 +4147,7 @@
    ],
    "snoozes": [],
    "createdAt": 1796083325999,
-   "modifiedAt": 1796083857465,
+   "modifiedAt": 1796083857466,
    "deletedAt": 1796083857465
   },
   {
@@ -4248,14 +4270,19 @@
    "title": "Do 20 Push-Ups",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "week",
     "start": "2026-12-02",
     "times": [
      1320
     ],
-    "weekdays": [],
+    "weekdays": [
+     2,
+     4,
+     6,
+     7
+    ],
     "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
@@ -4292,7 +4319,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796579097642,
+   "modifiedAt": 1796579097643,
    "deletedAt": null
   },
   {
@@ -5435,14 +5462,21 @@
    "title": "ccc",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "week",
     "start": "2026-12-06",
     "times": [
      1320
     ],
-    "weekdays": [],
+    "weekdays": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
     "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
@@ -5455,7 +5489,7 @@
    },
    "cost": null,
    "autopay": false,
-   "reminder": "whenBehind",
+   "reminder": "onTime",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-06",
@@ -5463,7 +5497,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796587015385,
-   "modifiedAt": 1796587035390,
+   "modifiedAt": 1796587035391,
    "deletedAt": 1796587035390
   }
  ],
@@ -5677,7 +5711,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796591880000
+   "end": 1796592120000
   }
  ]
 }
