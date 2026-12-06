@@ -6,6 +6,10 @@ A plain-HTML library for notes, with reading and AI voices.
 
 Choose Add under Notes. Enter a title separately from the note; both save automatically. Read opens the note in the player; Edit returns to writing. There are no formatting controls for new edits. Existing supported formatting remains visible. Pasted text is plain text. Images and tables are not supported.
 
+## Folders
+
+The Library lists Folders first (Add Folder; Edit renames or deletes one), then the notes in no folder. Tap a folder to see its notes, with Back to return. A note's Folder box (under its text) moves it at once; a new note starts in the folder that's open. Search looks through every note and says which folder a found one is in. Deleting a folder keeps its notes in the Library. Folders sync: the list with the settings, and each note's folder with its own stamp (`folderAt`), so moving a note never undoes an edit on another device. `tests/folders.cjs` checks it.
+
 ## Reading
 
 Open a note to read or listen. Previously added texts remain in the same library and keep their existing reading and editing behavior. Sort the Library by Recently Opened, Recently Added, Name or Least Read (synced). Tap a word to jump to it. Done stops reading and keeps your place; opening the text carries on from there. Leaving Notes for another app while it reads keeps it reading (pause it from the lock screen or Mac controls). Reading position and settings are saved. Voices use Desk's worker.
@@ -19,5 +23,5 @@ Notes and texts are stored on the device and sync through Desk's worker to `apps
 - `index.html`, `app.js`, `library.js`: app, editor, reading and sync.
 - Voices: Ava, Andrew, Emma and Brian read any language in the text (Russian, Arabic, Spanish...) in the same realistic voice; Sonia and Ryan are British; Vivienne and Rémy French; Isabella and Giuseppe Italian.
 - The voices and GitHub sync go through Desk's worker (`worker/` at the top; Cloudflare deploys it from GitHub).
-- `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`: playback and sync checks.
+- `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`, `tests/folders.cjs`: playback, sync and folder checks.
 - Run `python3 tools/versions.py .` before uploading changed site files to GitHub.

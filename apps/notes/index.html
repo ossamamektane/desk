@@ -22,7 +22,7 @@
 </header>
 <main>
 <section id="tab-library">
-<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"></td><td width="60%" align="center"><b><font size="4">Library</font></b></td><td width="20%" align="right"></td></tr></table>
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="libraryBack" hidden>Back</button></td><td width="60%" align="center"><b><font size="4" id="libraryTitle">Library</font></b></td><td width="20%" align="right"></td></tr></table>
 <p align="center"><label>Search <input type="search" id="librarySearch" size="30"></label></p><p align="center"><label>Sort <select id="librarySort"><option value="opened">Recently Opened</option><option value="added">Recently Added</option><option value="name">Name</option><option value="left">Least Read</option></select></label></p>
 <div id="libraryBody"></div>
 </section>
@@ -50,6 +50,7 @@
 <table width="100%" cellpadding="6" cellspacing="0">
 <tr><td align="center"><label for="docTitle">Title</label><br><input id="docTitle" size="44" autocomplete="off"></td></tr>
 <tr><td align="center"><label for="docText">Text</label><br><textarea id="docText" rows="16" cols="36"></textarea></td></tr>
+<tr><td align="center"><label for="docFolder">Folder</label><br><select id="docFolder"></select></td></tr>
 <tr><td align="center"><button type="button" id="pasteBtn">Paste</button> <button type="button" id="fileBtn">Open File...</button><input type="file" id="fileInput" accept=".txt,.md,.html,.htm,.srt,.vtt,text/plain,text/html" hidden></td></tr>
 <tr><td align="center"><small id="addCount">Plain text, Markdown, web pages and subtitles.</small></td></tr>
 <tr id="deleteRow" data-desk-delete hidden><td align="center"><br><button type="button" id="deleteBtn">Delete</button></td></tr>
@@ -66,9 +67,18 @@
 <tr id="noteSyncRow" hidden><td align="center"><small id="noteSync" role="status"></small></td></tr><tr id="noteSavedRow" hidden><td align="center"><small id="noteSaved" role="status"></small></td></tr><tr><td><span id="noteTitleLabel">Title</span><font size="4"><b><div id="noteTitle" contenteditable="true" role="textbox" aria-labelledby="noteTitleLabel" tabindex="0"><br></div></b></font></td></tr>
 <tr><td><span id="noteTextLabel">Text</span><br><iframe id="noteFrame" width="100%" height="380" frameborder="0" scrolling="no" title="Write your note"></iframe></td></tr>
 </table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td width="100%"><label for="noteFolder">Folder</label></td><td align="right" nowrap><select id="noteFolder"></select></td></tr></table>
 
 
 <p align="center" data-desk-delete><button type="button" id="noteDelete">Delete</button></p>
+</section>
+
+<section id="folderPanel" hidden>
+<form id="folderForm">
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="20%" align="left"><button type="button" id="folderCancel">Cancel</button></td><td width="60%" align="center"><b><font size="4" id="folderHeading">New Folder</font></b></td><td width="20%" align="right"><button type="submit" id="folderSave">Add</button></td></tr></table>
+<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="below" bordercolor="#000000"><tr><td><label for="folderName">Name</label><br><input id="folderName" size="32" maxlength="100" autocomplete="off"><br><small id="folderMessage" role="status"></small></td></tr></table>
+<p align="center" id="folderDeleteRow" data-desk-delete hidden><button type="button" id="folderDelete">Delete</button></p>
+</form>
 </section>
 
 <section id="readPanel" data-modal-tall hidden>
@@ -92,6 +102,6 @@
 </td></tr></table>
 <script src="../../modal.js?v=28"></script><script src="../../connection.js?v=3"></script><script src="../../keys.js?v=24"></script>
 <script src="app.js?v=61"></script>
-<script src="library.js?v=38"></script>
+<script src="library.js?v=39"></script>
 </body>
 </html>

@@ -336,7 +336,7 @@ async function use(name, a, repo, env) {
     const f = await readFile(repo, NOTES, env), docs = ((f && f.data.docs) || []).filter((d) => d && d.id && !d.deletedAt && typeof d.text === "string");
     if (name === "read_note") { const d = docs.find((x) => x.id === str(a.id, "id")); if (!d) throw new Error("No note " + a.id + "."); return "Title: " + (d.title || "Untitled") + "\n\n" + d.text; }
     const q = String(a.query || "").toLowerCase(), hit = docs.filter((d) => !q || (d.title || "").toLowerCase().includes(q) || d.text.toLowerCase().includes(q));
-    return hit.length ? hit.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0)).map((d) => d.id + " · " + (d.title || "Untitled") + " · " + (d.isNote ? "note" : "text, read only") + " · " + day(d.updatedAt) + " · " + words(d.text) + " words").join("\n") : "No notes" + (q ? " match." : " yet.");
+    return hit.length ? hit.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0)).map((d) => d.id + " · " + (d.title || "Untitled") + " · " + (d.isNote ? "note" : "text, read only") + (d.folder ? " · in " + d.folder : "") + " · " + day(d.updatedAt) + " · " + words(d.text) + " words").join("\n") : "No notes" + (q ? " match." : " yet.");
   }
   return saveFile(repo, NOTES, env, "Notes", name.replace(/_/g, " "), (file) => {
     const docs = file.docs = Array.isArray(file.docs) ? file.docs : [], now = Date.now();

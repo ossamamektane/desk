@@ -20,7 +20,7 @@ Keys.onChange(() => {
 });
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
-const DOC_KEYS = ["id", "title", "text", "html", "isNote", "importedFrom", "edited", "pos", "posAt", "openedAt", "createdAt", "updatedAt", "deletedAt"];
+const DOC_KEYS = ["id", "title", "text", "html", "isNote", "importedFrom", "edited", "pos", "posAt", "folder", "folderAt", "openedAt", "createdAt", "updatedAt", "deletedAt"];
 const pick = (d) => DOC_KEYS.reduce((o, k) => (d[k] !== undefined && (o[k] = d[k]), o), {});
 let extraData = {};
 const payload = () => ({ ...extraData, app: NOTES.name, version: 1, docs: docs.map(pick).sort((a, b) => (a.id < b.id ? -1 : 1)), shared });
@@ -89,6 +89,8 @@ function merge(remote) {
       }
     }
     if (takeRemote) { for (const k of ["title", "text", "html", "isNote", "importedFrom", "edited", "updatedAt", "deletedAt"]) l[k] = r[k]; changed = true; }
+    // The folder has its own stamp, like the place: moving a note on one device never undoes an edit on another.
+    if ((r.folderAt || 0) > (l.folderAt || 0)) { l.folder = r.folder || ""; l.folderAt = r.folderAt; changed = true; }
     if ((r.posAt || 0) > (l.posAt || 0)) { l.pos = r.pos; l.posAt = r.posAt; l.openedAt = Math.max(l.openedAt || 0, r.openedAt || 0); changed = true; }
   }
   rememberNotes(remote.docs);
@@ -197,18 +199,34 @@ const heading = (name, right) => '<tr><td width="100%" bgcolor="#f2f2f7" valign=
 const listClose = "</table>";
 const emptyRow = (text) => text ? '<tr><td colspan="2"><small>' + esc(text) + "</small></td></tr>" : "";
 const counted = (name, n) => (n ? name + " (" + n.toLocaleString() + ")" : name);
+// Folders: a name on each note (folder, with its own stamp folderAt) and the list of them (shared.folders, synced
+// with the settings, so a new folder shows before anything is in it). The Library shows the folders first, then the
+// notes in none; a folder shows its notes under its name, with Back. Searching looks through every note.
+let folder = null; // the folder open on this device (none: the Library)
+const folderNames = () => [...new Set([...(Array.isArray(shared.folders) ? shared.folders : []), ...live().map((d) => d.folder || "")].filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
 function renderLibrary() {
-  const q = $("librarySearch").value.trim().toLowerCase();
+  const q = $("librarySearch").value.trim().toLowerCase(), names = folderNames();
+  if (folder !== null && !names.includes(folder)) folder = null; // deleted or renamed on another device
+  $("libraryBack").hidden = folder === null; $("libraryTitle").textContent = folder === null ? "Library" : folder;
   // Sort (a shared setting, synced): Recently Opened, Recently Added, Name, or Least Read (by the player's %).
   const mode = ["opened", "added", "name", "left"].includes(shared.sort) ? shared.sort : "opened";
   if (document.activeElement !== $("librarySort")) $("librarySort").value = mode;
   const byName = (a, b) => (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: "base" });
   const read = (d) => { const p = progressOf(d); return p === "Finished" ? 100 : parseFloat(p) || 0; };
   const compare = { opened: (a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0), added: (a, b) => (b.createdAt || 0) - (a.createdAt || 0), name: byName, left: (a, b) => read(a) - read(b) }[mode];
-  const list = live().filter((d) => !q || (d.title + "\n" + d.text).toLowerCase().includes(q)).sort((a, b) => compare(a, b) || byName(a, b));
-  const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + progressOf(d))).join("");
-  let h = listOpen + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
-  h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : "No notes yet.");
+  const here = (d) => folder !== null ? d.folder === folder : q || !d.folder; // searching the Library: every note
+  const list = live().filter((d) => here(d) && (!q || (d.title + "\n" + d.text).toLowerCase().includes(q))).sort((a, b) => compare(a, b) || byName(a, b));
+  const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + progressOf(d) + (q && folder === null && d.folder ? " · " + d.folder : ""))).join("");
+  let h = "";
+  if (folder === null) {
+    const shown = names.filter((n) => !q || n.toLowerCase().includes(q));
+    h += listOpen + heading(counted("Folders", shown.length), '<button type="button" id="addFolderBtn">Add Folder</button>');
+    h += shown.map((n) => '<tr><td width="100%"><a href="#" data-folder="' + esc(n) + '">' + esc(n) + "</a> (" + live().filter((d) => d.folder === n).length.toLocaleString() + ')</td><td align="right" valign="top"><button type="button" data-edit-folder="' + esc(n) + '" aria-label="Edit ' + esc(n) + '">Edit</button></td></tr>').join("");
+    h += shown.length ? "" : emptyRow(q ? "No matching folders." : "No folders yet.");
+    h += listClose;
+  }
+  h += listOpen + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
+  h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : folder !== null ? "Nothing here yet." : "No notes yet.");
   $("libraryBody").innerHTML = h + listClose;
 }
 $("librarySearch").addEventListener("input", renderLibrary);
@@ -216,11 +234,51 @@ $("librarySort").addEventListener("change", () => { shared.sort = $("librarySort
 $("libraryBody").addEventListener("click", (ev) => {
   const o = ev.target.closest("[data-open]");
   if (ev.target.id === "addNoteBtn") { openNote(null); return; }
+  if (ev.target.id === "addFolderBtn") { openFolder(null); return; }
+  const ef = ev.target.closest("[data-edit-folder]"); if (ef) { openFolder(ef.dataset.editFolder); return; }
+  const fo = ev.target.closest("[data-folder]"); if (fo) { ev.preventDefault(); folder = fo.dataset.folder; $("librarySearch").value = ""; renderLibrary(); window.scrollTo(0, 0); return; }
   const ed = ev.target.closest("[data-edit-doc]");
   if (ed) { const d = findDoc(ed.dataset.editDoc); if (d && d.isNote) openNote(d); else if (d) openAdd(d); return; }
   // Reading is the tap; a note with nothing to read yet opens to write.
   if (o) { ev.preventDefault(); const d = findDoc(o.dataset.open); if (d && d.isNote && !readingText(d).trim()) openNote(d); else openDoc(o.dataset.open); }
 });
+
+$("libraryBack").addEventListener("click", () => { folder = null; $("librarySearch").value = ""; renderLibrary(); window.scrollTo(0, 0); });
+
+// ---------- Folders: add, rename, delete ----------
+let folderEditing = null;
+function openFolder(name) {
+  folderEditing = name; $("folderName").value = name || ""; $("folderMessage").textContent = "";
+  $("folderHeading").textContent = name ? "Edit Folder" : "New Folder"; $("folderSave").textContent = name ? "Save" : "Add";
+  $("folderDeleteRow").hidden = !name; $("folderSave").disabled = !name;
+  openPanel("folderPanel"); if (!name) $("folderName").focus();
+}
+$("folderName").addEventListener("input", () => { $("folderSave").disabled = !$("folderName").value.trim(); $("folderMessage").textContent = ""; });
+$("folderCancel").addEventListener("click", () => closePanel());
+// Moves every note in folder from to name ("" takes them out), each with a new stamp so every device follows.
+function moveFolder(from, name) {
+  const n = Date.now(); for (const d of docs) if (d.folder === from) { d.folder = name; d.folderAt = Math.max(n, (d.folderAt || 0) + 1); }
+}
+$("folderForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const name = $("folderName").value.trim().replace(/\s+/g, " "); if (!name) return;
+  if (folderNames().some((n) => n !== folderEditing && n.toLowerCase() === name.toLowerCase())) { $("folderMessage").textContent = "That folder already exists."; return; }
+  const list = (Array.isArray(shared.folders) ? shared.folders : []).filter((n) => n !== folderEditing);
+  shared.folders = [...list, name]; saveShared();
+  if (folderEditing && folderEditing !== name) { moveFolder(folderEditing, name); if (folder === folderEditing) folder = name; saveDocs(); }
+  closePanel();
+});
+$("folderDelete").addEventListener("click", () => {
+  const name = folderEditing; if (!name || !confirm("Delete “" + name + "”? Its notes stay in the Library.")) return;
+  shared.folders = (Array.isArray(shared.folders) ? shared.folders : []).filter((n) => n !== name); saveShared();
+  moveFolder(name, ""); if (folder === name) folder = null; saveDocs(); closePanel();
+});
+// The Folder box in a note's and a text's editor: None, then every folder.
+function fillFolders(sel, value) {
+  const names = folderNames(); if (value && !names.includes(value)) names.push(value);
+  sel.innerHTML = '<option value="">None</option>' + names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + "</option>").join("");
+  sel.value = value || "";
+}
 
 // ---------- Notes: title and content save automatically ----------
 let noteEditing = null, noteAt = 0, noteSeq = 0, noteReady = false;
@@ -330,6 +388,7 @@ function openNote(d) {
   stop(true); noteIsNew = !d; noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
   setNoteTitle(d && d.title !== "Untitled" ? d.title : ""); noteShownHTML = null; noteShownTitle = noteTitleText();
   $("noteRead").disabled = !d || !readingText(d).trim(); $("noteDelete").disabled = !d;
+  fillFolders($("noteFolder"), d ? d.folder : folder || ""); // a new note goes in the folder that's open
   noteMessage("");
   const f = $("noteFrame"), html = editableHTML(d) || "<div><br></div>"; // a new note's first line is a line like the others
   f.onload = () => {
@@ -367,7 +426,7 @@ function saveNote() {
   const now = Date.now(); let copied = false;
   if (noteEditing && (noteEditing.deletedAt || (noteEditing.updatedAt || 0) !== noteAt)) { noteEditing = null; copied = true; }
   if (!noteEditing) {
-    noteEditing = { id: uid(), title: "Untitled", text: "", isNote: true, pos: { s: 0, c: 0 }, createdAt: now, openedAt: now, updatedAt: 0, posAt: now };
+    noteEditing = { id: uid(), title: "Untitled", text: "", isNote: true, pos: { s: 0, c: 0 }, folder: $("noteFolder").value, folderAt: now, createdAt: now, openedAt: now, updatedAt: 0, posAt: now };
     docs.push(noteEditing);
   }
   const changed = noteEditing.title !== title || noteEditing.text !== text || noteEditing.html !== html;
@@ -382,6 +441,11 @@ function saveNote() {
   scheduleSync();
 }
 $("noteTitle").addEventListener("input", () => { saveNote(); noteHeading(noteTitleText()); });
+// Moving a note saves at once (a new note, still empty, takes it when it's first saved).
+$("noteFolder").addEventListener("change", () => {
+  if (!noteEditing || noteEditing.deletedAt) return;
+  noteEditing.folder = $("noteFolder").value; noteEditing.folderAt = Math.max(Date.now(), (noteEditing.folderAt || 0) + 1); saveDocs();
+});
 $("noteBack").addEventListener("click", () => { saveNote(); if (doc && noteEditing && doc.id === noteEditing.id) forget(); noteEditing = null; noteReady = false; closePanel(); });
 $("noteRead").addEventListener("click", () => { saveNote(); if (!noteEditing || !readingText(noteEditing).trim()) return; const id = noteEditing.id; noteEditing = null; noteReady = false; openDoc(id); });
 $("noteDelete").addEventListener("click", () => { if (!noteEditing || !confirm("Delete this note?")) return; const n = Date.now(); Object.assign(noteEditing, { deletedAt: n, updatedAt: Math.max(n, (noteEditing.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); });
@@ -394,7 +458,7 @@ function openAdd(d, asNote) {
   $("addTitle").textContent = (d ? "Edit " : "New ") + (editingNote ? "Note" : "Text");
   $("addSave").textContent = d ? "Save" : "Add";
   $("docTitle").value = d ? d.title : ""; $("docText").value = d ? d.text : "";
-  $("deleteRow").hidden = !d;
+  $("deleteRow").hidden = !d; fillFolders($("docFolder"), d ? d.folder : folder || "");
   updateCount(); openPanel("addPanel");
 }
 function updateCount() {
@@ -411,8 +475,10 @@ $("addForm").addEventListener("submit", (ev) => {
   const title = $("docTitle").value.trim() || firstLine(editingNote ? noteView(text).text : text);
   const n = Date.now();
   if (editing && (editing.deletedAt || (editing.updatedAt || 0) !== editAt)) { alert("This item changed on another device while you were editing. Copy your changes before closing, then reopen it."); return; }
+  const into = $("docFolder").value;
+  if (editing && (editing.folder || "") !== into) { editing.folder = into; editing.folderAt = Math.max(n, (editing.folderAt || 0) + 1); }
   if (editing) { const changed = editing.text !== text; editing.title = title; editing.text = text; editing.updatedAt = n; if (changed) { editing.pos = { s: 0, c: 0 }; editing.posAt = n; } editing.openedAt = n; }
-  else docs.push({ id: uid(), title, text, isNote: editingNote, pos: { s: 0, c: 0 }, createdAt: n, openedAt: n, updatedAt: n, posAt: n });
+  else docs.push({ id: uid(), title, text, isNote: editingNote, pos: { s: 0, c: 0 }, folder: into, folderAt: n, createdAt: n, openedAt: n, updatedAt: n, posAt: n });
   const back = editing && doc && doc.id === editing.id ? editing.id : null;
   saveDocs(); editing = null; closePanel();
   if (back) openDoc(back);
@@ -446,7 +512,7 @@ function htmlToText(html) {
 }
 
 // ---------- Panels and tabs ----------
-const TABS = ["library", "settings"], PANELS = ["addPanel", "readPanel", "notePanel"];
+const TABS = ["library", "settings"], PANELS = ["addPanel", "readPanel", "notePanel", "folderPanel"];
 const panelOpen = () => PANELS.some((p) => !$(p).hidden);
 function openPanel(id) {
   // Adding, writing and reading are all popups, like every app's editors; going from one to another (Read,
@@ -576,7 +642,7 @@ window.deskReset = () => {
   if (!$("readPanel").hidden && playing) return;
   if (!$("notePanel").hidden) $("noteBack").click();
   else if (!$("addPanel").hidden) $("addCancel").click();
-  else if (!$("readPanel").hidden) closePanel();
-  $("librarySearch").value = "";
+  else if (panelOpen()) closePanel();
+  $("librarySearch").value = ""; folder = null;
   showTab("library"); window.scrollTo(0, 0);
 };
