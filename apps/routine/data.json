@@ -357,9 +357,17 @@
     "Shave Those",
     "Take a Cold Shower"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "2134064F-51EE-46DF-9ACD-40E442E51ACE",
+     "at": 1796593552337,
+     "day": "2026-12-07",
+     "slot": null,
+     "step": 0
+    }
+   ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593542274,
+   "modifiedAt": 1796593552337,
    "deletedAt": null
   },
   {
