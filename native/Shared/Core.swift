@@ -22,7 +22,7 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 17
+let SHELL = 18
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
 
@@ -123,6 +123,9 @@ final class Core: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKURLS
         if #available(macOS 14.0, iOS 17.0, *) { config.preferences.inactiveSchedulingPolicy = .none }
         let w = WKWebView(frame: .zero, configuration: config)
         w.navigationDelegate = self
+        // No link previews: a long press or a firm click on a row (a note, a task) shows its address in a bubble
+        // ("consigliere://app/apps/notes/") instead of acting. Desk's rows are buttons, not pages to peek at.
+        w.allowsLinkPreview = false
         if #available(macOS 13.3, iOS 16.4, *) { w.isInspectable = true }
         web = w
         refreshScript()

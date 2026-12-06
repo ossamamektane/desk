@@ -32,7 +32,9 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok(/1,825 MAD a year saved/.test(v) && !/of all/.test(v), 'paused: what pausing saves, no share ' + JSON.stringify(v));
   ok(!!o && !/a year/.test(o), 'one-time: no yearly cost ' + JSON.stringify(o));
   const sum = await p.evaluate(() => document.getElementById('billSummary').innerText);
-  ok(/5,050 MAD this year/.test(sum) && /1,825 MAD a year saved by pausing 1 bill\b/.test(sum), 'summary: the year, and what pausing saves ' + JSON.stringify(sum));
+  const inside = await p.evaluate(() => document.getElementById('billSummary').querySelector('details').textContent);
+  ok(/5,050 MAD this year/.test(sum) && !/saved/.test(sum), 'summary: the year; what pausing saves stays folded ' + JSON.stringify(sum));
+  ok(/Excludes 1 paused bill: 1,825 MAD a year saved\./.test(inside), 'in the fold-out: what pausing saves ' + JSON.stringify(inside.slice(-80)));
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();

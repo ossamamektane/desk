@@ -309,6 +309,8 @@ function renderBills(c) {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("billSummary").querySelector("details[open]");
     let sum = "";
+      // What pausing saves, inside the fold-out: every paused bill's yearly cost, added up ("Excludes 4 paused bills: 21,185 MAD a year saved.").
+      const paused = all.filter((i) => i.paused && !I.isFinished(i) && Money.yearOf(i, c.now) > 0), saved = paused.reduce((a, i) => a + Money.yearOf(i, c.now), 0);
       const months = Money.yearMonths(db.items, c.now), cm = months.find((m) => m.month === monthIndex(today)), year = months.reduce((a, m) => a + m.amount, 0);
       sum += '<details' + (wasOpen ? ' open' : '') + '><summary>' + esc(Format.money(cm ? cm.amount : 0, code)) + " this month · " + esc(Format.money(year, code)) + " this year</summary>" +
         "<br><table cellpadding=\"4\" cellspacing=\"0\" frame=\"hsides\" rules=\"groups\" bordercolor=\"#000000\"><thead><tr><th align=\"left\">Month</th><th align=\"right\">Amount</th></tr></thead><tbody>";
@@ -317,10 +319,7 @@ function renderBills(c) {
         n = esc(n) + (m.month === monthIndex(today) ? " (This Month)" : ""); v = esc(v);
         sum += "<tr><td>" + n + '</td><td align="right">' + v + "</td></tr>";
       }
-      sum += "</tbody><tfoot><tr><th align=\"left\">Total for " + dParts(today)[0] + "</th><th align=\"right\">" + esc(Format.money(year, code)) + "</th></tr></tfoot></table><p><small>Excludes paused bills.</small></p></details>";
-    // What pausing saves: every paused bill's yearly cost, added up ("4,745 MAD a year saved by pausing 4 bills").
-    const paused = all.filter((i) => i.paused && !I.isFinished(i) && Money.yearOf(i, c.now) > 0), saved = paused.reduce((a, i) => a + Money.yearOf(i, c.now), 0);
-    if (saved > 0) sum += "<small>" + esc(Format.money(saved, code)) + " a year saved by pausing " + paused.length + (paused.length === 1 ? " bill" : " bills") + "</small>";
+      sum += "</tbody><tfoot><tr><th align=\"left\">Total for " + dParts(today)[0] + "</th><th align=\"right\">" + esc(Format.money(year, code)) + "</th></tr></tfoot></table>" + (saved > 0 ? "<p><small>Excludes " + paused.length + (paused.length === 1 ? " paused bill" : " paused bills") + ": " + esc(Format.money(saved, code)) + " a year saved.</small></p>" : "") + "</details>";
     setSummary("bill", sum);
     html += listOpen();
     for (const g of billGroups(found)) {
@@ -417,9 +416,9 @@ function openWake(answering) {
   const up = C.upDate(c);
   if (!answering && up != null) { const r = wakeRange(dayOf(up) < today, n); time = Math.min(Math.max(up, r[0]), r[1]); }
   else {
-    // Answering: starts at the best guess (now, or the end of your usual sleep if you opened Routine much later).
-    const q = sleepLog.question, guess = q && q.auto && q.from ? SleepAI.guessWake(SleepAI.profile(sleepLog), q.from, Math.min(q.to || n, n)) : n;
-    time = Math.min(dStart(dayOf(guess)) + Math.floor(minOfDay(guess) / 5) * 5 * 60e3, n);
+    // Answering: starts at the time you tap Yes (to the 5 minutes), never a guess hours before: just up, you only
+    // tap Save. A later wake-up time is a change of these two boxes.
+    time = Math.min(dStart(today) + Math.floor(minOfDay(n) / 5) * 5 * 60e3, n);
   }
   f.date.value = dayOf(time);
   f.date.min = addDays(today, -1);

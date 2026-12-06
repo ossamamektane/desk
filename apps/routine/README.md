@@ -153,7 +153,7 @@ Wake-based items: a check-off made since you woke up counts for today, whatever 
 
 Reminder "When I'm behind" counts whole check-offs (`S.goalPace`, rounded down): once a week rings on the last day, 3 a week from day 3.
 
-**Bills: what each costs in a year.** Under a bill's amount and schedule: its cost for this year (all 12 months, like the year total; `Money.yearOf`) and its share of all bills' ("3,650 MAD a year · 19% of all"); a paused one says what pausing it saves ("a year saved"), and under the totals one line adds them up ("21,185 MAD a year saved by pausing 4 bills"). One-time bills have no yearly cost. Monthly bills count every day of the month they're due (1, 10 and 20) and yearly ones every month picked.
+**Bills: what each costs in a year.** Under a bill's amount and schedule: its cost for this year (all 12 months, like the year total; `Money.yearOf`) and its share of all bills' ("3,650 MAD a year · 19% of all"); a paused one says what pausing it saves ("a year saved"), and the totals' fold-out adds them up under its table ("Excludes 4 paused bills: 21,185 MAD a year saved."), seen only when opened. One-time bills have no yearly cost. Monthly bills count every day of the month they're due (1, 10 and 20) and yearly ones every month picked.
 
 **Bills: To Pay or Automatic.** Every bill either needs you or doesn't (`I.isAutomatic`):
 - To Pay: paid by hand on a set date. Shows on Today, has Paid and reminders, can be late.
