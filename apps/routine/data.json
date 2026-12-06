@@ -4668,12 +4668,22 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "3026BB85-BBFD-4CFC-BDD0-C9C228B29056",
+     "kind": "done",
+     "at": 1796565038675,
+     "day": "2026-12-06",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
    "snoozes": [],
    "createdAt": 1796254116949,
-   "modifiedAt": 1796510055649,
+   "modifiedAt": 1796565038676,
    "deletedAt": null
   },
   {
