@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Body",
+   "title": "Body Grooming",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -479,13 +479,13 @@
    "snoozes": [],
    "steps": [
     "Shave Armpits",
-    "Shave Balls",
-    "Shave Stomach",
-    "Wash Body"
+    "Shave Groin",
+    "Shave Belly",
+    "Shower"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796596293866,
+   "modifiedAt": 1796601505183,
    "deletedAt": null
   },
   {
@@ -549,7 +549,7 @@
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
-   "title": "Fresh Up",
+   "title": "Freshen Up",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -826,7 +826,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1796601271344,
+   "modifiedAt": 1796601505184,
    "deletedAt": null
   },
   {
@@ -4693,7 +4693,7 @@
   },
   {
    "id": "719EE4A5-FB02-40AA-8582-023F0829F695",
-   "title": "Train",
+   "title": "Work Out",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -4749,7 +4749,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796595452713,
+   "modifiedAt": 1796601505185,
    "deletedAt": null
   },
   {
@@ -5956,7 +5956,7 @@
   },
   {
    "id": "67C3F18A-DEB3-4AD4-95D0-2495AD219D94",
-   "title": "Face",
+   "title": "Face Grooming",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -6013,15 +6013,15 @@
    ],
    "snoozes": [],
    "steps": [
-    "Rub Clean the Face",
-    "Shave Face Using Tinkle Razor",
+    "Wash Face",
+    "Dermaplane with Tinkle Razor",
     "Apply Shaving Foam",
     "Shave Cheeks",
     "Apply Ice"
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1796596475566,
+   "modifiedAt": 1796601505186,
    "deletedAt": null
   }
  ],
