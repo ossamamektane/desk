@@ -2914,9 +2914,9 @@
    "title": "Haircut",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
-    "unit": "day",
+    "unit": "month",
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
@@ -2926,13 +2926,17 @@
     "fromDone": false,
     "goalCount": 4,
     "goalPeriod": "month",
-    "monthDays": [],
+    "monthDays": [
+     1,
+     10,
+     20
+    ],
     "months": [],
     "nth": null
    },
    "cost": 25,
    "autopay": false,
-   "reminder": "off",
+   "reminder": "dayBefore",
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-06",
@@ -2940,7 +2944,7 @@
    "logGone": [],
    "snoozes": [],
    "createdAt": 1795728843060,
-   "modifiedAt": 1796578794860,
+   "modifiedAt": 1796580116910,
    "deletedAt": null,
    "payment": "cash"
   },
