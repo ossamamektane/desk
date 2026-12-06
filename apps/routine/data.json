@@ -1773,8 +1773,8 @@
   },
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
-   "title": "Drink Water & Symmetrize",
-   "notes": "",
+   "title": "New Face",
+   "notes": "Drink Water\nSymmetrize",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -2612,7 +2612,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796589927274,
+   "modifiedAt": 1796593965360,
    "deletedAt": null
   },
   {
@@ -5936,7 +5936,7 @@
   },
   {
    "start": 1796582400000,
-   "end": 1796593860000
+   "end": 1796593920000
   }
  ]
 }
