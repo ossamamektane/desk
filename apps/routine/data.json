@@ -4612,7 +4612,7 @@
   },
   {
    "id": "7C547C13-7D37-4204-8063-EAD1DA5BD202",
-   "title": "Smoke half a Cigarette & Play 15 Minutes Of Notes",
+   "title": "Smoke half a Cigarette",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -4976,7 +4976,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796251651906,
-   "modifiedAt": 1796594897645,
+   "modifiedAt": 1796595548477,
    "deletedAt": null
   },
   {
