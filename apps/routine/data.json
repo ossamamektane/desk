@@ -368,6 +368,10 @@
     {
      "id": "02CAC918-BEDD-4FE4-8FDD-8344EB140CA6",
      "at": 1796593558851
+    },
+    {
+     "id": "35351A29-DFAF-453B-A4D2-1A64CDBC6D80",
+     "at": 1796593561317
     }
    ],
    "snoozes": [],
@@ -377,15 +381,15 @@
    ],
    "stepLog": [
     {
-     "id": "35351A29-DFAF-453B-A4D2-1A64CDBC6D80",
-     "at": 1796593559501,
+     "id": "82DCA605-46F2-4498-AB44-FDA5DF5AB77E",
+     "at": 1796593562256,
      "day": "2026-12-07",
      "slot": null,
      "step": 0
     }
    ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796593559501,
+   "modifiedAt": 1796593562256,
    "deletedAt": null
   },
   {
