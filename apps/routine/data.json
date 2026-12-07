@@ -6293,6 +6293,46 @@
    "createdAt": 1796596160648,
    "modifiedAt": 1796601505186,
    "deletedAt": null
+  },
+  {
+   "id": "9BE69611-DA6F-4E22-AE17-C6888391AED3",
+   "title": "Get You’re Stuff Out of There",
+   "notes": "",
+   "schedule": {
+    "kind": "once",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-07",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 375,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-07",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Shoes",
+    "Showering Toolds",
+    "Anything You owe"
+   ],
+   "stepLog": [],
+   "createdAt": 1796650988938,
+   "modifiedAt": 1796650988951,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -6499,7 +6539,7 @@
   },
   {
    "start": 1796648580000,
-   "end": 1796650920000
+   "end": 1796650980000
   }
  ]
 }
