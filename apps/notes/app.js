@@ -612,24 +612,46 @@ function setRate(r) {
 const renderLibraryIfShown = () => { if (!$("tab-library").hidden) renderLibrary(); };
 // Lock screen and headphone buttons. The Mac shows "artist – album" under the title, so the app and Desk go there
 // ("Notes – Desk"), never the whole page title, which would leave a dangling dash.
-// The picture: the note's own, drawn from its title (black on white in Desk's letters, the header's thick line under
-// it), so every note has one that suits it; Desk's icon when it can't be drawn.
-const artCache = {};
+// The picture: the note's own, its title in Desk's pixel letters, black on white, nothing else. Drawn on a small
+// grid at the letters' own size (13px, or twice it) and blown up without smoothing, so each pixel stays square.
+// A long title takes the smaller letters (rather than breaking a word); a word too long for any line breaks; what still doesn't fit ends in "…"
+// (the lock screen shows the whole title beside it). Desk's icon when it can't be drawn. Only drawn once Desk's
+// letters have loaded, so it's never drawn in another font.
+const artCache = {}, ART = { grid: 128, pad: 8, scale: 4, sizes: [26, 13] };
+function artLines(g, words, room, most) {
+  const lines = []; let broke = false;
+  for (let w of words) {
+    while (g.measureText(w).width > room) { broke = true; let k = w.length - 1; while (k > 1 && g.measureText(w.slice(0, k)).width > room) k--; lines.push(w.slice(0, k)); w = w.slice(k); }
+    const last = lines[lines.length - 1], t = last != null && last !== "" ? last + " " + w : w;
+    if (lines.length && g.measureText(t).width <= room) lines[lines.length - 1] = t; else lines.push(w);
+  }
+  if (lines.length <= most) return { lines, fits: !broke };
+  const cut = lines.slice(0, most); let l = cut[most - 1] + "…";
+  while (l.length > 1 && g.measureText(l).width > room) l = l.slice(0, -2) + "…";
+  cut[most - 1] = l; return { lines: cut, fits: false };
+}
 function artwork(title) {
-  if (artCache[title]) return artCache[title];
+  const icon = [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }], text = String(title || "").trim() || "Untitled";
+  if (artCache[text]) return artCache[text];
   try {
-    const n = 512, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d");
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, n, n); g.fillStyle = "#000000"; g.fillRect(0, n - 40, n, 16);
-    const words = String(title || "").split(/\s+/).filter(Boolean); let size = 72, lines = [];
-    for (; size >= 28; size -= 4) {
-      g.font = "bold " + size + "px 'Desk 2005', Tahoma, Verdana, sans-serif"; lines = [""];
-      for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (g.measureText(t).width <= n - 64 || !lines[lines.length - 1]) lines[lines.length - 1] = t; else lines.push(w); }
-      if (lines.length * size * 1.2 <= n - 120 && lines.every((l) => g.measureText(l).width <= n - 64)) break;
-    }
-    g.textAlign = "center"; g.textBaseline = "middle"; const h = size * 1.2, top = (n - 40 - lines.length * h) / 2 + h / 2;
-    lines.forEach((l, i) => g.fillText(l, n / 2, top + i * h));
-    return (artCache[title] = [{ src: c.toDataURL("image/png"), sizes: n + "x" + n, type: "image/png" }, { src: Keys.icon, sizes: "1024x1024", type: "image/png" }]);
-  } catch (e) { return [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }]; }
+    const ready = document.fonts && document.fonts.check("bold 13px 'Desk 2005'");
+    if (!ready) { if (document.fonts) document.fonts.load("bold 13px 'Desk 2005'").then(() => { if (doc && playing) media(); }).catch(() => {}); return icon; }
+    const n = ART.grid, room = n - 2 * ART.pad, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d");
+    const words = text.split(/\s+/).filter(Boolean); let size = ART.sizes[0], laid = null;
+    for (size of ART.sizes) { g.font = "bold " + size + "px 'Desk 2005'"; laid = artLines(g, words, room, Math.floor(room / Math.round(size * 1.25))); if (laid.fits) break; }
+    const h = Math.round(size * 1.25), top = Math.round((n - laid.lines.length * h) / 2);
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, n, n); g.fillStyle = "#000000"; g.textBaseline = "alphabetic";
+    // On whole pixels (a half pixel would thicken some lines and thin others).
+    const base = Math.round(size * 0.8 + (h - size) / 2);
+    laid.lines.forEach((l, i) => g.fillText(l, Math.round((n - g.measureText(l).width) / 2), top + i * h + base));
+    // Pure black or white, no gray edges: a pixel is ink when it's more than half dark.
+    const px = g.getImageData(0, 0, n, n), d = px.data;
+    for (let i = 0; i < d.length; i += 4) { const v = d[i] < 128 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    g.putImageData(px, 0, 0);
+    const big = document.createElement("canvas"), N = n * ART.scale; big.width = big.height = N; const G = big.getContext("2d");
+    G.imageSmoothingEnabled = false; G.drawImage(c, 0, 0, N, N);
+    return (artCache[text] = [{ src: big.toDataURL("image/png"), sizes: N + "x" + N, type: "image/png" }].concat(icon));
+  } catch (e) { return icon; }
 }
 function media() {
   if (!("mediaSession" in navigator) || !doc) return;
