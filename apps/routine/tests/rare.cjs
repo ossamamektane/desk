@@ -168,7 +168,7 @@ const T = (s) => new Date(s + '+01:00').getTime();
   await p.fill('[data-f="title"]', 'Cigarettes'); await p.fill('[data-f="amount"]', '32');
   await p.selectOption('[data-f="billRepeat"]', 'day');
   ok(await p.$eval('[data-f="reminder"]', (s) => s.value) === 'off', '11b daily bill: reminder off by default');
-  await p.selectOption('[data-f="payment"]', 'cash'); await p.check('[data-f="counted"]');
+  await p.selectOption('[data-f="payment"]', 'cash'); await p.selectOption('[data-f="counted"]', 'on');
   ok(!(await p.$('[data-f="reminder"]')), '11c counted: no reminder field');
   await p.click('#saveBtn'); await p.waitForTimeout(200);
   const body = await p.textContent('#billsBody');

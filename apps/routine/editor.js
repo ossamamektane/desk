@@ -15,9 +15,9 @@ function openEditor(item, isNew, isBill) {
   const it = clone(item);
   const s = it.schedule;
   if (!isBill && s.kind === "afterDone" && s.unit === "hour") { s.kind = "repeating"; s.fromDone = true; if (s.nextDueTime != null) s.times = [s.nextDueTime]; s.nextDue = null; s.nextDueTime = null; }
-  // A new bill starts paid with Cash and Count as Paid: it needs nothing from you until you change that (Paid With
-  // shows the other ways; unticking Count as Paid puts it on Today, at a time).
-  if (isBill) { if (isNew) { it.payment = "cash"; it.autopay = true; it.reminder = "onTime"; } if (s.kind === "repeating" && s.unit === "hour") s.unit = "day"; }
+  // A new bill starts with Cash, counted as paid when you check it off: a reminder to pay, on Today at a time. Forgetting
+  // a bill costs more than one reminder too many; Count as Paid "By Itself" makes it only counted (no reminder).
+  if (isBill) { if (isNew) { it.payment = "cash"; it.autopay = false; it.reminder = "onTime"; } if (s.kind === "repeating" && s.unit === "hour") s.unit = "day"; }
   // An item saved with no days picked repeats on its start date's day: show that day checked.
   if (!isNew && s.kind === "repeating") {
     if (s.unit === "week" && !s.weekdays.length) s.weekdays = [weekday(s.start)];
@@ -141,6 +141,21 @@ function setCounted(on) {
   const d = editor.draft, s = d.schedule;
   d.autopay = on;
   if (!on && S.supportsWake(s) && s.afterWaking == null && !editor.times.length) s.afterWaking = 0;
+}
+// Count as Paid: whether a bill is a reminder to pay (on Today at a time, until you check it off) or only counted in the
+// totals (paid by itself on its dates, no reminder). It decides what the bill is, so it comes right under the Amount,
+// always shown, with what it does now in words. When the bill can't choose, it shows why: Paid With pays it, Any Day
+// has no date, Repeat After Payment counts from the check-off.
+function countedRow() {
+  const d = editor.draft, s = d.schedule, auto = I.PAYMENTS[I.payment(d)].auto && allowsAutopay();
+  const fixed = s.kind === "goal" || auto ? "on" : !allowsAutopay() ? "off" : null, value = fixed || (d.autopay ? "on" : "off");
+  const by = s.kind === "once" ? "By Itself on the Date" : s.kind === "goal" ? "By Itself" : "By Itself on Each Date";
+  const why = s.kind === "goal" ? "Any Day has no date to pay on: only counted in your totals, no reminder."
+    : auto ? "Paid With pays it automatically: only counted in your totals, no reminder."
+    : fixed === "off" ? "Repeat After Payment starts again from when it's paid, so it reminds you."
+    : value === "on" ? "Only counted in your totals: no reminder, nothing to do."
+    : "Reminds you to pay it, on Today at its time.";
+  return '<p><label>Count as Paid<br><select data-f="counted"' + (fixed ? " disabled" : "") + '><option value="off"' + (value === "off" ? " selected" : "") + '>When I Check It Off</option><option value="on"' + (value === "on" ? " selected" : "") + ">" + by + "</option></select></label><br><small>" + why + "</small></p>";
 }
 // Repeat menu for bills.
 function setBillRepeat(choice) {
@@ -287,7 +302,7 @@ function renderEditor() {
     '<button type="submit" id="saveBtn"' + (canSave() ? "" : " disabled") + ">" + (editor.isNew ? "Add" : "Save") + "</button>");
   h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
-  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
+  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>" + countedRow();
   h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>";
   // Two things done together (Shave, then Cold Shower) are one task with steps, not a title with "&"; a bill's steps are its list (what to buy, what to fix).
   h += stepRows();
@@ -312,9 +327,6 @@ function renderEditor() {
     const method = I.payment(d), group = (auto) => Object.entries(I.PAYMENTS).filter(([, m]) => m.auto === auto && (!auto || allowsAutopay()))
       .map(([k, m]) => '<option value="' + k + '"' + (k === method ? " selected" : "") + ">" + m.name + "</option>").join("");
     h += fields("Payment") + "<p><label>Paid With<br><select data-f=\"payment\">" + (allowsAutopay() ? '<optgroup label="Pays Itself">' + group(true) + "</optgroup>" : "") + '<optgroup label="By Hand">' + group(false) + "</optgroup></select></label></p>";
-    if (!I.PAYMENTS[method].auto && allowsAutopay()) h += '<p><label><input type="checkbox" data-f="counted"' + (d.autopay ? " checked" : "") + "> Count as Paid</label><br><small>On: marked paid on each date by itself, no time needed. Off: on Today at a time, to check off.</small></p>";
-    // Any day: there's no date to pay it on, so it's always counted (same box, already ticked).
-    else if (s.kind === "goal") h += '<p><label><input type="checkbox" checked disabled> Count as Paid</label><br><small>Always counted: there\'s no date to pay it on.</small></p>';
     if (!billAutomatic()) {
       const o = [["off", "None"]]; if (dayBeforeAllowed()) o.push(["dayBefore", "The day before"]); o.push(["onTime", "At the time"]);
       h += "<p><label>Remind Me<br>" + sel("reminder", o, d.reminder) + "</label></p>";
@@ -424,7 +436,7 @@ function editorChange(t) {
       d.reminder = t.value;
       break;
     case "payment": d.payment = t.value; d.autopay = I.PAYMENTS[t.value].auto; break;
-    case "counted": setCounted(t.checked); break;
+    case "counted": setCounted(t.value === "on"); break;
     case "offset": s.afterWaking = Math.min(1080, Math.max(0, +t.value)); break;
     default: return;
   }

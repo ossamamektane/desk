@@ -13,16 +13,22 @@ const T = (s) => new Date(s + 'Z').getTime();
   // An old bill without a time gets "when you wake up", like tasks.
   const old = await p.evaluate(() => { const it = fixItem({ id: 'b0', title: 'Old', cost: 5, schedule: { kind: 'repeating', unit: 'month', monthDays: [1], start: '2026-01-01' }, modifiedAt: 1 }); return { w: it.schedule.afterWaking, m: it.modifiedAt }; });
   ok(old.w === 0 && old.m === 2, 'a bill without a time gets when you wake up (same stamp on every device)');
-  // A new bill starts with Cash and Count as Paid: no Time (nothing to do at a time).
+  // A new bill starts with Cash, counted when you check it off: a reminder to pay, at a time (After I Wake Up).
+  // Count as Paid sits right under the Amount, saying what it does.
   await p.evaluate(() => { const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true); });
   await p.waitForTimeout(100);
-  const start = await p.evaluate(() => ({ pay: document.querySelector('[data-f=payment]').value, counted: document.querySelector('[data-f=counted]').checked, time: !!document.querySelector('[data-f=wake]') }));
-  ok(start.pay === 'cash' && start.counted && !start.time, 'a new bill: Cash, Count as Paid, no Time (' + JSON.stringify(start) + ')');
+  const start = await p.evaluate(() => { const c = document.querySelector('[data-f=counted]'), rows = [...document.querySelectorAll('#editorBody [data-f]')].map((x) => x.dataset.f); return { pay: document.querySelector('[data-f=payment]').value, counted: c.value, line: c.closest('td').querySelector('small').textContent, next: rows[rows.indexOf('amount') + 1], time: !!document.querySelector('[data-f=wake]') && document.querySelector('[data-f=wake]').checked }; });
+  ok(start.pay === 'cash' && start.counted === 'off' && start.time && start.next === 'counted' && /Reminds you/.test(start.line), 'a new bill: Cash, Count as Paid When I Check It Off (a reminder), right under the Amount, at a time (' + JSON.stringify(start) + ')');
   await p.fill('[data-f=title]', 'Rent'); await p.fill('[data-f=amount]', '100');
-  ok(!(await p.locator('#saveBtn').isDisabled()), 'a counted bill saves without a time');
-  // Count as Paid off: it's on Today at a time, so Time shows (After I Wake Up) and is required.
-  await p.uncheck('[data-f=counted]'); await p.waitForTimeout(700);
-  ok(await p.locator('[data-f=wake]').isChecked(), 'Count as Paid off: Time shows, After I Wake Up');
+  await p.selectOption('[data-f=counted]', 'on'); await p.waitForTimeout(700);
+  const by = await p.evaluate(() => ({ time: !!document.querySelector('[data-f=wake]'), line: document.querySelector('[data-f=counted]').closest('td').querySelector('small').textContent }));
+  ok(!by.time && /no reminder/.test(by.line) && !(await p.locator('#saveBtn').isDisabled()), 'By Itself: only counted, no Time, saves (' + JSON.stringify(by) + ')');
+  await p.selectOption('[data-f=payment]', 'directDebit'); await p.waitForTimeout(400);
+  const auto = await p.evaluate(() => { const c = document.querySelector('[data-f=counted]'); return { off: c.disabled, v: c.value, line: c.closest('td').querySelector('small').textContent }; });
+  ok(auto.off && auto.v === 'on' && /Paid With/.test(auto.line), 'a bill that pays itself shows Count as Paid fixed, and why (' + JSON.stringify(auto) + ')');
+  await p.selectOption('[data-f=payment]', 'card'); await p.waitForTimeout(400);
+  await p.selectOption('[data-f=counted]', 'off').catch(() => {}); await p.waitForTimeout(700);
+  ok(await p.locator('[data-f=wake]').isChecked(), 'When I Check It Off: Time shows, After I Wake Up');
   await p.uncheck('[data-f=wake]'); await p.waitForTimeout(700);
   ok(await p.locator('#saveBtn').isDisabled(), 'with no time, a bill you check off can\'t be saved (Time is required)');
   await p.click('[data-e=addTime]'); await p.waitForTimeout(100);
@@ -42,7 +48,7 @@ const T = (s) => new Date(s + 'Z').getTime();
   await p.fill('[data-f=title]', 'Coffee'); await p.fill('[data-f=amount]', '2');
   await p.selectOption('[data-f=billRepeat]', 'week'); await p.waitForTimeout(100);
   await p.selectOption('[data-f=anyDay]', 'yes'); await p.waitForTimeout(100);
-  const any = await p.evaluate(() => ({ goal: !!document.querySelector('[data-f=goalCount]'), time: !!document.querySelector('[data-f=wake]'), counted: !!document.querySelector('input[type=checkbox][disabled][checked]') }));
+  const any = await p.evaluate(() => ({ goal: !!document.querySelector('[data-f=goalCount]'), time: !!document.querySelector('[data-f=wake]'), counted: (() => { const c = document.querySelector('[data-f=counted]'); return c.disabled && c.value === 'on' && /Any Day/.test(c.closest('td').querySelector('small').textContent); })() }));
   ok(any.goal && !any.time && any.counted, 'Any Day: times a week, no Time, always counted (' + JSON.stringify(any) + ')');
   await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
   const coffee = await p.evaluate(() => { const i = db.items.find((x) => x.title === 'Coffee'); return { kind: i.schedule.kind, onToday: P.agenda(db.items, liveClock()).tasks.some((e) => e.itemID === i.id), reminder: i.reminder }; });
