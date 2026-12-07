@@ -21,6 +21,9 @@
     "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
     "::selection{background:#000000;color:#ffffff}" +
+    // Scrolling stops at the page's ends: no white space pulled in past the top or bottom (the bounce), in Desk and
+    // every frame and popup in it.
+    "html,body{overscroll-behavior:none}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
     // or word breaks to fit, and a field (sized by size= or cols=) narrows to its place. Buttons that wrap onto lines
     // of their own (a narrow phone, bigger text) keep a gap between them, never touching. A right-hand column (a
