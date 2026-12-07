@@ -165,6 +165,19 @@ function goalRow() {
   const s = editor.draft.schedule;
   return '<p><label><input type="number" data-f="goalCount" min="1" max="99" size="3" inputmode="numeric" value="' + s.goalCount + '" required> <span id="goalUnit">' + goalWord(s) + "</span></label></p>";
 }
+// The line at the end of the editor: the schedule in words, and for monthly and yearly ones the next 3 dates,
+// worked out from the real calendar (a fifth Monday or the 31st only in months that have one, so those are skipped).
+function sumHTML() {
+  if (missingDays()) return "";
+  const s = previewSchedule();
+  let h = esc(S.summary(s));
+  if (s.kind === "repeating" && (s.unit === "month" || s.unit === "year")) {
+    const next = []; let d = livingDay();
+    while (next.length < 3) { const n = S.nextOccurrence(s, d); if (!n) break; next.push(Format.shortDay(n)); d = addDays(n, 1); }
+    if (next.length) h += "<br>Next: " + esc(next.join(", "));
+  }
+  return h;
+}
 // Builds a <select> for the editor. options = [[value, label], ...].
 function sel(f, options, value, extra = "") {
   return '<select data-f="' + f + '"' + extra + ">" + options.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(v) === String(value) ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
@@ -322,7 +335,7 @@ function renderEditor() {
     h += fields("Reminder") + "<p><label>Remind Me<br>" + sel("reminder", o, d.reminder) + "</label></p>";
     h += fieldsEnd;
   }
-  h += "<tr><td align=\"center\"><small id=\"sumLine\">" + (missingDays() ? "" : esc(S.summary(previewSchedule()))) + "</small></td></tr>";
+  h += "<tr><td align=\"center\"><small id=\"sumLine\">" + sumHTML() + "</small></td></tr>";
   if (!editor.isNew) {
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
     let history = "";
@@ -378,7 +391,7 @@ function editorChange(t) {
       if (editorShape() === editor.shape) {
         t.value = f === "every" ? s.every : s.goalCount;
         if (f === "every") $("everyUnit").textContent = unitName(s); else $("goalUnit").textContent = goalWord(s);
-        $("sumLine").textContent = missingDays() ? "" : S.summary(previewSchedule());
+        $("sumLine").innerHTML = sumHTML();
         return;
       }
       break;

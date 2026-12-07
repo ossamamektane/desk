@@ -274,7 +274,7 @@ function renderTasks(c) {
     }
     html += listClose();
     if (q && !found.length) html += "<p>No results for “" + esc(q) + "”.</p>";
-    if (!q) html += "<p align=\"center\"><small>" + tasks.length + " Tasks</small></p>";
+    if (!q) pageEnd.tasks = tasks.length + " Tasks";
   }
   $("tasksBody").innerHTML = html;
 }
@@ -321,7 +321,7 @@ function renderBills(c) {
     }
     html += listClose();
     if (q && !found.length) html += "<p>No results for “" + esc(q) + "”.</p>";
-    if (!q) html += "<p align=\"center\"><small>" + all.length + " Bills</small></p>";
+    if (!q) pageEnd.bills = all.length + " Bills";
   }
   $("billsBody").innerHTML = html;
 }
@@ -350,6 +350,10 @@ function showMenu(key) {
   for (const b of document.querySelectorAll("[data-more]")) { const on = b.dataset.more === key; b.setAttribute("aria-expanded", on ? "true" : "false"); b.textContent = on ? "Close" : "More"; }
 }
 // Redraws all tabs from the data. Safe to call any time; skipped while the editor is open.
+// The closing line under each tab ("12 Tasks"; none on Today): look.js draws it at the page's end, the same height
+// with or without words (body data-desk-end), so every tab ends alike.
+const pageEnd = { today: "", tasks: "", bills: "" };
+const showEnd = () => { document.body.dataset.deskEnd = panelOpen() ? "" : pageEnd[prefs.tab] || ""; };
 function render() {
   if (editor.open) return; // don't rebuild the page while editing
   rowMap = {};
@@ -358,9 +362,11 @@ function render() {
   $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24;
   const c = clockNow();
   const openNotes = new Set([...document.querySelectorAll("details[data-note][open]")].map((d) => d.dataset.note));
+  pageEnd.tasks = pageEnd.bills = "";
   renderToday(c); renderTasks(c); renderBills(c);
   for (const d of document.querySelectorAll("details[data-note]")) if (openNotes.has(d.dataset.note)) d.open = true;
   if (openMenu) showMenu(openMenu); renderNotify(); if (typeof renderTabs === "function" && prefs.tab) renderTabs();
+  showEnd();
 }
 
 // ---------- Panels (wake time, done at, editor) ----------
@@ -375,7 +381,7 @@ function openPanel(id) {
   document.querySelector("header").hidden = true;
   if (!DeskModal.supported) for (const t of TABS) $("tab-" + t).hidden = true;
   for (const p of PANELS) $(p).hidden = p !== id;
-  DeskModal.open($(id));
+  DeskModal.open($(id)); showEnd();
   if (!DeskModal.supported) window.scrollTo(0, 0);
 }
 // Hides a panel and brings the open tab back.
@@ -383,6 +389,7 @@ function closePanel(id) {
   DeskModal.close();
   $(id).hidden = true;
   if (!panelOpen()) { document.querySelector("header").hidden = false; for (const t of TABS) $("tab-" + t).hidden = t !== prefs.tab; }
+  showEnd();
   if (reloadWhenIdle) setTimeout(reloadIfIdle, 11e3);
 }
 // ---------- Wake and "done at" ----------

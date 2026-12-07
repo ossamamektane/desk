@@ -306,7 +306,7 @@ DeskModal.listen("input", (ev) => {
     if (!(v >= 1)) return;
     if (f === "every") { s.every = Math.min(v, +t.max || 999); $("everyUnit").textContent = unitName(s); }
     else { s.goalCount = Math.min(v, 99); $("goalUnit").textContent = goalWord(s); }
-    $("sumLine").textContent = S.summary(previewSchedule());
+    $("sumLine").innerHTML = sumHTML();
     const save = $("saveBtn"); if (save) save.disabled = !canSave();
     return;
   }
@@ -384,6 +384,7 @@ function showTab(name) {
 // Tabs are links (they go to a part of the app); the open one is bold and not a link (you're on it).
 // Each tab's words are its own text in index.html (kept in data-label), plus the Today count.
 function renderTabs() {
+  showEnd();
   const c = clockNow(), n = P.agenda(db.items, c).tasks.filter((e) => P.needsAttention(e, c.now, c.day)).length;
   // Page title: the app's name, with the count of things that need you: "(5) Routine".
   document.title = (n ? "(" + n + ") " : "") + PAGE_TITLE;

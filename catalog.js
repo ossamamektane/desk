@@ -447,7 +447,10 @@
     }
     if (urls.length > 10 && !confirm('Open all '+urls.length+' sites?')) return;
     let blocked = 0;
-    for (const url of urls) { let w = null; try { w = window.open('about:blank','_blank'); if (w) { w.opener = null; w.location.replace(url); } } catch (_) { w = null; } if (!w) blocked++; }
+    // Each site opens at its address straight away (a blank tab sent there afterwards stays blank in some browsers).
+    for (const url of urls) { let w = null; try { w = window.open(url,'_blank'); if (w) try { w.opener = null; } catch (_) {} } catch (_) { w = null; } if (!w) blocked++; }
+    // Then Desk asks to come back to the front, where Open All was tapped; browsers that keep the last site in front ignore it.
+    try { window.focus(); window.top.focus(); } catch (_) {}
     // Blocked: the fix is in the browser, not the page, so a dialog says it (like the "Open all N sites?" one) and the page stays as it is.
     if (blocked) alert('Your browser blocked '+(blocked === urls.length ? 'the sites' : blocked+' of the '+urls.length+' sites')+'. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again.');
   }

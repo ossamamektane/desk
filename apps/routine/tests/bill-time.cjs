@@ -47,6 +47,9 @@ const T = (s) => new Date(s + 'Z').getTime();
   await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
   const coffee = await p.evaluate(() => { const i = db.items.find((x) => x.title === 'Coffee'); return { kind: i.schedule.kind, onToday: P.agenda(db.items, liveClock()).tasks.some((e) => e.itemID === i.id), reminder: i.reminder }; });
   ok(coffee.kind === 'goal' && !coffee.onToday && coffee.reminder === 'off', 'an any-day bill is saved, not on Today, no reminder (' + JSON.stringify(coffee) + ')');
+  // Monthly "the fifth Monday": the editor lists the next 3 real dates (months without one are skipped).
+  const fifth = await p.evaluate(() => { const it = newItem(Date.now()); openEditor(it, true, false); const s = editor.draft.schedule; s.kind = 'repeating'; s.unit = 'month'; s.nth = { n: 5, wd: 2 }; s.monthDays = []; const h = sumHTML(); closeEditor(); return h; });
+  ok(/Next: Mar 30, Jun 29, Aug 31/.test(fifth), 'the fifth Monday: only months that have one (' + fifth + ')');
   const menu = await p.evaluate(() => [...document.querySelectorAll('#todayBody [data-act]')].map((x) => x.value || x.textContent).join() + (document.getElementById('prefPutOff') ? ',setting' : ''));
   ok(menu && !/skip|later|setting/i.test(menu), 'no Skip or Later anywhere: done, or paused (' + menu + ')');
   ok(!errs.length, 'no JS errors ' + errs.join('; '));

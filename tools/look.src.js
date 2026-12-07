@@ -386,11 +386,12 @@
     list = null; owner = null; hot = -1; rows = [];
   }
 
-  // An app's page ends one paragraph space (16px) below its last part, the same as its first sits below the header:
-  // a list's last row never touches the window's bottom. (A closing line, "17 Tasks", already has that space: the
-  // margins share it.) Only an app's own page, not Desk's or a popup.
+  // Every app page ends the same way: a closing line one paragraph space (16px) below its last part, then 16px more,
+  // whether or not it says something. The app sets what it says (<body data-desk-end="17 Tasks">, small and centered);
+  // empty, the same height stays (the zero-width space keeps the line), so every page and tab ends alike however many
+  // rows it has. Only an app's own page, not Desk's or a popup.
   var app = /\/apps\/[^/]+\//.test(location.pathname);
-  var page = app ? "body::after{content:\"\";display:block;height:1px;margin-top:15px}" : "";
+  var page = app ? "body::after{content:attr(data-desk-end) \"\\200b\";display:block;text-align:center;font-size:smaller;margin-top:16px;padding-bottom:16px}" : "";
   // Loading: an app's page shows only "Loading…" until it says it's drawn with its saved things in
   // (DeskLook.ready(), once, after its first screen), then all of it at once: never an empty list that fills a
   // moment later. Desk keeps the app hidden until then too (shell.js, "ready"). An app that never says it still

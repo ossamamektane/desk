@@ -26,7 +26,7 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(await a.locator('#list [role=status]').count()===0 && !(await a.locator('#list').innerText()).includes('blocked'),width+' blocked Open All adds nothing to the page (the browser says so; sites are already links)');
  await a.locator('#listBack').click();
  ok(await a.locator('[data-open-all=favorites]').count()===1,width+' favorites have Open All');
- await frame.evaluate(()=>{window.open=()=>({opener:{},location:{replace:u=>{(window.openedUrls||(window.openedUrls=[])).push(u)}}})});await a.locator('[data-open-all=favorites]').click();
+ await frame.evaluate(()=>{window.open=u=>{(window.openedUrls||(window.openedUrls=[])).push(u);return {opener:{}}}});await a.locator('[data-open-all=favorites]').click();
  ok(await frame.evaluate(()=>openedUrls.length===2 && openedUrls.includes('https://sportera.ma')),width+' Open All opens every favorite at once');ok(await a.locator('#list [role=status]').count()===0,width+' the note goes when all are open');
  await a.locator('[data-category=Clothing][role=link]').click();
  {const so=await frame.evaluate(()=>{const s=document.getElementById('sort');return {shown:!document.getElementById('sortRow').hidden,opts:[...s.options].map(o=>o.value).join()};});ok(!so.shown,width+' a folder\'s sites: by name, no sort to choose: '+JSON.stringify(so));}
