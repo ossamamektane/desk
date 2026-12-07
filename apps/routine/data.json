@@ -474,6 +474,10 @@
     {
      "id": "4D0C0B30-6A35-4AF6-95AA-BA13572FF98F",
      "at": 1796594028385
+    },
+    {
+     "id": "4F75F808-5EB5-4D78-A3F6-A0CEE75C667A",
+     "at": 1796601734595
     }
    ],
    "snoozes": [],
@@ -483,17 +487,9 @@
     "Shave Belly",
     "Shower"
    ],
-   "stepLog": [
-    {
-     "id": "4F75F808-5EB5-4D78-A3F6-A0CEE75C667A",
-     "at": 1796601733712,
-     "day": "2026-12-07",
-     "slot": null,
-     "step": 1
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796601733712,
+   "modifiedAt": 1796601734595,
    "deletedAt": null
   },
   {
