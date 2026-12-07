@@ -1,24 +1,24 @@
 {
  "apps": {
   "aims": {
-   "hash": "840ccc1fe983e65f",
-   "v": 128
-  },
-  "belongings": {
-   "hash": "cea2dadd0344f71e",
-   "v": 133
-  },
-  "notes": {
-   "hash": "53690c5062cff6e1",
+   "hash": "6b59097f4cd92c52",
    "v": 129
   },
+  "belongings": {
+   "hash": "d344f8378babae75",
+   "v": 134
+  },
+  "notes": {
+   "hash": "85f3a69b7e07ff04",
+   "v": 130
+  },
   "routine": {
-   "hash": "63bff57634b9dd7c",
-   "v": 143
+   "hash": "b3b48ca72d176e48",
+   "v": 144
   },
   "shops": {
-   "hash": "d5175693c0dee71d",
-   "v": 131
+   "hash": "a5d5a71dedc84c1d",
+   "v": 132
   }
  },
  "files": {
@@ -27,8 +27,8 @@
    "v": 8
   },
   "apps.js": {
-   "hash": "f8b34ea97c33f329",
-   "v": 214
+   "hash": "79533c7e744f0b5e",
+   "v": 215
   },
   "apps/aims/config.js": {
    "hash": "394ace2c11e2c981",
@@ -39,16 +39,16 @@
    "v": 5
   },
   "apps/notes/app.js": {
-   "hash": "fba43b43f9ea5456",
-   "v": 62
+   "hash": "672cfe12dfbde26d",
+   "v": 63
   },
   "apps/notes/library.js": {
-   "hash": "3931f4d3c5f213bb",
-   "v": 43
+   "hash": "e33dbcfeaa5a00e0",
+   "v": 44
   },
   "apps/routine/actions.js": {
-   "hash": "a431dc24ade19081",
-   "v": 31
+   "hash": "2a036fd147ee96e8",
+   "v": 32
   },
   "apps/routine/app.js": {
    "hash": "6f5a5745686b3d40",
@@ -67,32 +67,32 @@
    "v": 12
   },
   "apps/routine/screens.js": {
-   "hash": "5685958c9e2ef93a",
-   "v": 34
+   "hash": "2442a128c2defb4b",
+   "v": 35
   },
   "apps/shops/config.js": {
    "hash": "4edf1d27194b2fac",
    "v": 7
   },
   "catalog.js": {
-   "hash": "7464922e61c2767f",
-   "v": 79
+   "hash": "53aeca6e3c0ee006",
+   "v": 80
   },
   "connection.js": {
    "hash": "e26f37a64a99f22a",
    "v": 3
   },
   "keys.js": {
-   "hash": "6ad6fe462939b6dc",
-   "v": 25
+   "hash": "5551aa285d22f32d",
+   "v": 26
   },
   "lock.js": {
    "hash": "ff4c957587189632",
    "v": 9
   },
   "look.js": {
-   "hash": "dae0d289df53e660",
-   "v": 38
+   "hash": "ccd21f3c6e9f3fa3",
+   "v": 39
   },
   "manifest.json": {
    "hash": "babde001854eb5cf",

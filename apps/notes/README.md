@@ -12,7 +12,7 @@ The Library lists Folders first (Add Folder; Edit renames or deletes one), then 
 
 ## Reading
 
-Open a note to read or listen. Previously added texts remain in the same library and keep their existing reading and editing behavior. Sort the Library by Recently Opened, Recently Added, Name or Least Read (synced). Tap a word to jump to it. Done stops reading and keeps your place; opening the text carries on from there. Leaving Notes for another app while it reads keeps it reading (pause it from the lock screen or Mac controls). Reading position and settings are saved. Voices use Desk's worker.
+Open a note to read or listen. Previously added texts remain in the same library and keep their existing reading and editing behavior. Sort the Library by Recently Opened, Recently Added, Name or Least Read (synced). Tap a word to jump to it. Done stops reading and keeps your place; opening the text carries on from there. Leaving Notes for another app while it reads keeps it reading (pause it from the lock screen or Mac controls). The lock screen shows the note as one track with its own picture, drawn from its title (`artwork`), and only one line ever plays at once: any other player that starts by itself, for example coming back to the browser, stops at once (Play Sample is allowed). Reading position and settings are saved. Voices use Desk's worker.
 
 ## Storage and sync
 

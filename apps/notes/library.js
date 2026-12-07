@@ -586,7 +586,7 @@ $("testVoice").addEventListener("click", async () => {
   const line = "Hi. This is how your texts will sound.";
   if (!Keys.worker()) { $("voiceHint").textContent = NO_WORKER; return; }
   stop(); audio.src = SILENT; audio.play().catch(() => {}); $("testVoice").disabled = true; $("voiceHint").textContent = "Loading voice...";
-  try { const d = await fetchTTS(line, aiVoice()); audio.src = d.url; audio.playbackRate = shared.rate; await audio.play(); $("voiceHint").textContent = ""; }
+  try { const d = await fetchTTS(line, aiVoice()); audio.src = d.url; audio.playbackRate = shared.rate; sample = audio; await audio.play(); $("voiceHint").textContent = ""; }
   catch (e) { $("voiceHint").textContent = e.message; }
   $("testVoice").disabled = false;
 });

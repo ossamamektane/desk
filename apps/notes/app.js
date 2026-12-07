@@ -376,6 +376,8 @@ function scrollIfNeeded(s) { if (!shared.follow || busy()) return; const span = 
 function makePlayer() { const p = new Audio(); p.preload = "auto"; p.hidden = true; document.body.appendChild(p); wire(p); return p; }
 const players = [makePlayer(), makePlayer()];
 let audio = players[0], aiNext = null;
+// sample: the player saying Settings' Play Sample (not a note, so not "playing"), allowed to sound too.
+let sample = null;
 const otherPlayer = () => (audio === players[0] ? players[1] : players[0]);
 // A delayed play() belongs to the player and request that started it, not the current global player.
 // Invalidate pending starts before reusing a player so two stretches cannot speak at once.
@@ -513,7 +515,11 @@ function follow() {
 function tick() { cancelAnimationFrame(raf); follow(); updateTimes(); if (playing && aiChunk && !audio.paused) raf = requestAnimationFrame(tick); }
 function wire(p) {
   p.addEventListener("timeupdate", () => { if (p === audio) { follow(); updateTimes(); } });
-  p.addEventListener("playing", () => { if (p === audio && playing) mediaState(); });
+  // Each stretch is its own sound, and the iPhone shows each new one as a short track of its own: Notes says again
+  // what's playing (the note, its picture, how far into the whole note) every time one starts.
+  p.addEventListener("playing", () => { if (p === audio && playing) { media(); mediaState(); } });
+  // Only the stretch being read may sound: one the device starts again by itself (coming back to the browser) stops.
+  p.addEventListener("play", () => { if (p.src !== SILENT && p !== sample && (p !== audio || !playing)) quiet(p); });
   p.addEventListener("ended", () => { if (p === audio && p.ended && aiChunk && p.src === aiChunk.data.url) { learn(aiChunk.ch.text.length, p.duration); nextStretch(); } });
   // Something else stopped the sound (the Mac/lock screen pause, a call, headphones out): Notes pauses too,
   // so its button and the device's player never disagree. ("Play With Other Audio" only lets the iPhone app's
@@ -544,7 +550,7 @@ function play() {
   // iPhone only lets sound start from a tap: play a silent moment now, so the voice can start when it arrives.
   if (!unlocked) { unlocked = true; for (const p of players) { p.src = SILENT; p.play().catch(() => {}); } }
   if (/Tap Play to try again/.test(statusText)) setStatus("");
-  cps = voiceCps(); playing = true; media();
+  cps = voiceCps(); playing = true; sample = null; media();
   // Paused mid-line with the AI voice: just carry on.
   if (aiChunk && audio.src === aiChunk.data.url && audio.currentTime > 0 && !audio.ended) { audio.playbackRate = shared.rate; const p = audio, my = token; startPlayer(p, my).then(ok => { if (ok) tick(); }).catch(() => {}); updateControls(); return; }
   speak(cur.s, wordStart(sents[cur.s].text, cur.c));
@@ -606,10 +612,29 @@ function setRate(r) {
 const renderLibraryIfShown = () => { if (!$("tab-library").hidden) renderLibrary(); };
 // Lock screen and headphone buttons. The Mac shows "artist – album" under the title, so the app and Desk go there
 // ("Notes – Desk"), never the whole page title, which would leave a dangling dash.
+// The picture: the note's own, drawn from its title (black on white in Desk's letters, the header's thick line under
+// it), so every note has one that suits it; Desk's icon when it can't be drawn.
+const artCache = {};
+function artwork(title) {
+  if (artCache[title]) return artCache[title];
+  try {
+    const n = 512, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d");
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, n, n); g.fillStyle = "#000000"; g.fillRect(0, n - 40, n, 16);
+    const words = String(title || "").split(/\s+/).filter(Boolean); let size = 72, lines = [];
+    for (; size >= 28; size -= 4) {
+      g.font = "bold " + size + "px 'Desk 2005', Tahoma, Verdana, sans-serif"; lines = [""];
+      for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (g.measureText(t).width <= n - 64 || !lines[lines.length - 1]) lines[lines.length - 1] = t; else lines.push(w); }
+      if (lines.length * size * 1.2 <= n - 120 && lines.every((l) => g.measureText(l).width <= n - 64)) break;
+    }
+    g.textAlign = "center"; g.textBaseline = "middle"; const h = size * 1.2, top = (n - 40 - lines.length * h) / 2 + h / 2;
+    lines.forEach((l, i) => g.fillText(l, n / 2, top + i * h));
+    return (artCache[title] = [{ src: c.toDataURL("image/png"), sizes: n + "x" + n, type: "image/png" }, { src: Keys.icon, sizes: "1024x1024", type: "image/png" }]);
+  } catch (e) { return [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }]; }
+}
 function media() {
   if (!("mediaSession" in navigator) || !doc) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: Keys.app ? Keys.app.name : PAGE_TITLE, album: Keys.app ? Keys.app.desk : "", artwork: [{ src: Keys.icon, sizes: "1024x1024", type: "image/png" }] });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: doc.title, artist: Keys.app ? Keys.app.name : PAGE_TITLE, album: Keys.app ? Keys.app.desk : "", artwork: artwork(doc.title) });
     const on = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
     // Play while already reading (the Mac's player can lag a moment) just says so again, instead of restarting.
     on("play", () => { if (!doc) return; if (playing) mediaState(); else play(); }); on("pause", () => { if (playing) stop(); }); on("previoustrack", prev); on("nexttrack", next); on("seekbackward", prev); on("seekforward", next);

@@ -21,6 +21,8 @@ Anything outdated is removed and never used again (the owner's rule): a replaced
 
 - Answer fast, one job at a time (the owner's rule): split a message into jobs, list them easiest first, push and report each as it's done.
 - A screenshot taken on a Mac is twice the real size: a 750-pixel-wide picture is a 375-wide window. Measure in CSS pixels before calling a screen "too small"; a broken layout at a supported width is a bug to fix, not a reason for the notice.
+- Pages don't bounce or pull past their ends (`overscroll-behavior:none` in look.js).
+- A setting every app has (currency) is one setting for all of them: `Keys.shared.get/set` in keys.js keeps it in `shell-currency`, syncs it and tells every open app. Settings that differ by app (reminders) stay in each app.
 - `overflow-wrap:anywhere` also shrinks what a table cell needs: a column can get squeezed to one letter a line. Short labels in their own column keep `overflow-wrap:normal` (look.js does it for `td[align=right]`).
 
 - Notes's own tests (`apps/notes/tests/`) serve Notes alone, without Desk's popups; anything about popups needs the `desk.test` route at the end of `playback.cjs` or a Desk-level test. Test the path the user taps (the popup's copied bar button), not only the function behind it.
