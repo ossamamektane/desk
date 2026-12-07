@@ -18,8 +18,9 @@ ok(/Nothing here yet/.test(await body())&&!/FOLDERS/.test(await body()),'the fol
 // The note's Folder box moves it.
 await p.evaluate(()=>{openNote(findDoc('a'));});await p.waitForTimeout(500);
 await p.evaluate(`(()=>{const s=${g('noteFolder')};s.value='Work';s.dispatchEvent(new Event('change'));})()`);
-await p.evaluate(()=>document.querySelector('#noteBack')?document.querySelector('#noteBack').click():0);await p.evaluate(()=>{if(!$('notePanel').hidden)$('noteBack').click();});await p.waitForTimeout(300);
-ok(await p.evaluate(()=>findDoc('a').folder==='Work'&&findDoc('a').folderAt>0),'Folder box: Alpha moved to Work');
+ok(await p.evaluate(()=>findDoc('a').folder!=='Work'),'a new folder waits for Save');
+await p.evaluate(()=>$('noteSave').click());await p.waitForTimeout(300);
+ok(await p.evaluate(()=>findDoc('a').folder==='Work'&&findDoc('a').folderAt>0),'Folder box: Alpha moved to Work on Save');
 ok(/Alpha/.test(await body())&&!/Beta/.test(await body()),'the folder lists Alpha, not Beta');
 await p.click('#libraryBack');await p.waitForTimeout(200);
 ok(/Work \(1\)/.test(await body())&&/Beta/.test(await body())&&!/Alpha/.test(await body()),'the Library: Work (1), Beta; Alpha only in Work');

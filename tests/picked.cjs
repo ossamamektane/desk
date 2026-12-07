@@ -14,7 +14,7 @@ ok(await black(p.locator('#appLinks [data-app=routine]'))&&!(await black(p.locat
 await p.locator('#appLinks [data-app=notes]').click();await p.waitForTimeout(600);const n=p.frameLocator('iframe[name=notes]');
 const add=n.locator('#addNoteBtn');await add.click();await p.waitForTimeout(400);
 ok(await black(add)&&await add.evaluate(b=>!document.querySelector('[data-picked]')),'Add Note stays black while its popup is open; no row is boxed');
-await n.locator('dialog #noteBack').click();await p.waitForTimeout(300);ok(!(await black(add)),'closing the popup: Add Note is white again');
+await n.locator('dialog [data-modal-action="0"]').click();await p.waitForTimeout(300);ok(!(await black(add)),'closing the popup: Add Note is white again');
 await p.locator('#appLinks [data-app=routine]').click();await p.waitForTimeout(500);await p.locator('#fixedTabs [data-tab=tasks]').click();const r=p.frameLocator('iframe[name=routine]');
 let form;await r.locator('#addTask2').click();form=r.frameLocator('dialog iframe');await p.waitForTimeout(250);ok(await dotted(form.locator('[data-f=title]')),'a new task\'s title field is ready to type: the dotted line');await form.locator('[data-f=title]').fill('Read Notes');await form.locator('[data-f=wake]').check();await r.locator('dialog [data-modal-action="1"]').click();await p.waitForTimeout(400);
 const more=r.locator('section:not([hidden]) [data-more]').first();await more.click();await r.locator('section:not([hidden]) tr[data-menu]:not([hidden]) button[value=edit]').click();await p.waitForTimeout(400);

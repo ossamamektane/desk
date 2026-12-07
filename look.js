@@ -101,6 +101,9 @@
     if (!el) return false;
     var r = el.getBoundingClientRect();
     if (r.top < 0 || r.bottom > win.innerHeight) win.scrollTo(win.pageXOffset, win.pageYOffset + r.top - win.innerHeight / 3);
+    // A frame you write in (a note's text): the caret goes in it.
+    var inner = null; try { inner = el.tagName === "IFRAME" && el.contentDocument.body; } catch (_) {}
+    if (inner && inner.isContentEditable) { inner.focus(); return true; }
     try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
     untell();
     if (say && el.setCustomValidity) { el.setCustomValidity(say); told = el; }

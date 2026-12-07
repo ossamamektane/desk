@@ -4,7 +4,7 @@ A plain-HTML library for notes, with reading and AI voices.
 
 ## Notes
 
-Choose Add under Notes. Enter a title separately from the note; both save automatically. Read opens the note in the player; Edit returns to writing, at the note's top with its title, however long it is (tap where you want to write). There are no formatting controls for new edits. Existing supported formatting remains visible. Pasted text is plain text. Images and tables are not supported.
+Choose Add under Notes: Cancel, New Note and Add on top, like every editor. The title is separate from the text; Add waits for some text (Text says * until then). Edit (in the Library or while reading) shows Cancel, Edit Note and Save, at the note's top with its title, however long it is (tap where you want to write); Delete is under it. Cancel asks before throwing away what you typed, and so does leaving Notes or closing the page. If the note changed on another device meanwhile, Save keeps yours too, as a separate "(Copy)". There are no formatting controls for new edits. Existing supported formatting remains visible. Pasted text is plain text. Images and tables are not supported.
 
 ## Folders
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="../../time.js?v=2"></script><script src="../../look.js?v=43"></script>
+<meta charset="utf-8"><script src="../../time.js?v=2"></script><script src="../../look.js?v=44"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -60,16 +60,18 @@
 
 
 <section id="notePanel" data-modal-tall hidden>
-<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteBack">Done</button></td><td width="50%" align="center"><b><font size="4" id="noteHeading">New Note</font></b><span id="noteScreenWrap" hidden><br><small id="noteScreenTitle"></small></span></td><td width="25%" align="right"><button type="button" id="noteRead">Read</button></td></tr></table>
+<form id="noteForm">
+<table data-desk-heading width="100%" cellpadding="8" cellspacing="0"><tr><td width="25%" align="left"><button type="button" id="noteCancel">Cancel</button></td><td width="50%" align="center"><b><font size="4" id="noteHeading">New Note</font></b><span id="noteScreenWrap" hidden><br><small id="noteScreenTitle"></small></span></td><td width="25%" align="right"><button type="submit" id="noteSave" disabled>Add</button></td></tr></table>
 <!-- The note: one white sheet, title then text (no line between), a step below the title row. -->
 <table data-desk-gap width="100%" cellpadding="0" cellspacing="0"><tr><td height="16"></td></tr></table>
 <table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000">
-<tr id="noteSyncRow" hidden><td align="center"><small id="noteSync" role="status"></small></td></tr><tr id="noteSavedRow" hidden><td align="center"><small id="noteSaved" role="status"></small></td></tr><tr><td><label for="noteFolder">Folder</label><br><select id="noteFolder"></select></td></tr><tr><td><label id="noteTitleLabel" for="noteTitle">Title</label><br><input id="noteTitle" data-desk-field autocomplete="off"></td></tr>
+<tr id="noteSyncRow" hidden><td align="center"><small id="noteSync" role="status"></small></td></tr><tr><td><label for="noteFolder">Folder</label><br><select id="noteFolder"></select></td></tr><tr><td><label id="noteTitleLabel" for="noteTitle">Title</label><br><input id="noteTitle" data-desk-field autocomplete="off"></td></tr>
 <tr><td><span id="noteTextLabel">Text</span><br><iframe id="noteFrame" data-desk-field width="100%" height="380" frameborder="0" scrolling="no" title="Write your note"></iframe></td></tr>
 </table>
+</form>
 
 
-<p align="center" data-desk-delete><button type="button" id="noteDelete">Delete</button></p>
+<p align="center" id="noteDeleteRow" data-desk-delete hidden><button type="button" id="noteDelete">Delete</button></p>
 </section>
 
 <section id="folderPanel" hidden>
@@ -99,8 +101,8 @@
 </section>
 </main>
 </td></tr></table>
-<script src="../../modal.js?v=32"></script><script src="../../connection.js?v=3"></script><script src="../../keys.js?v=26"></script>
+<script src="../../modal.js?v=33"></script><script src="../../connection.js?v=3"></script><script src="../../keys.js?v=26"></script>
 <script src="app.js?v=64"></script>
-<script src="library.js?v=47"></script>
+<script src="library.js?v=48"></script>
 </body>
 </html>

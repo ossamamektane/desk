@@ -17,7 +17,7 @@ const root=path.join(__dirname,'..');let failures=0;const ok=(v,m)=>{console.log
  const wheel=await N.evaluate(()=>Math.round($('noteTitle').ownerDocument.defaultView.scrollY));
  ok(wheel>0,'scrolling over the note text scrolls the popup: '+wheel);
  const r2=await N.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),top=()=>{const t=$('noteTitle'),v=t.ownerDocument.defaultView,b=t.getBoundingClientRect();return {y:Math.round(v.scrollY),shown:b.top>=0&&b.bottom<=v.innerHeight};};
-  $('noteRead').click();await w(500);const rv=$('playBtn').ownerDocument.defaultView;rv.scrollTo(0,99999);await w(100);
+  const id=noteEditing.id;$('noteCancel').click();await w(300);openDoc(id);await w(500);const rv=$('playBtn').ownerDocument.defaultView;rv.scrollTo(0,99999);await w(100);
   $('editBtn').click();await w(700);return {fromRead:top(),tall:$('noteTitle').ownerDocument.documentElement.scrollHeight};});
  const r0=r;Object.assign(r,r2);ok(r.tall>1400,'the note is longer than the screen: '+r.tall);
  ok(r.fresh.y===0&&r.fresh.shown,'Edit opens at the top with the title: '+JSON.stringify(r.fresh));

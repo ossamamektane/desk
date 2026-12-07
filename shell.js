@@ -238,8 +238,8 @@
       var main = doc && doc.querySelector("main");
       if (main) {
         pageDocs[id] = doc;
-        // Track user edits in forms so leaving cannot silently discard a draft. Notes
-        // write directly and do not use a form, so their editor saves normally.
+        // Track user edits in forms so leaving cannot silently discard a draft. Typing the
+        // shell can't see (a note's text is in its own frame) is told by the app: deskUnsaved().
         var modalDoc = f.contentWindow.DeskModal && f.contentWindow.DeskModal.document;
         ["input", "change"].forEach(function (type) { var track = function (e) {
           var section = e.target.closest && e.target.closest("main > section");
@@ -560,8 +560,9 @@
 
   function leaveCurrent() {
     if (!current || onSync || !made[current]) return true;
-    var dirty = dirtySection[current];
-    if (dirty && !dirty.hidden && !window.confirm("Discard unsaved changes?")) {
+    var dirty = dirtySection[current], unsaved = !!(dirty && !dirty.hidden);
+    try { var told = made[current].contentWindow.deskUnsaved; if (!unsaved && typeof told === "function") unsaved = !!told(); } catch (e) {}
+    if (unsaved && !window.confirm("Discard unsaved changes?")) {
       history.replaceState(null, "", "#" + current); return false;
     }
     delete dirtySection[current];
