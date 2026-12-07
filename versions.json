@@ -1,24 +1,24 @@
 {
  "apps": {
   "aims": {
-   "hash": "597d381454c5a866",
-   "v": 141
+   "hash": "b5a26f096ba5c859",
+   "v": 142
   },
   "belongings": {
-   "hash": "4ba79aeea4e50497",
-   "v": 146
+   "hash": "f6aedabea9c35ef1",
+   "v": 147
   },
   "notes": {
-   "hash": "29a2a2e0edee4058",
-   "v": 141
+   "hash": "e252e9795cc72bb5",
+   "v": 142
   },
   "routine": {
-   "hash": "2f007f24d3372f15",
-   "v": 161
+   "hash": "8558e653d1d27a76",
+   "v": 162
   },
   "shops": {
-   "hash": "c0f94763d9761bc8",
-   "v": 144
+   "hash": "c8b6c254a280f8e0",
+   "v": 145
   }
  },
  "files": {
@@ -27,8 +27,8 @@
    "v": 8
   },
   "apps.js": {
-   "hash": "0a813f8ab28c207d",
-   "v": 236
+   "hash": "c12ad933d9f46d18",
+   "v": 237
   },
   "apps/aims/config.js": {
    "hash": "394ace2c11e2c981",
@@ -43,8 +43,8 @@
    "v": 64
   },
   "apps/notes/library.js": {
-   "hash": "a69e9fd42527ec1c",
-   "v": 48
+   "hash": "fc141cae9478ec97",
+   "v": 49
   },
   "apps/routine/actions.js": {
    "hash": "1c1422930ccbe110",
@@ -67,16 +67,16 @@
    "v": 12
   },
   "apps/routine/screens.js": {
-   "hash": "ea1b38aafb67ba40",
-   "v": 41
+   "hash": "6529df6e8e59f748",
+   "v": 42
   },
   "apps/shops/config.js": {
    "hash": "4edf1d27194b2fac",
    "v": 7
   },
   "catalog.js": {
-   "hash": "9d19eb1d32fe4de5",
-   "v": 83
+   "hash": "82642ad8c05e0dc4",
+   "v": 84
   },
   "connection.js": {
    "hash": "e26f37a64a99f22a",
@@ -91,8 +91,8 @@
    "v": 9
   },
   "look.js": {
-   "hash": "b80016b972eb35d7",
-   "v": 44
+   "hash": "2deea233717d3faf",
+   "v": 45
   },
   "manifest.json": {
    "hash": "babde001854eb5cf",

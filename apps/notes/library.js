@@ -221,11 +221,11 @@ function renderLibrary() {
     const shown = names.filter((n) => !q || n.toLowerCase().includes(q));
     h += listOpen + heading(counted("Folders", shown.length), '<button type="button" id="addFolderBtn">Add Folder</button>');
     h += shown.map((n) => '<tr><td width="100%"><a role="link" tabindex="0" data-folder="' + esc(n) + '">' + esc(n) + "</a> (" + live().filter((d) => d.folder === n).length.toLocaleString() + ')</td><td align="right" valign="top"><button type="button" data-edit-folder="' + esc(n) + '" aria-label="Edit ' + esc(n) + '">Edit</button></td></tr>').join("");
-    h += shown.length ? "" : emptyRow(q ? "No matching folders." : "No folders yet.");
+    h += shown.length ? "" : emptyRow(q ? "No results." : "No folders yet.");
     h += listClose;
   }
   h += listOpen + heading(counted(NOTES.name, list.length), '<button type="button" id="addNoteBtn">Add Note</button>');
-  h += list.length ? rows(list) : emptyRow(q ? "No matching notes." : folder !== null ? "Nothing here yet." : "No notes yet.");
+  h += list.length ? rows(list) : emptyRow(q ? "No results." : folder !== null ? "Nothing here yet." : "No notes yet.");
   $("libraryBody").innerHTML = h + listClose;
 }
 $("librarySearch").addEventListener("input", renderLibrary);

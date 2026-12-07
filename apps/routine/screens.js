@@ -200,6 +200,8 @@ const PAD = () => (NARROW ? 4 : 8);
 const listOpen = () => '<table width="100%" bgcolor="#ffffff" cellpadding="' + PAD() + '" cellspacing="0" frame="below" rules="rows" bordercolor="#000000">';
 const heading = (text, cols) => '<tr><td colspan="' + (cols || 4) + '" bgcolor="#f2f2f7" valign="bottom" height="40"><small>' + esc(text.toUpperCase()) + "</small></td></tr>";
 const listClose = () => "</table>"; // frame="below" draws the last row's line
+// A list with nothing in it (none yet, or none found): its words in one white row.
+const emptyList = (text) => '<table width="100%" bgcolor="#ffffff" cellpadding="' + PAD() + '" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td><small>' + esc(text) + "</small></td></tr></table>";
 // A page's summary line shares one spaced table with Search, so the first line sits as far below the header
 // as on every other page; an empty summary hides its row and Search moves up.
 const setSummary = (kind, html) => { $(kind + "Summary").innerHTML = html; $(kind + "SummaryRow").hidden = !html; };
@@ -258,7 +260,7 @@ function renderTasks(c) {
   const q = $("taskSearch").value.trim().toLowerCase();
   const found = tasks.filter((i) => !q || i.title.toLowerCase().includes(q) || (i.notes || "").toLowerCase().includes(q)).sort((a, b) => I.title(a).localeCompare(I.title(b), undefined, { numeric: true }));
   let html = "";
-  if (!tasks.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td><small>No tasks yet.</small></td></tr></table>'; setSummary("task", ""); }
+  if (!tasks.length) { html = emptyList("No tasks yet."); setSummary("task", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("taskSummary").querySelector("details[open]");
@@ -278,8 +280,8 @@ function renderTasks(c) {
       for (const it of g.items) html += itemRow(it, byItem[it.id], esc(S.summary(it.schedule)), c, g.title);
     }
     html += listClose();
-    if (q && !found.length) html += "<p>No results for “" + esc(q) + "”.</p>";
-    if (!q) pageEnd.tasks = tasks.length + " Tasks";
+    if (!found.length) html = emptyList("No results."); // the search finds nothing: one white row, like an empty list
+    pageEnd.tasks = q ? "" : tasks.length + " Tasks"; showEnd(); // the count is of them all: none while searching
   }
   $("tasksBody").innerHTML = html;
 }
@@ -294,7 +296,7 @@ function renderBills(c) {
     return l !== r ? l - r : I.title(a).localeCompare(I.title(b), undefined, { numeric: true });
   });
   let html = "";
-  if (!all.length) { html = '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" bordercolor="#000000"><tr><td><small>No bills yet.</small></td></tr></table>'; setSummary("bill", ""); }
+  if (!all.length) { html = emptyList("No bills yet."); setSummary("bill", ""); }
   else {
     // The summary sits under the title, above Search: it describes the whole page, the list starts after Search.
     const wasOpen = !!$("billSummary").querySelector("details[open]");
@@ -325,8 +327,8 @@ function renderBills(c) {
       }
     }
     html += listClose();
-    if (q && !found.length) html += "<p>No results for “" + esc(q) + "”.</p>";
-    if (!q) pageEnd.bills = all.length + " Bills";
+    if (!found.length) html = emptyList("No results."); // the search finds nothing: one white row, like an empty list
+    pageEnd.bills = q ? "" : all.length + " Bills"; showEnd(); // the count is of them all: none while searching
   }
   $("billsBody").innerHTML = html;
 }

@@ -142,7 +142,18 @@
 
   // Tabs, the 2005 way: each tab in its own cell (a one-cell table); the current one is bold, not a link, white on
   // black (picked, like a pressed button); the others get the same room, so nothing moves. Tabs are black, not blue or underlined (a[data-tab], above).
+  // Going to another tab (a tap, a key, Desk's copy of the tabs) starts every search over: each Search box empties
+  // and its list redraws (its input event), so no tab is left showing a few rows.
+  function clearSearches(doc) {
+    var boxes = doc.querySelectorAll("input[type=search]");
+    for (var i = 0; i < boxes.length; i++) {
+      if (!boxes[i].value) continue; boxes[i].value = "";
+      var e; try { e = new Event("input", { bubbles: true }); } catch (_) { e = doc.createEvent("Event"); e.initEvent("input", true, false); }
+      boxes[i].dispatchEvent(e);
+    }
+  }
   window.DeskTab = function (a, on, label, href) {
+    if (on) { var doc = a.ownerDocument, was = doc.deskTab; doc.deskTab = a; if (was && was !== a) clearSearches(doc); }
     var t = document.createElement("table"), td; t.setAttribute("cellspacing", "0"); t.setAttribute("cellpadding", "5");
     if (on) t.setAttribute("bgcolor", "#000000");
     td = t.insertRow().insertCell();

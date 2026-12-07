@@ -146,7 +146,7 @@
       html += section('FOLDERS'+(folders.length ? ' ('+folders.length+')' : ''),'<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
       for (const name of folders) html += '<tr data-category="'+escape(name)+'"><td width="100%"><a role="link" tabindex="0" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+all.filter(r => r.category === name).length+')</td><td align="right" nowrap><button type="button" data-edit-category="'+escape(name)+'">Edit</button></td></tr>';
-      if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No folders found.' : 'No folders yet.')+'</small></td></tr>';
+      if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No results.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
     } else {
       const scoped = all.filter(r=>r.category===category), rows = scoped.filter(matches).sort(siteCompare);
