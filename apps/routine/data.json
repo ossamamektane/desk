@@ -6057,10 +6057,13 @@
    "log": [],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Brush Teeth",
+    "Watch Peaky Blinders"
+   ],
    "stepLog": [],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796596077571,
+   "modifiedAt": 1796614156952,
    "deletedAt": null
   },
   {
