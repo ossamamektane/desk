@@ -78,6 +78,30 @@
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
   window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
+  // A list row's text, in the same order in every app: the name; then what it includes, as fold-outs (Steps, Notes),
+  // stacked with no gap; then its details (when, how, cost, brand) as the last line(s). A fold-out ends its own line,
+  // so nothing adds a break after it (that left a blank line).
+  // fold(key, label, html): key, unique on the page (place, item and label), keeps it open when the list redraws.
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  window.DeskLook.fold = function (key, label, html) { return '<details data-fold="' + esc(key) + '"><summary><small>' + label + "</small></summary><small>" + html + "</small></details>"; };
+  window.DeskLook.notes = function (key, text) { return text ? window.DeskLook.fold(key, "Notes", esc(text).replace(/\n/g, "<br>")) : ""; };
+  window.DeskLook.rowText = function (name, folds, details) {
+    var h = name, ended = function () { return /<\/details>$/.test(h); };
+    (folds || []).filter(Boolean).forEach(function (f) { h += (ended() ? "" : "<br>") + f; });
+    if (details) h += (ended() ? "" : "<br>") + "<small>" + details + "</small>";
+    return h;
+  };
+  // Open fold-outs stay open when their list is drawn again (by data-fold), in every app.
+  var openFolds = {};
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.tagName === "DETAILS" && d.getAttribute("data-fold")) { if (d.open) openFolds[d.getAttribute("data-fold")] = 1; else delete openFolds[d.getAttribute("data-fold")]; } }, true);
+  new MutationObserver(function (list) {
+    list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) {
+      if (n.nodeType !== 1) return;
+      var all = n.matches && n.matches("details[data-fold]") ? [n] : [];
+      all = all.concat(Array.prototype.slice.call(n.querySelectorAll ? n.querySelectorAll("details[data-fold]") : []));
+      all.forEach(function (d) { if (openFolds[d.getAttribute("data-fold")] && !d.open) d.open = true; });
+    }); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
   // The Mac, iPhone and Android apps call window.shell (updateReady, back; shell.js, catalog.js). Builds made before
   // SHELL 20 call it by Desk's first name: the same thing.
   try { Object.defineProperty(window, "consigliere", { configurable: true, get: function () { return window.shell; } }); } catch (e) {} // old name

@@ -130,8 +130,8 @@
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
     const row = r => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
-      // Notes go under the site.
-      return '<tr><td width="100%"><a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>'+(r.notes ? '<br><small>'+escape(r.notes).replace(/\n/g,'<br>')+'</small>' : '')+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
+      // Notes fold out under the site, like every app's rows (DeskLook.rowText).
+      return '<tr><td width="100%">'+DeskLook.rowText('<a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>',[DeskLook.notes('site:'+r.id+':notes',r.notes)])+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
     };
     const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td valign="bottom" height="40" nowrap><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
@@ -204,11 +204,10 @@
           const cost = costText(r); if (cost) details.push(!aims && quantity(r) > 1 ? quantity(r)+' × '+cost : cost);
           if (!aims && checked && r.paid != null && optionalNumber(r.paid)) details.push('Paid '+rangeText(r.paid,r.paid,config(data).currency));
           const duration = aims && rangeText(r.timeMin,r.timeMax,r.timeUnit); if (duration) details.push(duration);
-          if (r.notes) details.push(r.notes);
           const label = aims ? (checked ? 'Mark not accomplished: ' : 'Mark accomplished: ') : (checked ? 'Mark not owned: ' : 'Mark owned: ');
           const check = '<td>'+(r.paused && !checked && !aims ? '' : '<input type="checkbox" data-check="'+escape(r.id)+'"'+(checked ? ' checked' : '')+' aria-label="'+escape(label+r.name)+'">')+'</td>';
           const pause = !aims && !checked ? '<button type="button" data-pause="'+escape(r.id)+'" data-moves>'+(r.paused ? 'Resume' : 'Pause')+'</button> ' : '';
-          h += '<tr>'+check+'<td width="100%">'+name+(details.length ? '<br><small>'+details.map(x=>escape(x).replace(/\n/g,'<br>')).join(' · ')+'</small>' : '')+'</td><td align="right" nowrap>'+pause+'<button type="button" data-edit="'+escape(r.id)+'">Edit</button></td></tr>';
+          h += '<tr>'+check+'<td width="100%">'+DeskLook.rowText(name,[DeskLook.notes('list:'+r.id+':notes',r.notes)],details.map(escape).join(' · '))+'</td><td align="right" nowrap>'+pause+'<button type="button" data-edit="'+escape(r.id)+'">Edit</button></td></tr>';
         }
       }
       if (!groups.length) h += '<tr><td colspan="2"><small>No results.</small></td></tr>';

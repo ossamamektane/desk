@@ -50,14 +50,13 @@ function checkBox(e) {
 // Short right-column texts like "7 days late" never break across lines, even on small screens.
 const keepTogether = (html) => html.replace(/<[^>]*>/g, "").length <= 12 ? html.replace(/ (?![^<]*>)/g, "&nbsp;") : html;
 // box = null: no checkbox (Tasks and Bills are for managing items; checking off happens on Today).
-// The name, then what the task includes (steps, Notes), then when and how as the last line. A fold-out ends its own
-// line, so no break follows it (a break there left a blank line between Steps and Notes).
-function listRow(box, title, sub, cd, menu, extra) {
-  extra = (extra || "").replace(/<\/details><br>/g, "</details>");
-  return "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + title + extra + (sub ? (/<\/details>$/.test(extra || "") ? "" : "<br>") + "<small>" + sub + "</small>" : "") + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
+// The name (with Today's step boxes), the fold-outs (Steps, Notes), then when and how as the last line: DeskLook.rowText,
+// the order every app's rows share.
+function listRow(box, title, folds, sub, cd, menu) {
+  return "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + DeskLook.rowText(title, folds, sub) + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
   '<button type="button" data-more="' + menu.key + '" aria-expanded="false">More</button></td></tr><tr data-menu="' + menu.key + '" hidden><td colspan="4" align="right">' + menu.html + "</td></tr>";
 }
-const noteHTML = (item) => item.notes ? '<br><details data-note="' + esc(item.id) + '"><summary><small>Notes</small></summary><small>' + esc(item.notes).replace(/\n/g, "<br>") + "</small></details>" : "";
+const noteHTML = (place, item) => DeskLook.notes(place + ":" + item.id + ":notes", item.notes);
 // One row on Today with its More buttons (only actions that are possible for it).
 function agendaRow(e, item, clock) {
   const completable = canComplete(e);
@@ -73,7 +72,7 @@ function agendaRow(e, item, clock) {
   const steps = !checked && completable ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
-  return listRow(checkBox(e), title + steps, agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu, noteHTML(item));
+  return listRow(checkBox(e), title + steps, [noteHTML("today", item)], agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu);
 }
 // Tasks and Bills rows look like Today's: paused and finished ones get a greyed-out checkbox,
 // and the right column says what's going on (a countdown, Paused, Automatic, or "Any day this week").
@@ -130,8 +129,9 @@ function itemRow(it, e, sub, clock, group) {
   const title = I.isFinished(it) ? "<s>" + esc(I.title(it)) + "</s>" : it.paused ? "<i>" + esc(I.title(it)) + "</i>" : esc(I.title(it));
   if (it.paused && pausedSince(it)) sub = "<i>" + esc(pausedSince(it)) + "</i> · " + sub;
   // Steps are checked on Today only (they're per day); here a fold-out says what the task or bill includes, like Notes.
-  const steps = I.steps(it).length ? "<br><details><summary><small>Steps (" + I.steps(it).length + ")</small></summary><small>" + I.steps(it).map((x, k) => k + 1 + ". " + esc(x)).join("<br>") + "</small></details>" : "";
-  return listRow(null, title, sub, stateText(it, e, clock), itemMenu(it), steps + noteHTML(it));
+  const place = I.hasCost(it) ? "bills" : "tasks"; // a bill has a cost
+  const steps = I.steps(it).length ? DeskLook.fold(place + ":" + it.id + ":steps", "Steps (" + I.steps(it).length + ")", I.steps(it).map((x, k) => k + 1 + ". " + esc(x)).join("<br>")) : "";
+  return listRow(null, title, [steps, noteHTML(place, it)], sub, stateText(it, e, clock), itemMenu(it));
 }
 // "Since 7:30 AM" / "Since yesterday, 11:00 PM" for the Up For line.
 function sinceText(c) {
@@ -366,10 +366,8 @@ function render() {
   HOUR24 = !!db.settings.hour24;
   $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24;
   const c = clockNow();
-  const openNotes = new Set([...document.querySelectorAll("details[data-note][open]")].map((d) => d.dataset.note));
   pageEnd.tasks = pageEnd.bills = "";
   renderToday(c); renderTasks(c); renderBills(c);
-  for (const d of document.querySelectorAll("details[data-note]")) if (openNotes.has(d.dataset.note)) d.open = true;
   if (openMenu) showMenu(openMenu); renderNotify(); if (typeof renderTabs === "function" && prefs.tab) renderTabs();
   showEnd();
 }

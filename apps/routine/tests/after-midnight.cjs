@@ -33,7 +33,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   const order = await p.evaluate(() => { const td = document.querySelector('#todayBody [data-step]').closest('td'); return td.innerText.split('\n').map((x) => x.trim()).filter(Boolean); });
   ok(order.join('|').replace(/\u00a0/g, ' ') === 'Eat|Vegetables|Eggs|Notes|4:15 AM · Every 5 hours', 'the steps sit right under the name, then Notes; when it is is the last line: ' + JSON.stringify(order));
   await p.evaluate(() => showTab('tasks')); await p.waitForTimeout(200);
-  const t = await p.evaluate(() => { const td = document.querySelector('#tab-tasks [data-note]').closest('td'); return { text: td.innerText, h: td.querySelector('details').getBoundingClientRect(), n: td.querySelector('[data-note]').getBoundingClientRect() }; });
+  const t = await p.evaluate(() => { const td = document.querySelector('#tab-tasks [data-fold$=":notes"]').closest('td'); return { text: td.innerText, h: td.querySelector('details').getBoundingClientRect(), n: td.querySelector('[data-fold$=":notes"]').getBoundingClientRect() }; });
   ok(/^Eat\n+Steps \(2\)\nNotes\nEvery 5 hours/.test(t.text) && t.n.top - t.h.bottom < 2, 'Tasks: Steps and Notes fold-outs sit together (no blank line), when and how last: ' + JSON.stringify(t.text) + ' gap ' + (t.n.top - t.h.bottom));
   ok(!p.errs.length, 'no errors: ' + p.errs.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
