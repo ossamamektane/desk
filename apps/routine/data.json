@@ -483,9 +483,17 @@
     "Shave Belly",
     "Shower"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "4F75F808-5EB5-4D78-A3F6-A0CEE75C667A",
+     "at": 1796601733712,
+     "day": "2026-12-07",
+     "slot": null,
+     "step": 1
+    }
+   ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796601505183,
+   "modifiedAt": 1796601733712,
    "deletedAt": null
   },
   {
