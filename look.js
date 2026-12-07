@@ -41,6 +41,8 @@
     // A tapped button or link stays black a moment (data-hit, press below), so a quick tap shows where it landed.
     "button[data-hit]:not(:disabled),a[data-hit],a[data-hit]>table,a[data-hit]>table *{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff}" +
     "button:disabled,input:disabled,select:disabled,textarea:disabled{color:" + OFF + ";border-color:" + SOFT + ";cursor:default;opacity:1;-webkit-text-fill-color:" + OFF + "}" +
+    // A greyed-out Add or Save lets a tap through to what's under it, so it can say what it waits for (needs, below).
+    "button[type=submit]:disabled{pointer-events:none}" +
     "input,textarea{padding:2px 3px}input[type=file]{border:none;padding:0}" +
     // A field that fills its row (Notes' title and text); a frame you type in looks like a text box.
     "[data-desk-field]{width:100%;max-width:100%;box-sizing:border-box}iframe[data-desk-field]{border:1px solid " + LINE + "}" +
@@ -77,7 +79,36 @@
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
-  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire };
+  // A required field with nothing in it (spaces count as nothing).
+  function empty(c) { return !!((c.validity && c.validity.valueMissing) || (typeof c.value === "string" && !c.value.trim())); }
+  // What a greyed-out Add or Save still waits for, in its form: the first one, in the order they appear, is brought
+  // into view and focused, and the browser's own bubble says what it needs. That's a required field left empty, one
+  // the page marked wrong (setCustomValidity: "Enter an amount above 0."), or a choice with no one field, marked by the
+  // page with data-needed="what to do" on the box to show (Routine: "Pick a day."). Its message goes at the next tap or
+  // key. Returns true if it found one.
+  var told = null;
+  function untell() { if (told) { told.setCustomValidity(""); told = null; } }
+  function needs(form) {
+    if (!form || !form.querySelectorAll) return false;
+    var doc = form.ownerDocument, win = doc.defaultView, all = form.querySelectorAll("input,select,textarea,[data-needed]"), el = null, say = "";
+    for (var i = 0; i < all.length && !el; i++) {
+      var c = all[i];
+      if (c.disabled || c.type === "hidden" || !c.getClientRects().length) continue;
+      if (c.hasAttribute("data-needed")) { el = c; say = c.getAttribute("data-needed"); }
+      else if (c.willValidate && c.validity && !c.validity.valid) el = c;
+      else if (c.required && empty(c)) { el = c; say = "Fill this in."; }
+    }
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > win.innerHeight) win.scrollTo(win.pageXOffset, win.pageYOffset + r.top - win.innerHeight / 3);
+    try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
+    untell();
+    if (say && el.setCustomValidity) { el.setCustomValidity(say); told = el; }
+    if (el.reportValidity) el.reportValidity();
+    if (told && !doc.deskUntell) { doc.deskUntell = true; ["mousedown", "touchstart", "keydown", "input", "change"].forEach(function (t) { doc.addEventListener(t, untell, true); }); }
+    return true;
+  }
+  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire, needs: needs };
   // A list row's text, in the same order in every app: the name; then what it includes, as fold-outs (Steps, Notes),
   // stacked with no gap; then its details (when, how, cost, brand) as the last line(s). A fold-out ends its own line,
   // so nothing adds a break after it (that left a blank line).
@@ -124,15 +155,16 @@
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
-    // A required field says so, everywhere: the label of every control marked `required` ends with " *", added and
-    // taken off here as fields become required or not (pages only set `required`). A required choice with no one
-    // control (Routine's Time: set times or After I Wake Up) puts the * in its own name.
+    // What's still needed says so, everywhere: the label of every control marked `required` ends with " *" while it's
+    // empty, added and taken off here as fields are filled, emptied, or become required or not (pages only set
+    // `required`). So the stars left are what Add waits for; with everything filled there are none. A required choice
+    // with no one control (Routine's days and Time) puts the * in its own name while nothing is picked.
     var marking = false, mark = function () {
       if (marking) return; marking = true;
       var labels = doc.getElementsByTagName("label");
       for (var i = 0; i < labels.length; i++) {
         var l = labels[i], c = l.control, star = l.querySelector("[data-desk-star]");
-        var want = !!(c && c.required && !c.disabled && c.type !== "checkbox" && c.type !== "radio");
+        var want = !!(c && c.required && !c.disabled && c.type !== "checkbox" && c.type !== "radio" && empty(c));
         if (want && !star) {
           star = doc.createElement("span"); star.setAttribute("data-desk-star", ""); star.textContent = " *";
           var at = null; // before the field's line break (or the field) when the label holds it, else at the end
@@ -144,6 +176,24 @@
     };
     if (typeof MutationObserver !== "undefined") new MutationObserver(mark).observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ["required", "disabled", "for"] });
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mark); else mark();
+    var remark = function (e) { if (e.target && e.target.required) mark(); };
+    doc.addEventListener("input", remark, true); doc.addEventListener("change", remark, true);
+    // A tap on a greyed-out Add or Save (it lets taps through), or Enter in its form, shows what it still waits for.
+    doc.addEventListener("click", function (e) {
+      if (e.defaultPrevented) return;
+      var off = doc.querySelectorAll("button:disabled");
+      for (var i = 0; i < off.length; i++) {
+        var b = off[i], r = b.getBoundingClientRect();
+        if (b.type === "submit" && b.form && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { needs(b.form); return; }
+      }
+    });
+    doc.addEventListener("keydown", function (e) {
+      var t = e.target, form = t && t.form;
+      if (e.key !== "Enter" || e.isComposing || !form || t.tagName !== "INPUT" || /^(checkbox|radio|button|submit|file)$/.test(t.type)) return;
+      var subs = form.querySelectorAll("button[type=submit],button:not([type]),input[type=submit]"), on = false;
+      for (var i = 0; i < subs.length; i++) if (!subs[i].disabled) on = true;
+      if (subs.length && !on) setTimeout(function () { if (!e.defaultPrevented) needs(form); }); // unless the page uses Enter itself
+    });
     // Desk doesn't zoom by pinching, anywhere (the page, its side with the QR code, every frame and popup): the
     // viewport stops it on phones; this stops a trackpad pinch (a wheel with ctrl, or Safari's gestures) on computers.
     // Cmd/Ctrl with + and - still zoom, for anyone who needs bigger text.

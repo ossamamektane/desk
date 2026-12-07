@@ -65,6 +65,8 @@ function dayBeforeAllowed() {
 const allowsAutopay = () => editor.draft.schedule.kind === "repeating" || editor.draft.schedule.kind === "once";
 // The bill being edited is set to pay itself.
 const paidAutomatically = () => editor.isBill && editor.draft.autopay && allowsAutopay();
+// What's wrong with a typed Amount (empty is just still needed: its *), said when Add is tapped.
+const amountProblem = () => (editor.amountText.trim() && parsedAmount() == null ? "Enter an amount above 0." : "");
 // The Amount field as a number, or null if empty/invalid.
 function parsedAmount() { const v = parseAmount(editor.amountText); return v != null && v > 0 ? v : null; }
 // Every task and bill you do needs a time: set times or "After I Wake Up" (hourly ones always have one).
@@ -235,18 +237,20 @@ function nthMenus(s) {
   return sel("nthN", [[1, "first"], [2, "second"], [3, "third"], [4, "fourth"], [5, "fifth"], [-1, "last"]], s.nth.n) + " " + sel("nthWd", wds, s.nth.wd);
 }
 // Under "Every": weekdays (weekly), days of the month or "On the first Sunday" (monthly), months (yearly).
-// Picking one is required, so its label ends with " *" like every required field (no sentence about it: Save waits).
+// Picking one is required, so its label ends with " *" while none is, like every required field (no sentence about it:
+// Add waits, and a tap on it points at the first box: data-needed, look.js).
+const needed = (missing, say) => (missing ? ' data-needed="' + esc(say) + '"' : "");
 function repeatDetails() { return repeatPicker(editor.draft.schedule); }
 function repeatPicker(s) {
   if (s.unit === "week") return weekdayRow();
   if (s.unit === "month") {
     const each = !s.nth, on = monthDaysOf(s);
-    let h = '<p><label><input type="radio" name="monthMode" data-f="monthMode" value="each"' + (each ? " checked" : "") + "> Each" + (each ? " *" : "") + "</label></p>";
+    let h = '<p><label><input type="radio" name="monthMode" data-f="monthMode" value="each"' + (each ? " checked" : "") + "> Each" + (each && !on.length ? " *" : "") + "</label></p>";
     if (each) {
       h += '<table align="center" cellpadding="2" cellspacing="0" border="1">';
       for (let r = 0; r < 5; r++) {
         h += "<tr>";
-        for (let c = 0; c < 7; c++) { const d = r * 7 + c + 1; h += d <= 31 ? '<td align="center"><label>' + d + '<br><input type="checkbox" data-f="md" value="' + d + '"' + (on.includes(d) ? " checked" : "") + ' aria-label="Day ' + d + '"></label></td>' : "<td></td>"; }
+        for (let c = 0; c < 7; c++) { const d = r * 7 + c + 1; h += d <= 31 ? '<td align="center"><label>' + d + '<br><input type="checkbox" data-f="md" value="' + d + '"' + (on.includes(d) ? " checked" : "") + (d === 1 ? needed(!on.length, "Pick a day.") : "") + ' aria-label="Day ' + d + '"></label></td>' : "<td></td>"; }
         h += "</tr>";
       }
       h += "</table>";
@@ -256,10 +260,10 @@ function repeatPicker(s) {
   }
   if (s.unit === "year") {
     const on = monthsOf(s);
-    let h = "<p>In" + (s.nth ? "" : " *") + "</p>" + '<table align="center" cellpadding="4" cellspacing="0" border="1">';
+    let h = "<p>In" + (s.nth || on.length ? "" : " *") + "</p>" + '<table align="center" cellpadding="4" cellspacing="0" border="1">';
     for (let r = 0; r < 3; r++) {
       h += "<tr>";
-      for (let c = 0; c < 4; c++) { const m = r * 4 + c + 1, name = new Date(2001, m - 1, 1, 12).toLocaleDateString(LOC, { month: "short" }); h += '<td align="center"><label>' + esc(name) + '<br><input type="checkbox" data-f="mo" value="' + m + '"' + (on.includes(m) ? " checked" : "") + ' aria-label="' + esc(name) + '"></label></td>'; }
+      for (let c = 0; c < 4; c++) { const m = r * 4 + c + 1, name = new Date(2001, m - 1, 1, 12).toLocaleDateString(LOC, { month: "short" }); h += '<td align="center"><label>' + esc(name) + '<br><input type="checkbox" data-f="mo" value="' + m + '"' + (on.includes(m) ? " checked" : "") + (m === 1 ? needed(!s.nth && !on.length, "Pick a month.") : "") + ' aria-label="' + esc(name) + '"></label></td>'; }
       h += "</tr>";
     }
     h += "</table>";
@@ -271,8 +275,8 @@ function repeatPicker(s) {
 // Weekday checkboxes for weekly items.
 function weekdayRow() {
   const s = editor.draft.schedule, on = s.weekdays, names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  let h = "<p>On *<br>";
-  for (let k = 0; k < 7; k++) { const d = ((FIRST_WEEKDAY - 1 + k) % 7) + 1; h += '<label><input type="checkbox" data-f="wd" value="' + d + '"' + (on.includes(d) ? " checked" : "") + "> " + names[d - 1].slice(0, 3) + "</label> "; }
+  let h = "<p>On" + (on.length ? "" : " *") + "<br>";
+  for (let k = 0; k < 7; k++) { const d = ((FIRST_WEEKDAY - 1 + k) % 7) + 1; h += '<label><input type="checkbox" data-f="wd" value="' + d + '"' + (on.includes(d) ? " checked" : "") + (!k ? needed(!on.length, "Pick a day.") : "") + "> " + names[d - 1].slice(0, 3) + "</label> "; }
   return h + "</p>";
 }
 // A labelled date field.
@@ -310,7 +314,9 @@ function renderEditor() {
   const timeFields = () => {
     let h = fields("Time");
     if (S.supportsWake(s)) {
-      h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + "> After I Wake Up</label></p>";
+      // With no time yet, a tap on the greyed-out Add points here (look.js data-needed).
+      const none = requiresTime() && s.afterWaking == null && !editor.times.length;
+      h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + needed(none, "Check this, or add a time.") + "> After I Wake Up</label></p>";
       if (s.afterWaking != null) h += "<p><label>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking, true) + "</label></p>";
     }
     if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p><label>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog), true) + "</label></p>"; }
@@ -322,9 +328,6 @@ function renderEditor() {
   h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>" + paymentRows();
-  h += "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>";
-  // Two things done together (Shave, then Cold Shower) are one task with steps, not a title with "&"; a bill's steps are its list (what to buy, what to fix).
-  h += stepRows();
   h += fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
@@ -354,7 +357,10 @@ function renderEditor() {
     h += fieldsEnd;
     h += timeFields(); // a task reminds you at its Time: no Remind Me to ask
   }
+  // What's optional comes last, after everything Add waits for: Steps (two things done together, Shave then Cold
+  // Shower, are one task with steps, not a title with "&"; a bill's steps are its list: what to buy, what to fix), then Notes.
   h += "<tr><td align=\"center\"><small id=\"sumLine\">" + sumHTML() + "</small></td></tr>";
+  h += fields() + stepRows() + "<p><label>Notes<br><textarea data-f=\"notes\" rows=\"2\" cols=\"30\">" + esc(d.notes) + "</textarea></label></p>" + fieldsEnd;
   if (!editor.isNew) {
     const recent = [...d.log].sort((a, b) => b.at - a.at).slice(0, 5);
     let history = "";
@@ -371,6 +377,7 @@ function renderEditor() {
     h += '<p align="center" data-desk-delete><button type="button" data-e="delete">' + (editor.isBill ? "Delete Bill" : "Delete Task") + "</button></p>";
   }
   $("editorBody").innerHTML = h;
+  const amount = $("editorBody").querySelector('[data-f="amount"]'); if (amount) amount.setCustomValidity(amountProblem());
   rowsOf($("editorBody"));
   editor.shape = editorShape();
 }

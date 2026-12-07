@@ -67,7 +67,10 @@
     size();
     var html=copy.outerHTML;if(html!==last){var focus=document.activeElement && document.activeElement.getAttribute('data-modal-action');last=html;bar.innerHTML=html;if(focus!=null){var c=bar.querySelector('[data-modal-action="'+focus+'"]');if(c&&!c.disabled&&!c.hidden)c.focus();}}
   }
-  bar.addEventListener('click',function(e){var b=e.target.closest('[data-modal-action]');if(!b||!source)return;e.preventDefault();var original=source.querySelectorAll('button,a')[Number(b.getAttribute('data-modal-action'))];if(original&&!original.disabled&&!original.hidden)original.click();});
+  // A greyed-out Add or Save lets taps through (look.js): one on it says what it still waits for (DeskLook.needs).
+  bar.addEventListener('click',function(e){var b=e.target.closest('[data-modal-action]');
+    if(!b&&source){var off=bar.querySelectorAll('[data-modal-action]:disabled');for(var i=0;i<off.length;i++){var r=off[i].getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){var o=source.querySelectorAll('button,a')[Number(off[i].getAttribute('data-modal-action'))];if(o&&o.disabled&&o.form&&window.DeskLook&&DeskLook.needs)DeskLook.needs(o.form);return;}}}
+    if(!b||!source)return;e.preventDefault();var original=source.querySelectorAll('button,a')[Number(b.getAttribute('data-modal-action'))];if(original&&!original.disabled&&!original.hidden)original.click();});
   foot.addEventListener('click',function(e){var b=e.target.closest('[data-modal-delete]');if(!b)return;e.preventDefault();var all=[];held.forEach(function(h){if(!h.el.hidden)all=all.concat([].filter.call(h.el.querySelectorAll('button'),function(x){return !x.hidden;}));});var o=all[Number(b.getAttribute('data-modal-delete'))];if(o&&!o.disabled&&!o.hidden)o.click();});
   function edge(el,end){
     for(;;){var k=[].filter.call(el.children,function(c){return !c.hidden&&!c.hasAttribute('data-desk-heading')&&c.tagName!=='SCRIPT';});if(!k.length)return null;var c=end?k[k.length-1]:k[0];if(/^(DIV|FORM|SECTION)$/.test(c.tagName))el=c;else return c;}

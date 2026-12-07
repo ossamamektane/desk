@@ -299,7 +299,7 @@ DeskModal.listen("input", (ev) => {
   if (f === "title") editor.draft.title = t.value;
   else if (f === "notes") editor.draft.notes = t.value;
   else if (f === "step") { editor.draft.steps = (editor.draft.steps || []).slice(); editor.draft.steps[+t.dataset.k] = t.value; }
-  else if (f === "amount") editor.amountText = t.value;
+  else if (f === "amount") { editor.amountText = t.value; t.setCustomValidity(amountProblem()); }
   else if (f === "every" || f === "goalCount") {
     const v = Math.round(+t.value), s = editor.draft.schedule;
     if (!(v >= 1)) return;

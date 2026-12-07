@@ -232,6 +232,7 @@
     el.rows = Math.max(2, el.value.split('\n').reduce((n,line) => n + Math.max(1, Math.ceil(line.length / (el.cols * .8))), 0));
   }
   if (aims) { $('name').addEventListener('input', fitGoalName); addEventListener('resize',fitGoalName); }
+  let costName = ''; // "Estimated Cost Each · MAD": the cost's name, set when the editor opens (canSaveNow adds its *)
   function openEditor(r) {
     if (corrupt) { alert('Saved data could not be read. Changes are disabled to protect it.'); return; }
     editing = r ? r.id : null; editVersion = r ? JSON.stringify(r) : null;
@@ -239,7 +240,7 @@
     setCategory(r ? r.category || '' : category || ''); $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
     for (const field of ['costMin','costMax','timeMin','timeMax']) $(field).value = r && r[field] != null ? r[field] : ''; $('timeUnit').value = r && r.timeUnit || 'days';
     if (!shops && !aims) { $('quantity').value = r ? quantity(r) : 1; $('paid').value = r && r.paid != null ? r.paid : ''; $('paidLabel').textContent = 'Amount Paid · ' + config(data).currency; }
-    $('costRow').hidden = shops; $('timeRow').hidden = !aims; $('costLabel').textContent = 'Estimated Cost' + (aims ? '' : ' Each') + (config(data).currency ? ' · ' + config(data).currency : '') + (aims ? '' : ' *'); $('nameRow').hidden = shops; $('name').required = !shops;
+    $('costRow').hidden = shops; $('timeRow').hidden = !aims; costName = 'Estimated Cost' + (aims ? '' : ' Each') + (config(data).currency ? ' · ' + config(data).currency : ''); $('nameRow').hidden = shops; $('name').required = !shops;
     const kindName = ITEM;
     $('formTitle').textContent = (r ? 'Edit ' : 'New ') + kindName;
     const context = r ? (shops ? domain(r.url) : r.name) : '';
@@ -296,9 +297,15 @@
   document.querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); if (a.dataset.view) {view=a.dataset.view; $('search').value=''; render();} tab(a.dataset.tab); });
   // Add/Save is available only once the required fields (*) are filled in, as in Routine and Notes; a value in
   // the wrong form still says what's wrong when you save.
+  // What's still needed shows like everywhere (look.js): a * while empty, and a tap on the greyed-out Add points at it.
+  // Belongings' cost is one of two fields (From or To), so its * is in its name (costName), and From is pointed at.
   function canSaveNow() {
     const filled = id => !!$(id) && $(id).value.trim() !== '';
-    const ok = shops ? !!siteURL($('url').value) && !!categoryValue() : filled('name') && (aims || filled('costMin') || filled('costMax'));
+    const noCost = !shops && !aims && !filled('costMin') && !filled('costMax');
+    $('costLabel').textContent = costName + (noCost ? ' *' : '');
+    if (noCost) $('costMin').setAttribute('data-needed', 'Enter an estimated cost.'); else $('costMin').removeAttribute('data-needed');
+    if (shops) $('url').setCustomValidity(filled('url') && !siteURL($('url').value) ? 'Enter a valid website address.' : '');
+    const ok = shops ? !!siteURL($('url').value) && !!categoryValue() : filled('name') && !noCost;
     $('save').disabled = !ok;
   }
   $('form').addEventListener('input', canSaveNow); $('form').addEventListener('change', canSaveNow);

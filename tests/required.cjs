@@ -15,5 +15,15 @@ ok(star.b[0]==='Name'&&star.b[1]==='Date *','and loses it when no longer require
 await p.goto('https://desk.test/#routine');await p.waitForTimeout(2500);const r=p.frame({name:'routine'});
 await r.evaluate(()=>openEditor(newItem(Date.now()),true,false));await p.waitForTimeout(500);
 const labels=await r.evaluate(()=>[...(DeskModal.document||document).querySelectorAll('label')].map(l=>l.innerText.split('\n')[0].trim()));
-ok(labels.includes('Title *')&&labels.includes('Start Date *')&&labels.includes('Time *'),'Routine task: Title, Start Date and Time say * ('+labels.join(' | ')+')');
+ok(labels.includes('Title *')&&labels.includes('Start Date')&&labels.includes('Time')&&!labels.some(l=>/^(Start Date|Time) \*/.test(l)),'Routine task: only what is still needed says * (Title; Start Date and Time are filled) ('+labels.join(' | ')+')');
+// A tap on the greyed-out Add points at what it waits for: the field, focused, with the browser's bubble.
+const tapAdd=async()=>{const bx=await r.locator('dialog [data-modal-action]',{hasText:/^Add$/}).last().boundingBox();await p.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await p.waitForTimeout(300);return r.evaluate(()=>{const d=DeskModal.document||document,a=d.activeElement;return (a.dataset.f||a.id||'')+'|'+a.validationMessage;});};
+let at=await tapAdd();ok(/^title\|./.test(at),'tapping the greyed-out Add: the Title, focused, saying it ('+at+')');
+await r.evaluate(()=>{const d=DeskModal.document||document,t=d.querySelector('[data-f=title]');t.value='Walk';t.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(200);
+const now=await r.evaluate(()=>[...(DeskModal.document||document).querySelectorAll('label')].map(l=>l.innerText.split('\n')[0].trim()));
+ok(now.includes('Title')&&!now.includes('Title *'),'typed: its * goes');
+// A choice with no one field (Time: After I Wake Up or set times) says * in its name while empty, and Add points at its box.
+await r.frameLocator('dialog iframe').locator('[data-f=wake]').click();await p.waitForTimeout(900); // a box's change is held a moment (look.js)
+ok(await r.evaluate(()=>/Time \*/.test((DeskModal.document||document).getElementById('editorBody').innerText)),'no time: Time *');
+at=await tapAdd();ok(at==='wake|Check this, or add a time.','tapping Add: After I Wake Up, saying what to do ('+at+')');
 ok(!errs.length,'no errors '+errs.join('; '));await b.close();process.exit(n?1:0)})().catch(e=>{console.error(e);process.exit(1)});
