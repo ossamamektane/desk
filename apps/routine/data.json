@@ -6098,7 +6098,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-06",
-   "log": [],
+   "log": [
+    {
+     "id": "B108FC59-344F-4948-9289-E10AD5746055",
+     "kind": "done",
+     "at": 1796620829218,
+     "day": "2026-12-06",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [
@@ -6115,7 +6126,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796620823469,
+   "modifiedAt": 1796620829218,
    "deletedAt": null
   },
   {
