@@ -258,7 +258,7 @@ function undo(itemID, logID) {
     for (const x of steps) item.logGone.push({ id: x.id, at: Date.now() });
   });
 }
-// The check-off a row's checkbox or Undo takes back.
+// The check-off a row's checkbox takes back when unchecked.
 const undoRow = (e) => undo(e.itemID, e.logID);
 // Unchecking one step of a done task (all its boxes show checked) opens the task again with just that step left:
 // the reverse of checking its last step.

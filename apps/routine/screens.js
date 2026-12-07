@@ -60,12 +60,11 @@ const noteHTML = (place, item) => DeskLook.notes(place + ":" + item.id + ":notes
 // One row on Today with its More buttons (only actions that are possible for it).
 function agendaRow(e, item, clock) {
   const completable = canComplete(e);
-  const canUndo = isFinishedEntry(e);
   const checked = isFinishedEntry(e);
-  // Order: corrections first, then managing the item. No Done here: the row's box does that; no Skip or Later:
-  // a task is done, or paused.
+  // Order: corrections first, then managing the item. No Done or Undo here: the row's box does both (unchecking a
+  // completed one takes it back); no Skip or Later: a task is done, or paused.
   const menu = moreMenu("act", e.id, [
-    ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
+    ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
   // Steps: each its own box right under the title (the last one checks the task, and checking the task checks them
   // all; unchecking one opens it again); Notes, then when and how often as the last line (listRow), so the name and
@@ -239,7 +238,7 @@ function billGroups(items) {
   return titles.filter(([k]) => g[k].length).map(([k, t]) => ({ title: t, items: g[k] }));
 }
 // Only what's possible for this row, in one line. Panels (Done At, Later, Edit) end with "...".
-const MOVES = ["undo", "pause", "undoPay"];
+const MOVES = ["pause", "undoPay"];
 function moreMenu(kind, id, choices) {
   // One button inside a More row.
   // A button that moves its row (to Done, Paused, back...) is held a moment first (data-moves, look.js), so you see it.

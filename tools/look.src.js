@@ -212,7 +212,7 @@
   // state for HOLD_MS before the page hears of it (its input and change events wait), so a row that moves or a form
   // that redraws doesn't hide the tick. Meanwhile another tap on it does nothing; a tap anywhere else, a key, or
   // leaving delivers it first. data-now on a box: it acts at once (it asks for something that needs the tap, like
-  // notifications: Routine's Reminders). A button whose action moves its row (Pause, Skip, Undo: data-moves) is held
+  // notifications: Routine's Reminders). A button whose action moves its row (Pause, Undo Payment: data-moves) is held
   // the same way, black, so you see what you tapped before the row goes; only such buttons, since they need nothing
   // from the tap itself. window.DESK_INSTANT (tests that tap hundreds of times): every box and button acts at once.
   // The boxes waiting are shared by a page and its popups' frames: a tap on the popup's Save delivers the popup's box.

@@ -251,8 +251,7 @@ function onAction(sel) {
   if (!e || !v) return;
   const item = findItem(e.itemID);
   if (!item) return;
-  else if (v === "undo") undoRow(e);
-  else if (v === "edit") openEditor(item, false, I.hasCost(item));
+  if (v === "edit") openEditor(item, false, I.hasCost(item));
   else if (v === "doneAt") openAt({ kind: "done", e }, (e.isBill ? "Paid" : "Done") + " At", Date.now());
   else if (v === "changeAt") openAt({ kind: "change", e }, "Change Time", e.at);
   else if (v === "pause") setPausedItem(e.itemID, true);

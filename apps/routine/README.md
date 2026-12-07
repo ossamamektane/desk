@@ -22,7 +22,7 @@ It runs in any browser, offline too. Data is saved in the browser (localStorage)
 ## Files
 
 - `tests/sleep/`: lifestyle simulator that fits the sleep question's weights.
-- `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, Undo, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
+- `tests/fuzz.cjs`: stress test: random tasks and bills of every kind, random real actions (check, uncheck, pause, edit, delete, duplicate, wake-up, another device, reload) while the clock jumps; after every step the screen must agree with the data. `node tests/fuzz.cjs [seeds] [steps]`.
 - `tests/every-task-timed.cjs`: every task has a day and a time (old "any day" and untimed tasks fixed; bills keep "any day").
 - `tests/rare.cjs`: rare-case checks (day and wake-up, reminders, Coming Up order, tab bar, payments, repeat editor, updates, 5-second sync), run with Playwright + Chromium (paths at the top).
 - The Mac and iPhone/iPad apps are Desk's (see Apps).
@@ -149,13 +149,13 @@ No fixed night: it learns your own pattern, so night shifts, split sleep, naps, 
 
 - **Row order**: the name (with Today's step boxes), then the fold-outs (Steps, Notes), then when and how as the last line (`listRow`, using `DeskLook.rowText`, the order every app shares), on Today, Tasks and Bills.
 - **Page end**: each tab's count ("12 tasks") is the page end every Desk app shares (`body::after` in look.js, from `data-desk-end`; `showEnd` in screens.js), so every page ends with the same space.
-- **Today** (doing): two main sections: Up Next and Completed (today's check-offs). Up Next lists pending tasks in order, without subgroup headings. Notes fold out under their task. Completed rows do not count down. Unchecking or Undo takes back the check-off. Done At... can log a forgotten day. Each row: title; under it when (time or date, never "Tomorrow") and the short repeat; right column: a countdown ("In 37m", "11m late", "Today", "In 2 days", "After waking"). Checkboxes only here.
+- **Today** (doing): two main sections: Up Next and Completed (today's check-offs). Up Next lists pending tasks in order, without subgroup headings. Notes fold out under their task. Completed rows do not count down. Unchecking takes back the check-off (so there's no Undo button: the box does it). Done At... can log a forgotten day. Each row: title; under it when (time or date, never "Tomorrow") and the short repeat; right column: a countdown ("In 37m", "11m late", "Today", "In 2 days", "After waking"). Checkboxes only here.
 - **Tasks and Bills** (managing): no checkboxes. Title; line 1: [amount ·] full schedule (`S.summary`); amounts like the other apps', "249 MAD", cents only when there are some (`Format.money`); bills: line 2, its year (see Bills below); then one line (`itemDetails`, breaking only after a ·, no Task or Bill: the tab says which): Repeat style (On a schedule, After completion/payment, One time — the same words as the group headings) · Timing (After waking, At set times, From last done) or Payment method · Reminder (the editor's own words: Reminder at the time, in the morning, the day before, on the day, when behind, every day, No reminder; bills: Pays itself, Counted as paid). Right column: the countdown to the next one, or one word when there is none (Paused, Completed).
 - Group headings: Every Day, On a Schedule, After Completion/Payment, One Time and Paused. Finished one-time tasks no longer appear on Tasks; their records remain, and today’s completion can be undone on Today. Bills retain their Completed group.
 
 ## More buttons
 
-One line, only what makes sense right now, most used first and the one you can't take back last. Today: Done (Paid for bills), Undo, Done At..., Change Time..., Edit..., Pause. Tasks and Bills: Edit..., Undo Payment, Pause/Resume, Duplicate..., Delete... Panels end with "...".
+One line, only what makes sense right now, most used first and the one you can't take back last. Today: Done At... (Paid At... for bills), Change Time..., Edit..., Pause (the box checks and unchecks). Tasks and Bills: Edit..., Undo Payment, Pause/Resume, Duplicate..., Delete... Panels end with "...".
 
 No Skip or Later: a task or bill is done, or paused (old snoozes are dropped on load; `snoozes` stays [] in the data for older devices).
 
