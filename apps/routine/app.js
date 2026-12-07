@@ -464,7 +464,9 @@ function remindersPlan(from) {
     return parts.join(" · ");
   };
   for (const item of db.items) {
-    if (!I.isActive(item) || item.reminder === "off" || I.isAutomatic(item)) continue;
+    // A bill counted by itself (or that pays itself) reminds you too when you ask: in the morning (it has no time),
+    // or the day before. An any-day bill has no date to remind about.
+    if (!I.isActive(item) || item.reminder === "off" || I.isAnyDayBill(item)) continue;
     const s = item.schedule;
     const days = S.isHourly(s) ? 3 : 9;
     for (let o = 0; o < days; o++) {

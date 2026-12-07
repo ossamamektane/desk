@@ -114,18 +114,18 @@ function itemDetails(it, group) {
   else if (s.afterWaking != null) how = "After waking";
   else if (restarts && s.unit === "hour") how = "From last done";
   else how = "At set times";
+  // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or in the morning).
+  const counted = bill && I.isCounted(it) ? "Counted as paid" : bill && I.isAutopay(it) ? "Pays itself" : "";
   let reminder;
-  if (bill && I.isCounted(it)) reminder = "Counted as paid";
-  else if (bill && I.isAutopay(it)) reminder = "Pays itself";
-  else if (it.reminder === "off") reminder = "No reminder";
+  if (it.reminder === "off" || (bill && I.isAnyDayBill(it))) reminder = counted ? "" : "No reminder";
   else if (it.reminder === "dayBefore" && !S.isHourly(s)) reminder = "Reminder the day before";
-  else if (bill) reminder = "Reminder on the day";
-  else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
+  else if (bill && !counted) reminder = "Reminder on the day";
+  else reminder = timed && !counted ? "Reminder at the time" : "Reminder in the morning";
   // Each part stays on one line; a line only breaks after a "·".
   // One line, no "Bill" or "Task" (the tab says which): "On a schedule · Cash · Counted as paid".
   // The repeat style is left out when the schedule above already says it ("4 times a month · any day": not "Any day" again).
   const said = S.summary(s).toLowerCase().includes(repeat.toLowerCase()) || (group || "").toLowerCase() === repeat.toLowerCase();
-  return [said ? "" : repeat, how, reminder].filter(Boolean).map((t) => esc(t).replace(/ /g, "&nbsp;")).join("&nbsp;\u00b7 ");
+  return [said ? "" : repeat, how, counted, reminder].filter(Boolean).map((t) => esc(t).replace(/ /g, "&nbsp;")).join("&nbsp;\u00b7 ");
 }
 // One row on the Tasks or Bills tab.
 function itemRow(it, e, sub, clock, group) {

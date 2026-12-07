@@ -18,11 +18,25 @@ const T = (s) => new Date(s + 'Z').getTime();
   await p.evaluate(() => { const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true); });
   await p.waitForTimeout(100);
   const start = await p.evaluate(() => { const c = document.querySelector('[data-f=counted]'), rows = [...document.querySelectorAll('#editorBody [data-f]')].map((x) => x.dataset.f); return { pay: document.querySelector('[data-f=payment]').value, counted: c.value, line: c.closest('td').querySelector('small').textContent, next: rows[rows.indexOf('amount') + 1], time: !!document.querySelector('[data-f=wake]') && document.querySelector('[data-f=wake]').checked }; });
-  ok(start.pay === 'cash' && start.counted === 'off' && start.time && start.next === 'counted' && /Reminds you/.test(start.line), 'a new bill: Cash, Count as Paid When I Check It Off (a reminder), right under the Amount, at a time (' + JSON.stringify(start) + ')');
+  ok(start.pay === 'cash' && start.counted === 'off' && start.time && start.next === 'payment' && /On Today/.test(start.line), 'a new bill: Cash, Count as Paid When I Check It Off (a reminder), right under the Amount, at a time (' + JSON.stringify(start) + ')');
   await p.fill('[data-f=title]', 'Rent'); await p.fill('[data-f=amount]', '100');
   await p.selectOption('[data-f=counted]', 'on'); await p.waitForTimeout(700);
-  const by = await p.evaluate(() => ({ time: !!document.querySelector('[data-f=wake]'), line: document.querySelector('[data-f=counted]').closest('td').querySelector('small').textContent }));
-  ok(!by.time && /no reminder/.test(by.line) && !(await p.locator('#saveBtn').isDisabled()), 'By Itself: only counted, no Time, saves (' + JSON.stringify(by) + ')');
+  const by = await p.evaluate(() => ({ time: !!document.querySelector('[data-f=wake]'), line: document.querySelector('[data-f=counted]').closest('td').querySelector('small').textContent, remind: document.querySelector('[data-f=reminder]') && [...document.querySelector('[data-f=reminder]').options].map((o) => o.value + ':' + o.text).join(), now: document.querySelector('[data-f=reminder]') && document.querySelector('[data-f=reminder]').value }));
+  ok(!by.time && /totals/.test(by.line) && !(await p.locator('#saveBtn').isDisabled()), 'By Itself: only counted, no Time, saves (' + JSON.stringify(by) + ')');
+  ok(by.remind === 'off:None,onTime:In the morning' && by.now === 'off', 'a bill counted by itself can still remind you (in the morning; daily: no day before), none at first: ' + JSON.stringify(by));
+  // Paid With from one hand method to another keeps Count as Paid as set (Cash to Mobile Payment, still By Itself).
+  await p.selectOption('[data-f=payment]', 'mobile'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.querySelector('[data-f=counted]').value === 'on'), 'Cash to Mobile Payment keeps By Itself');
+  // Counted with a reminder: the day before, at 9 in the morning; saved, it says both on the Bills tab.
+  await p.selectOption('[data-f=billRepeat]', 'month'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => [...document.querySelector('[data-f=reminder]').options].map((o) => o.value).join() === 'off,onTime,dayBefore'), 'monthly, it can remind the day before too');
+  await p.selectOption('[data-f=reminder]', 'dayBefore'); await p.waitForTimeout(300);
+  await (async () => { await p.evaluate(() => { editor.draft.schedule.monthDays = [5]; renderEditor(); }); })(); await p.waitForTimeout(300);
+  await p.evaluate(() => saveEditor()); await p.waitForTimeout(300);
+  const plan = await p.evaluate(() => { const it = db.items.find((i) => i.title === 'Rent'); return { auto: it.autopay, r: it.reminder, fires: remindersPlan(Date.now()).filter((x) => x.title === 'Rent').map((x) => new Date(x.date).getHours() + ':' + x.body).slice(0, 1).join(), line: itemDetails(it).replace(/&nbsp;/g, ' ') }; });
+  ok(plan.auto && plan.r === 'dayBefore' && /^9:Tomorrow/.test(plan.fires) && /Counted as paid · Reminder the day before/.test(plan.line), 'a counted bill with a reminder reminds the day before and says both: ' + JSON.stringify(plan));
+  await p.evaluate(() => openEditor(db.items.find((i) => i.title === 'Rent'), false, true)); await p.waitForTimeout(200);
+  await p.selectOption('[data-f=billRepeat]', 'day'); await p.waitForTimeout(300);
   await p.selectOption('[data-f=payment]', 'directDebit'); await p.waitForTimeout(400);
   const auto = await p.evaluate(() => { const c = document.querySelector('[data-f=counted]'); return { off: c.disabled, v: c.value, line: c.closest('td').querySelector('small').textContent }; });
   ok(auto.off && auto.v === 'on' && /Paid With/.test(auto.line), 'a bill that pays itself shows Count as Paid fixed, and why (' + JSON.stringify(auto) + ')');
