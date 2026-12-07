@@ -555,8 +555,8 @@
   "rate": 1,
   "follow": true,
   "mix": true,
-  "voice": "en-US-EmmaMultilingualNeural",
-  "modifiedAt": 1796608520215,
+  "voice": "fr-FR-VivienneMultilingualNeural",
+  "modifiedAt": 1796608540067,
   "sort": "name",
   "folders": []
  }
