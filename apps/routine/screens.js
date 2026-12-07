@@ -67,9 +67,11 @@ function agendaRow(e, item, clock) {
   const menu = moreMenu("act", e.id, [
     ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
-  // Steps: each its own box right under the title while the task is open (the last one checks the task); Notes, then
-  // when and how often as the last line (listRow), so the name and its checklist read together.
-  const steps = !checked && completable ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
+  // Steps: each its own box right under the title (the last one checks the task, and checking the task checks them
+  // all; unchecking one opens it again); Notes, then when and how often as the last line (listRow), so the name and
+  // its checklist read together. A skipped one shows none: nothing was done.
+  const done = e.state === "done", showSteps = done || (!checked && completable);
+  const steps = showSteps ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (done || I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
   return listRow(checkBox(e), title + steps, [noteHTML("today", item)], agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu);

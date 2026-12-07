@@ -1,4 +1,4 @@
-// Steps: one task with steps (Shave, then Cold Shower) is checked step by step on Today; the last completes it; unchecking unchecks them.
+// Steps: one task with steps (Shave, then Cold Shower) is checked step by step on Today; the last completes it; checking the task checks them all; unchecking a step opens it again; unchecking the task unchecks them.
 const { chromium } = require('/vercel/sandbox/node_modules/playwright'); const fs = require('fs'), path = require('path');
 const WEB = process.env.WEB || path.join(__dirname, '..'), SITE = 'https://ossamamektane.github.io/desk/apps/routine/';
 const KEYS = [path.join(WEB, '../../keys.js'), path.join(WEB, 'keys.js')].find((f) => fs.existsSync(f));
@@ -31,7 +31,14 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok((await boxes()).join() === 'Shave [x],Cold Shower [ ]', 'a checked step stays after reload');
   await p.check('#todayBody [data-step][value="1"]'); await p.waitForTimeout(900);
   st = await p.evaluate(() => ({ steps: db.items[0].stepLog.length, done: db.items[0].log.length }));
-  ok(st.done === 1 && !(await boxes()).length, 'the last step completes the task (steps no longer shown)');
+  ok(st.done === 1 && (await boxes()).join() === 'Shave [x],Cold Shower [x]', 'the last step completes the task (its steps show checked): ' + (await boxes()).join());
+  await p.uncheck('#todayBody [data-step][value="0"]'); await p.waitForTimeout(900);
+  st = await p.evaluate(() => ({ steps: db.items[0].stepLog.map((x) => x.step).join(), done: db.items[0].log.length }));
+  ok(st.done === 0 && st.steps === '1' && (await boxes()).join() === 'Shave [ ],Cold Shower [x]', 'unchecking a step of a done task opens it again, only that step unchecked: ' + JSON.stringify(st) + ' ' + (await boxes()).join());
+  await p.uncheck('#todayBody [data-step][value="1"]'); await p.waitForTimeout(900);
+  await p.check('#todayBody [data-check]'); await p.waitForTimeout(900);
+  st = await p.evaluate(() => ({ steps: db.items[0].stepLog.length, done: db.items[0].log.length }));
+  ok(st.done === 1 && (await boxes()).join() === 'Shave [x],Cold Shower [x]', 'checking the task shows all its steps checked: ' + (await boxes()).join());
   await p.uncheck('#todayBody [data-check]'); await p.waitForTimeout(900);
   st = await p.evaluate(() => ({ steps: db.items[0].stepLog.length, done: db.items[0].log.length }));
   ok(st.done === 0 && st.steps === 0 && (await boxes()).join() === 'Shave [ ],Cold Shower [ ]', 'unchecking the task unchecks its steps');

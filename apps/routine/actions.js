@@ -274,7 +274,7 @@ function onItemMenu(sel) {
 DeskModal.listen("change", (ev) => {
   const t = ev.target;
   if ($("editor").contains(t)) { if (t.dataset.f !== "title" && t.dataset.f !== "notes" && t.dataset.f !== "step" && t.dataset.f !== "amount") editorChange(t); return; }
-  if (t.dataset.step != null) { const e = rowMap[t.dataset.step]; if (!e || !findItem(e.itemID)) render(); else checkStep(e.itemID, e.day, e.slot, +t.value, t.checked); return; }
+  if (t.dataset.step != null) { const e = rowMap[t.dataset.step]; if (!e || !findItem(e.itemID)) render(); else if (e.state === "done") { if (!t.checked) uncheckDoneStep(e, +t.value); else render(); } else checkStep(e.itemID, e.day, e.slot, +t.value, t.checked); return; }
   if (t.dataset.check != null) {
     const e = rowMap[t.dataset.check];
     // Every tap ends with the list drawn again, so a box never stays checked or unchecked by itself.

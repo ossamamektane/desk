@@ -260,6 +260,12 @@ function undo(itemID, logID) {
 }
 // The check-off a row's checkbox or Undo takes back.
 const undoRow = (e) => undo(e.itemID, e.logID);
+// Unchecking one step of a done task (all its boxes show checked) opens the task again with just that step left:
+// the reverse of checking its last step.
+function uncheckDoneStep(e, step) {
+  undoRow(e); const item = findItem(e.itemID); if (!item) return;
+  I.steps(item).forEach((_, k) => { if (k !== step) checkStep(e.itemID, e.day, e.slot, k, true); });
+}
 // Change the time of something already checked off.
 function changeLogTime(itemID, logID, at) {
   const date = Math.min(at, Date.now());
