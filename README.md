@@ -16,7 +16,8 @@ App names and feature requests can evolve. Check the current source and live ver
 
 - `index.html`, `shell.js`: Desk's shell, app navigation, frames and integration. The shell keeps app identity and tabs visible above the scrolling frame. List actions stay in their sections; editor actions are currently in a separate fixed bar. Switching tabs protects unsaved form edits and saves Notes normally. It mirrors live controls and forwards actions to the originals; standalone pages retain their own navigation. Leaving an app returns it to its main page, protects unsaved form edits, and preserves Notes playback. If a frame cannot be accessed, its original navigation remains available.
 - `apps.js`: the apps, one line each (kept in step with the folders in `apps/` by `tools/versions.py`): its folder (whose name is the app's ID and, capitalized, its name) and its site version.
-- `keys.js`: shared worker and repository configuration.
+- `look.js`: Desk's one look for every app (built from `tools/look.src.js`). Pages don't bounce or pull past their top or bottom.
+- `keys.js`: shared worker and repository configuration, and settings every app shares (currency: one for all apps, on every device).
 - `apps/routine/`: Routine's UI and model for tasks, schedules, bills and reminders. Its classic scripts load in order: `model.js`, `planner.js`, `app.js` (storage and actions), `screens.js`, `editor.js`, then `actions.js` (sync, events and startup). They share global bindings; keep that order when editing.
 - `apps/notes/`: notes and reading aloud.
 - `worker/`: Desk's Cloudflare Worker (GitHub sync for every app, and Notes's voices). Cloudflare deploys it from GitHub: [worker/README.md](worker/README.md).
