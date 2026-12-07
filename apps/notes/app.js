@@ -11,8 +11,6 @@ const $ = (id) => (DeskModal.isOpen() && DeskModal.get(id)) || document.getEleme
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-// Words per minute at speed 1x (for "min left"). Most voices read about this fast.
-const WPM = 170;
 
 // ---------- Storage ----------
 // docs: the library (synced). shared: every setting (speed, follow along, skips, play with other audio, voice):
@@ -52,7 +50,9 @@ const usable = (d) => d && d.id && typeof d.text === "string" && !d.notion;
 
 // ---------- Text ----------
 const wordCount = (t) => (t.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
-const minutes = (words, rate) => Math.max(1, Math.round(words / (WPM * rate)));
+// Minutes to read a text aloud: its characters at this voice's speed (learned, below), the same guess the player's
+// time left starts from, so the note's line and the player agree.
+const minutes = (chars, rate) => Math.max(1, Math.round(chars / (voiceCps() * (rate || 1)) / 60));
 const fmtMin = (m) => (m >= 60 ? Math.floor(m / 60) + " hr " + (m % 60 ? (m % 60) + " min" : "") : m + " min").trim();
 // Splits text into paragraphs, and paragraphs into sentences (each keeps its trailing spaces, so they join back exactly).
 function sentences(text) {
@@ -291,7 +291,10 @@ const renderControls = updateControls;
 // Time read and time left, like a music player: from the characters, at this voice's real speed (cps: characters
 // per second at 1×, learned from every stretch played), and while playing from the audio itself, so the
 // seconds run steadily and don't jump when the next line starts.
-let cps = +prefs.cps || 15, startsFor = null, starts = [];
+// Each voice has its own speed (prefs.voiceCps, by voice); 15 until it has read a while.
+const voiceCps = () => (prefs.voiceCps && +prefs.voiceCps[shared.voice]) || 15;
+delete prefs.cps; // the old single speed, learned from short lines too (often far too slow)
+let cps = voiceCps(), startsFor = null, starts = [];
 // How far into a text (0 to 1), by characters like the times, so the Library's % matches the player.
 function shareOf(list, s, c) {
   let done = 0, all = 0;
@@ -523,15 +526,17 @@ function wire(p) {
 }
 
 // The voice's speed: characters per second of everything it has read (whole stretches only), so one fast or slow
-// line barely moves it.
-const heard = { chars: 0, secs: 0 }, cpsStart = cps;
+// line barely moves it. Only long stretches count: a short line (one word, a list item) is mostly the pause around
+// it, and learning from those made a long text look twice as long.
+const heard = { chars: 0, secs: 0, voice: "" }; let cpsStart = cps;
 function learn(chars, secs) {
-  if (!(secs > 0.8)) return;
+  if (!(secs > 0.8) || chars < 300) return;
+  if (heard.voice !== shared.voice) { heard.voice = shared.voice; heard.chars = 0; heard.secs = 0; cpsStart = voiceCps(); }
   heard.chars += chars; heard.secs += secs;
   const w = Math.min(1, heard.secs / 60); // a minute heard: trust it fully
   // Saved now, used from the next Play: while it reads straight on, the guess stays the same, so the time left
   // only goes down.
-  prefs.cps = Math.min(40, Math.max(6, cpsStart * (1 - w) + (heard.chars / heard.secs) * w)); savePrefs();
+  prefs.voiceCps = Object.assign({}, prefs.voiceCps, { [shared.voice]: Math.min(40, Math.max(6, cpsStart * (1 - w) + (heard.chars / heard.secs) * w)) }); savePrefs();
 }
 function play() {
   if (!sents.length || !doc) return;
@@ -539,7 +544,7 @@ function play() {
   // iPhone only lets sound start from a tap: play a silent moment now, so the voice can start when it arrives.
   if (!unlocked) { unlocked = true; for (const p of players) { p.src = SILENT; p.play().catch(() => {}); } }
   if (/Tap Play to try again/.test(statusText)) setStatus("");
-  cps = +prefs.cps || cps; playing = true; media();
+  cps = voiceCps(); playing = true; media();
   // Paused mid-line with the AI voice: just carry on.
   if (aiChunk && audio.src === aiChunk.data.url && audio.currentTime > 0 && !audio.ended) { audio.playbackRate = shared.rate; const p = audio, my = token; startPlayer(p, my).then(ok => { if (ok) tick(); }).catch(() => {}); updateControls(); return; }
   speak(cur.s, wordStart(sents[cur.s].text, cur.c));
@@ -632,7 +637,7 @@ function mediaOff() {
 }
 // The player's small status line.
 let statusText = "";
-const describe = () => (doc ? (doc.isNote ? "Note · " : "") + wordsLine(wordCount(readingText(doc))) : "");
+const describe = () => (doc ? (doc.isNote ? "Note · " : "") + wordsLine(readingText(doc)) : "");
 function setStatus(t) {
   statusText = t; $("readLine").textContent = t || describe(); fitFrame();
   if (t === "Timer ended.") setTimeout(() => { if (statusText === t) setStatus(""); }, 3000);

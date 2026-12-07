@@ -25,3 +25,5 @@ Notes and texts are stored on the device and sync through Desk's worker to `apps
 - The voices and GitHub sync go through Desk's worker (`worker/` at the top; Cloudflare deploys it from GitHub).
 - `tests/playback.cjs`, `tests/notes.cjs`, `tests/lists.cjs`, `tests/folders.cjs`: playback, sync and folder checks.
 - Run `python3 tools/versions.py .` before uploading changed site files to GitHub.
+
+**Reading time.** A note's line ("14,349 words · 1 hr 28 min") and the player's time left are the same guess: the characters at the voice's speed (`minutes`, `voiceCps` in app.js). Each voice learns its own speed from what it reads, from long stretches only (a short line is mostly the pause around it, which made long notes look twice as long); 15 characters a second until then.

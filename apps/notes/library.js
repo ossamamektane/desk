@@ -188,7 +188,7 @@ function progressOf(d) {
 }
 // A row: the title (black, like Shops' sites) reads it; Edit on the right opens it in the editor popup.
 const libraryRow = (key, link, title, small) => '<tr><td width="100%"><a role="link" tabindex="0" ' + link + '="' + esc(key) + '">' + esc(title) + "</a>" + (small ? "<br><small>" + esc(small) + "</small>" : "") + '</td><td align="right" valign="top"><button type="button" data-edit-doc="' + esc(key) + '" aria-label="Edit ' + esc(title) + '">Edit</button></td></tr>';
-const wordsLine = (words) => words.toLocaleString() + (words === 1 ? " word · " : " words · ") + fmtMin(minutes(words, shared.rate));
+const wordsLine = (text) => { const words = wordCount(text); return words.toLocaleString() + (words === 1 ? " word · " : " words · ") + fmtMin(minutes(text.length, shared.rate)); };
 // One look (like iOS, the same in Desk and every app): a group is a white table on the gray page, its name
 // small on the gray above it (heading), lines between rows; listClose ends it with its line. Padding 8 everywhere.
 // The Library is one list: groups one under the other, each with its name above it (and on the right what you
@@ -216,7 +216,7 @@ function renderLibrary() {
   const compare = { opened: (a, b) => (b.openedAt || b.createdAt || 0) - (a.openedAt || a.createdAt || 0), added: (a, b) => (b.createdAt || 0) - (a.createdAt || 0), name: byName, left: (a, b) => read(a) - read(b) }[mode];
   const here = (d) => folder !== null ? d.folder === folder : q || !d.folder; // searching the Library: every note
   const list = live().filter((d) => here(d) && (!q || (d.title + "\n" + d.text).toLowerCase().includes(q))).sort((a, b) => compare(a, b) || byName(a, b));
-  const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(wordCount(readingText(d))) + " · " + progressOf(d) + (q && folder === null && d.folder ? " · " + d.folder : ""))).join("");
+  const rows = (arr) => arr.map((d) => libraryRow(d.id, "data-open", d.title, wordsLine(readingText(d)) + " · " + progressOf(d) + (q && folder === null && d.folder ? " · " + d.folder : ""))).join("");
   let h = "";
   if (folder === null) {
     const shown = names.filter((n) => !q || n.toLowerCase().includes(q));
@@ -459,8 +459,8 @@ function openAdd(d, asNote) {
   updateCount(); openPanel("addPanel");
 }
 function updateCount() {
-  const t = $("docText").value, w = wordCount(editingNote ? noteView(t).text : t);
-  $("addCount").textContent = w ? w.toLocaleString() + " words · about " + fmtMin(minutes(w, shared.rate)) : editingNote ? "Use the buttons or type Markdown." : "Plain text, Markdown, web pages and subtitles.";
+  const t = $("docText").value, said = editingNote ? noteView(t).text : t, w = wordCount(said);
+  $("addCount").textContent = w ? w.toLocaleString() + " words · about " + fmtMin(minutes(said.length, shared.rate)) : editingNote ? "Use the buttons or type Markdown." : "Plain text, Markdown, web pages and subtitles.";
   $("addSave").disabled = !t.trim();
 }
 const firstLine = (t) => { const l = t.trim().split("\n")[0].trim(); return l.length > 60 ? l.slice(0, 57).replace(/\s+\S*$/, "") + "..." : l; };

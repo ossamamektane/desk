@@ -23,8 +23,9 @@
     "::selection{background:#000000;color:#ffffff}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
     // or word breaks to fit, and a field (sized by size= or cols=) narrows to its place. Buttons that wrap onto lines
-    // of their own (a narrow phone, bigger text) keep a gap between them, never touching.
-    "body{word-wrap:break-word;overflow-wrap:anywhere}button{word-wrap:normal;overflow-wrap:normal;margin-top:2px;margin-bottom:2px}input,textarea,select{max-width:100%;max-width:calc(100vw - 32px);box-sizing:border-box}" +
+    // of their own (a narrow phone, bigger text) keep a gap between them, never touching. A right-hand column (a
+    // countdown, a price) breaks only between words: breaking anywhere let a long row squeeze it to one letter a line.
+    "body{word-wrap:break-word;overflow-wrap:anywhere}td[align=right]{word-wrap:normal;overflow-wrap:normal}button{word-wrap:normal;overflow-wrap:normal;margin-top:2px;margin-bottom:2px}input,textarea,select{max-width:100%;max-width:calc(100vw - 32px);box-sizing:border-box}" +
     // Only what's written can be selected (fields, the note being edited or read): the bar, tabs and lists can't.
     "html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable=true],[data-text]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}" +
     // Links are black, never blue. In a list (a row's name: a site, a folder, a note) it's the row's own name, not underlined;

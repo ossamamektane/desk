@@ -341,7 +341,7 @@ function renderNotify() {
     p === "denied" ? "Turned off in browser settings." : p === "default" ? notifyHint || "Not allowed yet." : "";
   $("notifyLine").hidden = !$("notifyText").textContent && $("allow").hidden;
 }
-// One More open at a time; it stays open when the page refreshes.
+// One More open at a time; it stays open when the page refreshes, and closes on another tab or app (showTab).
 let openMenu = null;
 // Opens the More row with this key (null closes all). Also flips the button between More and Close.
 function showMenu(key) {

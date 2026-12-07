@@ -374,6 +374,7 @@ function showTab(name) {
   if (editor.open) { editor.open = false; render(); }
   atTarget = null;
   DeskModal.close();
+  showMenu(null); // a new tab (or another app: deskReset comes here) starts with every More closed
   for (const p of PANELS) $(p).hidden = true;
   document.querySelector("header").hidden = false;
   for (const t of TABS) $("tab-" + t).hidden = t !== name;
