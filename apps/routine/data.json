@@ -2741,7 +2741,9 @@
    "snoozes": [],
    "steps": [
     "Drink Water",
-    "Symmetrize"
+    "Brush Eyebrows Up",
+    "Fix Hair",
+    "Straighten Clothes"
    ],
    "stepLog": [
     {
@@ -2767,7 +2769,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796601535544,
+   "modifiedAt": 1796601649674,
    "deletedAt": null
   },
   {
@@ -3142,11 +3144,11 @@
    "steps": [
     "Vegetables",
     "Eggs",
-    "Toss"
+    "Toast Bread"
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796595288655,
+   "modifiedAt": 1796601649675,
    "deletedAt": null,
    "payment": "cash"
   },
