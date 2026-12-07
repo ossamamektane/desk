@@ -217,6 +217,16 @@
   // from the tap itself. window.DESK_INSTANT (tests that tap hundreds of times): every box and button acts at once.
   // The boxes waiting are shared by a page and its popups' frames: a tap on the popup's Save delivers the popup's box.
   var HIT_MS = 150, HOLD_MS = 450, held = [], replaying = false;
+  // A box made of parts (a task and its steps): the main box has data-parts="KEY", each part data-part-of="KEY". A
+  // tap shows the other boxes at once, while the tap is still held: the main box checks or unchecks all its parts,
+  // and the parts check the main box when they're all checked (unchecking one unchecks it). Only what's shown; the
+  // page does the rest when the tap arrives. Any page, any list: nothing to set up beyond the two attributes.
+  function parts(t) {
+    var doc = t.ownerDocument, key = t.getAttribute("data-parts"), of = t.getAttribute("data-part-of"), q = function (s) { return [].slice.call(doc.querySelectorAll(s)); };
+    var esc = function (v) { return window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, "\\$&"); };
+    if (key != null) q('input[data-part-of="' + esc(key) + '"]').forEach(function (b) { if (!b.disabled) b.checked = t.checked; });
+    else if (of != null) { var all = q('input[data-part-of="' + esc(of) + '"]'); q('input[data-parts="' + esc(of) + '"]').forEach(function (m) { m.checked = all.every(function (b) { return b.checked; }); }); }
+  }
   function press(doc) {
     var win = doc.defaultView || window, hitEl = null, hitAt = 0, hitT = 0;
     var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled ? c : null; };
@@ -238,6 +248,7 @@
       if (replaying) return; // a held tap acting now: already shown
       var t = e.target, label = t && t.closest && t.closest("label"), own = box(t) || (label && label.control);
       if (own && heldFor(own)) { e.preventDefault(); return; } // still showing its last tap
+      if (box(t)) parts(t);
       var mover = t && t.closest && t.closest("button[data-moves]");
       if (mover && heldFor(mover)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (held.length) flush();

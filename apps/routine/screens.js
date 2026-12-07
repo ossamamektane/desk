@@ -71,10 +71,12 @@ function agendaRow(e, item, clock) {
   // all; unchecking one opens it again); Notes, then when and how often as the last line (listRow), so the name and
   // its checklist read together. A skipped one shows none: nothing was done.
   const done = e.state === "done", showSteps = done || (!checked && completable);
-  const steps = showSteps ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (done || I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
+  const steps = showSteps ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-part-of="' + esc(e.id) + '" data-step="' + esc(e.id) + '" value="' + k + '"' + (done || I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
-  return listRow(checkBox(e), title + steps, [noteHTML("today", item)], agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu);
+  // The task's box and its steps' boxes show each other at once (look.js data-parts), before the row moves.
+  const box = steps ? checkBox(e).replace("data-check=", 'data-parts="' + esc(e.id) + '" data-check=') : checkBox(e);
+  return listRow(box, title + steps, [noteHTML("today", item)], agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu);
 }
 // Tasks and Bills rows look like Today's: paused and finished ones get a greyed-out checkbox,
 // and the right column says what's going on (a countdown, Paused, Automatic, or "Any day this week").

@@ -42,6 +42,17 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   await p.uncheck('#todayBody [data-check]'); await p.waitForTimeout(900);
   st = await p.evaluate(() => ({ steps: db.items[0].stepLog.length, done: db.items[0].log.length }));
   ok(st.done === 0 && st.steps === 0 && (await boxes()).join() === 'Shave [ ],Cold Shower [ ]', 'unchecking the task unchecks its steps');
+  // The boxes show each other at once, while the tap is held (look.js), before the row moves.
+  const soon = async (sel) => { await p.click(sel); return p.evaluate(() => ({ done: db.items[0].log.length, main: document.querySelector('#todayBody [data-check]').checked, steps: [...document.querySelectorAll('#todayBody [data-step]')].map((b) => b.checked).join() })); };
+  let now = await soon('#todayBody [data-check]');
+  ok(now.done === 0 && now.steps === 'true,true', 'checking the task ticks its steps at once, before the row moves: ' + JSON.stringify(now)); await p.waitForTimeout(900);
+  now = await soon('#todayBody [data-step][value="0"]');
+  ok(!now.main && now.steps === 'false,true', 'unchecking a step unticks the task at once: ' + JSON.stringify(now)); await p.waitForTimeout(900);
+  now = await soon('#todayBody [data-step][value="0"]');
+  ok(now.main && now.steps === 'true,true', 'checking the last step ticks the task at once: ' + JSON.stringify(now)); await p.waitForTimeout(900);
+  now = await soon('#todayBody [data-check]');
+  ok(!now.main && now.steps === 'false,false', 'unchecking the task unticks its steps at once: ' + JSON.stringify(now)); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => db.items[0].log.length === 0 && db.items[0].stepLog.length === 0), 'and the saved task agrees');
   const merged = await p.evaluate(() => { const a = clone(db.items[0]), b = clone(a); b.stepLog.push({ id: 'x', at: Date.now(), day: '2026-03-02', slot: 540, step: 0 }); b.modifiedAt = a.modifiedAt - 1; const m = mergeItem(a, b); const back = mergeItem(b, a); return m.stepLog.length === 1 && sameText({ items: [m] }) === sameText({ items: [back] }); });
   ok(merged, 'a step checked on another device merges in, the same both ways');
   ok(await p.evaluate(() => remindersPlan(Date.parse('2026-03-02T08:00:00Z')).some((r) => /Shave and Cold Shower/.test(r.body))), 'the reminder names the steps');
