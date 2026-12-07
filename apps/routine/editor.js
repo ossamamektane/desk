@@ -25,8 +25,9 @@ function openEditor(item, isNew, isBill) {
     if (s.unit === "year" && !s.nth && !s.months.length) s.months = [dParts(s.start)[1]];
   }
   Object.assign(editor, { open: true, isNew, isBill, draft: it, baseline: clone(it), amountText: it.cost != null ? String(+it.cost) : "", times: [...s.times], confirmDelete: false });
-  // New tasks (and bills you pay at a time) start at "when you wake up".
-  if (isNew && !(isBill && it.autopay) && S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; editor.baseline.schedule.afterWaking = 0; }
+  // New tasks, and bills that need a Time (you tick them, or they remind you, also saved before it was needed), start
+  // at "when you wake up".
+  if ((isBill ? billTimed() : isNew) && S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; editor.baseline.schedule.afterWaking = 0; }
   if (isNew) { const day = clockNow().day; if (it.schedule.start === dayOf(Date.now()) && day < it.schedule.start) { it.schedule.start = day; editor.baseline.schedule.start = day; } }
   renderEditor();
   openPanel("editor");
@@ -37,14 +38,18 @@ function frequency() {
   const s = editor.draft.schedule;
   return s.kind === "goal" ? s.goalPeriod : s.unit;
 }
-// A bill that needs nothing from you (any day, Count as Paid, pays itself): no Time, no reminder.
+// A bill that needs nothing from you (any day, Count as Paid, pays itself): nothing to tick, so no Time unless it reminds you.
 const billAutomatic = () => editor.isBill && (editor.draft.schedule.kind === "goal" || paidAutomatically());
+// A bill has a Time when something happens at one: you tick it, or it reminds you. One counted by itself with no
+// reminder has none (nothing happens at a time); give it a reminder and its Time comes back, as the reminder's time.
+const billReminds = () => editor.isBill && editor.draft.schedule.kind !== "goal" && editor.draft.reminder !== "off";
+const billTimed = () => !billAutomatic() || billReminds();
 // The schedule as it would be saved, for the summary line and saving.
 function previewSchedule() {
   const d = editor.draft, s = clone(d.schedule);
   s.times = [...editor.times];
   if (editor.isBill && s.kind !== "goal" && s.unit === "hour") s.unit = "day";
-  if (billAutomatic()) { s.times = []; s.afterWaking = null; }
+  if (!billTimed()) { s.times = []; s.afterWaking = null; }
   if (s.kind === "repeating" && s.unit === "hour" && s.afterWaking == null && !s.times.length) s.times = [Sleep.usualWake(sleepLog)];
   if (s.kind === "afterDone" && s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow();
   return S.normalized(s);
@@ -68,7 +73,7 @@ function hasTime() {
 // The Amount field as a number, or null if empty/invalid.
 function parsedAmount() { const v = parseAmount(editor.amountText); return v != null && v > 0 ? v : null; }
 // Every task and bill you do needs a time: set times or "After I Wake Up" (hourly ones always have one).
-function requiresTime() { return !S.isHourly(editor.draft.schedule) && !billAutomatic(); }
+function requiresTime() { return !S.isHourly(editor.draft.schedule) && billTimed(); }
 function canSave() {
   if (!editor.draft.title.trim()) return false;
   if (requiresTime() && editor.draft.schedule.afterWaking == null && !editor.times.length) return false;
@@ -139,35 +144,39 @@ function setAnyDay(anyDay) {
 // Count as Paid off: the bill goes on Today, so it gets a time ("when you wake up") if it had none.
 function setCounted(on) {
   const d = editor.draft, s = d.schedule;
-  // Counted by itself it has no time, so "at the time" goes (the day before stays); ticked again, it reminds you.
-  if (on && !d.autopay && d.reminder === "onTime") d.reminder = "off";
-  if (!on && d.autopay && d.reminder === "off") d.reminder = "onTime";
   d.autopay = on;
   if (!on && S.supportsWake(s) && s.afterWaking == null && !editor.times.length) s.afterWaking = 0;
 }
-// How a bill is paid, right under its Amount, together, since they decide what the bill is: Paid With (how the money
-// leaves: methods that pay themselves, and ones you pay by hand), then Count as Paid (When I Check It Off: on Today at
-// a time, to tick; By Itself: marked paid on its dates, only counted). Each choice says what it does. When the bill
-// can't choose, the menu is fixed and says why: Paid With pays it, Any Day has no date, Repeat After Payment starts
-// from the tick. Reminders are their own choice (Remind Me), for either kind.
+// How a bill is paid and what it asks of you, right under its Amount, together, since each decides the others:
+// - Paid With: how the money leaves (methods that pay themselves, and ones you pay by hand).
+// - Count as Paid: When I Check It Off (on Today at its Time, to tick) or By Itself (marked paid on its dates, only
+//   counted). Fixed when the bill can't choose, saying why: Paid With pays it, Any Day has no date, Repeat After
+//   Payment starts from the tick.
+// - Remind Me: for either kind. Its time is the bill's Time, which shows whenever something happens at one (you tick
+//   it, or it reminds you): a bill counted by itself has a Time only with a reminder. Any Day: never (no date).
+// Each says what it does now, from the other two.
 function paymentRows() {
   const d = editor.draft, s = d.schedule, method = I.payment(d), auto = I.PAYMENTS[method].auto && allowsAutopay();
   const group = (a) => Object.entries(I.PAYMENTS).filter(([, m]) => m.auto === a && (!a || allowsAutopay()))
     .map(([k, m]) => '<option value="' + k + '"' + (k === method ? " selected" : "") + ">" + m.name + "</option>").join("");
-  const paid = "<p><label>Paid With<br><select data-f=\"payment\">" + (allowsAutopay() ? '<optgroup label="Pays Itself">' + group(true) + "</optgroup>" : "") + '<optgroup label="By Hand">' + group(false) + "</optgroup></select></label></p>";
+  let h = "<p><label>Paid With<br><select data-f=\"payment\">" + (allowsAutopay() ? '<optgroup label="Pays Itself">' + group(true) + "</optgroup>" : "") + '<optgroup label="By Hand">' + group(false) + "</optgroup></select></label></p>";
   const fixed = s.kind === "goal" || auto ? "on" : !allowsAutopay() ? "off" : null, value = fixed || (d.autopay ? "on" : "off");
   const by = s.kind === "once" ? "By Itself on the Date" : s.kind === "goal" ? "By Itself" : "By Itself on Each Date";
   const why = s.kind === "goal" ? "Any Day has no date: it's counted in your totals."
     : auto ? "Paid With pays it automatically on its dates."
     : fixed === "off" ? "Repeat After Payment starts again from when you tick it."
     : value === "on" ? "Counted in your totals on its dates, with nothing to tick."
-    : "On Today at its time, until you tick it.";
-  return paid + '<p><label>Count as Paid<br><select data-f="counted"' + (fixed ? " disabled" : "") + '><option value="off"' + (value === "off" ? " selected" : "") + '>When I Check It Off</option><option value="on"' + (value === "on" ? " selected" : "") + ">" + by + "</option></select></label><br><small>" + why + "</small></p>";
+    : "On Today at its Time, until you tick it.";
+  h += '<p><label>Count as Paid<br><select data-f="counted"' + (fixed ? " disabled" : "") + '><option value="off"' + (value === "off" ? " selected" : "") + '>When I Check It Off</option><option value="on"' + (value === "on" ? " selected" : "") + ">" + by + "</option></select></label><br><small>" + why + "</small></p>";
+  const remind = value === "on" ? (d.reminder === "off" ? "No reminder, so no Time." : "Reminds you at its Time below.") : null;
+  if (s.kind === "goal") h += '<p><label>Remind Me<br><select data-f="reminder" disabled><option>None</option></select></label><br><small>Any Day has no date to remind about.</small></p>';
+  else h += "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label>" + (remind ? "<br><small>" + remind + "</small>" : "") + "</p>";
+  return h;
 }
-// Remind Me's choices, the same for tasks and bills: at the item's time (in the morning when it has none: a bill
-// counted by itself), and the day before where that makes sense.
+// Remind Me's choices, the same for tasks and bills: at the item's time (a task with none: in the morning; a bill with
+// a reminder always has one), and the day before where that makes sense.
 function reminderOptions() {
-  const o = [["off", "None"], ["onTime", hasTime() && !billAutomatic() ? "At the time" : "In the morning"]];
+  const o = [["off", "None"], ["onTime", hasTime() || editor.isBill ? "At the time" : "In the morning"]];
   if (dayBeforeAllowed()) o.push(["dayBefore", "The day before"]);
   return o;
 }
@@ -337,10 +346,7 @@ function renderEditor() {
       else { h += everyRow(); if (!d.autopay) h += afterToggle("Repeat After Payment"); h += repeatDetails(); h += dateRow("Start Date", "start", s.start); }
     }
     h += fieldsEnd;
-    if (!billAutomatic()) h += timeFields();
-    // Remind Me, for every bill with a date, also one counted by itself (the day before, to have the money ready, or
-    // in the morning: it has no time); the same menu, in the same order, as a task's.
-    if (s.kind !== "goal") h += fields("Reminder") + "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label></p>" + fieldsEnd;
+    if (billTimed()) h += timeFields();
   } else {
     h += fields("Repeat") + "<p><label>Repeat<br>" + repeatTask + "</label></p>";
     if (s.kind === "afterDone") h += everyRow() + afterToggle("Repeat After Completion") + dateRow("Next Date", "nextDue", s.nextDue || s.start);
@@ -441,6 +447,8 @@ function editorChange(t) {
     case "wake": s.afterWaking = t.checked ? (s.afterWaking != null ? s.afterWaking : 0) : null; break;
     case "reminder":
       d.reminder = t.value;
+      // A reminder on a bill counted by itself brings its Time back: "when you wake up" to start, like a new task.
+      if (editor.isBill && d.reminder !== "off" && S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !editor.times.length) s.afterWaking = 0;
       break;
     // A method that pays itself counts it by itself; from one back to paying by hand, you tick it; from one hand
     // method to another (Cash to Mobile Payment), Count as Paid stays as you set it.

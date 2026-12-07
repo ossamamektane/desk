@@ -114,13 +114,13 @@ function itemDetails(it, group) {
   else if (s.afterWaking != null) how = "After waking";
   else if (restarts && s.unit === "hour") how = "From last done";
   else how = "At set times";
-  // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or in the morning).
+  // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or on the day, at its time).
   const counted = bill && I.isCounted(it) ? "Counted as paid" : bill && I.isAutopay(it) ? "Pays itself" : "";
   let reminder;
   if (it.reminder === "off" || (bill && I.isAnyDayBill(it))) reminder = counted ? "" : "No reminder";
   else if (it.reminder === "dayBefore" && !S.isHourly(s)) reminder = "Reminder the day before";
-  else if (bill && !counted) reminder = "Reminder on the day";
-  else reminder = timed && !counted ? "Reminder at the time" : "Reminder in the morning";
+  else if (bill) reminder = "Reminder on the day";
+  else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
   // Each part stays on one line; a line only breaks after a "·".
   // One line, no "Bill" or "Task" (the tab says which): "On a schedule · Cash · Counted as paid".
   // The repeat style is left out when the schedule above already says it ("4 times a month · any day": not "Any day" again).
