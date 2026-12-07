@@ -6105,9 +6105,17 @@
     "Brush Teeth",
     "Watch National Geographic on Youtube With Reduced Brightness and Volume"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "399BF467-ED04-433A-8A43-4EB5831AA661",
+     "at": 1796620823469,
+     "day": "2026-12-06",
+     "slot": null,
+     "step": 1
+    }
+   ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796620813596,
+   "modifiedAt": 1796620823469,
    "deletedAt": null
   },
   {
@@ -6428,7 +6436,7 @@
   },
   {
    "start": 1796619960000,
-   "end": 1796620740000
+   "end": 1796620800000
   }
  ]
 }
