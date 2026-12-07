@@ -534,9 +534,9 @@
   },
   {
    "id": "mxcjrmkbbwg3x2",
-   "title": "vvv",
-   "text": "vv",
-   "html": "<div>vv</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -547,7 +547,8 @@
    "folderAt": 1796604222971,
    "openedAt": 1796604225383,
    "createdAt": 1796604222971,
-   "updatedAt": 1796604225383
+   "updatedAt": 1796604230529,
+   "deletedAt": 1796604230529
   }
  ],
  "shared": {
