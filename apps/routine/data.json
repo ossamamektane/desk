@@ -2879,6 +2879,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "3DAA5BA3-E4C9-4CBC-B7BE-8E2B23CC1960",
+     "kind": "done",
+     "at": 1796672113627,
+     "day": "2026-12-07",
+     "slot": 6,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -3067,7 +3077,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796668717872,
+   "modifiedAt": 1796672113629,
    "deletedAt": null
   },
   {
