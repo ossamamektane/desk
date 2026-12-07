@@ -63,12 +63,12 @@ function agendaRow(e, item, clock) {
   const menu = moreMenu("act", e.id, [
     ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
-  // Steps: each its own box under the title while the task is open; the last one checks the task.
+  // Steps: each its own box right under the title while the task is open (the last one checks the task); when and
+  // how often go under them, so the name and its checklist read together.
   const steps = !checked && completable ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
-  const note = steps + noteHTML(item);
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));
-  return listRow(checkBox(e), title, agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu, note);
+  return listRow(checkBox(e), title + steps, agendaSubtitle(e, item, e.today || dayOf(clock.now)), right, menu, noteHTML(item));
 }
 // Tasks and Bills rows look like Today's: paused and finished ones get a greyed-out checkbox,
 // and the right column says what's going on (a countdown, Paused, Automatic, or "Any day this week").

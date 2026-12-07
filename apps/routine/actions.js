@@ -510,6 +510,9 @@ addEventListener("orientationchange", fitPage);
   // Keyboard shortcuts only matter with a keyboard and mouse, so phones don't show them.
   $("keysRow").hidden = !matchMedia("(pointer: fine)").matches;
   if (prefs.moved) { delete prefs.moved; savePrefs(); persist(); }
+  // A task counts from the day you're living, never later: older versions used the calendar day, so a task edited
+  // after midnight before sleeping waited for "after waking". Put back on every device (stamped, so it syncs).
+  { const living = liveClock().day; for (const i of db.items) if (i.deletedAt == null && i.trackFrom > living) mutate(i.id, (x) => { x.trackFrom = living; }); }
   const seen = Date.now();
   now = seen;
   showTab(location.hash.slice(1) || prefs.tab || "today");

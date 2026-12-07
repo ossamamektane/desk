@@ -2,8 +2,9 @@
 // Routine: task and bill editor. See app.js for the required script order.
 // ---------- Editor (same choices as the app's editor) ----------
 const editor = { open: false, isNew: true, isBill: false, draft: null, baseline: null, amountText: "", times: [] };
-// Today for the editor: the day you're living for tasks, the calendar day for bills.
-const livingDay = () => dayOf(Date.now()); // a day is the calendar day
+// The day you are living: it starts when you wake up, so an edit after midnight, before sleeping, still counts for
+// today (the calendar day made it start tomorrow, and the task waited for "after waking").
+const livingDay = () => liveClock().day;
 // Default reminder time for "any day" tasks: your evening (5-10 PM).
 // Now, rounded up to 5 minutes.
 const roundedNow = () => Math.min(Math.floor((minOfDay(Date.now()) + 4) / 5) * 5, 23 * 60 + 55);
