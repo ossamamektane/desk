@@ -4799,9 +4799,9 @@
     "times": [],
     "weekdays": [
      2,
+     3,
      4,
-     6,
-     7
+     6
     ],
     "afterWaking": 300,
     "nextDue": null,
@@ -4823,7 +4823,7 @@
      "end": "2026-12-06"
     }
    ],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-07",
    "log": [
     {
      "id": "C0E632E7-095E-465A-A74E-4B0FF409A83C",
@@ -4845,7 +4845,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796601505185,
+   "modifiedAt": 1796609561858,
    "deletedAt": null
   },
   {
