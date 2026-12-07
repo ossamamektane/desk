@@ -11,5 +11,9 @@
  "ai": {
   "on": true,
   "at": 1796468038138
+ },
+ "currency": {
+  "value": "MAD",
+  "at": 1
  }
 }
