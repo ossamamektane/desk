@@ -3221,7 +3221,7 @@
   {
    "id": "479717ED-0AE7-49BE-B693-A115DF5B0859",
    "title": "Groceries",
-   "notes": "",
+   "notes": "h",
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -3283,7 +3283,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796601649675,
+   "modifiedAt": 1796617598002,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -6390,7 +6390,7 @@
   },
   {
    "start": 1796616300000,
-   "end": 1796617500000
+   "end": 1796617560000
   }
  ]
 }
