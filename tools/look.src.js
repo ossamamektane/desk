@@ -21,9 +21,6 @@
     "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
     "::selection{background:#000000;color:#ffffff}" +
-    // Scrolling stops at the page's ends: no white space pulled in past the top or bottom (the bounce), in Desk and
-    // every frame and popup in it.
-    "html,body{overscroll-behavior:none}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
     // or word breaks to fit, and a field (sized by size= or cols=) narrows to its place. Buttons that wrap onto lines
     // of their own (a narrow phone, bigger text) keep a gap between them, never touching. A right-hand column (a
@@ -419,6 +416,9 @@
   // empty, the same height stays (the zero-width space keeps the line), so every page and tab ends alike however many
   // rows it has. Only an app's own page, not Desk's or a popup.
   var app = /\/apps\/[^/]+\//.test(location.pathname);
+  // Scrolling stops at a page's ends: no white space pulled in past the top or bottom (the bounce). Only pages (Desk
+  // and its apps): a frame inside a popup (Notes's text) would then keep a scroll over it from reaching the popup.
+  var still = "html,body{overscroll-behavior:none}";
   var page = app ? "body::after{content:attr(data-desk-end) \"\\200b\";display:block;text-align:center;font-size:smaller;margin-top:16px;padding-bottom:16px}" : "";
   // Loading: an app's page shows only "Loading…" until it says it's drawn with its saved things in
   // (DeskLook.ready(), once, after its first screen), then all of it at once: never an empty list that fills a
@@ -434,6 +434,6 @@
       try { if (window.parent !== window) window.parent.postMessage({ shell: "ready" }, "*"); } catch (e) {}
     };
   } else window.DeskLook.ready = function () {};
-  var s = document.createElement("style"); s.textContent = css + page; (document.head || document.documentElement).appendChild(s);
+  var s = document.createElement("style"); s.textContent = css + page + still; (document.head || document.documentElement).appendChild(s);
   wire(document);
 })();

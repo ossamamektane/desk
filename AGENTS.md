@@ -22,7 +22,7 @@ Anything outdated is removed and never used again (the owner's rule): a replaced
 - Answer fast, one job at a time (the owner's rule): split a message into jobs, list them easiest first, push and report each as it's done.
 - A screenshot taken on a Mac is twice the real size: a 750-pixel-wide picture is a 375-wide window. Measure in CSS pixels before calling a screen "too small"; a broken layout at a supported width is a bug to fix, not a reason for the notice.
 - Every popup opens at its top (`modal.js` scrolls it back), and nothing focuses a field at the bottom on opening: focusing scrolls to it. `tests/notes-edit-top.cjs` checks a long note and Routine's editor.
-- Pages don't bounce or pull past their ends (`overscroll-behavior:none` in look.js).
+- Pages don't bounce or pull past their ends (`overscroll-behavior:none` in look.js), but only pages: inside a frame (Notes's text in a popup) it stops a scroll over the frame from reaching the popup, so only the space around the text scrolled.
 - A setting every app has (currency) is one setting for all of them: `Keys.shared.get/set` in keys.js keeps it in `shell-currency`, syncs it and tells every open app. Settings that differ by app (reminders) stay in each app.
 - `overflow-wrap:anywhere` also shrinks what a table cell needs: a column can get squeezed to one letter a line. Short labels in their own column keep `overflow-wrap:normal` (look.js does it for `td[align=right]`).
 

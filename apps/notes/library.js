@@ -395,7 +395,7 @@ function openNote(d) {
     n.addEventListener("click", (e) => { if (e.target === n.documentElement) { body.focus(); const sel = n.getSelection(), range = n.createRange(); range.selectNodeContents(body); range.collapse(false); sel.removeAllRanges(); sel.addRange(range); } });
     n.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); $("noteBack").click(); } }); if (window.DeskLook) DeskLook.wire(n);
     // Editing a note opens at its top, title first, however long it is (like Apple Notes); tap where you want to write.
-    if (d) { const w = $("noteTitle").ownerDocument.defaultView; w.scrollTo(0, 0); requestAnimationFrame(() => w.scrollTo(0, 0)); } else $("noteTitle").focus();
+    if (d) { const w = $("noteTitle").ownerDocument.defaultView; w.document.activeElement?.blur?.(); document.activeElement?.blur?.(); w.scrollTo(0, 0); requestAnimationFrame(() => w.scrollTo(0, 0)); } else $("noteTitle").focus();
     if (!d && noteTitleText()) saveNote();
   };
   f.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">' + FONT() + EDIT_SPACING + '</head><body bgcolor="#ffffff" marginwidth="3" leftmargin="3" marginheight="2" topmargin="2" contenteditable="true" role="textbox" aria-label="Note" aria-multiline="true"><font size="4">' + html + '</font></body></html>';

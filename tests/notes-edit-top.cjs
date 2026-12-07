@@ -11,9 +11,15 @@ const root=path.join(__dirname,'..');let failures=0;const ok=(v,m)=>{console.log
   const d={id:'long1',isNote:true,title:'Long Note',text,pos:{s:0,c:0},createdAt:n,openedAt:n,updatedAt:n,posAt:n};docs.push(d);renderLibrary();
   const top=()=>{const t=$('noteTitle'),v=t.ownerDocument.defaultView,b=t.getBoundingClientRect();return {y:Math.round(v.scrollY),shown:b.top>=0&&b.bottom<=v.innerHeight};};
   openNote(d);await w(700);const fresh=top();
+  return {fresh};});
+ const at=await N.evaluate(()=>{let r=$('noteFrame').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+Math.min(r.height,200)/2,w=$('noteFrame').ownerDocument.defaultView;while(w.frameElement){const f=w.frameElement.getBoundingClientRect();x+=f.left;y+=f.top;w=w.parent;}return {x,y};});
+ await p.mouse.move(at.x,at.y);await p.mouse.wheel(0,600);await p.waitForTimeout(500);
+ const wheel=await N.evaluate(()=>Math.round($('noteTitle').ownerDocument.defaultView.scrollY));
+ ok(wheel>0,'scrolling over the note text scrolls the popup: '+wheel);
+ const r2=await N.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),top=()=>{const t=$('noteTitle'),v=t.ownerDocument.defaultView,b=t.getBoundingClientRect();return {y:Math.round(v.scrollY),shown:b.top>=0&&b.bottom<=v.innerHeight};};
   $('noteRead').click();await w(500);const rv=$('playBtn').ownerDocument.defaultView;rv.scrollTo(0,99999);await w(100);
-  $('editBtn').click();await w(700);return {fresh,fromRead:top(),tall:$('noteTitle').ownerDocument.documentElement.scrollHeight};});
- ok(r.tall>1400,'the note is longer than the screen: '+r.tall);
+  $('editBtn').click();await w(700);return {fromRead:top(),tall:$('noteTitle').ownerDocument.documentElement.scrollHeight};});
+ const r0=r;Object.assign(r,r2);ok(r.tall>1400,'the note is longer than the screen: '+r.tall);
  ok(r.fresh.y===0&&r.fresh.shown,'Edit opens at the top with the title: '+JSON.stringify(r.fresh));
  ok(r.fromRead.y===0&&r.fromRead.shown,'Edit from Read scrolled down opens at the top too: '+JSON.stringify(r.fromRead));
  await p.setViewportSize({width:390,height:420});await p.goto('https://desk.test/#routine');await p.waitForTimeout(1500);const R=p.frame({name:'routine'});
