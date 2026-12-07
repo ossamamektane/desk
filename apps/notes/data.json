@@ -556,10 +556,8 @@
   "follow": true,
   "mix": true,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1796677567942,
+  "modifiedAt": 1796677623206,
   "sort": "name",
-  "folders": [
-   "ff"
-  ]
+  "folders": []
  }
 }
