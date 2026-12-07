@@ -248,9 +248,9 @@
     $('formContext').innerHTML = breakText(Array.from(context).slice(0,45).join('') + (Array.from(context).length > 45 ? '…' : ''), 14);
     $('formContext').title = context;
     $('save').textContent = r ? 'Save' : 'Add'; $('deleteRow').hidden = !r;
-    // Adding from inside a folder (Shops) or a tab (Belongings: To Get, Owned) puts it there: no box asking again.
-    // Edit shows them, to move it.
-    $('statusRow').hidden = shops || aims || !r; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops || (!r && !!category); $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
+    // Adding from a tab (Belongings: To Get, Owned) puts it there: no box asking again; Edit shows it, to move it.
+    // Shops' Folder box: showNewCategory.
+    $('statusRow').hidden = shops || aims || !r; $('kindRow').hidden = shops || aims; if (!shops) $('categoryRow').hidden = true; $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
     document.querySelector('header').hidden = true; if (!DeskModal.supported) { $('tab-list').hidden = true; $('tab-settings').hidden = true; } $('editor').hidden = false; DeskModal.open($('editor')); if (!r) (shops ? $('url') : $('name')).focus(); canSaveNow(); // new: its first field, ready to type; editing: nothing
   }
   // Shops keeps a site, not a page: a pasted link becomes its domain at once; typed text when leaving the field.
@@ -266,7 +266,15 @@
     box.innerHTML = names.map(n => '<option value="'+escape(n)+'">'+escape(n)+'</option>').join('') + '<option value="'+NEW_CATEGORY+'">New Folder…</option>';
     box.value = value || (names.length ? names[0] : NEW_CATEGORY); $('categoryNew').value = ''; showNewCategory();
   }
-  function showNewCategory() { $('categoryNewRow').hidden = $('category').value !== NEW_CATEGORY; $('categoryNew').required = !$('categoryNewRow').hidden; }
+  // Each its own row, like every field. The Folder box shows only when there's a choice: not when adding inside a
+  // folder (it goes there; Edit can move it), and not before there are folders: then only the first one's name is
+  // asked ("Folder"). New Folder… asks for its name in the row under it.
+  function showNewCategory() {
+    const none = !categories().length && $('category').value === NEW_CATEGORY;
+    $('categoryRow').hidden = !shops || none || (!editing && !!category);
+    $('categoryNewRow').hidden = $('category').value !== NEW_CATEGORY; $('categoryNew').required = !$('categoryNewRow').hidden;
+    $('categoryNewLabel').textContent = none ? 'Folder' : 'New Folder Name';
+  }
   const categoryValue = () => ($('category').value === NEW_CATEGORY ? $('categoryNew').value : $('category').value).trim();
   if ($('category').tagName === 'SELECT') $('category').onchange = () => { showNewCategory(); if (!$('categoryNewRow').hidden) $('categoryNew').focus(); };
   function updateFields() { $('brandRow').hidden = shops || aims || $('kind').value !== 'exact'; $('brand').required = false; $('category').required = shops; $('url').required = shops; }
