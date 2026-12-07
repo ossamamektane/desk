@@ -4,7 +4,7 @@ A plain-HTML library for notes, with reading and AI voices.
 
 ## Notes
 
-Choose Add under Notes. Enter a title separately from the note; both save automatically. Read opens the note in the player; Edit returns to writing. There are no formatting controls for new edits. Existing supported formatting remains visible. Pasted text is plain text. Images and tables are not supported.
+Choose Add under Notes. Enter a title separately from the note; both save automatically. Read opens the note in the player; Edit returns to writing, at the note's top with its title, however long it is (tap where you want to write). There are no formatting controls for new edits. Existing supported formatting remains visible. Pasted text is plain text. Images and tables are not supported.
 
 ## Folders
 

@@ -1,0 +1,23 @@
+// Every popup opens at its top (modal.js), and Edit on a long note opens at its top, the title showing, in Desk's popup, also coming from Read scrolled down.
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');let failures=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)failures++;};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});
+ const c=await b.newContext({viewport:{width:390,height:700},serviceWorkers:'block'});
+ await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
+ await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+ const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('https://desk.test/#notes');await p.waitForTimeout(1500);const N=p.frame({name:'notes'});
+ const r=await N.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),n=Date.now(),text=Array.from({length:120},(_,i)=>'Line number '+(i+1)+' of a long note.').join('\n');
+  const d={id:'long1',isNote:true,title:'Long Note',text,pos:{s:0,c:0},createdAt:n,openedAt:n,updatedAt:n,posAt:n};docs.push(d);renderLibrary();
+  const top=()=>{const t=$('noteTitle'),v=t.ownerDocument.defaultView,b=t.getBoundingClientRect();return {y:Math.round(v.scrollY),shown:b.top>=0&&b.bottom<=v.innerHeight};};
+  openNote(d);await w(700);const fresh=top();
+  $('noteRead').click();await w(500);const rv=$('playBtn').ownerDocument.defaultView;rv.scrollTo(0,99999);await w(100);
+  $('editBtn').click();await w(700);return {fresh,fromRead:top(),tall:$('noteTitle').ownerDocument.documentElement.scrollHeight};});
+ ok(r.tall>1400,'the note is longer than the screen: '+r.tall);
+ ok(r.fresh.y===0&&r.fresh.shown,'Edit opens at the top with the title: '+JSON.stringify(r.fresh));
+ ok(r.fromRead.y===0&&r.fromRead.shown,'Edit from Read scrolled down opens at the top too: '+JSON.stringify(r.fromRead));
+ await p.setViewportSize({width:390,height:420});await p.goto('https://desk.test/#routine');await p.waitForTimeout(1500);const R=p.frame({name:'routine'});
+ const rt=await R.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));openEditor(newItem(Date.now()),true,false);await w(400);const v=$('editor').ownerDocument.defaultView;v.scrollTo(0,99999);await w(100);const down=Math.round(v.scrollY);DeskModal.close();await w(300);openEditor(newItem(Date.now()),true,false);await w(400);return {down,again:Math.round($('editor').ownerDocument.defaultView.scrollY)};});
+ ok(rt.down>0&&rt.again===0,'a Routine editor scrolled down opens at its top next time: '+JSON.stringify(rt));
+ ok(!errs.length,'no errors: '+errs.join(' | '));
+ await b.close();console.log(failures?failures+' FAILED':'ALL PASS');process.exit(failures?1:0);})().catch(e=>{console.error(e);process.exit(1)});
