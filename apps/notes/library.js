@@ -273,11 +273,13 @@ $("folderDelete").addEventListener("click", () => {
   shared.folders = (Array.isArray(shared.folders) ? shared.folders : []).filter((n) => n !== name); saveShared();
   moveFolder(name, ""); if (folder === name) folder = null; saveDocs(); closePanel();
 });
-// The Folder box in a note's and a text's editor: None, then every folder.
-function fillFolders(sel, value) {
+// The Folder box in a note's and a text's editor: None, then every folder. It shows only when there's a choice to
+// make: not when there are no folders, and not when adding inside a folder (it goes there; Edit can move it later).
+function fillFolders(sel, value, isNew) {
   const names = folderNames(); if (value && !names.includes(value)) names.push(value);
   sel.innerHTML = '<option value="">None</option>' + names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + "</option>").join("");
   sel.value = value || "";
+  sel.closest("tr").hidden = !names.length || (isNew && !!folder);
 }
 
 // ---------- Notes: title and content save automatically ----------
@@ -385,7 +387,7 @@ function openNote(d) {
   stop(true); noteIsNew = !d; noteEditing = d || null; noteAt = d ? d.updatedAt || 0 : 0; noteReady = false;
   setNoteTitle(d && d.title !== "Untitled" ? d.title : ""); noteShownHTML = null; noteShownTitle = noteTitleText();
   $("noteRead").disabled = !d || !readingText(d).trim(); $("noteDelete").disabled = !d;
-  fillFolders($("noteFolder"), d ? d.folder : folder || ""); // a new note goes in the folder that's open
+  fillFolders($("noteFolder"), d ? d.folder : folder || "", !d); // a new note goes in the folder that's open
   noteMessage("");
   const f = $("noteFrame"), html = editableHTML(d) || "<div><br></div>"; // a new note's first line is a line like the others
   f.onload = () => {
@@ -455,7 +457,7 @@ function openAdd(d, asNote) {
   $("addTitle").textContent = (d ? "Edit " : "New ") + (editingNote ? "Note" : "Text");
   $("addSave").textContent = d ? "Save" : "Add";
   $("docTitle").value = d ? d.title : ""; $("docText").value = d ? d.text : "";
-  $("deleteRow").hidden = !d; fillFolders($("docFolder"), d ? d.folder : folder || "");
+  $("deleteRow").hidden = !d; fillFolders($("docFolder"), d ? d.folder : folder || "", !d);
   updateCount(); openPanel("addPanel");
 }
 function updateCount() {

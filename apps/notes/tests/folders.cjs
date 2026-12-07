@@ -39,6 +39,12 @@ ok(await p.evaluate(()=>findDoc('a').folder==='Home'&&findDoc('a').text==='Alpha
 // A new note made in a folder goes in it.
 await p.click('[data-folder="Home"]');await p.waitForTimeout(200);await p.click('#addNoteBtn');await p.waitForTimeout(400);
 ok(await p.evaluate(`(${g('noteFolder')}).value==='Home'`),'a new note in Home starts in Home');
+// The Folder box only shows when there's a choice: not when adding inside a folder, yes when editing; none with no folders.
+ok(await p.evaluate(`(${g('noteFolder')}).closest('tr').hidden`),'adding inside a folder: no Folder box');
+await p.evaluate(()=>{openNote(findDoc('a'));});await p.waitForTimeout(400);
+ok(await p.evaluate(`!(${g('noteFolder')}).closest('tr').hidden`),'editing: the Folder box, to move it');
+await p.evaluate(()=>{const n=Date.now();shared.folders=[];for(const d of docs)d.folder='';openNote(null);});await p.waitForTimeout(400);
+ok(await p.evaluate(`(${g('noteFolder')}).closest('tr').hidden`),'no folders: no Folder box (no lone None)');
 ok(!errs.length,'no errors '+errs.join(' | '));
 ok(await p.evaluate(()=>!document.querySelector('#libraryBody a[href]')),'rows have no address (no link bubble on a long press)');
 ok(await p.evaluate(()=>{const a=document.querySelector('#libraryBody [data-open]');const e=new DragEvent('dragstart',{bubbles:true,cancelable:true});a.dispatchEvent(e);return e.defaultPrevented;}),'a row can\'t be dragged out (its title and address in a bubble)');

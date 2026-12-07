@@ -247,7 +247,9 @@
     $('formContext').innerHTML = breakText(Array.from(context).slice(0,45).join('') + (Array.from(context).length > 45 ? '…' : ''), 14);
     $('formContext').title = context;
     $('save').textContent = r ? 'Save' : 'Add'; $('deleteRow').hidden = !r;
-    $('statusRow').hidden = shops || aims; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops; $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
+    // Adding from inside a folder (Shops) or a tab (Belongings: To Get, Owned) puts it there: no box asking again.
+    // Edit shows them, to move it.
+    $('statusRow').hidden = shops || aims || !r; $('kindRow').hidden = shops || aims; $('categoryRow').hidden = !shops || (!r && !!category); $('urlRow').hidden = !shops; clearWarn($('form')); updateFields();
     document.querySelector('header').hidden = true; if (!DeskModal.supported) { $('tab-list').hidden = true; $('tab-settings').hidden = true; } $('editor').hidden = false; DeskModal.open($('editor')); if (!r) (shops ? $('url') : $('name')).focus(); canSaveNow(); // new: its first field, ready to type; editing: nothing
   }
   // Shops keeps a site, not a page: a pasted link becomes its domain at once; typed text when leaving the field.

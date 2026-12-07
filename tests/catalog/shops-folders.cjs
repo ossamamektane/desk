@@ -39,6 +39,10 @@ const root=path.join(__dirname,'../..');let failures=0;function ok(v,m){console.
  ok(url==='www.shop.example',width+' pasted link becomes its domain: '+url);
  await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('category').value='Clothing';g('category').dispatchEvent(new Event('change',{bubbles:true}));g('save').click();});await p.waitForTimeout(200);
  await a.locator('[data-category=Clothing][role=link]').click();ok(await a.locator('#list a[href="https://www.shop.example"]').count()===1,width+' saved as the site only');
+ // Adding inside a folder puts it there: no Folder box (Edit has it, to move it).
+ await a.locator('#list [data-add-site]').first().click();await p.waitForTimeout(200);
+ ok(await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);return g('categoryRow').hidden&&g('category').value==='Clothing';}),width+' Add Site inside a folder: no Folder box, it goes there');
+ await frame.evaluate(()=>{const g=id=>(DeskModal.isOpen()&&DeskModal.get(id))||document.getElementById(id);g('cancel').click();});await p.waitForTimeout(200);
  // Editing a site lists every category (not only the one it's in), and moving it there works; New Folder… asks for a name.
  await a.locator('#list [data-edit]').first().click();await p.waitForTimeout(250);
  ok(await frame.evaluate(()=>document.querySelector('#list [data-edit]').hasAttribute('data-from')),width+' Edit... stays black while its popup is open');

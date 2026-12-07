@@ -8,7 +8,7 @@ Choose Add under Notes. Enter a title separately from the note; both save automa
 
 ## Folders
 
-The Library lists Folders first (Add Folder; Edit renames or deletes one), then the notes in no folder. Tap a folder to see its notes, with Back to return. A note's Folder box (under its text) moves it at once; a new note starts in the folder that's open. Search looks through every note and says which folder a found one is in. Deleting a folder keeps its notes in the Library. Folders sync: the list with the settings, and each note's folder with its own stamp (`folderAt`), so moving a note never undoes an edit on another device. `tests/folders.cjs` checks it.
+The Library lists Folders first (Add Folder; Edit renames or deletes one), then the notes in no folder. Tap a folder to see its notes, with Back to return. A note's Folder box moves it at once; a new note starts in the folder that's open. The box shows only when there's a choice (`fillFolders`): never with no folders, and not when adding inside a folder (it goes there; Edit can move it). Shops does the same with a site's Folder, and Belongings with Status when adding from To Get or Owned. Search looks through every note and says which folder a found one is in. Deleting a folder keeps its notes in the Library. Folders sync: the list with the settings, and each note's folder with its own stamp (`folderAt`), so moving a note never undoes an edit on another device. `tests/folders.cjs` checks it.
 
 ## Reading
 
