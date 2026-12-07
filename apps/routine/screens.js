@@ -107,19 +107,16 @@ function itemDetails(it, group) {
   const restarts = s.kind === "afterDone" || (s.kind === "repeating" && s.fromDone);
   // Same words as the group headings and the editor.
   const repeat = s.kind === "once" ? "One time" : s.kind === "goal" ? "Any day" : restarts ? (bill ? "After payment" : "After completion") : "On a schedule";
-  const timed = s.unit === "hour" || s.afterWaking != null || s.times.length > 0 || (s.kind === "afterDone" && s.nextDueTime != null);
   let how;
   if (bill) how = I.PAYMENTS[I.payment(it)].short;
   else if (s.afterWaking != null) how = "After waking";
   else if (restarts && s.unit === "hour") how = "From last done";
   else how = "At set times";
-  // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or on the day, at its time).
+  // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or on the day, at its
+  // time). A task always reminds you at its time, so it says nothing about it.
   const counted = bill && I.isCounted(it) ? "Counted as paid" : bill && I.isAutopay(it) ? "Pays itself" : "";
-  let reminder;
-  if (it.reminder === "off" || (bill && I.isAnyDayBill(it))) reminder = counted ? "" : "No reminder";
-  else if (it.reminder === "dayBefore" && !S.isHourly(s)) reminder = "Reminder the day before";
-  else if (bill) reminder = "Reminder on the day";
-  else reminder = timed ? "Reminder at the time" : "Reminder in the morning";
+  const r = I.reminder(it);
+  const reminder = !bill ? "" : r === "off" ? (counted ? "" : "No reminder") : r === "dayBefore" && !S.isHourly(s) ? "Reminder the day before" : "Reminder on the day";
   // Each part stays on one line; a line only breaks after a "·".
   // One line, no "Bill" or "Task" (the tab says which): "On a schedule · Cash · Counted as paid".
   // The repeat style is left out when the schedule above already says it ("4 times a month · any day": not "Any day" again).

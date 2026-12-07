@@ -454,7 +454,10 @@ const I = {
   isCounted: (i) => (I.isAutopay(i) && !I.PAYMENTS[I.payment(i)].auto) || I.isAnyDayBill(i),
   // Any day (3 times a week, any day): bills only, always counted as paid (there's no date to pay it on), no time.
   isAnyDayBill: (i) => I.hasCost(i) && i.schedule.kind === "goal",
-  // Bills that need nothing from you: they pay themselves or are counted. Never on Today, no reminders.
+  // When it reminds you: a task always at its time (that's what its time is for; Settings › Reminders turns them all
+  // off); a bill as its Remind Me says (off, onTime, dayBefore), never an any-day one (no date to remind about).
+  reminder: (i) => (!I.hasCost(i) ? "onTime" : I.isAnyDayBill(i) ? "off" : i.reminder || "off"),
+  // Bills that need nothing from you: they pay themselves or are counted. Never on Today; they remind you only if asked.
   isAutomatic: (i) => I.isAutopay(i) || I.isAnyDayBill(i),
   // A one-time item that's been done or skipped.
   isFinished: (i) => i.schedule.kind === "once" && i.log.some((e) => e.day === i.schedule.start),

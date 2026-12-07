@@ -38,6 +38,10 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   await p.click('[data-tab=tasks]'); await p.evaluate(() => openEditor(newItem(Date.now()), true, false)); await p.waitForTimeout(100);
   await p.selectOption('[data-f=taskRepeat]', 'week');
   ok(!(await p.locator('[data-f=anyDay]').count()), 'the task editor has no Any Day');
+  // Every task reminds you at its time, even one saved with reminder "off": no Remind Me in the task editor.
+  ok(!(await p.locator('[data-f=reminder]').count()), 'the task editor has no Remind Me');
+  const asked = await p.evaluate(() => ['m', 'o'].map((id) => I.reminder(db.items.find((i) => i.id === id))).join() + '|' + I.reminder(db.items.find((i) => i.id === 'r')));
+  ok(asked === 'onTime,onTime|off', 'tasks always remind at their time, an any-day bill never (' + asked + ')');
   ok(!/left/.test(await p.evaluate(() => document.body.innerText)), 'nothing says time left');
   ok(!p.errs.length, 'no JS errors ' + p.errs.join('; '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

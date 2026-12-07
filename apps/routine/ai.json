@@ -7,7 +7,7 @@
     "steps": { "type": "list", "of": { "type": "string" }, "about": "A task's steps, in order (Shave, Cold Shower): one task for things done together, instead of a title with \"&\". Checked one by one on Today; the last completes it. For a bill, its list (Groceries: what to buy; Car Repair: what to fix); the last marks it paid." },
     "cost": { "type": "number", "min": 0, "null": true, "about": "A bill's amount (in settings.currency); null for a task." },
     "autopay": { "type": "boolean", "about": "A bill counted as paid on its dates without a check-off (Count as Paid, or a method that pays itself); needs no time. false: it is on Today at a time, to check off." },
-    "reminder": { "enum": ["off", "onTime", "dayBefore"] },
+    "reminder": { "enum": ["off", "onTime", "dayBefore"], "about": "A bill's Remind Me: at its time (onTime) or the day before; off: none. A task always reminds at its time, whatever this says (keep onTime)." },
     "schedule": { "type": "object", "set": { "trackFrom": "$today", "snoozes": [] }, "about": "When it's due. Only the parts given change.", "fields": {
       "kind": { "enum": ["repeating", "once", "goal"], "about": "repeating: every N units; once: one day (nextDue); goal (bills only, everyday spending): goalCount times per goalPeriod, any day, always counted as paid, no time. Tasks always have a day and a time (times or afterWaking); so does a bill you check off (autopay false)." },
       "every": { "type": "integer", "min": 1, "max": 999 },

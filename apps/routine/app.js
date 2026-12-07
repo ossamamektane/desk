@@ -464,9 +464,9 @@ function remindersPlan(from) {
     return parts.join(" · ");
   };
   for (const item of db.items) {
-    // A bill counted by itself (or that pays itself) reminds you too when you ask: in the morning (it has no time),
-    // or the day before. An any-day bill has no date to remind about.
-    if (!I.isActive(item) || item.reminder === "off" || I.isAnyDayBill(item)) continue;
+    // Every task at its time; a bill when its Remind Me asks, at its time or the day before (I.reminder).
+    const reminder = I.reminder(item);
+    if (!I.isActive(item) || reminder === "off") continue;
     const s = item.schedule;
     const days = S.isHourly(s) ? 3 : 9;
     for (let o = 0; o < days; o++) {
@@ -474,7 +474,7 @@ function remindersPlan(from) {
       if (!S.occurs(s, d)) continue;
       if (s.kind === "repeating" && d < item.trackFrom) continue;
       const isCurrent = d === clock.day, wake = isCurrent ? clock.wake : null;
-      if (S.usesWake(s) && wake == null && item.reminder !== "dayBefore") continue;
+      if (S.usesWake(s) && wake == null && reminder !== "dayBefore") continue;
       const end = isCurrent ? C.reminderEnd(clock) : LONGEST_DAY;
       const logged = S.isHourly(s) ? P.loggedSlots(item, d, clock) : new Set();
       let slots = S.slots(s, d, wake, end);
@@ -487,7 +487,7 @@ function remindersPlan(from) {
         else if (P.entryAt(item, d, slot.key, clock)) continue;
         if (!isCurrent && S.isHourly(s) && C.isUp(clock) && slot.minute != null && dDate(d, slot.minute) <= dayEnds) continue;
         const occ = occurrenceID(item.id, d, slot.key);
-        if (item.reminder === "dayBefore" && !S.isHourly(s)) {
+        if (reminder === "dayBefore" && !S.isHourly(s)) {
           const fire = dDate(addDays(d, -1), slot.minute != null ? slot.minute : 540);
           if (fire > date) out.push({ id: "b|" + occ, date: fire, title: I.title(item), body: body(item, true, slot.minute) });
           continue;

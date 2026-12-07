@@ -65,11 +65,6 @@ function dayBeforeAllowed() {
 const allowsAutopay = () => editor.draft.schedule.kind === "repeating" || editor.draft.schedule.kind === "once";
 // The bill being edited is set to pay itself.
 const paidAutomatically = () => editor.isBill && editor.draft.autopay && allowsAutopay();
-// True if the item has a time of day (decides "At the time" vs "In the morning").
-function hasTime() {
-  const s = editor.draft.schedule;
-  return editor.times.length > 0 || s.afterWaking != null || S.isHourly(s);
-}
 // The Amount field as a number, or null if empty/invalid.
 function parsedAmount() { const v = parseAmount(editor.amountText); return v != null && v > 0 ? v : null; }
 // Every task and bill you do needs a time: set times or "After I Wake Up" (hourly ones always have one).
@@ -173,10 +168,10 @@ function paymentRows() {
   else h += "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label>" + (remind ? "<br><small>" + remind + "</small>" : "") + "</p>";
   return h;
 }
-// Remind Me's choices, the same for tasks and bills: at the item's time (a task with none: in the morning; a bill with
-// a reminder always has one), and the day before where that makes sense.
+// A bill's Remind Me choices: at its Time (a bill with a reminder always has one), and the day before where that makes
+// sense. Tasks have none: a task always reminds you at its Time.
 function reminderOptions() {
-  const o = [["off", "None"], ["onTime", hasTime() || editor.isBill ? "At the time" : "In the morning"]];
+  const o = [["off", "None"], ["onTime", "At the time"]];
   if (dayBeforeAllowed()) o.push(["dayBefore", "The day before"]);
   return o;
 }
@@ -357,9 +352,7 @@ function renderEditor() {
       if (s.unit !== "hour" || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
     }
     h += fieldsEnd;
-    h += timeFields();
-    h += fields("Reminder") + "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label></p>";
-    h += fieldsEnd;
+    h += timeFields(); // a task reminds you at its Time: no Remind Me to ask
   }
   h += "<tr><td align=\"center\"><small id=\"sumLine\">" + sumHTML() + "</small></td></tr>";
   if (!editor.isNew) {
@@ -468,6 +461,7 @@ function saveEditor() {
   item.cost = editor.isBill ? parsedAmount() : null;
   if (editor.isBill) item.payment = I.payment(item);
   if (item.cost == null || !allowsAutopay()) item.autopay = false;
+  if (!editor.isBill) item.reminder = "onTime"; // a task always reminds you at its time
   if (I.isAnyDayBill(item)) item.reminder = "off"; // no date to remind about
   if (item.reminder === "dayBefore" && !dayBeforeAllowed()) item.reminder = "onTime";
   const today = livingDay();
