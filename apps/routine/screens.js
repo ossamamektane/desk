@@ -50,7 +50,9 @@ function checkBox(e) {
 // Short right-column texts like "7 days late" never break across lines, even on small screens.
 const keepTogether = (html) => html.replace(/<[^>]*>/g, "").length <= 12 ? html.replace(/ (?![^<]*>)/g, "&nbsp;") : html;
 // box = null: no checkbox (Tasks and Bills are for managing items; checking off happens on Today).
-const listRow = (box, title, sub, cd, menu, extra) => "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + title + (sub ? "<br><small>" + sub + "</small>" : "") + (extra || "") + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
+// The name, then what the task includes (steps, Notes), then when and how as the last line (a fold-out ends its own
+// line, so no break after it).
+const listRow = (box, title, sub, cd, menu, extra) => "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + title + (extra || "") + (sub ? (/<\/details>$/.test(extra || "") ? "" : "<br>") + "<small>" + sub + "</small>" : "") + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
   '<button type="button" data-more="' + menu.key + '" aria-expanded="false">More</button></td></tr><tr data-menu="' + menu.key + '" hidden><td colspan="4" align="right">' + menu.html + "</td></tr>";
 const noteHTML = (item) => item.notes ? '<br><details data-note="' + esc(item.id) + '"><summary><small>Notes</small></summary><small>' + esc(item.notes).replace(/\n/g, "<br>") + "</small></details>" : "";
 // One row on Today with its More buttons (only actions that are possible for it).
@@ -63,8 +65,8 @@ function agendaRow(e, item, clock) {
   const menu = moreMenu("act", e.id, [
     ["undo", "Undo", canUndo], ["doneAt", (e.isBill ? "Paid" : "Done") + " At...", completable], ["changeAt", "Change Time...", e.state === "done" && e.logID],
     ["edit", "Edit...", true], ["pause", "Pause", true]]);
-  // Steps: each its own box right under the title while the task is open (the last one checks the task); when and
-  // how often go under them, so the name and its checklist read together.
+  // Steps: each its own box right under the title while the task is open (the last one checks the task); Notes, then
+  // when and how often as the last line (listRow), so the name and its checklist read together.
   const steps = !checked && completable ? I.steps(item).map((x, k) => '<br><label><input type="checkbox" data-step="' + esc(e.id) + '" value="' + k + '"' + (I.stepDone(item, e.day, e.slot, k) ? " checked" : "") + "> <small>" + esc(x) + "</small></label>").join("") : "";
   const title = checked ? "<s>" + esc(I.title(item)) + "</s>" : esc(I.title(item));
   const right = (I.isAutopay(item) && !checked) ? stateText(item, e, clock) : e.state === "waiting" ? "After waking" : countdownHTML(P.label(e, clock.now, clock.day));

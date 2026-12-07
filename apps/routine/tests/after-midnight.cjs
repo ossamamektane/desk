@@ -1,6 +1,6 @@
 // After midnight, before sleeping, it is still the day you woke up: an edit then counts from that day (livingDay), and a task
 // saved by an older version with the calendar day (trackFrom tomorrow) is put back, so it counts down instead of "After waking".
-// On Today, a task's steps sit right under its name and when it is goes under them.
+// On Today, a task's steps sit right under its name, then Notes; when it is is the last line (on Tasks too).
 const { chromium } = require('/vercel/sandbox/node_modules/playwright'); const fs = require('fs'), path = require('path');
 const WEB = process.env.WEB || path.join(__dirname, '..'), SITE = 'https://ossamamektane.github.io/desk/apps/routine/';
 const KEYS = [path.join(WEB, '../../keys.js'), path.join(WEB, 'keys.js')].find((f) => fs.existsSync(f));
@@ -23,7 +23,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
     p.ctx = ctx; return p;
   }
   const sched = { kind: 'repeating', every: 5, unit: 'hour', start: '2026-02-01', times: [], weekdays: [], afterWaking: 15, nextDue: null, nextDueTime: null, fromDone: true, goalCount: 3, goalPeriod: 'week', monthDays: [], months: [], nth: null };
-  const eat = goal('eat', 'Eat', 1, 'week', { schedule: sched, reminder: 'onTime', trackFrom: '2026-03-03', steps: ['Vegetables', 'Eggs'],
+  const eat = goal('eat', 'Eat', 1, 'week', { schedule: sched, reminder: 'onTime', trackFrom: '2026-03-03', steps: ['Vegetables', 'Eggs'], notes: 'Slowly',
     log: [{ id: 'a', kind: 'done', at: T('2026-03-02T23:15:00'), day: '2026-03-02', slot: 0 }] });
   const p = await page(T('2026-03-03T04:12:00'), [eat], { wakes: { '2026-03-02': 800 } });
   const st = await p.evaluate(() => ({ living: livingDay(), day: liveClock().day, track: db.items[0].trackFrom, row: document.querySelector('#todayBody').innerText }));
@@ -31,7 +31,7 @@ const done = (day, h) => ({ id: 'L' + day + (h || 12) + Math.random(), kind: 'do
   ok(st.track === '2026-03-02', 'a start saved as tomorrow (the calendar day) is put back to the day being lived: ' + st.track);
   ok(/Eat/.test(st.row) && !/After waking/.test(st.row) && /In\s3m/.test(st.row), 'Eat, 5 hours after 11:15 pm, says In 3m, not After waking: ' + JSON.stringify(st.row));
   const order = await p.evaluate(() => { const td = document.querySelector('#todayBody [data-step]').closest('td'); return td.innerText.split('\n').map((x) => x.trim()).filter(Boolean); });
-  ok(order[0] === 'Eat' && order[1] === 'Vegetables' && order[2] === 'Eggs' && /4:15/.test(order[3]), 'the steps sit right under the name, when it is goes under them: ' + JSON.stringify(order));
+  ok(order.join('|').replace(/\u00a0/g, ' ') === 'Eat|Vegetables|Eggs|Notes|4:15 AM · Every 5 hours', 'the steps sit right under the name, then Notes; when it is is the last line: ' + JSON.stringify(order));
   ok(!p.errs.length, 'no errors: ' + p.errs.join(' | '));
   await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
