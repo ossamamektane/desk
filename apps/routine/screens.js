@@ -365,6 +365,7 @@ function render() {
   // Synced settings: shown here, so a change from another device shows at once.
   HOUR24 = !!db.settings.hour24;
   $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("pref24").checked = HOUR24;
+  if (document.activeElement !== $("currency") && $("currency").value !== db.settings.currency) $("currency").value = db.settings.currency;
   const c = clockNow();
   pageEnd.tasks = pageEnd.bills = "";
   renderToday(c); renderTasks(c); renderBills(c);

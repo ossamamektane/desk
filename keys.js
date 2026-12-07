@@ -105,7 +105,7 @@
   }
   // Keys only this page uses (not copied into the apps' frames).
   function keep(name, value) { try { if (value) localStorage.setItem(NAMES[name], value); else localStorage.removeItem(NAMES[name]); } catch (e) {} }
-  addEventListener("storage", function (e) { if (e.key === NAMES.worker || e.key === NAMES.repo || e.key === null) { changed(); checkToken(false); } });
+  addEventListener("storage", function (e) { if (e.key === NAMES.worker || e.key === NAMES.repo || e.key === null) { changed(); checkToken(false); } else if (e.key === "shell-currency") changed(); });
   addEventListener("message", function (e) { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "keys") changed(); });
   // A key's box: shows what's saved. Typing changes nothing yet: Save lights up, and only Save uses the new
   // value (Enter saves, Escape puts the saved one back). The line under it says what's in use right now.
@@ -167,9 +167,9 @@
   }
   // Desk's settings that follow you to every device, in Desk's file too, each with when it was set ("at"): the
   // passcode (lock.js: { salt, hash, rounds, at }, or { at } once turned off), AI (ai.js: { on, at }) and the time
-  // zone (zone.js: { zone, at }).
+  // zone (zone.js: { zone, at }), and the settings every app shares (Keys.shared: the currency, { value, at }).
   // The newest wins, like the worker.
-  var SYNCED = { passcode: "shell-passcode", ai: "shell-ai", zone: "shell-zone" };
+  var SYNCED = { passcode: "shell-passcode", ai: "shell-ai", zone: "shell-zone", currency: "shell-currency" };
   function local(k) { try { var v = JSON.parse(localStorage.getItem(SYNCED[k]) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
   function newer(a, b) { return !!a && typeof a === "object" && +a.at > 0 && (!b || typeof b !== "object" || +a.at > (+b.at || 0)); }
   // Takes the file's newer settings; true when this device has one the file doesn't have yet.
@@ -177,9 +177,28 @@
     var give = false;
     for (var k in SYNCED) {
       var t = file && file[k], m = local(k);
-      if (newer(t, m)) { try { localStorage.setItem(SYNCED[k], JSON.stringify(t)); } catch (e) {} changed(); } else if (newer(m, t)) give = true;
+      if (newer(t, m)) { spread(k, t); changed(); } else if (newer(m, t)) give = true;
     }
     return give;
+  }
+  // Puts a synced setting in this page and every app's frame (the Mac and iPhone apps keep a copy of the storage per
+  // frame), and tells the frames to use it.
+  function spread(k, v) {
+    var put = function (ls) { try { ls.setItem(SYNCED[k], JSON.stringify(v)); } catch (e) {} };
+    put(localStorage);
+    for (var i = 0; i < window.frames.length; i++) {
+      try { if (window.frames[i].localStorage !== localStorage) put(window.frames[i].localStorage); } catch (e) {}
+      try { window.frames[i].postMessage({ shell: "keys" }, "*"); } catch (e) {}
+    }
+  }
+  // A setting every app shares (the currency): one value for all of them, on every device. Set from any app, it
+  // goes through Desk (the top page), to every app now and to Desk's file for the other devices.
+  function sharedGet(k) { var v = SYNCED[k] && local(k); return v && v.value != null ? v.value : null; }
+  function sharedSet(k, value, at) {
+    if (!SYNCED[k]) return;
+    try { if (window.top !== window && window.top.Keys && window.top.Keys.shared) return window.top.Keys.shared.set(k, value, at); } catch (e) {}
+    var v = { value: value, at: at || Date.now() }; if (!newer(v, local(k))) return;
+    spread(k, v); changed(); share(true);
   }
   function dated(file) { var w = clean(file && file.worker); return { worker: w, at: w ? +file.workerAt || 1 : 0 }; }
   function take(w, at) { keep("at", at ? String(at) : ""); if (w !== worker()) save("worker", w, true); }
@@ -285,6 +304,8 @@
     tokenState: function () { return tokenState; }, everywhere: function () { return everywhere !== false; },
     // shareNow(): a synced setting just changed here (lock.js): save it in Desk's file now.
     shareNow: function () { share(true); },
+    // shared.get("currency"), shared.set("currency", "MAD"): see sharedSet.
+    shared: { get: sharedGet, set: sharedSet },
     check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);

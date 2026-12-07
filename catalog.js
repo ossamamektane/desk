@@ -66,7 +66,7 @@
   }
   const header = (title,right='',detail='') => '<tr><td '+(!shops ? 'colspan="2" ' : '')+'width="100%" bgcolor="#f2f2f7" valign="bottom" height="40"><small>'+escape(title.toUpperCase())+'</small>'+(detail ? '<br><small>'+escape(detail)+'</small>' : '')+'</td><td bgcolor="#f2f2f7" align="right" valign="bottom" nowrap>'+right+'</td></tr>';
   function defaultCurrency() {
-    try { const c = JSON.parse(localStorage.getItem('routine-data') || '{}').settings?.currency; if (/^[A-Z]{3}$/.test(c || '')) return c; } catch (_) {}
+    const c = Keys.shared.get('currency'); if (/^[A-Z]{3}$/.test(c || '')) return c;
     try { const r = new Intl.Locale(navigator.language).maximize().region; return {MA:'MAD',FR:'EUR',DE:'EUR',ES:'EUR',GB:'GBP',US:'USD',CA:'CAD'}[r] || 'USD'; } catch (_) { return 'USD'; }
   }
   const config = d => ({currency: defaultCurrency(), reminders:false, modifiedAt:0, ...(d.settings || {}), currency:(d.settings && d.settings.currency) || defaultCurrency()});
@@ -335,8 +335,11 @@
     const settings = {...config(data), ...patch, modifiedAt:nextStamp()};
     if (saveLocal({...data, version:2, settings})) { render(); scheduleSync(); planDaily(); } else if (!shops) $('sort').value = sortMode(data);
   }
+  // The currency is one for every app (Keys.shared): picked here, Routine and the others use it too, and the other
+  // way round; each app keeps its own copy in its settings, so its file says it too.
+  function useSharedCurrency() { if (corrupt) return; const c = Keys.shared.get('currency'); if (!c) Keys.shared.set('currency', config(data).currency, 1); else if (/^[A-Z]{3}$/.test(c) && c !== (data.settings || {}).currency) setting({currency:c}); }
   $('currency').addEventListener('change', () => {
-    const currency = $('currency').value; if (/^[A-Z]{3}$/.test(currency)) setting({currency});
+    const currency = $('currency').value; if (/^[A-Z]{3}$/.test(currency)) { setting({currency}); Keys.shared.set('currency', currency); }
   });
   $('reminders').addEventListener('change', async () => {
     if (!$('reminders').checked) return setting({reminders:false});
@@ -515,7 +518,7 @@
   }
   async function poll() { if(!on() || corrupt || busy || !navigator.onLine) return; try { const r=await fetch(api+path+'?ref='+branch,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(lastTag?{'If-None-Match':lastTag}:{})}}); if(r.status===200) {const tag=r.headers.get('etag') || ''; if(!tag || tag!==lastTag) {lastTag=tag; scheduleSync(0);} } else if(r.status!==304) scheduleSync(0); } catch(_) {scheduleSync(0);} }
   addEventListener('message',e=>{if(e.source===window.parent && e.source!==window && e.data?.shell==='sync-now') scheduleSync(0);});
-  Keys.onChange(setKeys); setKeys(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
+  Keys.onChange(setKeys); Keys.onChange(useSharedCurrency); setKeys(); useSharedCurrency(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
   // Desk defers site updates while its header is hidden; standalone native apps do the same.
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));

@@ -429,7 +429,12 @@ const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = s
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
-$("currency").addEventListener("change", (ev) => { db.settings.currency = ev.target.value; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); });
+// The currency is one for every app (Keys.shared): picked here, Belongings, Shops and Aims use it too, and the
+// other way round; Routine keeps its own copy in its settings, so its file says it too.
+function setCurrency(code) { if (!/^[A-Z]{3}$/.test(code || "") || code === db.settings.currency) return; db.settings.currency = code; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); }
+function useSharedCurrency() { const c = Keys.shared.get("currency"); if (c) setCurrency(c); else Keys.shared.set("currency", db.settings.currency, 1); }
+$("currency").addEventListener("change", (ev) => { setCurrency(ev.target.value); Keys.shared.set("currency", ev.target.value); });
+Keys.onChange(useSharedCurrency);
 // Phones pause pages in the background; catch up as soon as the page is back.
 addEventListener("pageshow", () => tick());
 addEventListener("focus", () => tick());
@@ -506,6 +511,7 @@ addEventListener("orientationchange", fitPage);
   $("currency").innerHTML = '<optgroup label="Suggested">' + top.map(opt).join("") + '</optgroup><optgroup label="All Currencies">' + codes.map(opt).join("") + "</optgroup>";
   try { const n = new Intl.DisplayNames([LOC], { type: "language" }).of(LOC); $("language").textContent = n.charAt(0).toLocaleUpperCase(LOC) + n.slice(1); } catch (e) { $("language").textContent = LOC; }
   fitPage();
+  useSharedCurrency();
   $("currency").value = db.settings.currency;
   // Keyboard shortcuts only matter with a keyboard and mouse, so phones don't show them.
   $("keysRow").hidden = !matchMedia("(pointer: fine)").matches;
