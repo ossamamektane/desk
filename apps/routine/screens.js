@@ -50,10 +50,13 @@ function checkBox(e) {
 // Short right-column texts like "7 days late" never break across lines, even on small screens.
 const keepTogether = (html) => html.replace(/<[^>]*>/g, "").length <= 12 ? html.replace(/ (?![^<]*>)/g, "&nbsp;") : html;
 // box = null: no checkbox (Tasks and Bills are for managing items; checking off happens on Today).
-// The name, then what the task includes (steps, Notes), then when and how as the last line (a fold-out ends its own
-// line, so no break after it).
-const listRow = (box, title, sub, cd, menu, extra) => "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + title + (extra || "") + (sub ? (/<\/details>$/.test(extra || "") ? "" : "<br>") + "<small>" + sub + "</small>" : "") + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
+// The name, then what the task includes (steps, Notes), then when and how as the last line. A fold-out ends its own
+// line, so no break follows it (a break there left a blank line between Steps and Notes).
+function listRow(box, title, sub, cd, menu, extra) {
+  extra = (extra || "").replace(/<\/details><br>/g, "</details>");
+  return "<tr>" + (box == null ? "" : "<td>" + box + "</td>") + '<td width="100%">' + title + extra + (sub ? (/<\/details>$/.test(extra || "") ? "" : "<br>") + "<small>" + sub + "</small>" : "") + '</td><td align="right"' + (NARROW ? "" : " nowrap") + ">" + keepTogether(cd) + "</td><td nowrap>" +
   '<button type="button" data-more="' + menu.key + '" aria-expanded="false">More</button></td></tr><tr data-menu="' + menu.key + '" hidden><td colspan="4" align="right">' + menu.html + "</td></tr>";
+}
 const noteHTML = (item) => item.notes ? '<br><details data-note="' + esc(item.id) + '"><summary><small>Notes</small></summary><small>' + esc(item.notes).replace(/\n/g, "<br>") + "</small></details>" : "";
 // One row on Today with its More buttons (only actions that are possible for it).
 function agendaRow(e, item, clock) {
