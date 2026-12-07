@@ -552,20 +552,21 @@
   },
   {
    "id": "mxdvfkdn3e5eey",
-   "title": "ffjj",
-   "text": "fjfdskj j",
-   "html": "<div>fjfdskj j</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796684281835,
+   "posAt": 1796684309833,
    "folder": "",
    "folderAt": 1796684281835,
-   "openedAt": 1796684281835,
+   "openedAt": 1796684309833,
    "createdAt": 1796684281835,
-   "updatedAt": 1796684281835
+   "updatedAt": 1796684317025,
+   "deletedAt": 1796684317025
   }
  ],
  "shared": {
