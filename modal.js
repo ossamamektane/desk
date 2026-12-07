@@ -12,7 +12,7 @@
   // white content reach the popup's edge.
   dialog.style.padding='0';
   var bar=document.createElement('div'), frame=document.createElement('iframe'), foot=document.createElement('div');
-  frame.setAttribute('title','Editor fields'); frame.setAttribute('frameborder','0'); frame.setAttribute('align','left'); // floated, so no text-line gap opens under it
+  frame.setAttribute('aria-label','Editor fields'); /* a name for screen readers, without a title's tooltip on the popup */ frame.setAttribute('frameborder','0'); frame.setAttribute('align','left'); // floated, so no text-line gap opens under it
   // Top row · fields · Delete row, stacked in one table so nothing (no stray line gap) shows between them.
   var stack=document.createElement('table');stack.setAttribute('cellpadding','0');stack.setAttribute('cellspacing','0');
   [bar,frame,foot].forEach(function(el){var tr=stack.insertRow(),td=tr.insertCell();td.appendChild(el);});
@@ -27,8 +27,10 @@
   function contentHeight(){var end=edge(active,true),m=end?parseFloat(inner.defaultView.getComputedStyle(end).marginBottom)||0:0;return Math.ceil(area.getBoundingClientRect().bottom+inner.defaultView.scrollY+m);}
   // Its room: the page's [data-modal-room] when it has one and it shows (Desk's column on a wide screen, #deskBox),
   // else the window. The popup is sized to that room and centered on it, so it never spills past the app's column.
-  function room(){var r=document.querySelector('[data-modal-room]'),b=r&&r.getBoundingClientRect();return b&&b.width>0?{left:b.left,width:b.width}:{left:0,width:window.innerWidth};}
-  function place(){var r=room(),out=dialog.offsetWidth;if(r.left===0&&r.width===window.innerWidth){dialog.style.marginLeft='';dialog.style.marginRight='';return;}dialog.style.marginLeft=Math.max(0,Math.round(r.left+(r.width-out)/2))+'px';dialog.style.marginRight='auto';}
+  // Its height: under the page's header ([data-modal-above], Desk's #bar) while that shows, so a popup on Desk's own
+  // page (Sync) sits where an app's popup does (an app's frame starts under that header), never over Desk's name or apps.
+  function room(){var r=document.querySelector('[data-modal-room]'),b=r&&r.getBoundingClientRect(),a=document.querySelector('[data-modal-above]'),ab=a&&a.getBoundingClientRect(),top=ab&&ab.height>0?Math.min(Math.max(0,Math.round(ab.bottom)),Math.round(window.innerHeight/3)):0,h=window.innerHeight-top;return b&&b.width>0?{left:b.left,width:b.width,top:top,height:h}:{left:0,width:window.innerWidth,top:top,height:h};}
+  function place(){var r=room(),out=dialog.offsetWidth;if(r.top>0){dialog.style.marginTop=Math.round(r.top+Math.max(0,(r.height-dialog.offsetHeight)/2))+'px';dialog.style.marginBottom='0';}else{dialog.style.marginTop='';dialog.style.marginBottom='';}if(r.left===0&&r.width===window.innerWidth){dialog.style.marginLeft='';dialog.style.marginRight='';return;}dialog.style.marginLeft=Math.max(0,Math.round(r.left+(r.width-out)/2))+'px';dialog.style.marginRight='auto';}
   function size(){
     var tall=active&&active.hasAttribute('data-modal-tall'), w=Math.max(120,Math.round(Math.min(tall?SIZE.maxWidthTall:SIZE.maxWidth,room().width*SIZE.width)));frame.width=String(w);var row=bar.firstElementChild;if(row)row.setAttribute('width',String(w));
     if(active) {
@@ -36,7 +38,7 @@
       var max=Math.max(8,Math.floor((w-40)/8)), fields=active.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=url],textarea');
       for(var i=0;i<fields.length;i++){var el=fields[i], attr=el.tagName==='TEXTAREA'?'cols':'size'; if(!widths.has(el))widths.set(el,{attr:attr,original:el.getAttribute(attr),value:Number(el.getAttribute(attr)) || (attr==='cols'?20:20)}); var base=widths.get(el), value=String(Math.min(base.value,max));if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
       // A writing surface (data-modal-tall) takes the full height and sizes its own text area to fit.
-      var tallest=Math.floor(window.innerHeight*SIZE.height)-bar.offsetHeight-(foot.parentNode.parentNode.hidden?0:foot.offsetHeight), content=contentHeight();
+      var tallest=Math.floor(room().height*SIZE.height)-bar.offsetHeight-(foot.parentNode.parentNode.hidden?0:foot.offsetHeight), content=contentHeight();
       frame.height=String(Math.max(40,tall?tallest:Math.min(tallest,content)));
     }
     if(dialog.open)place();
@@ -71,8 +73,8 @@
     for(;;){var k=[].filter.call(el.children,function(c){return !c.hidden&&!c.hasAttribute('data-desk-heading')&&c.tagName!=='SCRIPT';});if(!k.length)return null;var c=end?k[k.length-1]:k[0];if(/^(DIV|FORM|SECTION)$/.test(c.tagName))el=c;else return c;}
   }
   function trim(el,map){if(!el||el.tagName!=='TABLE')return;var f=(el.getAttribute('frame')||'').toLowerCase();if(!map[f])return;if(!el.hasAttribute('data-modal-frame'))el.setAttribute('data-modal-frame',f);el.setAttribute('frame',map[f]);}
-  function close(switching){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(!switching){unmark();if(dialog.open)dialog.close();}}
-  function open(section){if(active===section)return true;var was=!!active;close(true);if(!was){lockY=window.scrollY;mark();}active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);inner.defaultView.scrollTo(0,0);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});if(!dialog.open){stack.inert=true;dialog.showModal();place();stack.inert=false;dialog.focus({preventScroll:true});}size();section.querySelectorAll('iframe[srcdoc]').forEach(function(f){f.srcdoc=f.getAttribute('srcdoc');});return true;}
+  function close(switching){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(!switching){unmark();if(dialog.open)dialog.close();around(false);}}
+  function open(section){if(active===section)return true;var was=!!active;close(true);if(!was){lockY=window.scrollY;mark();}active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);inner.defaultView.scrollTo(0,0);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});if(!dialog.open){stack.inert=true;dialog.showModal();around(true);place();stack.inert=false;dialog.focus({preventScroll:true});}size();section.querySelectorAll('iframe[srcdoc]').forEach(function(f){f.srcdoc=f.getAttribute('srcdoc');});return true;}
   function cancel(){if(!source)return;var b=source.querySelector('#cancel,#categoryCancel,#addCancel,#noteBack,#backBtn,[data-e="cancel"],button[value="cancel"],[data-modal-cancel]');if(b)b.click();}
   dialog.addEventListener('cancel',function(e){e.preventDefault();cancel();});
   // Escape and Android Back can arrive in either document.
@@ -103,5 +105,32 @@
     if(!ctl)return;marked.push(ctl);ctl.setAttribute('data-from','');
   }
   function unmark(){marked.forEach(function(el){el.removeAttribute('data-from');});marked=[];lastDown=null;}
-  window.DeskModal={supported:true,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
+  // One tint over the whole screen, wherever the popup is. A popup on a page tints all of it (the dialog's own
+  // ::backdrop). A popup in a frame (every app in Desk) tells the page around the frame, which tints and blocks
+  // everything outside the frame the same way (Desk's header, its apps and tabs): shade(), in this same file, so
+  // every page and every frame, now and later, works alike with nothing to set up. A page that is itself a frame
+  // passes it on up. Bad cases undo themselves: a frame that is hidden (the lock), removed or reloaded, or whose
+  // popup is gone, lets go of the page around it.
+  function around(on){try{if(window.parent!==window&&window.frameElement&&window.parent.DeskModal&&window.parent.DeskModal.shade)window.parent.DeskModal.shade(window.frameElement,on);}catch(e){}}
+  addEventListener('pagehide',function(){around(false);});
+  var shading=[],veil=null,stilled=[],hole='',watching=false;
+  function tint(){var c='';try{c=getComputedStyle(dialog,'::backdrop').backgroundColor;}catch(e){}return c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'?c:'rgba(0, 0, 0, 0.1)';}
+  function alive(f){if(!f.isConnected)return false;try{var m=f.contentWindow&&f.contentWindow.DeskModal;return !!(m&&m.isOpen&&m.isOpen());}catch(e){return false;}}
+  function release(){if(veil){veil.remove();veil=null;}stilled.forEach(function(el){el.inert=false;});stilled=[];hole='';}
+  function block(f){var n=f;while(n&&n.parentElement&&n!==document.body){[].forEach.call(n.parentElement.children,function(k){if(k!==n&&k!==veil&&!k.inert&&!/^(SCRIPT|STYLE|LINK|DIALOG)$/.test(k.tagName)){k.inert=true;stilled.push(k);}});n=n.parentElement;}}
+  function watch(){
+    shading=shading.filter(alive);var f=shading[shading.length-1],b=f&&f.getBoundingClientRect();
+    if(!f||!(b.width>0&&b.height>0)){release();if(!f){watching=false;around(false);return;}requestAnimationFrame(watch);return;}
+    // Four strips around the frame, not one sheet with a hole: a clipped sheet still catches the wheel (Chrome).
+    if(!veil){veil=document.createElement('div');veil.setAttribute('aria-hidden','true');veil.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:2147483646;margin:0;padding:0';for(var i=0;i<4;i++){var d=document.createElement('div');d.style.cssText='position:fixed;margin:0;padding:0;background:'+tint();veil.appendChild(d);}document.body.appendChild(veil);block(f);around(true);}
+    var L=Math.max(0,Math.round(b.left)),T=Math.max(0,Math.round(b.top)),R=Math.round(b.right),B=Math.round(b.bottom),h=[L,T,R,B].join(',');
+    if(h!==hole){hole=h;var k=veil.children;
+      k[0].style.cssText+=';left:0;top:0;right:0;height:'+T+'px;bottom:auto;width:auto'; // above (Desk's header)
+      k[1].style.cssText+=';left:0;top:'+B+'px;right:0;bottom:0;height:auto;width:auto'; // below
+      k[2].style.cssText+=';left:0;top:'+T+'px;width:'+L+'px;height:'+(B-T)+'px;right:auto;bottom:auto'; // left
+      k[3].style.cssText+=';left:'+R+'px;top:'+T+'px;right:0;height:'+(B-T)+'px;width:auto;bottom:auto';} // right
+    requestAnimationFrame(watch);
+  }
+  function shade(f,on){shading=shading.filter(function(x){return x!==f;});if(on)shading.push(f);if(!watching){watching=true;requestAnimationFrame(watch);}}
+  window.DeskModal={supported:true,shade:shade,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
 })();
