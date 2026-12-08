@@ -62,13 +62,35 @@ jobs:
           NAME="$(sed -n 1p <<< "$NAMES")"; FILE="$(sed -n 2p <<< "$NAMES")"
           NOTES="Mac: $FILE-mac.zip. Open it, then drag $NAME to Applications.
           iPhone and iPad: $FILE-ios.ipa. In AltStore: My Apps › +.
-          Android: $FILE.apk. Open it on the phone, then Install."
+          Android: $FILE.apk. Open it on the phone, then Install.
+          Windows: $FILE.exe. Open it (if Windows warns, More info › Run anyway); it keeps running by the clock for reminders."
           if gh release view apps > /dev/null 2>&1; then
             gh release edit apps --title "$NAME" --notes "$NOTES"
           else
             gh release create apps --title "$NAME" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
   # Each side publishes its own files when they're built. If one side fails, its files from before stay.
+  windows:
+    needs: check
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The scripts call python3; Windows's Python is python.
+      - name: Python
+        run: |
+          mkdir -p "$HOME/py" && printf '#!/bin/bash\nexec python "$@"\n' > "$HOME/py/python3" && chmod +x "$HOME/py/python3"
+          cygpath -w "$HOME/py" >> "$GITHUB_PATH"
+          python -m pip install --quiet pillow
+      - name: Build
+        run: bash native/windows/build.sh
+      - name: Publish
+        run: bash native/publish.sh
   apple:
     needs: check
     runs-on: macos-15

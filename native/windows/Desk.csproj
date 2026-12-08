@@ -1,0 +1,45 @@
+<!-- The Windows app: one .exe (Desk.exe) that shows the site in a window (Microsoft's WebView2, part of Windows 10
+     and 11). Built by build.sh on GitHub's Windows computers; see README.md. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>DeskApp</RootNamespace>
+    <AssemblyName>Desk</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Prefer32Bit>false</Prefer32Bit>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Product>$(AppName)</Product>
+    <AssemblyTitle>$(AppName)</AssemblyTitle>
+    <Company>$(AppName)</Company>
+    <Build Condition="'$(Build)' == ''">0</Build>
+    <Version>1.0.$(Build)</Version>
+    <WebView2Version>1.0.2903.40</WebView2Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="$(WebView2Version)" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <EmbeddedResource Include="site.txt" LogicalName="site.txt" />
+    <EmbeddedResource Include="name.txt" LogicalName="name.txt" />
+  </ItemGroup>
+  <!-- WebView2's files go inside the .exe (it unpacks them on first start), so the download is one file. -->
+  <Target Name="EmbedWebView2" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <WV2Dir>$(NuGetPackageRoot)microsoft.web.webview2/$(WebView2Version)/</WV2Dir>
+    </PropertyGroup>
+    <ItemGroup>
+      <WV2Managed Include="$(WV2Dir)lib/net4*/Microsoft.Web.WebView2.Core.dll;$(WV2Dir)lib/net4*/Microsoft.Web.WebView2.WinForms.dll" />
+      <EmbeddedResource Include="@(WV2Managed)" LogicalName="lib.%(Filename)%(Extension)" />
+      <EmbeddedResource Include="$(WV2Dir)runtimes/win-x64/native/WebView2Loader.dll" LogicalName="x64.WebView2Loader.dll" />
+      <EmbeddedResource Include="$(WV2Dir)runtimes/win-x86/native/WebView2Loader.dll" LogicalName="x86.WebView2Loader.dll" />
+      <EmbeddedResource Include="$(WV2Dir)runtimes/win-arm64/native/WebView2Loader.dll" LogicalName="arm64.WebView2Loader.dll" />
+    </ItemGroup>
+    <Error Condition="'@(WV2Managed->Count())' != '2'" Text="WebView2's files weren't found in $(WV2Dir)." />
+  </Target>
+</Project>

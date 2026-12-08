@@ -1,24 +1,24 @@
 {
  "apps": {
   "aims": {
-   "hash": "051d4b0e6d969185",
-   "v": 147
+   "hash": "3f492c8705ca6e8f",
+   "v": 148
   },
   "belongings": {
-   "hash": "5e4ec364bdddfd76",
-   "v": 152
+   "hash": "d755899e83c81b29",
+   "v": 153
   },
   "notes": {
-   "hash": "9db4f174bf310c0b",
-   "v": 145
+   "hash": "e978954c873c3225",
+   "v": 146
   },
   "routine": {
-   "hash": "6a3c83d354dcfc24",
-   "v": 169
+   "hash": "5b790c4720f0b363",
+   "v": 170
   },
   "shops": {
-   "hash": "1394021183bad102",
-   "v": 150
+   "hash": "eb0fce868ac05e67",
+   "v": 151
   }
  },
  "files": {
@@ -27,8 +27,8 @@
    "v": 8
   },
   "apps.js": {
-   "hash": "3a1db329c1d16249",
-   "v": 246
+   "hash": "77f54d74b841903a",
+   "v": 247
   },
   "apps/aims/config.js": {
    "hash": "394ace2c11e2c981",
@@ -83,8 +83,8 @@
    "v": 3
   },
   "keys.js": {
-   "hash": "920ae11fb18f9f3e",
-   "v": 28
+   "hash": "384a51a6ebb515cf",
+   "v": 29
   },
   "lock.js": {
    "hash": "ff4c957587189632",
@@ -121,7 +121,7 @@
  },
  "native": {
   "SHELL": {
-   "hash": "a6340ba0648ded20",
+   "hash": "b1100e2ba978e414",
    "v": 20
   }
  }

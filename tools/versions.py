@@ -122,7 +122,8 @@ if os.path.isfile(CORE):
     SHELL = re.compile(r"let SHELL = (\d+)")
     h, native = hashlib.sha256(), os.path.join(root, "native")
     for d, dirs, files in os.walk(native):
-        dirs[:] = sorted(x for x in dirs if x not in {"web", "build", "Payload", ".gradle", ".git"} and not x.endswith((".xcodeproj", ".xcassets")))
+        # windows/: the Windows app shows the site live and never reads SHELL (a new .exe is in Releases by itself).
+        dirs[:] = sorted(x for x in dirs if x not in {"web", "build", "Payload", ".gradle", ".git"} and not x.endswith((".xcodeproj", ".xcassets")) and not (d == native and x == "windows"))
         for f in sorted(files):
             if not f.endswith((".swift", ".java", ".xml", ".gradle", ".properties", ".yml", ".sh", ".py", ".js", ".plist")) or f == "Site.swift": continue
             p = os.path.join(d, f); data = read(p)

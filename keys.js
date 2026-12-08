@@ -296,7 +296,7 @@
   var iconLink = document.querySelector('link[rel="apple-touch-icon"]'), icon = iconLink ? iconLink.href : root.href + "icon.png";
   window.Keys = {
     app: app, icon: icon,
-    // Where the Mac, iPhone and Android apps are downloaded: the repository's releases.
+    // Where the Mac, iPhone, Android and Windows apps are downloaded: the repository's releases.
     download: function () { return repo() ? "https://github.com/" + repo() + "/releases/tag/apps" : ""; },
     worker: worker, api: api, repo: repo, problem: function () { return problem; }, site: site, root: root.href, save: save, field: field,
     onChange: function (fn) { listeners.push(fn); },

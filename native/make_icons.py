@@ -3,6 +3,7 @@
 #   python3 make_icons.py icon.txt apple       iPhone/iPad and Mac
 #   python3 make_icons.py icon.txt android     Android
 #   python3 make_icons.py icon.txt picture     the site's icon.png (1024 by 1024), drawn from icon.txt
+#   python3 make_icons.py icon.txt windows     Windows (windows/app.ico: every size Windows shows, each drawn on its own)
 #   From icon.txt every size is drawn on its own, whole pixels only, so even the smallest stays sharp.
 #   iPhone/iPad: the picture as it is (iOS rounds the corners itself).
 #   Mac: the picture on a rounded white tile with a soft shadow, like other Mac apps.
@@ -96,10 +97,24 @@ def android():
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
                 '    <background android:drawable="@android:color/white" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>\n')
 
+def windows():
+    # An .ico of PNGs (Windows Vista and newer), one per size, so the taskbar's and the tray's stay sharp.
+    import io, struct
+    sizes = (16, 20, 24, 32, 40, 48, 64, 256)
+    blobs = []
+    for n in sizes:
+        b = io.BytesIO(); flat(n).save(b, "PNG"); blobs.append(b.getvalue())
+    head = struct.pack("<HHH", 0, 1, len(sizes)); at = 6 + 16 * len(sizes); table = b""
+    for n, blob in zip(sizes, blobs):
+        table += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(blob), at); at += len(blob)
+    with open(os.path.join(here, "windows", "app.ico"), "wb") as f: f.write(head + table + b"".join(blobs))
+
 if which == "picture":
     flat(1024).save(os.path.join(here, "..", "icon.png"), optimize=True)
 elif which == "android":
     android()
+elif which == "windows":
+    windows()
 else:
     write("iOS", [("icon-1024.png", flat(1024), {"idiom": "universal", "platform": "ios", "size": "1024x1024"})])
     mac_images = []

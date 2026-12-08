@@ -14,7 +14,7 @@ Anything outdated is removed and never used again (the owner's rule): a replaced
 - `catalog.js` + `apps/{aims,belongings,shops}/config.js`: the three list apps (config says only `kind` and `item`).
 - `apps/routine/`: `model.js` (rules: recurrence, due, completions), `planner.js` (what's next), `screens.js` (Today/Tasks/Bills), `editor.js` (task/bill popup), `actions.js` (taps), `app.js` (boot, sync, reminders).
 - `apps/notes/`: `app.js` (reading, voice player, times, `shareOf`/`percent`, media controls), `library.js` (Library, sync, editors, panels, keys).
-- `worker/`: the Cloudflare worker (GitHub proxy, voices). `native/`: Mac/iPhone/iPad (Swift) and Android apps.
+- `worker/`: the Cloudflare worker (GitHub proxy, voices). `native/`: Mac/iPhone/iPad (Swift), Android and Windows (`native/windows`, C# and WebView2) apps.
 - Tools: `tools/versions.py .` (run before every commit of site files), `tools/test.sh [tests]` (every test, one line each), `tools/rename.sh OLD NEW --push`.
 
 ## Lessons (keep adding)
@@ -108,7 +108,7 @@ Read this before proposing, changing, testing, or publishing Desk. The owner wan
 - User-facing persistent preferences should survive reload and sync. Temporary search queries, playback timers, per-device notification permissions, and technical runtime state are different from a saved preference; do not sync them blindly or promise a platform permission is shared.
 - The owner expects reminders on their devices, including while Desk is open. Use and verify the actual native notification path where available; browser and OS capabilities differ. Permission, background restrictions, finite scheduled queues, and replenishment matter. Do not claim delivery is guaranteed or say the app must stay open on every platform. State which platforms and states have actually been tested.
 - Never leave a blank screen that looks like an error. While something loads, say so; without internet, say what is unavailable and that it will continue when the connection is back (`connection.js`, the shell's app states). Mark controls that need the internet with `data-needs-internet`. Saved data must keep working offline.
-- Design and test for browser, installed web app, Mac, iPhone/iPad and Android, with different screen sizes and keyboard/input behavior. Avoid relying on browser pop-ups, unsupported input events, external embedding, or a desktop-only layout without a fallback. Do not claim physical-device coverage from a browser mock.
+- Design and test for browser, installed web app, Mac, iPhone/iPad, Android and Windows, with different screen sizes and keyboard/input behavior. Avoid relying on browser pop-ups, unsupported input events, external embedding, or a desktop-only layout without a fallback. Do not claim physical-device coverage from a browser mock.
 
 ## Work and delivery
 

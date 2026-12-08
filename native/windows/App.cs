@@ -1,0 +1,221 @@
+// The Windows app: the site in a window (WebView2), like the Mac, iPhone and Android apps. One .exe, nothing to
+// install: WebView2's files are inside it and unpacked on first start into %LOCALAPPDATA%\NAME (with the site's data:
+// its storage, so everything stays between starts). Closing the window keeps it running by the clock (the tray), so
+// reminders still come; it opens at sign-in (unless turned off there). The site is loaded live, so a change to the
+// site needs no new .exe. Built by build.sh; see README.md.
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+namespace DeskApp {
+  static class Program {
+    public static string Name = "Desk", Site = "", Home = "", Bin = "";
+    [STAThread]
+    static void Main(string[] args) {
+      var asm = Assembly.GetExecutingAssembly();
+      Name = Read(asm, "name.txt") ?? "Desk"; Site = Read(asm, "site.txt") ?? "";
+      Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Name);
+      Bin = Path.Combine(Home, "bin", asm.GetName().Version.ToString());
+      // Started again (a second double-click, or at sign-in while open): the running one comes to the front.
+      bool first; var once = new Mutex(true, "Local\\" + Name + ".desk.app", out first);
+      var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + Name + ".desk.show");
+      if (!first) { show.Set(); return; }
+      try { Unpack(asm); }
+      catch (Exception e) { MessageBox.Show("Couldn't start: " + e.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+      AppDomain.CurrentDomain.AssemblyResolve += (s, e) => {
+        var p = Path.Combine(Bin, new AssemblyName(e.Name).Name + ".dll");
+        return File.Exists(p) ? Assembly.LoadFrom(p) : null;
+      };
+      Application.EnableVisualStyles();
+      Application.SetCompatibleTextRenderingDefault(false);
+      Run(Array.IndexOf(args, "--hidden") >= 0, show);
+      GC.KeepAlive(once);
+    }
+    // Apart from Main, so WebView2 is first needed after AssemblyResolve is set.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Run(bool hidden, EventWaitHandle show) { Application.Run(new Window(hidden, show)); }
+    static string Read(Assembly a, string n) {
+      using (var s = a.GetManifestResourceStream(n)) { if (s == null) return null; using (var r = new StreamReader(s)) return r.ReadToEnd().Trim(); }
+    }
+    // lib.X.dll -> bin\X.dll; x64.WebView2Loader.dll -> bin\x64\WebView2Loader.dll. Once per version.
+    static void Unpack(Assembly a) {
+      foreach (var n in a.GetManifestResourceNames()) {
+        if (!n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) continue;
+        var dot = n.IndexOf('.'); var kind = n.Substring(0, dot); var file = n.Substring(dot + 1);
+        var dir = kind == "lib" ? Bin : Path.Combine(Bin, kind); var to = Path.Combine(dir, file);
+        if (File.Exists(to)) continue;
+        Directory.CreateDirectory(dir);
+        var tmp = to + "." + Process.GetCurrentProcess().Id + ".tmp";
+        using (var s = a.GetManifestResourceStream(n)) using (var f = File.Create(tmp)) s.CopyTo(f);
+        try { File.Move(tmp, to); } catch (IOException) { File.Delete(tmp); }
+      }
+    }
+    public static string Arch() {
+      if (!Environment.Is64BitProcess) return "x86";
+      return string.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "ARM64", StringComparison.OrdinalIgnoreCase) ? "arm64" : "x64";
+    }
+    // A page, mail or download link that isn't the site: the default browser.
+    public static void Open(string url) {
+      try { if (url.StartsWith("https://") || url.StartsWith("http://") || url.StartsWith("mailto:")) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+    }
+  }
+
+  class Window : Form {
+    readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = DockStyle.Fill };
+    readonly NotifyIcon tray = new NotifyIcon();
+    readonly ToolStripMenuItem atSignIn;
+    bool quitting, hidden, toldTray;
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    string Saved(string name) { try { return File.ReadAllText(Path.Combine(Program.Home, name)).Trim(); } catch { return null; } }
+    void Save(string name, string text) { try { File.WriteAllText(Path.Combine(Program.Home, name), text); } catch { } }
+
+    public Window(bool startHidden, EventWaitHandle show) {
+      hidden = startHidden;
+      Text = Program.Name;
+      try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+      AutoScaleMode = AutoScaleMode.Dpi;
+      BackColor = Color.White;
+      StartPosition = FormStartPosition.Manual;
+      var area = Screen.PrimaryScreen.WorkingArea;
+      var size = new Size(Math.Min(1100, area.Width - 80), Math.Min(820, area.Height - 80));
+      Bounds = new Rectangle(area.Left + (area.Width - size.Width) / 2, area.Top + (area.Height - size.Height) / 2, size.Width, size.Height);
+      // Where it was last time, if that's still on a screen.
+      var b = (Saved("window.txt") ?? "").Split(',');
+      if (b.Length >= 5 && int.TryParse(b[0], out var x) && int.TryParse(b[1], out var y) && int.TryParse(b[2], out var w) && int.TryParse(b[3], out var h) && w > 200 && h > 200) {
+        var r = new Rectangle(x, y, w, h);
+        foreach (var s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(r)) { Bounds = r; if (b[4] == "max") WindowState = FormWindowState.Maximized; break; }
+      }
+      Controls.Add(web);
+
+      // The tray: a click opens it; its menu: Open, Open at Sign-In, Quit.
+      atSignIn = new ToolStripMenuItem("Open at Sign-In") { CheckOnClick = true };
+      atSignIn.Click += (s, e) => SetSignIn(atSignIn.Checked);
+      var menu = new ContextMenuStrip();
+      menu.Items.Add("Open " + Program.Name, null, (s, e) => Bring());
+      menu.Items.Add(atSignIn);
+      menu.Items.Add(new ToolStripSeparator());
+      menu.Items.Add("Quit", null, (s, e) => Quit());
+      tray.Icon = Icon; tray.Text = Program.Name; tray.ContextMenuStrip = menu; tray.Visible = true;
+      tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Bring(); };
+      tray.BalloonTipClicked += (s, e) => { Bring(); Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); };
+      // Opens at sign-in from the first start, so reminders come after a restart too; turned off in the menu, it stays off.
+      var signIn = Saved("sign-in.txt");
+      SetSignIn(signIn != "off");
+
+      ThreadPool.RegisterWaitForSingleObject(show, (s, t) => { try { BeginInvoke((Action)Bring); } catch { } }, null, -1, false);
+      Load += (s, e) => Start();
+      if (hidden) { Opacity = 0; ShowInTaskbar = false; }
+    }
+
+    void SetSignIn(bool on) {
+      atSignIn.Checked = on; Save("sign-in.txt", on ? "on" : "off");
+      try {
+        using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) {
+          if (on) k.SetValue(Program.Name, "\"" + Application.ExecutablePath + "\" --hidden"); // its place now, if it was moved
+          else k.DeleteValue(Program.Name, false);
+        }
+      } catch { }
+    }
+
+    async void Start() {
+      try {
+        Microsoft.Web.WebView2.Core.CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(Program.Bin, Program.Arch()));
+        var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "WebView2"));
+        await web.EnsureCoreWebView2Async(env);
+      } catch (Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) {
+        if (MessageBox.Show(Program.Name + " needs Microsoft Edge WebView2, part of Windows 10 and 11. Download it now?", Program.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+          Program.Open("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+        Quit(); return;
+      } catch (Exception e) {
+        MessageBox.Show("Couldn't start: " + e.Message, Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error); Quit(); return;
+      }
+      var core = web.CoreWebView2;
+      core.Settings.IsStatusBarEnabled = false;
+      core.Settings.IsGeneralAutofillEnabled = true;
+      core.Settings.IsPasswordAutosaveEnabled = false;
+      // Notifications: the site's own (Notification), in every frame, shown by Windows from the tray.
+      await core.AddScriptToExecuteOnDocumentCreatedAsync(@"(function(){var host;try{host=window.top.chrome&&window.top.chrome.webview}catch(e){}if(!host)return;
+var N=function(title,o){o=o||{};var me=this;me.title=String(title||'');me.body=String(o.body||'');me.tag=String(o.tag||'');me.close=function(){};
+try{window.top.__deskNote=me}catch(e){}try{host.postMessage({type:'notify',title:me.title,body:me.body})}catch(e){}};
+N.permission='granted';N.requestPermission=function(cb){if(typeof cb==='function')try{cb('granted')}catch(e){}return Promise.resolve('granted')};
+try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true})}catch(e){window.Notification=N}})();");
+      core.WebMessageReceived += (s, e) => {
+        try {
+          var m = e.WebMessageAsJson;
+          if (m.Contains("\"type\":\"notify\"")) Notify(Field(m, "title"), Field(m, "body"));
+        } catch { }
+      };
+      core.PermissionRequested += (s, e) => { if (e.PermissionKind == Microsoft.Web.WebView2.Core.CoreWebView2PermissionKind.Notifications) e.State = Microsoft.Web.WebView2.Core.CoreWebView2PermissionState.Allow; };
+      core.NewWindowRequested += (s, e) => { e.Handled = true; Program.Open(e.Uri); };
+      core.NavigationStarting += (s, e) => { if (!Ours(e.Uri)) { e.Cancel = true; Program.Open(e.Uri); } };
+      core.DocumentTitleChanged += (s, e) => { var t = core.DocumentTitle; Text = string.IsNullOrWhiteSpace(t) || t.StartsWith("http") ? Program.Name : t; };
+      core.ProcessFailed += (s, e) => { try { web.Reload(); } catch { } };
+      // No internet when it opens (or the site is down): a plain page says so, and it tries again by itself.
+      var retry = new System.Windows.Forms.Timer { Interval = 15000 };
+      retry.Tick += (s, e) => { retry.Stop(); web.Source = new Uri(Program.Site); };
+      core.NavigationCompleted += (s, e) => {
+        if (e.IsSuccess || e.WebErrorStatus == Microsoft.Web.WebView2.Core.CoreWebView2WebErrorStatus.OperationCanceled || !Ours(core.Source)) return;
+        core.NavigateToString("<!DOCTYPE html><title>" + Program.Name + "</title><p align=\"center\">No connection. Trying again by itself.</p>");
+        retry.Start();
+      };
+      System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (s, e) => { if (e.IsAvailable) try { BeginInvoke((Action)(() => { if (retry.Enabled) { retry.Stop(); web.Source = new Uri(Program.Site); } })); } catch { } };
+      web.Source = new Uri(Program.Site);
+      if (hidden) BeginInvoke((Action)(() => { Hide(); Opacity = 1; ShowInTaskbar = true; }));
+    }
+
+    bool Ours(string url) => url.StartsWith(Program.Site, StringComparison.OrdinalIgnoreCase) || url.StartsWith("about:") || url.StartsWith("data:") || url.StartsWith("blob:") || url.TrimEnd('/') + "/" == Program.Site;
+
+    // One string field of a small JSON object from the page (its title or body).
+    static string Field(string json, string key) {
+      var k = "\"" + key + "\":\""; var i = json.IndexOf(k); if (i < 0) return "";
+      var sb = new System.Text.StringBuilder();
+      for (i += k.Length; i < json.Length && json[i] != '"'; i++) {
+        if (json[i] != '\\' || i + 1 >= json.Length) { sb.Append(json[i]); continue; }
+        var c = json[++i];
+        if (c == 'n') sb.Append('\n'); else if (c == 't') sb.Append('\t');
+        else if (c == 'u' && i + 4 < json.Length) { sb.Append((char)Convert.ToInt32(json.Substring(i + 1, 4), 16)); i += 4; }
+        else sb.Append(c);
+      }
+      return sb.ToString();
+    }
+
+    void Notify(string title, string body) {
+      // Windows needs some text: a title alone is shown as the text.
+      if (string.IsNullOrEmpty(body)) tray.ShowBalloonTip(10000, "", string.IsNullOrEmpty(title) ? Program.Name : title, ToolTipIcon.None);
+      else tray.ShowBalloonTip(10000, title, body, ToolTipIcon.None);
+    }
+
+    void Call(string js) { try { web.CoreWebView2?.ExecuteScriptAsync(js); } catch { } }
+
+    void Bring() {
+      if (!Visible) Show();
+      if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+      Activate(); BringToFront();
+    }
+
+    void Quit() { quitting = true; SaveBounds(); tray.Visible = false; Application.Exit(); }
+
+    void SaveBounds() {
+      if (!Visible || Opacity == 0) return;
+      var r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+      Save("window.txt", r.X + "," + r.Y + "," + r.Width + "," + r.Height + "," + (WindowState == FormWindowState.Maximized ? "max" : "normal"));
+    }
+
+    // Closing hides it by the clock, so reminders keep coming; Quit (its menu there) ends it.
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+      if (!quitting && e.CloseReason == CloseReason.UserClosing) {
+        e.Cancel = true; SaveBounds(); Hide();
+        if (!toldTray) { toldTray = true; if (Saved("told-tray.txt") == null) { Save("told-tray.txt", "1"); tray.ShowBalloonTip(8000, Program.Name, "Still running here, for reminders. Quit from this icon.", ToolTipIcon.None); } }
+        return;
+      }
+      tray.Visible = false;
+      base.OnFormClosing(e);
+    }
+  }
+}
