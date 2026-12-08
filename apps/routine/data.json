@@ -1894,6 +1894,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4B8F94F5-0B97-4B87-8CD0-2807F4E1D2E5",
+     "kind": "done",
+     "at": 1796761257365,
+     "day": "2026-12-08",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1922,7 +1932,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1796744241837,
+   "modifiedAt": 1796761257365,
    "deletedAt": null
   },
   {
@@ -7085,10 +7095,9 @@
   "currency": "MAD",
   "reminders": true,
   "badge": true,
-  "hideText": true,
+  "hideText": false,
   "hour24": true,
-  "modifiedAt": 1796756679361,
-  "putOff": true
+  "modifiedAt": 1796761251908
  },
  "activity": [
   {
@@ -7262,6 +7271,10 @@
   {
    "start": 1796757060000,
    "end": 1796760540000
+  },
+  {
+   "start": 1796761200000,
+   "end": 1796761200000
   }
  ]
 }
