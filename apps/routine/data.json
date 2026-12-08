@@ -6900,6 +6900,7 @@
   "currency": "MAD",
   "reminders": true,
   "badge": true,
+  "hideText": false,
   "hour24": false,
   "modifiedAt": 1796580947970,
   "putOff": true
