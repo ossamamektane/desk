@@ -96,6 +96,17 @@ const T = (s) => new Date(s + 'Z').getTime();
     return { after, manual, restored, wake: editor.draft.schedule.afterWaking };
   });
   ok(routes.after.kind === 'afterDone' && routes.after.pay === 'cash' && !routes.after.auto && routes.after.time && routes.manual === 'mobile' && routes.restored === 'directDebit' && routes.wake === 0, 'route changes keep payment choices and a required time (' + JSON.stringify(routes) + ')');
+  const anyPayment = await p.evaluate(() => {
+    const change = (f, v) => { const e = document.querySelector('[data-f="' + f + '"]'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+    const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true);
+    change('billRepeat', 'month'); change('payment', 'directDebit'); change('anyDay', 'yes');
+    const goal = [document.querySelector('[data-f=payment]').value, editor.draft.payment];
+    change('anyDay', 'no'); const restored = editor.draft.payment;
+    change('anyDay', 'yes'); change('payment', 'mobile'); change('anyDay', 'no'); const chosen = editor.draft.payment;
+    change('payment', 'directDebit'); change('anyDay', 'yes'); change('billRepeat', 'day'); const frequency = editor.draft.payment;
+    return { goal, restored, chosen, frequency };
+  });
+  ok(anyPayment.goal.join() === 'cash,cash' && anyPayment.restored === 'directDebit' && anyPayment.chosen === 'mobile' && anyPayment.frequency === 'directDebit', 'Any Day shows the payment it saves and restores only an unchanged prior method (' + JSON.stringify(anyPayment) + ')');
   // Monthly "the fifth Monday": the editor lists the next 3 real dates (months without one are skipped).
   const fifth = await p.evaluate(() => { const it = newItem(Date.now()); openEditor(it, true, false); const s = editor.draft.schedule; s.kind = 'repeating'; s.unit = 'month'; s.nth = { n: 5, wd: 2 }; s.monthDays = []; const h = sumHTML(); closeEditor(); return h; });
   ok(/Next: Mar 30, Jun 29, Aug 31/.test(fifth), 'the fifth Monday: only months that have one (' + fifth + ')');

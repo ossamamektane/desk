@@ -122,6 +122,10 @@ function setTaskRepeat(choice) {
   if (s.kind === "once") setKind("repeating");
   setFrequency(choice);
 }
+// Restore a self-paying method only if it wasn't replaced while the route required payment by hand.
+function restorePaidBefore() {
+  if (editor.isBill && editor.paidBefore) { editor.draft.payment = editor.paidBefore; editor.draft.autopay = true; editor.paidBefore = null; }
+}
 // "Repeat After Completion" checkbox.
 function setRepeatAfter(on) {
   const s = editor.draft.schedule;
@@ -134,7 +138,7 @@ function setRepeatAfter(on) {
   }
   else {
     s.kind = "repeating"; s.fromDone = false; s.start = s.nextDue || livingDay();
-    if (editor.isBill && editor.paidBefore) { editor.draft.payment = editor.paidBefore; editor.draft.autopay = true; editor.paidBefore = null; }
+    restorePaidBefore();
   }
 }
 // "Any Day" vs "Specific Day" for weekly/monthly bills (everyday spending): any day is always counted as paid.
@@ -145,8 +149,10 @@ function setAnyDay(anyDay) {
   if (anyDay) {
     const o = editor.baseline, period = unit === "month" ? "month" : "week", wd = S.effectiveWeekdays(s).length;
     s.goalCount = o.schedule.kind === "goal" && o.schedule.goalPeriod === period ? o.schedule.goalCount : unit === "week" && s.every === 1 ? wd : 1;
+    // Any Day has no automatic payment date: show the hand method actually saved, not a hidden auto method.
+    if (I.PAYMENTS[I.payment(d)].auto) { editor.paidBefore = I.payment(d); d.payment = "cash"; }
     s.kind = "goal"; s.goalPeriod = period; d.reminder = "off";
-  } else { s.kind = "repeating"; s.unit = unit; d.autopay = true; d.reminder = "onTime"; }
+  } else { s.kind = "repeating"; s.unit = unit; d.autopay = true; d.reminder = "onTime"; restorePaidBefore(); }
 }
 // Count as Paid off: the bill goes on Today, so it gets a time ("when you wake up") if it had none.
 function setCounted(on) {
@@ -192,8 +198,9 @@ function reminderOptions() {
 // Repeat menu for bills.
 function setBillRepeat(choice) {
   const s = editor.draft.schedule;
-  if (choice === "once") { if (s.kind === "afterDone" && editor.paidBefore) { editor.draft.payment = editor.paidBefore; editor.draft.autopay = true; editor.paidBefore = null; } s.kind = "once"; return; }
+  if (choice === "once") { if (s.kind === "afterDone" || s.kind === "goal") restorePaidBefore(); s.kind = "once"; return; }
   if (s.kind === "goal" && (choice === "week" || choice === "month")) { s.goalPeriod = choice; return; }
+  if (s.kind === "goal") restorePaidBefore();
   if (s.unit !== choice) { s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null; }
   if (s.kind === "afterDone") s.unit = choice; else { s.kind = "repeating"; s.unit = choice; }
   // Everyday spending (coffee, cigarettes) doesn't need a reminder; it can still be turned on.
