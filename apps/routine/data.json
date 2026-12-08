@@ -6915,9 +6915,10 @@
   "currency": "MAD",
   "reminders": true,
   "badge": true,
-  "hideText": false,
+  "hideText": true,
   "hour24": true,
-  "modifiedAt": 1796755243537
+  "modifiedAt": 1796756679361,
+  "putOff": true
  },
  "activity": [
   {
