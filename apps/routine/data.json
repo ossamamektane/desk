@@ -3570,11 +3570,15 @@
    "cost": 249,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-12-05",
      "end": "2026-12-05"
+    },
+    {
+     "start": "2026-12-08",
+     "end": null
     }
    ],
    "trackFrom": "2026-12-05",
@@ -3584,7 +3588,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1796474793966,
+   "modifiedAt": 1796757209551,
    "deletedAt": null,
    "payment": "mobile"
   },
