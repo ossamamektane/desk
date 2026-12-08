@@ -7,13 +7,13 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
   async function setup() {
     const c = await b.newContext({ viewport: { width: 390, height: 800 } });
-    await c.route('https://notes.test/**', r => { const f = new URL(r.request().url()).pathname.replace(/^\/apps\/notes\//, '/').slice(1) || 'index.html', fp = path.join(WEB, f); return fs.existsSync(fp) ? r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404 }); });
+    await c.route('https://notes.test/**', r => { const u = new URL(r.request().url()).pathname, top = u === '/look.js', f = (top ? u : u.replace(/^\/apps\/notes\//, '/')).slice(1) || 'index.html', fp = path.join(top ? path.join(WEB, '..', '..') : WEB, f); return fs.existsSync(fp) ? r.fulfill({ status: 200, contentType: f.endsWith('.js') ? 'text/javascript' : 'text/html', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404 }); });
     await c.route('https://api.github.com/**', r => { const H = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', etag: '"' + (file ? file.sha : 'x') + '"' }, req = r.request(), u = req.url();
       if (req.method() === 'GET' && u.includes('/contents/')) return file ? r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify(file) }) : r.fulfill({ status: 404, headers: H, body: '{}' });
       if (req.method() === 'PUT') { const j = JSON.parse(req.postData()); puts++; file = { sha: 's' + puts, content: j.content }; return r.fulfill({ status: 200, headers: H, body: '{}' }); }
       return r.fulfill({ status: 200, headers: H, contentType: 'application/json', body: JSON.stringify({ default_branch: 'main', object: { sha: 'm1' } }) }); });
     await c.route('https://worker.ossamamektane.workers.dev/**', r => { if (new URL(r.request().url()).pathname.startsWith('/v1/')) oldCalls++; return r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); });
-    const p = await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); p.asked=[]; p.on('dialog',d=>{p.asked.push(d.message());d.accept();}); await p.goto('https://notes.test/apps/notes/'); await p.waitForTimeout(450); return {c,p};
+    const p = await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message)); await p.addInitScript(() => { window.DESK_ANSWER = true; }); await p.goto('https://notes.test/apps/notes/'); await p.waitForTimeout(450); return {c,p};
   }
   const a=await setup(),p=a.p; await p.click('#addNoteBtn');
   ok(await p.isVisible('#notePanel') && !(await p.isVisible('#addPanel')) && await p.isDisabled('#noteSave') && (await p.textContent('#noteCancel'))==='Cancel' && (await p.textContent('#noteHeading'))==='New Note' && (await p.textContent('#noteSave'))==='Add' && !(await p.isVisible('#noteDelete')) && await p.locator('#noteRead').count()===0, 'a new note: Cancel, New Note, Add (greyed out until there is text), no Read or Delete');
@@ -31,7 +31,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
     await p.keyboard.press('Backspace'); await p.waitForTimeout(200); }
   const rect=await p.locator('#noteFrame').boundingBox(); await p.mouse.click(rect.x + 30, rect.y + rect.height * 0.8); await p.keyboard.type(' more'); await p.waitForTimeout(200);
   ok((await body.innerText()).includes('For tomorrow more') && rect.height > 400, 'clicking the blank writing area edits the note at full height');
-  p.asked=[]; await p.click('#noteCancel'); await p.waitForTimeout(300);
+  await p.evaluate(()=>{window.DESK_ASKED=[]}); await p.click('#noteCancel'); await p.waitForTimeout(300); p.asked=await p.evaluate(()=>window.DESK_ASKED);
   ok(p.asked.length===1 && !(await p.isVisible('#notePanel')) && await p.evaluate(()=>live().some(d=>d.title==='Ideas'&&d.text==='For tomorrow')), 'Cancel asks before discarding what was typed, and keeps the saved note: '+p.asked.join());
   await p.waitForTimeout(2300); const r=file && JSON.parse(Buffer.from(file.content,'base64').toString());
   ok(r && r.docs.some(d=>d.isNote && d.title==='Ideas' && d.text==='For tomorrow'), 'an added note syncs to GitHub');
@@ -40,7 +40,7 @@ const ok = (x, m) => { console.log((x ? 'PASS ' : 'FAIL ') + m); if (!x) fails++
   ok(await p.evaluate(()=>fdoc.body.innerText.includes('For tomorrow')), 'note can be read');
   await p.click('#editBtn'); await body.waitFor(); await p.waitForTimeout(150);
   ok((await p.locator('#noteTitle').inputValue())==='Ideas' && await body.evaluate(el=>el.innerText.includes('For tomorrow')), 'editing restores title and body');
-  p.asked=[]; await p.click('#noteCancel'); await p.waitForTimeout(300); ok(!p.asked.length && await p.isVisible('#readPanel'), 'Cancel with nothing changed closes without asking, back to reading it');
+  await p.evaluate(()=>{window.DESK_ASKED=[]}); await p.click('#noteCancel'); await p.waitForTimeout(300); p.asked=await p.evaluate(()=>window.DESK_ASKED); ok(!p.asked.length && await p.isVisible('#readPanel'), 'Cancel with nothing changed closes without asking, back to reading it');
   await p.evaluate(()=>closePanel()); await p.reload(); await p.waitForTimeout(500);
   await p.fill('#librarySearch','tomorrow'); ok((await p.textContent('#libraryBody')).includes('Ideas'), 'search and local reload retain note'); await p.fill('#librarySearch','');
   await p.click('[data-tab="settings"]'); ok(await p.locator("#exportAll").count()===0, "no export control");

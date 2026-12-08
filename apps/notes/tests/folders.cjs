@@ -4,7 +4,7 @@ const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('
 (async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:390,height:800},serviceWorkers:'block'});
 await c.route('https://desk.test/**',r=>{const u=new URL(r.request().url());let f=path.join(root,u.pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''});});
 await c.route(/workers\.dev|githubusercontent|api\.github/,r=>r.abort());
-const p=await c.newPage();p.on('dialog',d=>d.accept());const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const p=await c.newPage();await p.addInitScript(() => { window.DESK_ANSWER = true; });const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('https://desk.test/apps/notes/');await p.waitForFunction(()=>window.deskReady===true);
 await p.evaluate(()=>{const n=Date.now();docs.push({id:'a',title:'Alpha',text:'Alpha text.',isNote:true,createdAt:n,openedAt:n,updatedAt:n},{id:'b',title:'Beta',text:'Beta text.',isNote:true,createdAt:n,openedAt:n,updatedAt:n});renderLibrary();});
 const body=()=>p.evaluate(()=>document.getElementById('libraryBody').innerText);

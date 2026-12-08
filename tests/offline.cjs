@@ -24,12 +24,13 @@ for(const width of [320,1200]){
  ok(await p.locator('#deskOffline').isHidden(),width+' notice gone when online');
  // A loaded app keeps working offline; external links explain instead of failing.
  await c.setOffline(true);await p.waitForTimeout(300);ok(await p.locator('#deskOffline').isVisible(),width+' offline notice shown in a loaded app');
- const fr=p.frameLocator('iframe[name=shops]');let msg='';p.on('dialog',d=>{msg=d.message();d.dismiss()});
+ const fr=p.frameLocator('iframe[name=shops]');
  await fr.locator('[data-add-site]').click();await p.waitForTimeout(200);
  ok(await p.locator('iframe[name=shops]').isVisible(),width+' loaded app still usable offline');
  await p.keyboard.press('Escape');
  await p.evaluate(()=>{const d=document.querySelector('iframe[name=shops]').contentDocument;const a=d.createElement('a');a.href='https://example.com';a.textContent='x';a.id='ext';d.body.appendChild(a);});
  await fr.locator('#ext').click();await p.waitForTimeout(200);
- ok(/No Internet Connection/.test(msg),width+' external link explains offline');
+ const msg=await (async()=>{for(const f of [p.mainFrame(),p.frame({name:'shops'})]){const d=f.locator('#deskAsk');if(await d.count()){const t=await d.innerText();await d.locator('button',{hasText:'OK'}).click();return t;}}return '';})();
+ ok(/No Internet Connection/.test(msg),width+' external link explains offline, in Desk\'s own box: '+JSON.stringify(msg));
  ok(!errors.length,width+' no JS errors '+errors.join(';'));await c.close();}
 await b.close();if(failures)process.exit(1)})().catch(e=>{console.error(e);process.exit(1)});

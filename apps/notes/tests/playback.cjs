@@ -17,7 +17,7 @@ const FAKE = () => {
       const re = /\S+/g; let m; while ((m = re.exec(u.text))) { const i = m.index, l = m[0].length; t += step; timers.push(setTimeout(() => u.onboundary && u.onboundary({ name: 'word', charIndex: i, charLength: l }), t)); }
       timers.push(setTimeout(() => { if (cur === u) { cur = null; this.speaking = false; u.onend && u.onend({}); } }, t + step)); } } });
 };
-const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new URL(r.request().url()).pathname.replace(/^\/apps\/notes\//, '/').slice(1) || 'index.html'; const fp = path.join(WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
+const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const u = new URL(r.request().url()).pathname, top = u === '/look.js', f = (top ? u : u.replace(/^\/apps\/notes\//, '/')).slice(1) || 'index.html'; const fp = path.join(top ? path.join(WEB, '..', '..') : WEB, f); if (!fs.existsSync(fp)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(fp), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); });
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 700 } }); await serve(ctx);
@@ -37,7 +37,7 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
       return r.fulfill({ status: 200, headers: { ...H, 'X-Words': encodeURIComponent(JSON.stringify(wordTimes ? ws.map((w, i) => [i * step, w]) : [])) }, contentType: 'audio/mpeg', body: MP3 }); }
     r.fulfill({ status: 404, headers: H, body: '{}' }); });
   await ctx.addInitScript(FAKE);
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.addInitScript(() => { window.DESK_ANSWER = true; window.DESK_INSTANT = true; });
   const fsel = () => p.evaluate(() => { if (!fdoc) return ''; const h = fwin.CSS && fwin.CSS.highlights && fwin.CSS.highlights.get('desk-read'); if (h) { for (const r of h) return r.toString(); return ''; } return [].map.call(fdoc.querySelectorAll('mark[data-read]'), (m) => m.textContent).join(''); });
   const frameText = () => p.evaluate(() => fdoc ? fdoc.body.innerText : '');
   await p.goto('https://notes.test/apps/notes/'); await p.waitForTimeout(300);
@@ -50,7 +50,8 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
   ok((await p.textContent('#libraryBody')).includes('The quick brown fox jumps.'), 'title from first line');
   await p.click('[data-open]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => fdoc && fdoc.querySelectorAll('p').length === 2 && fdoc.querySelectorAll('[data-s]').length === 4), 'text in the frame: 2 paragraphs, 4 sentences');
-  ok(await p.evaluate(() => [document, fdoc].every((d) => !d.querySelector('link[rel=stylesheet],[style]:not(#seek):not(dialog),[class]') && [...d.querySelectorAll('style')].every((s) => s.textContent.includes('Desk 2005')))), 'no CSS anywhere (page and frame), except the owner-asked slider width and the look (look.js)');
+  const css = await p.evaluate(() => [document, fdoc].map((d) => [...d.querySelectorAll('link[rel=stylesheet],[style]:not(#seek):not(dialog),[class]')].map((e) => e.outerHTML.slice(0, 80)).concat([...d.querySelectorAll('style')].filter((s) => !s.textContent.includes('Desk 2005')).map((s) => s.textContent.slice(0, 80)))).flat());
+  ok(!css.length, 'no CSS anywhere (page and frame), except the owner-asked slider width and the look (look.js): ' + JSON.stringify(css));
   ok(await p.evaluate(() => { const f = $('textFrame'); return +f.height >= 160 && Math.abs(f.getBoundingClientRect().bottom - innerHeight) < 12; }), 'frame fills the rest of the screen: ' + await p.evaluate(() => $('textFrame').height));
   ok(await p.evaluate(() => $('elapsed').textContent === '0:00' && /^-0:0\d$/.test($('remaining').textContent) && $('seek').max === '3'), 'time and position bar: ' + await p.evaluate(() => $('elapsed').textContent + ' ' + $('remaining').textContent));
   // AI voice (default): asks the worker, follows word by word.

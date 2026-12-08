@@ -75,6 +75,7 @@
     "table[frame=void][rules=rows]>tbody>tr:last-child,table[frame=void][rules=rows]>tbody>tr:last-child>td{border-bottom:none}table[frame=void][rules=rows]>tbody>tr:first-child,table[frame=void][rules=rows]>tbody>tr:first-child>td{border-top:none}" +
     "[data-from],button[aria-expanded=true]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
+    "#deskAsk{padding:0;width:300px;max-width:calc(100vw - 32px);outline:none}" +
     "#deskTell{position:fixed;z-index:2147483647;margin:0;padding:4px 10px;background:#ffffff;color:#000000;border:3px solid #000000;max-width:calc(100vw - 16px);box-sizing:border-box}" +
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
     "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer}" +
@@ -141,7 +142,27 @@
     tell(el, say || message(el));
     return true;
   }
-  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire, needs: needs };
+  // Desk's own box, never the browser's alert() or confirm() (each browser draws its own, off the design): a popup
+  // with the text over a line, then Cancel and OK (DeskLook.confirm), or only OK (DeskLook.alert). done() runs
+  // inside the tap on OK (so it can still open sites: Open All), no() on Cancel or Escape. Lines in the text ("\n")
+  // stay lines. A browser with no <dialog> shows its own box instead. Tests answer by themselves: window.DESK_ANSWER
+  // true (OK) or false (Cancel), each text kept in window.DESK_ASKED.
+  function ask(text, yes, done, no) {
+    var doc = document, d = doc.createElement("dialog"), over = false, auto = window.DESK_ANSWER;
+    if (auto === true || auto === false) { (window.DESK_ASKED = window.DESK_ASKED || []).push(String(text)); if (auto || !yes) { if (done) done(); } else if (no) no(); return; }
+    if (typeof d.showModal !== "function") { if (yes ? window.confirm(text) : (window.alert(text), true)) { if (done) done(); } else if (no) no(); return; }
+    var end = function (then) { if (over) return; over = true; if (d.open) d.close(); d.remove(); if (then) then(); };
+    var t = doc.createElement("table"), say = t.insertRow().insertCell(), row = t.insertRow(), left = row.insertCell(), right = row.insertCell();
+    d.id = "deskAsk"; d.tabIndex = -1; d.setAttribute("aria-label", yes ? "Question" : "Message");
+    t.width = "100%"; t.cellPadding = "12"; t.cellSpacing = "0"; t.setAttribute("rules", "rows"); say.colSpan = 2; right.align = "right";
+    String(text).split("\n").forEach(function (line, i) { if (i) say.appendChild(doc.createElement("br")); say.appendChild(doc.createTextNode(line)); });
+    var button = function (cell, label, then) { var b = doc.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", function () { end(then); }); cell.appendChild(b); };
+    if (yes) button(left, "Cancel", no); button(right, "OK", done);
+    d.addEventListener("cancel", function (e) { e.preventDefault(); end(yes ? no : done); });
+    d.appendChild(t); doc.body.appendChild(d); d.showModal(); d.focus({ preventScroll: true });
+  }
+  window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire, needs: needs,
+    confirm: function (text, done, no) { ask(text, true, done, no); }, alert: function (text, then) { ask(text, false, then); } };
   // A list row's text, in the same order in every app: the name; then what it includes, as fold-outs (Steps, Notes),
   // stacked with no gap; then its details (when, how, cost, brand) as the last line(s). A fold-out ends its own line,
   // so nothing adds a break after it (that left a blank line).
@@ -562,7 +583,7 @@
     var READY_MAX = 8000, readyTimer = setTimeout(function () { DeskLook.ready(); }, READY_MAX);
     window.DeskLook.ready = function () {
       if (window.deskReady) return; window.deskReady = true; clearTimeout(readyTimer);
-      document.documentElement.className = document.documentElement.className.replace(/\s*\bdeskWait\b/g, "");
+      var html = document.documentElement; html.className = html.className.replace(/\s*\bdeskWait\b/g, ""); if (!html.className) html.removeAttribute("class"); // nothing left behind
       try { if (window.parent !== window) window.parent.postMessage({ shell: "ready" }, "*"); } catch (e) {}
     };
   } else window.DeskLook.ready = function () {};

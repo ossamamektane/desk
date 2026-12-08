@@ -37,7 +37,7 @@
       return link;
     };
     // The app you're in: back to its start, as when you leave it (asking first about unsaved changes).
-    APPS.forEach(function (a) { add("#" + a.id, a.name, function () { if (a.id !== current || onSync) show(a.id); else if (leaveCurrent()) render(); }).dataset.app = a.id; });
+    APPS.forEach(function (a) { add("#" + a.id, a.name, function () { if (a.id !== current || onSync) show(a.id); else leaveCurrent(render); }).dataset.app = a.id; });
     var sync = add("#sync", "Sync", openSync); sync.id = "syncLink"; // always there: Sync and Passcode
     buildSync();
   }
@@ -422,11 +422,13 @@
     event.preventDefault();
     // Leave an open editor safely before switching tabs. Notes saves on return;
     // form drafts require confirmation, just as when leaving an app.
-    if (headerHidden[current] && !leaveCurrent()) return;
-    var links = source.querySelectorAll("[data-tab]");
-    for (var i = 0; i < links.length; i++) {
-      if (links[i].dataset.tab === a.dataset.tab && links[i].dataset.view === a.dataset.view) { links[i].click(); break; }
-    }
+    var go = function () {
+      var links = source.querySelectorAll("[data-tab]");
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].dataset.tab === a.dataset.tab && links[i].dataset.view === a.dataset.view) { links[i].click(); break; }
+      }
+    };
+    if (headerHidden[current]) leaveCurrent(go); else go();
   });
   // Each app identifies its screen heading. Keep the original controls in the app
   // (including form submitters), and forward clicks to them from the fixed copy.
@@ -558,21 +560,27 @@
     for (var id in made) made[id].height = String(h);
   }
 
-  function leaveCurrent() {
-    if (!current || onSync || !made[current]) return true;
-    var dirty = dirtySection[current], unsaved = !!(dirty && !dirty.hidden);
-    try { var told = made[current].contentWindow.deskUnsaved; if (!unsaved && typeof told === "function") unsaved = !!told(); } catch (e) {}
-    if (unsaved && !window.confirm("Discard unsaved changes?")) {
-      history.replaceState(null, "", "#" + current); return false;
-    }
-    delete dirtySection[current];
-    try { var reset = made[current].contentWindow.deskReset; if (typeof reset === "function") reset(); } catch (e) { return false; }
-    return true;
+  // Leaving the app you're in (then() goes on): its open editor closes, asking first when it has unsaved changes
+  // (Cancel keeps you there, at its address).
+  function leaveCurrent(then) {
+    if (!current || onSync || !made[current]) { then(); return; }
+    var id = current, dirty = dirtySection[id], unsaved = !!(dirty && !dirty.hidden);
+    try { var told = made[id].contentWindow.deskUnsaved; if (!unsaved && typeof told === "function") unsaved = !!told(); } catch (e) {}
+    var leave = function () {
+      if (current !== id || onSync) return; // moved on meanwhile
+      delete dirtySection[id];
+      try { var reset = made[id].contentWindow.deskReset; if (typeof reset === "function") reset(); } catch (e) { return; }
+      then();
+    };
+    if (unsaved) DeskLook.confirm("Discard unsaved changes?", leave, function () { if (current === id && !onSync) history.replaceState(null, "", "#" + id); });
+    else leave();
   }
   var resetSync = function () {};
   function show(id) {
     var a = find(id); if (!a) return;
-    if (current !== a.id && !leaveCurrent()) return;
+    if (current !== a.id) leaveCurrent(function () { enter(a); }); else enter(a);
+  }
+  function enter(a) {
     if (onSync) resetSync();
     current = a.id; onSync = false;
     if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
@@ -581,10 +589,11 @@
     try { f.contentWindow.focus(); } catch (e) {}
   }
   function openSync() {
-    if (!leaveCurrent()) return;
-    onSync = true; Keys.check(); // Sync shows what's true now
-    if (location.hash !== "#sync") history.replaceState(null, "", "#sync");
-    render();
+    leaveCurrent(function () {
+      onSync = true; Keys.check(); // Sync shows what's true now
+      if (location.hash !== "#sync") history.replaceState(null, "", "#sync");
+      render();
+    });
   }
   function closeSync() { if (current || APPS.length) show(current || APPS[0].id); }
   // The first app: where Desk opens, and where an old address (#apps, the page of apps there used to be) goes.

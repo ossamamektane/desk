@@ -268,9 +268,11 @@ $("folderForm").addEventListener("submit", (ev) => {
   closePanel();
 });
 $("folderDelete").addEventListener("click", () => {
-  const name = folderEditing; if (!name || !confirm("Delete “" + name + "”? Its notes stay in the Library.")) return;
-  shared.folders = (Array.isArray(shared.folders) ? shared.folders : []).filter((n) => n !== name); saveShared();
-  moveFolder(name, ""); if (folder === name) folder = null; saveDocs(); closePanel();
+  const name = folderEditing; if (!name) return;
+  DeskLook.confirm("Delete “" + name + "”?\nIts notes stay in the Library.", () => {
+    shared.folders = (Array.isArray(shared.folders) ? shared.folders : []).filter((n) => n !== name); saveShared();
+    moveFolder(name, ""); if (folder === name) folder = null; saveDocs(); closePanel();
+  });
 });
 // The Folder box in a note's and a text's editor: None, then every folder. It shows only when there's a choice to
 // make: not when there are no folders, and not when adding inside a folder (it goes there; Edit can move it later).
@@ -452,8 +454,8 @@ $("noteForm").addEventListener("submit", (ev) => {
   saveDocs(); closeNote();
 });
 $("noteTitle").addEventListener("input", () => noteHeading(noteTitleText()));
-$("noteCancel").addEventListener("click", () => { if (noteChanged() && !confirm("Discard your unsaved changes?")) return; closeNote(); });
-$("noteDelete").addEventListener("click", () => { const d = noteEditing && (findDoc(noteEditing.id) || noteEditing); if (!d || !confirm("Delete this note?")) return; const n = Date.now(); Object.assign(d, { deletedAt: n, updatedAt: Math.max(n, (d.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); });
+$("noteCancel").addEventListener("click", () => { if (noteChanged()) DeskLook.confirm("Discard your unsaved changes?", closeNote); else closeNote(); });
+$("noteDelete").addEventListener("click", () => { const d = noteEditing && (findDoc(noteEditing.id) || noteEditing); if (d) DeskLook.confirm("Delete this note?", () => { const n = Date.now(); Object.assign(d, { deletedAt: n, updatedAt: Math.max(n, (d.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); }); });
 
 // ---------- Add / Edit ----------
 let editing = null, editingNote = false, editAt = 0, initialTitle = "", initialText = "";
@@ -481,7 +483,7 @@ $("addForm").addEventListener("submit", (ev) => {
   const text = $("docText").value.replace(/\r\n?/g, "\n").trim(); if (!text) return;
   const title = $("docTitle").value.trim() || firstLine(editingNote ? noteView(text).text : text);
   const n = Date.now();
-  if (editing && (editing.deletedAt || (editing.updatedAt || 0) !== editAt)) { alert("This item changed on another device while you were editing. Copy your changes before closing, then reopen it."); return; }
+  if (editing && (editing.deletedAt || (editing.updatedAt || 0) !== editAt)) { DeskLook.alert("This item changed on another device while you were editing. Copy your changes before closing, then reopen it."); return; }
   const into = $("docFolder").value;
   if (editing && (editing.folder || "") !== into) { editing.folder = into; editing.folderAt = Math.max(n, (editing.folderAt || 0) + 1); }
   if (editing) { const changed = editing.text !== text; editing.title = title; editing.text = text; editing.updatedAt = n; if (changed) { editing.pos = { s: 0, c: 0 }; editing.posAt = n; } editing.openedAt = n; }
@@ -490,16 +492,21 @@ $("addForm").addEventListener("submit", (ev) => {
   saveDocs(); editing = null; closePanel();
   if (back) openDoc(back);
 });
-$("addCancel").addEventListener("click", () => { if (($("docTitle").value !== initialTitle || $("docText").value !== initialText) && !confirm("Discard your unsaved changes?")) return; const back = editing && doc && doc.id === editing.id ? editing.id : null; editing = null; closePanel(); if (back) openDoc(back); });
+$("addCancel").addEventListener("click", () => {
+  const leave = () => { const back = editing && doc && doc.id === editing.id ? editing.id : null; editing = null; closePanel(); if (back) openDoc(back); };
+  if ($("docTitle").value !== initialTitle || $("docText").value !== initialText) DeskLook.confirm("Discard your unsaved changes?", leave); else leave();
+});
 // Delete (in Edit): leaves a marker (no text), so other devices delete it too instead of bringing it back.
 $("deleteBtn").addEventListener("click", () => {
-  const d = editing; if (!d || !confirm("Delete “" + d.title + "”?")) return;
-  stop(true); Object.assign(d, { deletedAt: Date.now(), updatedAt: Date.now(), text: "", title: "" }); saveDocs();
-  editing = null; forget(); closePanel();
+  const d = editing; if (!d) return;
+  DeskLook.confirm("Delete “" + d.title + "”?", () => {
+    stop(true); Object.assign(d, { deletedAt: Date.now(), updatedAt: Date.now(), text: "", title: "" }); saveDocs();
+    editing = null; forget(); closePanel();
+  });
 });
 $("pasteBtn").addEventListener("click", async () => {
-  try { const t = await navigator.clipboard.readText(); if (t) { $("docText").value = t; updateCount(); } else alert("Nothing to paste."); }
-  catch (e) { alert("Paste with the keyboard or the menu instead (touch and hold in the text box)."); $("docText").focus(); }
+  try { const t = await navigator.clipboard.readText(); if (t) { $("docText").value = t; updateCount(); } else DeskLook.alert("Nothing to paste."); }
+  catch (e) { DeskLook.alert("Paste with the keyboard or the menu instead (touch and hold in the text box).", () => $("docText").focus()); }
 });
 $("fileBtn").addEventListener("click", () => $("fileInput").click());
 $("fileInput").addEventListener("change", async () => {

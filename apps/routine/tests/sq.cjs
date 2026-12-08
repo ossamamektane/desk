@@ -10,7 +10,7 @@ const data = fs.readFileSync('/data/outputs/routine-my-data.json', 'utf8'); let 
   const sleep = { spans: [{ start: y8, end: y8 + 600e3 }, { start: last - 600e3, end: last }], question: null, wakeMinutes: [480, 470, 490], dayLengths: [900, 930, 960], stillUpAt: null, upSince: null, used: true, dismissedAt: null };
   const d = JSON.parse(data); for (const i of d.items) i.log = []; const day = (ms) => new Date(ms + 3600e3).toISOString().slice(0, 10); d.wakes = { [day(y8)]: 480 }; d.wakeStamps = { [day(y8)]: 1 };
   await ctx.addInitScript(([dd, sl]) => { if (!localStorage.getItem('routine-data')) { localStorage.setItem('routine-data', dd); localStorage.setItem('routine-sleep', sl); } }, [JSON.stringify(d), JSON.stringify(sleep)]);
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (x) => x.accept());
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.addInitScript(() => { window.DESK_ANSWER = true; });
   await p.clock.install({ time: now }); await p.goto('https://ossamamektane.github.io/desk/apps/routine/#today'); await p.waitForTimeout(500);
   await p.mouse.click(5, 5); await p.evaluate(() => tick()); await p.waitForTimeout(200);
   const head = await p.textContent('#todayBody p'); ok(head.includes('Did you sleep?') && head.includes('Quiet since'), 'morning question: ' + head.trim().slice(0, 70));

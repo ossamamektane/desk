@@ -37,7 +37,7 @@
   const extras = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !['app','version','settings','items'].includes(k)));
   const payload = () => ({...extras(data), app:NAME, version:2, settings:config(data), items:[...data.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
   const serialize = d => JSON.stringify({...extras(d),app:d.app,version:d.version,settings:config(d),items:[...d.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
-  const saveLocal = next => { try { localStorage.setItem(key, JSON.stringify(next)); data = next; return true; } catch (_) { alert('Could not save on this device. Free some storage and try again.'); return false; } };
+  const saveLocal = next => { try { localStorage.setItem(key, JSON.stringify(next)); data = next; return true; } catch (_) { DeskLook.alert('Could not save on this device. Free some storage and try again.'); return false; } };
   const nextStamp = () => data.items.reduce((t,r) => Math.max(t,r.modifiedAt + 1), Math.max(Date.now(), config(data).modifiedAt + 1));
   const alive = () => data.items.filter(x => !x.deletedAt && x.type !== 'category');
   const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
@@ -249,7 +249,7 @@
   if (aims) { $('name').addEventListener('input', fitGoalName); addEventListener('resize',fitGoalName); }
   let costName = ''; // "Estimated Cost Each · MAD": the cost's name, set when the editor opens (canSaveNow adds its *)
   function openEditor(r) {
-    if (corrupt) { alert('Saved data could not be read. Changes are disabled to protect it.'); return; }
+    if (corrupt) { DeskLook.alert('Saved data could not be read. Changes are disabled to protect it.'); return; }
     editing = r ? r.id : null; editVersion = r ? JSON.stringify(r) : null;
     $('form').reset(); $('name').value = r ? r.name : ''; fitGoalName(); $('kind').value = r ? r.kind || 'exact' : 'exact'; $('brand').value = r ? r.brand || '' : '';
     setCategory(r ? r.category || '' : category || ''); $('status').value = r ? (r.owned ? 'owned' : 'wanted') : view; $('url').value = r ? (shops ? siteField(r.url || '') : r.url || '') : ''; $('notes').value = r ? r.notes || '' : '';
@@ -295,7 +295,7 @@
   function updateFields() { $('brandRow').hidden = shops || aims || $('kind').value !== 'exact'; $('brand').required = false; $('category').required = shops; $('url').required = shops; }
   // A problem with a field shows the browser's own bubble on that field (and goes once it's changed); one that isn't
   // about a field (changed on another device) is an alert.
-  function warn(t, id) { const el = id && $(id); if (el && el.setCustomValidity) { el.setCustomValidity(t); el.reportValidity(); el.focus(); } else alert(t); return false; }
+  function warn(t, id) { const el = id && $(id); if (el && el.setCustomValidity) { el.setCustomValidity(t); el.reportValidity(); el.focus(); } else DeskLook.alert(t); return false; }
   function clearWarn(form) { form.querySelectorAll('input,select,textarea').forEach(el => el.setCustomValidity('')); }
   ['form','categoryForm'].forEach(id => ['input','change'].forEach(ev => $(id).addEventListener(ev, () => clearWarn($(id)))));
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
@@ -361,7 +361,7 @@
     }
     const next = { ...data,version:2,items: editing ? data.items.map(x => x.id === editing ? r : x) : [...data.items,r] }; if (!saveLocal(next)) return; closeEditor(); render(); scheduleSync(); planDaily();
   };
-  $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); if (!confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?')) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); };
+  $('delete').onclick = () => { if (!editing || !currentUnchanged()) return warn('This item changed on another device. Cancel and open it again.'); DeskLook.confirm('Delete this '+(aims?'aim':shops?'site':'belonging')+'?', () => { if (!editing || !currentUnchanged()) return; const t = nextStamp(); if (!saveLocal({...data,items:data.items.map(x => x.id === editing ? {...x,modifiedAt:t,deletedAt:t} : x)})) return; closeEditor(); render(); scheduleSync(); }); };
   $('sort').onchange = () => { if (shops) setting({categorySort:$('sort').value}); else if (['name','low','high','recent'].includes($('sort').value)) setting({sort:$('sort').value}); };
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
@@ -378,9 +378,9 @@
   $('reminders').addEventListener('change', async () => {
     if (!$('reminders').checked) return setting({reminders:false});
     if (native) { setting({reminders:true}); if (nativePermission !== 'granted') toNative({type:'askPermission'}); return; }
-    if (typeof Notification === 'undefined') { alert('Notifications are not available in this browser.'); renderSettings(); return; }
+    if (typeof Notification === 'undefined') { DeskLook.alert('Notifications are not available in this browser.'); renderSettings(); return; }
     const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
-    if (permission !== 'granted') { alert('Allow notifications in your browser to use reminders.'); renderSettings(); return; }
+    if (permission !== 'granted') { DeskLook.alert('Allow notifications in your browser to use reminders.'); renderSettings(); return; }
     setting({reminders:true});
   });
   // The daily reminder comes when you're surely up and using your phone, so it's seen on top, not buried under
@@ -465,7 +465,7 @@
   $('categoryDelete').onclick = () => {
     if (!editingCategory || corrupt) return;
     if (alive().some(r=>r.category===editingCategory)) { $('categoryMove').value = 'Uncategorized'; $('categoryMoveRow').hidden = false; $('categoryMoveActions').hidden = false; $('categorySave').hidden = true; $('categoryDeleteRow').hidden = true; $('categoryMove').focus(); }
-    else if (confirm('Delete this empty folder?')) deleteCategory('');
+    else DeskLook.confirm('Delete this empty folder?', () => deleteCategory(''));
   };
   $('categoryMoveCancel').onclick = () => { $('categoryMoveRow').hidden = true; $('categoryMoveActions').hidden = true; $('categorySave').hidden = false; $('categoryDeleteRow').hidden = false; clearWarn($('categoryForm')); };
   $('categoryMoveConfirm').onclick = () => deleteCategory($('categoryMove').value);
@@ -481,14 +481,17 @@
       toNative({type:'open',url:site.replace(/\/?$/,'/')+'#shops/'+(which === 'favorites' ? 'favorites' : slug(category))}); // Desk on the web, at this folder
       return;
     }
-    if (urls.length > 10 && !confirm('Open all '+urls.length+' sites?')) return;
+    if (urls.length > 10) DeskLook.confirm('Open all '+urls.length+' sites?', () => openEach(urls)); else openEach(urls);
+  }
+  // Inside the tap (on Open All, or on OK when it asked), so the browser lets the sites open.
+  function openEach(urls) {
     let blocked = 0;
     // Each site opens at its address straight away (a blank tab sent there afterwards stays blank in some browsers).
     for (const url of urls) { let w = null; try { w = window.open(url,'_blank'); if (w) try { w.opener = null; } catch (_) {} } catch (_) { w = null; } if (!w) blocked++; }
     // Then Desk asks to come back to the front, where Open All was tapped; browsers that keep the last site in front ignore it.
     try { window.focus(); window.top.focus(); } catch (_) {}
     // Blocked: the fix is in the browser, not the page, so a dialog says it (like the "Open all N sites?" one) and the page stays as it is.
-    if (blocked) alert('Your browser blocked '+(blocked === urls.length ? 'the sites' : blocked+' of the '+urls.length+' sites')+'. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again.');
+    if (blocked) DeskLook.alert('Your browser blocked '+(blocked === urls.length ? 'the sites' : blocked+' of the '+urls.length+' sites')+'. Allow pop-ups and redirects for this site (in the address bar), then tap Open All again.');
   }
   // An address names a folder (#clothing, #home-decor, #favorites; in Desk #shops/clothing): Shops opens there,
   // ready for Open All (the Desk app sends Open All here, since only a browser can open many sites).

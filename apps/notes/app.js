@@ -39,7 +39,7 @@ const DB = (() => {
   return { get: (k) => run("readonly", (st) => st.get(k)), set: (k, v) => run("readwrite", (st) => st.put(v, k)), del: (k) => run("readwrite", (st) => st.delete(k)) };
 })();
 let booted = false;
-const saveDocs = (sync) => { if (!booted) return; DB.set("docs", docs).catch(() => alert("Couldn't save. The device may be out of space.")); if (sync !== false) scheduleSync(); };
+const saveDocs = (sync) => { if (!booted) return; DB.set("docs", docs).catch(() => DeskLook.alert("Couldn't save. The device may be out of space.")); if (sync !== false) scheduleSync(); };
 const savePrefs = () => { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) {} };
 const saveShared = () => { shared.modifiedAt = Date.now(); try { localStorage.setItem(SHARED, JSON.stringify(shared)); } catch (e) {} scheduleSync(); };
 // Keep unsupported older records in sync without showing or deleting them.

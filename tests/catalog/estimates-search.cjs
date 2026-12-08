@@ -23,7 +23,7 @@ const site=(id,url,category,notes)=>({id,name:url,notes:notes||'',deletedAt:0,ur
  await f.locator('#name').fill('Trip');await f.locator('#costMin').fill('0');await p.waitForTimeout(200);
  ok(await marks()==='Title | Estimated Cost · MAD | Estimated Time * | true','a cost of 0 counts; the time still needed: '+await marks());
  await f.locator('#timeMax').fill('3');await p.waitForTimeout(200);ok(await marks()==='Title | Estimated Cost · MAD | Estimated Time | false','with a time (To alone is enough), Add can be tapped');
- p.on('dialog',d=>d.accept());await p.goto('https://desk.test/#shops');await p.waitForTimeout(1500);const s=p.frame({name:'shops'});
+ await p.evaluate(() => { window.DESK_ANSWER = true; });await p.goto('https://desk.test/#shops');await p.waitForTimeout(1500);const s=p.frame({name:'shops'});
  await s.fill('#search','x');await p.waitForTimeout(300);
  const st=await s.evaluate(()=>({text:document.getElementById('list').innerText,folders:[...document.querySelectorAll('#list a[data-category]')].map(a=>a.textContent).join(',')}));
  ok(/SITES \(2\)/.test(st.text)&&/xbox\.com/.test(st.text)&&/nike\.com/.test(st.text)&&!/aldo\.ma/.test(st.text)&&!/zara/.test(st.text),'searching x: the sites with x (address or notes), not one only in folder Xtra: '+JSON.stringify(st.text));

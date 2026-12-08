@@ -268,7 +268,7 @@ function onItemMenu(sel) {
     openEditor(c, true, I.hasCost(c));
   } else if (v === "pause") setPausedItem(item.id, !item.paused);
   else if (v === "undoPay") { const l = I.lastDone(item); if (l) undo(item.id, l.id); }
-  else if (v === "delete" && confirm("Delete “" + I.title(item) + "”?\n" + (I.hasCost(item) ? "This bill" : "This task") + " and its history will be deleted.")) deleteItem(item.id);
+  else if (v === "delete") DeskLook.confirm("Delete “" + I.title(item) + "”?\n" + (I.hasCost(item) ? "This bill" : "This task") + " and its history will be deleted.", () => deleteItem(item.id));
 }
 DeskModal.listen("change", (ev) => {
   const t = ev.target;
@@ -331,7 +331,7 @@ DeskModal.listen("click", (ev) => {
   else if (e === "upStep") { const d = editor.draft, k = +t.value; d.steps = (d.steps || []).slice(); [d.steps[k - 1], d.steps[k]] = [d.steps[k], d.steps[k - 1]]; renderEditor(); $("editorBody").querySelector('[data-e="upStep"][value="' + (k - 1) + '"]')?.focus(); }
   else if (e === "removeStep") { const d = editor.draft; d.steps = (d.steps || []).filter((_, k) => k !== +t.value); renderEditor(); }
   else if (e === "removeTime") { editor.times.splice(+t.value, 1); timesChanged(); renderEditor(); }
-  else if (e === "delete") { if (confirm("Delete “" + I.title(editor.draft) + "”?\n" + (editor.isBill ? "This bill" : "This task") + " and its history will be deleted.")) { const id = editor.draft.id; closeEditor(); deleteItem(id); } }
+  else if (e === "delete") { const id = editor.draft.id; DeskLook.confirm("Delete “" + I.title(editor.draft) + "”?\n" + (editor.isBill ? "This bill" : "This task") + " and its history will be deleted.", () => { if (editor.open && editor.draft && editor.draft.id === id) closeEditor(); deleteItem(id); }); }
 });
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); saveEditor(); });
 DeskModal.listen("keydown", (ev) => {

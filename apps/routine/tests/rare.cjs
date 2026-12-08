@@ -14,7 +14,7 @@ const T = (s) => new Date(s + '+01:00').getTime();
     const data = { items: opts.items || [], wakes: wakes || {}, wakeStamps: Object.fromEntries(Object.keys(wakes || {}).map((k) => [k, 1])), wakesModifiedAt: 1, settings: {} };
     const sl = Object.assign({ spans: [], question: null, wakeMinutes: [480, 470, 490], dayLengths: [900, 930, 960], stillUpAt: null, upSince: null, used: true, dismissedAt: null }, sleepLog || {});
     await ctx.addInitScript(([dd, s]) => { if (!localStorage.getItem('routine-data')) { localStorage.setItem('routine-data', dd); localStorage.setItem('routine-sleep', s); } }, [JSON.stringify(data), JSON.stringify(sl)]);
-    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('dialog', (x) => x.accept());
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); await p.addInitScript(() => { window.DESK_ANSWER = true; });
     await p.clock.install({ time }); await p.goto(SITE + (opts.hash || '#today')); await p.waitForTimeout(400);
     p.ctx = ctx; return p;
   }

@@ -28,7 +28,7 @@
       if (!/^https?:$/.test(u.protocol) || u.origin === location.origin) return;
     }
     e.preventDefault(); e.stopImmediatePropagation();
-    window.alert(TITLE + '\n\nConnect to the internet, then try again.');
+    DeskLook.alert(TITLE + '\n\nConnect to the internet, then try again.');
   }
   document.addEventListener('click', guard, true);
   if (window.DeskModal && window.DeskModal.document) window.DeskModal.document.addEventListener('click', guard, true);
