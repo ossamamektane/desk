@@ -54,6 +54,17 @@ The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from
 
 **Security:** This Worker has no user authentication. Anyone who can reach its address can use its allowed GitHub data operations within the token's permissions. Limit the token to a dedicated repository, and add proper authentication before relying on it for protected data. See [Cloudflare's secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
 
+## Desk for someone else
+
+Someone else (a brother, a friend) gets their own Desk: the same apps, every change made here reaching theirs by itself, with their own data. Their copy is a fork of this repository; its data branch is theirs alone, and `.github/workflows/update.yml` brings this repository's main branch into theirs every hour (then their site rebuilds, and their phone and computer apps too when `native/` changed). In this repository it does nothing. Once, on their GitHub account:
+
+1. Open this repository on github.com › **Fork**. Keep the name `desk` and **Copy the main branch only** ticked (so none of this Desk's data goes with it) › Create fork.
+2. In the fork: **Settings › Pages** › Deploy from a branch › `main`, `/ (root)` › Save. Their Desk is `https://THEIR-NAME.github.io/desk/`.
+3. In the fork: **Actions** › *I understand my workflows, go ahead and enable them* (GitHub turns a fork's workflows off until then). Updates start within the hour; Actions › Update › Run workflow takes them at once.
+4. Sync: their own worker and token, for the fork, as in [worker/README.md](worker/README.md); then their Desk › Sync › the worker's address. Until then their Desk keeps its data on that device only.
+
+Never change files on the fork's main branch: they'd stop the updates. If Update says it couldn't take the changes (that, or a change here to a workflow, which GitHub won't let a workflow copy), open the fork on github.com › **Sync fork › Update branch** once.
+
 ## Passcode
 
 Sync (always in the bar; tapping Desk opens it too) has Passcode, Worker and the rest. With a passcode set, Desk opens on a lock that asks for it, and again when you come back after 5 minutes away (`lock.js`). It's the same on every device: set, changed or turned off on one, the others follow (one set before this syncs after its next unlock). Only a salted, slowed hash of it is kept, in Desk's file on the public data branch, so a short passcode could still be guessed by someone determined. The apps keep running behind the lock. A forgotten passcode: clear this site's data in the browser (or reinstall the app), then sign in to sync again.

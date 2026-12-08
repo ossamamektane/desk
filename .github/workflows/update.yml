@@ -1,0 +1,41 @@
+# Keeps a copy of Desk (a fork: someone else's Desk, with their own data) up to date with the Desk it was copied
+# from: every hour its main branch takes the new changes, then its site is rebuilt, and its phone and computer apps
+# too when native/ changed. Only main: the data branch (everyone's own tasks, notes...) is never touched.
+# In the original Desk (not a fork) it does nothing. Runs by itself, or by hand: Actions > Update > Run workflow.
+# Never change files on a copy's main branch: they'd stop the updates (change them in the original instead).
+name: Update
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  actions: write
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Take the new changes
+        run: |
+          if [ "$(gh api "repos/$R" --jq .fork)" != "true" ]; then echo "The original Desk: nothing to take."; exit 0; fi
+          before=$(gh api "repos/$R/commits/main" --jq .sha)
+          if ! out=$(gh api -X POST "repos/$R/merge-upstream" -f branch=main 2>&1); then
+            echo "$out"
+            echo "::error::Couldn't take the new changes. If a change was made on this copy's main branch, or the original changed a workflow (GitHub doesn't let a workflow change workflows), open this repository on github.com and press Sync fork > Update branch once."
+            exit 1
+          fi
+          echo "$out"
+          after=$(gh api "repos/$R/commits/main" --jq .sha)
+          if [ "$before" = "$after" ]; then echo "Already up to date."; exit 0; fi
+          # The site: GitHub Pages rebuilds it (asked for, since a workflow's own changes don't start a build).
+          gh api -X POST "repos/$R/pages/builds" >/dev/null || echo "::warning::Couldn't ask for a site rebuild (is GitHub Pages on, from main?)."
+          # The apps: only when what they're built from changed (the apps download the site by themselves).
+          if gh api "repos/$R/compare/$before...$after" --jq '.files[].filename' | grep -Eq '^(native/|icon\.png$|manifest\.json$|\.github/workflows/apps\.yml$)'; then
+            gh workflow run apps.yml --repo "$R" --ref main || echo "::warning::Couldn't start the Apps build."
+          fi
