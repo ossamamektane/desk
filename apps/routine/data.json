@@ -6878,6 +6878,42 @@
    "createdAt": 1796700738068,
    "modifiedAt": 1796700755809,
    "deletedAt": 1796700755809
+  },
+  {
+   "id": "91341A63-9A82-4CEA-B5DC-11EE17D01023",
+   "title": "Kol",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 5,
+    "unit": "hour",
+    "start": "2026-12-08",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-08",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796757117020,
+   "modifiedAt": 1796757117041,
+   "deletedAt": null
   }
  ],
  "wakes": {
