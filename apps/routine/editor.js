@@ -14,10 +14,10 @@ function billTemplate() { const it = newItem(Date.now()); it.schedule.unit = "mo
 function openEditor(item, isNew, isBill) {
   const it = clone(item);
   const s = it.schedule;
-  if (!isBill && s.kind === "afterDone" && s.unit === "hour") { s.kind = "repeating"; s.fromDone = true; if (s.nextDueTime != null) s.times = [s.nextDueTime]; s.nextDue = null; s.nextDueTime = null; }
+  if (!isBill && s.kind === "afterDone" && S.inDay(s.unit)) { s.kind = "repeating"; s.fromDone = true; if (s.nextDueTime != null) s.times = [s.nextDueTime]; s.nextDue = null; s.nextDueTime = null; }
   // A new bill starts with Cash, counted as paid when you check it off: a reminder to pay, on Today at a time. Forgetting
   // a bill costs more than one reminder too many; Count as Paid "By Itself" makes it only counted (no reminder).
-  if (isBill) { if (isNew) { it.payment = "cash"; it.autopay = false; it.reminder = "onTime"; } if (s.kind === "repeating" && s.unit === "hour") s.unit = "day"; }
+  if (isBill) { if (isNew) { it.payment = "cash"; it.autopay = false; it.reminder = "onTime"; } if (s.kind === "repeating" && S.inDay(s.unit)) s.unit = "day"; }
   // An item saved with no days picked repeats on its start date's day: show that day checked.
   if (!isNew && s.kind === "repeating") {
     if (s.unit === "week" && !s.weekdays.length) s.weekdays = [weekday(s.start)];
@@ -48,10 +48,10 @@ const billTimed = () => !billAutomatic() || billReminds();
 function previewSchedule() {
   const d = editor.draft, s = clone(d.schedule);
   s.times = [...editor.times];
-  if (editor.isBill && s.kind !== "goal" && s.unit === "hour") s.unit = "day";
+  if (editor.isBill && s.kind !== "goal" && S.inDay(s.unit)) s.unit = "day";
   if (!billTimed()) { s.times = []; s.afterWaking = null; }
-  if (s.kind === "repeating" && s.unit === "hour" && s.afterWaking == null && !s.times.length) s.times = [Sleep.usualWake(sleepLog)];
-  if (s.kind === "afterDone" && s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow();
+  if (s.kind === "repeating" && S.inDay(s.unit) && s.afterWaking == null && !s.times.length) s.times = [Sleep.usualWake(sleepLog)];
+  if (s.kind === "afterDone" && S.inDay(s.unit) && s.nextDueTime == null) s.nextDueTime = roundedNow();
   return S.normalized(s);
 }
 // True if "The day before" makes sense as a reminder.
@@ -59,7 +59,7 @@ function dayBeforeAllowed() {
   const s = editor.draft.schedule;
   if (s.kind === "goal") return false;
   if (s.kind === "once") return true;
-  return s.unit !== "hour" && !(s.unit === "day" && s.every === 1);
+  return !S.inDay(s.unit) && !(s.unit === "day" && s.every === 1);
 }
 // Automatic payment only for repeating and one-time bills.
 const allowsAutopay = () => editor.draft.schedule.kind === "repeating" || editor.draft.schedule.kind === "once";
@@ -90,8 +90,8 @@ function missingDays() {
 // After any editor change: fixes combinations that don't make sense (like the app's editor).
 function keepConsistent() {
   const d = editor.draft, s = d.schedule;
-  if (s.kind === "repeating" && s.unit === "hour" && s.every > 12) s.every = 12;
-  if (s.kind === "afterDone") { if (s.nextDue == null) s.nextDue = livingDay(); if (s.unit === "hour" && s.nextDueTime == null) s.nextDueTime = roundedNow(); }
+  if (s.kind === "repeating" && S.inDay(s.unit) && s.every > S.maxEvery(s.unit)) s.every = S.maxEvery(s.unit);
+  if (s.kind === "afterDone") { if (s.nextDue == null) s.nextDue = livingDay(); if (S.inDay(s.unit) && s.nextDueTime == null) s.nextDueTime = roundedNow(); }
   if (!S.supportsWake(s) && s.afterWaking != null) s.afterWaking = null;
   if (d.reminder === "dayBefore" && !dayBeforeAllowed()) d.reminder = "onTime";
 }
@@ -101,17 +101,19 @@ function setKind(kind) {
   s.kind = kind;
   if (kind === "repeating") s.fromDone = false;
 }
-// Changes the Repeat unit (hour/day/week/month/year).
+// Changes the Repeat unit (minute/hour/day/week/month/year).
 function setFrequency(unit) {
   const s = editor.draft.schedule;
   if (unit === frequency()) return;
   if (s.kind === "goal") { if (unit === "week" || unit === "month") { s.goalPeriod = unit; return; } s.kind = "repeating"; }
-  if (s.kind === "afterDone" && unit === "hour") { s.kind = "repeating"; s.fromDone = true; }
-  else if (s.kind === "repeating" && s.fromDone && unit !== "hour") { s.kind = "afterDone"; s.fromDone = false; if (s.nextDue == null) s.nextDue = livingDay(); }
+  if (s.kind === "afterDone" && S.inDay(unit)) { s.kind = "repeating"; s.fromDone = true; }
+  else if (s.kind === "repeating" && s.fromDone && !S.inDay(unit)) { s.kind = "afterDone"; s.fromDone = false; if (s.nextDue == null) s.nextDue = livingDay(); }
+  // Minutes count in tens, not ones: switching to or from them starts Every at 30 minutes, or at 1.
+  if ((unit === "minute") !== (s.unit === "minute")) s.every = unit === "minute" ? 30 : 1;
   s.unit = unit; s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null;
-  if (unit === "hour" && s.afterWaking == null && !editor.isBill) s.afterWaking = 0;
+  if (S.inDay(unit) && s.afterWaking == null && !editor.isBill) s.afterWaking = 0;
 }
-// Repeat menu for tasks (Never, Hourly, Daily, ...).
+// Repeat menu for tasks (Never, Every Few Minutes, Hourly, Daily, ...).
 function setTaskRepeat(choice) {
   const s = editor.draft.schedule;
   const current = s.kind === "once" ? "never" : frequency();
@@ -123,7 +125,7 @@ function setTaskRepeat(choice) {
 // "Repeat After Completion" checkbox.
 function setRepeatAfter(on) {
   const s = editor.draft.schedule;
-  if (s.unit === "hour") { s.kind = "repeating"; s.fromDone = on; }
+  if (S.inDay(s.unit)) { s.kind = "repeating"; s.fromDone = on; }
   else if (on) { const next = S.nextOccurrence(previewSchedule(), livingDay()) || livingDay(); s.kind = "afterDone"; s.nextDue = next; }
   else { s.kind = "repeating"; s.fromDone = false; s.start = s.nextDue || livingDay(); }
 }
@@ -188,7 +190,7 @@ function setBillRepeat(choice) {
   if (choice === "day" && editor.isNew) editor.draft.reminder = "off";
 }
 // Current value for the bill Repeat menu.
-function billRepeat() { const s = editor.draft.schedule; if (s.kind === "once") return "once"; const f = frequency(); return f === "hour" ? "day" : f; }
+function billRepeat() { const s = editor.draft.schedule; if (s.kind === "once") return "once"; const f = frequency(); return S.inDay(f) ? "day" : f; }
 // Changes the start date (and the next due date that depends on it).
 function setStart(day) {
   editor.draft.schedule.start = day;
@@ -218,11 +220,11 @@ function sumHTML() {
 function sel(f, options, value, extra = "") {
   return '<select data-f="' + f + '"' + extra + ">" + options.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(v) === String(value) ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
 }
-// "Every [n] days": type any number, like Apple's Reminders (hourly up to 12).
-const UNIT_NAMES = { hour: ["Hour", "Hours"], day: ["Day", "Days"], week: ["Week", "Weeks"], month: ["Month", "Months"], year: ["Year", "Years"] };
+// "Every [n] days": type any number, like Apple's Reminders (up to 12 hours, or 720 minutes).
+const UNIT_NAMES = { minute: ["Minute", "Minutes"], hour: ["Hour", "Hours"], day: ["Day", "Days"], week: ["Week", "Weeks"], month: ["Month", "Months"], year: ["Year", "Years"] };
 const unitName = (s) => UNIT_NAMES[s.unit][s.every === 1 ? 0 : 1];
 function everyRow() {
-  const s = editor.draft.schedule, max = s.kind === "repeating" && s.unit === "hour" ? 12 : 999;
+  const s = editor.draft.schedule, max = s.kind === "repeating" ? S.maxEvery(s.unit) : 999;
   return '<p><label>Every <input type="number" data-f="every" min="1" max="' + max + '" size="3" inputmode="numeric" value="' + s.every + '"> <span id="everyUnit">' + unitName(s) + "</span></label></p>";
 }
 // The picked days of the month and months (none until picked).
@@ -317,7 +319,7 @@ function renderEditor() {
       // With no time yet, a tap on the greyed-out Add points here (look.js data-needed).
       const none = requiresTime() && s.afterWaking == null && !editor.times.length;
       h += '<p><label><input type="checkbox" data-f="wake"' + (s.afterWaking != null ? " checked" : "") + needed(none, "Check this, or add a time.") + "> After I Wake Up</label></p>";
-      if (s.afterWaking != null) h += "<p><label>" + (s.unit === "hour" ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking, true) + "</label></p>";
+      if (s.afterWaking != null) h += "<p><label>" + (S.inDay(s.unit) ? "Starts" : "Time") + "<br>" + wakeOffsetMenu(s.afterWaking, true) + "</label></p>";
     }
     if (S.isHourly(s)) { if (s.afterWaking == null) h += "<p><label>Starts<br>" + timePicker("single", editor.times.length ? editor.times[0] : Sleep.usualWake(sleepLog), true) + "</label></p>"; }
     else if (s.afterWaking == null) h += timeRows(s.kind === "repeating" ? 12 : 1);
@@ -329,7 +331,7 @@ function renderEditor() {
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>" + paymentRows();
   h += fieldsEnd;
-  const repeatTask = sel("taskRepeat", [["never", "Never"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
+  const repeatTask = sel("taskRepeat", [["never", "Never"], ["minute", "Every Few Minutes"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
   // "Repeat After Completion" checkbox.
   const afterToggle = (label) => '<p><label><input type="checkbox" data-f="repeatAfter"' + (s.kind === "afterDone" || s.fromDone ? " checked" : "") + "> " + label + "</label></p>";
@@ -352,7 +354,7 @@ function renderEditor() {
     else {
       h += everyRow() + afterToggle("Repeat After Completion");
       h += repeatDetails();
-      if (s.unit !== "hour" || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
+      if (!S.inDay(s.unit) || s.start > livingDay()) h += dateRow("Start Date", "start", s.start);
     }
     h += fieldsEnd;
     h += timeFields(); // a task reminds you at its Time: no Remind Me to ask
@@ -443,7 +445,7 @@ function editorChange(t) {
       s.weekdays = cur.sort((a, b) => a - b); break;
     }
     case "start": if (validDay(t.value)) setStart(t.value); break;
-    case "nextDue": if (validDay(t.value)) { s.nextDue = t.value; s.nextDueTime = s.unit === "hour" ? (s.nextDueTime != null ? s.nextDueTime : roundedNow()) : null; } break;
+    case "nextDue": if (validDay(t.value)) { s.nextDue = t.value; s.nextDueTime = S.inDay(s.unit) ? (s.nextDueTime != null ? s.nextDueTime : roundedNow()) : null; } break;
     case "wake": s.afterWaking = t.checked ? (s.afterWaking != null ? s.afterWaking : 0) : null; break;
     case "reminder":
       d.reminder = t.value;

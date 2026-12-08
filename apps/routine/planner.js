@@ -194,7 +194,7 @@ const P = {
     const checks = P.hourlyChecks(item, today, clock);
     const key = (checks.length ? Math.max(...checks.map((e) => e.slot)) : -1) + 1;
     let minute = first.minute;
-    if (checks.length) { const last = checks.reduce((a, b) => (b.at > a.at ? b : a)); minute = minutesUntil(today, last.at) + Math.max(1, s.every) * 60; }
+    if (checks.length) { const last = checks.reduce((a, b) => (b.at > a.at ? b : a)); minute = minutesUntil(today, last.at) + S.step(s); }
     if (minute >= C.end(clock)) return null;
     return { key, minute };
   },
@@ -308,7 +308,7 @@ const Money = {
   onRepeat(d, s, anchor) {
     const n = Math.max(1, s.every);
     switch (s.unit) {
-      case "hour": return true;
+      case "hour": case "minute": return true;
       case "day": return mod(dIndex(d) - dIndex(anchor), n) === 0;
       case "week": {
         const wd = s.kind === "repeating" ? S.effectiveWeekdays(s) : [weekday(anchor)];
@@ -343,7 +343,7 @@ const Money = {
         return s.goalCount;
       }
       case "afterDone": {
-        if (s.unit === "hour") return month.length * Math.max(1, Math.floor(24 / Math.max(1, s.every)));
+        if (S.inDay(s.unit)) return month.length * Math.max(1, Math.floor(1440 / S.step(s)));
         return month.filter((d) => Money.onRepeat(d, s, s.nextDue || s.start)).length;
       }
     }

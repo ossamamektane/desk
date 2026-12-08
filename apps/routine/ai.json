@@ -11,7 +11,7 @@
     "schedule": { "type": "object", "set": { "trackFrom": "$today", "snoozes": [] }, "about": "When it's due. Only the parts given change.", "fields": {
       "kind": { "enum": ["repeating", "once", "goal"], "about": "repeating: every N units; once: one day (nextDue); goal (bills only, everyday spending): goalCount times per goalPeriod, any day, always counted as paid, no time. Tasks always have a day and a time (times or afterWaking); so does a bill you check off (autopay false)." },
       "every": { "type": "integer", "min": 1, "max": 999 },
-      "unit": { "enum": ["hour", "day", "week", "month", "year"] },
+      "unit": { "enum": ["minute", "hour", "day", "week", "month", "year"], "about": "minute and hour (tasks only) repeat within the day: every N minutes (up to 720) or hours (up to 12), from times[0] or afterWaking." },
       "start": { "type": "day", "about": "The first day, YYYY-MM-DD." },
       "times": { "type": "list", "of": { "type": "integer", "min": 0, "max": 1439 }, "about": "Times of day, in minutes after midnight (tasks need these or afterWaking; bills and any-day kinds have none)." },
       "weekdays": { "type": "list", "of": { "type": "integer", "min": 1, "max": 7 }, "about": "unit week: 1 Monday ... 7 Sunday." },

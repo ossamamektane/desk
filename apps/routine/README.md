@@ -81,7 +81,7 @@ createdAt, modifiedAt, deletedAt (deleted items are kept a while so imports don'
 
 `schedule.kind`:
 
-- `repeating`: every N hours/days/weeks/months/years (`every`: any number 1-999, typed like Apple's Reminders; `unit`, `weekdays`, `times`, `afterWaking` = minutes after waking up). Monthly: `monthDays` (days 1-31; a day a month doesn't have is skipped) or `nth` = `{ n: 1-5 or -1 (last), wd: 1 (Sun)-7 }` ("On the last Friday"). Yearly: `months` (1-12) and optional `nth`. Empty = the start date's day and month.
+- `repeating`: every N minutes/hours/days/weeks/months/years (`every`: any number 1-999, typed like Apple's Reminders; within the day, tasks only, up to 720 minutes (Repeat: Every Few Minutes, starting at 30) or 12 hours (`S.inDay`, `S.step`, `S.maxEvery`); `unit`, `weekdays`, `times`, `afterWaking` = minutes after waking up). Monthly: `monthDays` (days 1-31; a day a month doesn't have is skipped) or `nth` = `{ n: 1-5 or -1 (last), wd: 1 (Sun)-7 }` ("On the last Friday"). Yearly: `months` (1-12) and optional `nth`. Empty = the start date's day and month.
 - `once`: one time, on `start`.
 - `afterDone`: next due N units after it was last done (`nextDue`, `nextDueTime`).
 - `goal`: "any day", bills only (everyday spending): `goalCount` times per `goalPeriod` (day/week/month); always counted as paid, no time, no reminder. A task's old "any day" becomes specific days on load (`giveTime`: weekly spread weekdays, monthly days 1, 8, 15, 22).

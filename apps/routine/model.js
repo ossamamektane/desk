@@ -154,7 +154,7 @@ const Format = {
   },
   // "Every day", "Every 2 weeks", ...
   every(n, unit) {
-    const names = { hour: "hour", day: "day", week: "week", month: "month", year: "year" };
+    const names = { minute: "minute", hour: "hour", day: "day", week: "week", month: "month", year: "year" };
     return n === 1 ? "Every " + names[unit] : "Every " + n + " " + names[unit] + "s";
   },
   // Joins words like a sentence: "a, b and c" (uses the locale's own list format).
@@ -169,10 +169,15 @@ function newSchedule(today) {
     nextDue: null, nextDueTime: null, fromDone: false, goalCount: 3, goalPeriod: "week", monthDays: [], months: [], nth: null };
 }
 const S = {
-  // Repeats every few hours.
-  isHourly: (s) => s.kind === "repeating" && s.unit === "hour",
+  // Repeats within a day: every few hours, or every few minutes (unit "minute").
+  inDay: (unit) => unit === "hour" || unit === "minute",
+  isHourly: (s) => s.kind === "repeating" && S.inDay(s.unit),
+  // Minutes from one turn to the next of one that repeats within a day.
+  step: (s) => Math.max(1, s.every) * (s.unit === "minute" ? 1 : 60),
+  // The most Every can be: 12 hours, or as many minutes; days and longer, 999.
+  maxEvery: (unit) => (unit === "minute" ? 720 : unit === "hour" ? 12 : 999),
   // Can be timed from when you wake up: every task with a day (not "any day" ones, not after-completion hourly ones, which count from the last check-off).
-  supportsWake: (s) => s.kind === "repeating" || s.kind === "once" || (s.kind === "afterDone" && s.unit !== "hour"),
+  supportsWake: (s) => s.kind === "repeating" || s.kind === "once" || (s.kind === "afterDone" && !S.inDay(s.unit)),
   // Is actually timed from waking up ("After I Wake Up" is on).
   usesWake: (s) => S.supportsWake(s) && s.afterWaking != null,
   // Weekdays a weekly item happens on; if none were picked, the start day's weekday.
@@ -186,7 +191,7 @@ const S = {
   carriesOver(s) {
     if (s.kind === "once" || s.kind === "afterDone") return true;
     if (s.kind === "goal") return false;
-    if (s.unit === "hour") return false;
+    if (S.inDay(s.unit)) return false;
     if (s.unit === "day") return s.every > 1;
     return true;
   },
@@ -204,7 +209,7 @@ const S = {
     if (s.nextDueTime != null && !(s.nextDueTime >= 0 && s.nextDueTime < 1440)) s.nextDueTime = null;
     switch (s.kind) {
       case "repeating":
-        if (s.unit === "hour") { s.every = Math.min(s.every, 12); s.times = s.times.slice(0, 1); }
+        if (S.inDay(s.unit)) { s.every = Math.min(s.every, S.maxEvery(s.unit)); s.times = s.times.slice(0, 1); }
         if (s.unit === "week") { if (!s.weekdays.length) s.weekdays = [weekday(s.start)]; } else s.weekdays = [];
         if (s.unit !== "month") s.monthDays = [];
         if (s.unit !== "year") s.months = [];
@@ -215,7 +220,7 @@ const S = {
       case "afterDone":
         s.times = s.times.slice(0, 1); s.weekdays = [];
         if (s.nextDue == null) s.nextDue = s.start;
-        if (s.unit !== "hour" && !s.times.length) s.nextDueTime = null;
+        if (!S.inDay(s.unit) && !s.times.length) s.nextDueTime = null;
         break;
       default:
         s.times = s.times.slice(0, 1); s.weekdays = []; s.nextDue = null; s.nextDueTime = null;
@@ -224,7 +229,7 @@ const S = {
     if (!S.isHourly(s)) s.fromDone = false;
     if (s.afterWaking != null) s.afterWaking = Math.min(Math.max(s.afterWaking, 0), 18 * 60);
     if (!S.supportsWake(s)) s.afterWaking = null;
-    if (s.afterWaking != null && s.unit !== "hour") s.times = [];
+    if (s.afterWaking != null && !S.inDay(s.unit)) s.times = [];
     return s;
   },
   // True if the item is due on day d.
@@ -237,7 +242,7 @@ const S = {
     if (d < s.start) return false;
     const n = Math.max(1, s.every);
     switch (s.unit) {
-      case "hour": return true;
+      case "hour": case "minute": return true;
       case "day": return (dIndex(d) - dIndex(s.start)) % n === 0;
       case "week": {
         const weeks = Math.trunc((dIndex(monday(d)) - dIndex(monday(s.start))) / 7);
@@ -283,7 +288,7 @@ const S = {
     const from = maxDay(d, s.start);
     const n = Math.max(1, s.every);
     switch (s.unit) {
-      case "hour": return from;
+      case "hour": case "minute": return from;
       case "day": { const k = Math.trunc((dIndex(from) - dIndex(s.start) + n - 1) / n); return addDays(s.start, k * n); }
       case "week":
         for (let o = 0; o < 7 * n + 7; o++) { const c = addDays(from, o); if (S.occurs(s, c)) return c; }
@@ -305,7 +310,7 @@ const S = {
     if (d < s.start) return null;
     const n = Math.max(1, s.every);
     switch (s.unit) {
-      case "hour": return d;
+      case "hour": case "minute": return d;
       case "day": { const k = Math.trunc((dIndex(d) - dIndex(s.start)) / n); return addDays(s.start, k * n); }
       case "week":
         for (let o = 0; o < 7 * n + 7; o++) {
@@ -328,22 +333,22 @@ const S = {
         if (s.afterWaking != null) return [{ key: null, minute: wake != null ? wake + s.afterWaking : null }];
         return [{ key: null, minute: s.nextDueTime != null ? s.nextDueTime : (s.times.length ? s.times[0] : null) }];
     }
-    if (s.unit === "hour") {
+    if (S.inDay(s.unit)) {
       let first;
       if (s.afterWaking != null) { if (wake == null) return []; first = wake + s.afterWaking; }
       else first = s.times.length ? s.times[0] : 8 * 60;
       const limit = end != null ? end : (wake != null ? wake + 1440 : 1440);
-      return S.hourlySlots(first, s.every, limit);
+      return S.hourlySlots(first, S.step(s), limit);
     }
     if (s.afterWaking != null) return [{ key: null, minute: wake != null ? wake + s.afterWaking : null }];
     if (!s.times.length) return [{ key: null, minute: null }];
     return s.times.map((t) => ({ key: t, minute: t }));
   },
-  // Every `every` hours from minute `first` until `end`.
-  hourlySlots(first, every, end) {
-    const step = Math.max(1, every) * 60, out = [];
+  // Every `step` minutes from minute `first` until `end` (at most one a minute for a day and a half).
+  hourlySlots(first, step, end) {
+    step = Math.max(1, step); const out = [];
     let minute = first, k = 0;
-    while (minute < end && k < 48) { out.push({ key: k, minute }); minute += step; k++; }
+    while (minute < end && k < 2160) { out.push({ key: k, minute }); minute += step; k++; }
     return out;
   },
   // For "any day" bills: [first day, last day] of the day/week/month that d is in.
@@ -357,7 +362,7 @@ const S = {
     const n = Math.max(1, s.every);
     const from = day || dayOf(date);
     switch (s.unit) {
-      case "hour": { const next = date + n * 3600e3; s.nextDue = dayOf(next); s.nextDueTime = minOfDay(next); return; }
+      case "hour": case "minute": { const next = date + S.step(s) * 60e3; s.nextDue = dayOf(next); s.nextDueTime = minOfDay(next); return; }
       case "day": s.nextDue = addDays(from, n); break;
       case "week": s.nextDue = addDays(from, 7 * n); break;
       case "month": s.nextDue = addMonths(from, n); break;
@@ -373,7 +378,7 @@ const S = {
     switch (s.kind) {
       case "goal": return Format.goal(s.goalCount, s.goalPeriod) + " · " + (s.goalPeriod === "day" ? "any time" : "any day");
       case "once": { let t = "Once · " + Format.day(s.start); if (s.afterWaking != null) t += " · " + S.wakeWords(s); else if (s.times.length) t += " · " + Format.time(s.times[0]); return t; }
-      case "afterDone": { let t = Format.every(s.every, s.unit); if (s.afterWaking != null) t += " · " + S.wakeWords(s); else if (s.unit !== "hour" && s.times.length) t += " · " + Format.time(s.times[0]); return t; }
+      case "afterDone": { let t = Format.every(s.every, s.unit); if (s.afterWaking != null) t += " · " + S.wakeWords(s); else if (!S.inDay(s.unit) && s.times.length) t += " · " + Format.time(s.times[0]); return t; }
     }
     const parts = [];
     const wd = S.effectiveWeekdays(s), set = new Set(wd);
@@ -395,7 +400,7 @@ const S = {
       else parts.push(Format.list(months.map((m) => name(m, { month: "short", day: "numeric" }))));
     }
     else parts.push(Format.every(s.every, s.unit));
-    if (s.unit === "hour") {
+    if (S.inDay(s.unit)) {
       if (s.afterWaking != null) parts.push(s.afterWaking === 0 ? "after waking" : Format.duration(s.afterWaking) + " after waking");
       else parts.push("from " + Format.time(s.times.length ? s.times[0] : 8 * 60));
     } else if (s.afterWaking != null) parts.push(S.wakeWords(s));

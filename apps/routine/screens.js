@@ -110,7 +110,7 @@ function itemDetails(it, group) {
   let how;
   if (bill) how = I.PAYMENTS[I.payment(it)].short;
   else if (s.afterWaking != null) how = "After waking";
-  else if (restarts && s.unit === "hour") how = "From last done";
+  else if (restarts && S.inDay(s.unit)) how = "From last done";
   else how = "At set times";
   // A bill counted by itself says so, then its reminder if it has one (it may: the day before, or on the day, at its
   // time). A task always reminds you at its time, so it says nothing about it.
