@@ -14,17 +14,17 @@ const T = (s) => new Date(s + 'Z').getTime();
   const old = await p.evaluate(() => { const it = fixItem({ id: 'b0', title: 'Old', cost: 5, schedule: { kind: 'repeating', unit: 'month', monthDays: [1], start: '2026-01-01' }, modifiedAt: 1 }); return { w: it.schedule.afterWaking, m: it.modifiedAt }; });
   ok(old.w === 0 && old.m === 2, 'a bill without a time gets when you wake up (same stamp on every device)');
   // A new bill starts with Cash, counted when you check it off: a reminder to pay, at a time (After I Wake Up).
-  // Count as Paid sits right under the Amount, saying what it does.
+  // Repeat comes after Amount; the payment choices follow the schedule.
   await p.evaluate(() => { const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true); });
   await p.waitForTimeout(100);
   const start = await p.evaluate(() => { const c = document.querySelector('[data-f=counted]'), rows = [...document.querySelectorAll('#editorBody [data-f]')].map((x) => x.dataset.f); return { pay: document.querySelector('[data-f=payment]').value, counted: c.value, line: c.closest('td').querySelector('small').textContent, next: rows[rows.indexOf('amount') + 1], time: !!document.querySelector('[data-f=wake]') && document.querySelector('[data-f=wake]').checked }; });
-  ok(start.pay === 'cash' && start.counted === 'off' && start.time && start.next === 'payment' && /On Today/.test(start.line), 'a new bill: Cash, Count as Paid When I Check It Off (a reminder), right under the Amount, at a time (' + JSON.stringify(start) + ')');
+  ok(start.pay === 'cash' && start.counted === 'off' && start.time && start.next === 'billRepeat' && /On Today/.test(start.line), 'a new bill: Cash, Count as Paid When I Check It Off (a reminder), after the Amount, at a time (' + JSON.stringify(start) + ')');
   await p.fill('[data-f=title]', 'Rent'); await p.fill('[data-f=amount]', '100');
   await p.selectOption('[data-f=counted]', 'on'); await p.waitForTimeout(700);
   const shown = () => p.evaluate(() => { const r = document.querySelector('[data-f=reminder]'); return { time: !!document.querySelector('[data-f=wake]'), line: document.querySelector('[data-f=counted]').closest('td').querySelector('small').textContent, remind: [...r.options].map((o) => o.value + ':' + o.text).join(), now: r.value, why: (r.closest('td').querySelector('small') || {}).textContent, rows: [...document.querySelectorAll('#editorBody [data-f]')].map((x) => x.dataset.f).join() }; });
   // By Itself keeps the reminder (new bills have one), so the Time stays: it's when it reminds you.
   const by = await shown();
-  ok(by.time && /totals/.test(by.line) && by.remind === 'off:None,onTime:At the time' && by.now === 'onTime' && /Time below/.test(by.why) && /payment,counted,reminder/.test(by.rows), 'By Itself with a reminder: the Time stays, for the reminder (' + JSON.stringify(by) + ')');
+  ok(by.time && /totals/.test(by.line) && by.remind === 'off:None,onTime:At the time' && by.now === 'onTime' && /Time below/.test(by.why) && /reminder,payment,counted/.test(by.rows), 'By Itself with a reminder: the Time stays, for the reminder (' + JSON.stringify(by) + ')');
   // No reminder: nothing happens at a time, so no Time, and it saves.
   await p.selectOption('[data-f=reminder]', 'off'); await p.waitForTimeout(400);
   const none = await shown();
@@ -82,6 +82,20 @@ const T = (s) => new Date(s + 'Z').getTime();
   await p.evaluate(() => saveEditor()); await p.waitForTimeout(200);
   const coffee = await p.evaluate(() => { const i = db.items.find((x) => x.title === 'Coffee'); return { kind: i.schedule.kind, onToday: P.agenda(db.items, liveClock()).tasks.some((e) => e.itemID === i.id), reminder: i.reminder }; });
   ok(coffee.kind === 'goal' && !coffee.onToday && coffee.reminder === 'off', 'an any-day bill is saved, not on Today, no reminder (' + JSON.stringify(coffee) + ')');
+  // Switching routes must leave a valid payment and time, and must not undo a later payment choice.
+  const routes = await p.evaluate(() => {
+    const change = (f, v) => { const e = document.querySelector('[data-f="' + f + '"]'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+    const it = newItem(Date.now()); it.cost = 1; openEditor(it, true, true);
+    change('billRepeat', 'month'); change('payment', 'directDebit'); change('anyDay', 'after');
+    const after = { kind: editor.draft.schedule.kind, pay: editor.draft.payment, auto: editor.draft.autopay, time: billTimed() };
+    change('payment', 'mobile'); change('anyDay', 'no');
+    const manual = editor.draft.payment;
+    change('payment', 'directDebit'); change('anyDay', 'after'); change('anyDay', 'no');
+    const restored = editor.draft.payment;
+    change('anyDay', 'yes'); editor.draft.schedule.afterWaking = null; editor.times = []; change('anyDay', 'after');
+    return { after, manual, restored, wake: editor.draft.schedule.afterWaking };
+  });
+  ok(routes.after.kind === 'afterDone' && routes.after.pay === 'cash' && !routes.after.auto && routes.after.time && routes.manual === 'mobile' && routes.restored === 'directDebit' && routes.wake === 0, 'route changes keep payment choices and a required time (' + JSON.stringify(routes) + ')');
   // Monthly "the fifth Monday": the editor lists the next 3 real dates (months without one are skipped).
   const fifth = await p.evaluate(() => { const it = newItem(Date.now()); openEditor(it, true, false); const s = editor.draft.schedule; s.kind = 'repeating'; s.unit = 'month'; s.nth = { n: 5, wd: 2 }; s.monthDays = []; const h = sumHTML(); closeEditor(); return h; });
   ok(/Next: Mar 30, Jun 29, Aug 31/.test(fifth), 'the fifth Monday: only months that have one (' + fifth + ')');

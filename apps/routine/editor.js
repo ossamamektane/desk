@@ -24,7 +24,7 @@ function openEditor(item, isNew, isBill) {
     if (s.unit === "month" && !s.nth && !s.monthDays.length) s.monthDays = [dParts(s.start)[2]];
     if (s.unit === "year" && !s.nth && !s.months.length) s.months = [dParts(s.start)[1]];
   }
-  Object.assign(editor, { open: true, isNew, isBill, draft: it, baseline: clone(it), amountText: it.cost != null ? String(+it.cost) : "", times: [...s.times], confirmDelete: false });
+  Object.assign(editor, { open: true, isNew, isBill, draft: it, baseline: clone(it), amountText: it.cost != null ? String(+it.cost) : "", times: [...s.times], confirmDelete: false, paidBefore: null });
   // New tasks, and bills that need a Time (you tick them, or they remind you, also saved before it was needed), start
   // at "when you wake up".
   if ((isBill ? billTimed() : isNew) && S.supportsWake(s) && !S.isHourly(s) && s.afterWaking == null && !s.times.length) { s.afterWaking = 0; editor.baseline.schedule.afterWaking = 0; }
@@ -126,8 +126,16 @@ function setTaskRepeat(choice) {
 function setRepeatAfter(on) {
   const s = editor.draft.schedule;
   if (S.inDay(s.unit)) { s.kind = "repeating"; s.fromDone = on; }
-  else if (on) { const next = S.nextOccurrence(previewSchedule(), livingDay()) || livingDay(); s.kind = "afterDone"; s.nextDue = next; }
-  else { s.kind = "repeating"; s.fromDone = false; s.start = s.nextDue || livingDay(); }
+  else if (on) {
+    const next = S.nextOccurrence(previewSchedule(), livingDay()) || livingDay(); s.kind = "afterDone"; s.nextDue = next;
+    // A bill that repeats after payment starts from your tick: paid by hand, counted when checked off.
+    const d = editor.draft;
+    if (editor.isBill) { if (I.PAYMENTS[I.payment(d)].auto) { editor.paidBefore = I.payment(d); d.payment = "cash"; } setCounted(false); }
+  }
+  else {
+    s.kind = "repeating"; s.fromDone = false; s.start = s.nextDue || livingDay();
+    if (editor.isBill && editor.paidBefore) { editor.draft.payment = editor.paidBefore; editor.draft.autopay = true; editor.paidBefore = null; }
+  }
 }
 // "Any Day" vs "Specific Day" for weekly/monthly bills (everyday spending): any day is always counted as paid.
 function setAnyDay(anyDay) {
@@ -146,30 +154,32 @@ function setCounted(on) {
   d.autopay = on;
   if (!on && S.supportsWake(s) && s.afterWaking == null && !editor.times.length) s.afterWaking = 0;
 }
-// How a bill is paid and what it asks of you, right under its Amount, together, since each decides the others:
-// - Paid With: how the money leaves (methods that pay themselves, and ones you pay by hand).
-// - Count as Paid: When I Check It Off (on Today at its Time, to tick) or By Itself (marked paid on its dates, only
-//   counted). Fixed when the bill can't choose, saying why: Paid With pays it, Any Day has no date, Repeat After
-//   Payment starts from the tick.
+// What a bill asks of you and how it's paid, right after its Repeat and Day (which decide them: Any Day has no date
+// to remind about or tick, After Payment needs the tick). Each field comes before the ones it turns on or off:
 // - Remind Me: for either kind. Its time is the bill's Time, which shows whenever something happens at one (you tick
 //   it, or it reminds you): a bill counted by itself has a Time only with a reminder. Any Day: never (no date).
-// Each says what it does now, from the other two.
+// - Paid With: how the money leaves (methods that pay themselves, and ones you pay by hand).
+// - Count as Paid: When I Check It Off (on Today at its Time, to tick) or By Itself (marked paid on its dates, only
+//   counted). Fixed when the bill can't choose, saying why: Paid With pays it, Any Day has no date, one
+//   repeating after payment starts from the tick.
+// Each says what it does now, from the others.
 function paymentRows() {
   const d = editor.draft, s = d.schedule, method = I.payment(d), auto = I.PAYMENTS[method].auto && allowsAutopay();
+  const fixed = s.kind === "goal" || auto ? "on" : !allowsAutopay() ? "off" : null, value = fixed || (d.autopay ? "on" : "off");
+  let h;
+  const remind = value === "on" ? (d.reminder === "off" ? "No reminder, so no Time." : "Reminds you at its Time below.") : null;
+  if (s.kind === "goal") h = '<p><label>Remind Me<br><select data-f="reminder" disabled><option>None</option></select></label><br><small>Any Day has no date to remind about.</small></p>';
+  else h = "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label>" + (remind ? "<br><small>" + remind + "</small>" : "") + "</p>";
   const group = (a) => Object.entries(I.PAYMENTS).filter(([, m]) => m.auto === a && (!a || allowsAutopay()))
     .map(([k, m]) => '<option value="' + k + '"' + (k === method ? " selected" : "") + ">" + m.name + "</option>").join("");
-  let h = "<p><label>Paid With<br><select data-f=\"payment\">" + (allowsAutopay() ? '<optgroup label="Pays Itself">' + group(true) + "</optgroup>" : "") + '<optgroup label="By Hand">' + group(false) + "</optgroup></select></label></p>";
-  const fixed = s.kind === "goal" || auto ? "on" : !allowsAutopay() ? "off" : null, value = fixed || (d.autopay ? "on" : "off");
+  h += "<p><label>Paid With<br><select data-f=\"payment\">" + (allowsAutopay() ? '<optgroup label="Pays Itself">' + group(true) + "</optgroup>" : "") + '<optgroup label="By Hand">' + group(false) + "</optgroup></select></label></p>";
   const by = s.kind === "once" ? "By Itself on the Date" : s.kind === "goal" ? "By Itself" : "By Itself on Each Date";
   const why = s.kind === "goal" ? "Any Day has no date: it's counted in your totals."
     : auto ? "Paid With pays it automatically on its dates."
-    : fixed === "off" ? "Repeat After Payment starts again from when you tick it."
+    : fixed === "off" ? "It repeats from when you tick it."
     : value === "on" ? "Counted in your totals on its dates, with nothing to tick."
     : "On Today at its Time, until you tick it.";
   h += '<p><label>Count as Paid<br><select data-f="counted"' + (fixed ? " disabled" : "") + '><option value="off"' + (value === "off" ? " selected" : "") + '>When I Check It Off</option><option value="on"' + (value === "on" ? " selected" : "") + ">" + by + "</option></select></label><br><small>" + why + "</small></p>";
-  const remind = value === "on" ? (d.reminder === "off" ? "No reminder, so no Time." : "Reminds you at its Time below.") : null;
-  if (s.kind === "goal") h += '<p><label>Remind Me<br><select data-f="reminder" disabled><option>None</option></select></label><br><small>Any Day has no date to remind about.</small></p>';
-  else h += "<p><label>Remind Me<br>" + sel("reminder", reminderOptions(), d.reminder) + "</label>" + (remind ? "<br><small>" + remind + "</small>" : "") + "</p>";
   return h;
 }
 // A bill's Remind Me choices: at its Time (a bill with a reminder always has one), and the day before where that makes
@@ -182,7 +192,7 @@ function reminderOptions() {
 // Repeat menu for bills.
 function setBillRepeat(choice) {
   const s = editor.draft.schedule;
-  if (choice === "once") { s.kind = "once"; return; }
+  if (choice === "once") { if (s.kind === "afterDone" && editor.paidBefore) { editor.draft.payment = editor.paidBefore; editor.draft.autopay = true; editor.paidBefore = null; } s.kind = "once"; return; }
   if (s.kind === "goal" && (choice === "week" || choice === "month")) { s.goalPeriod = choice; return; }
   if (s.unit !== choice) { s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null; }
   if (s.kind === "afterDone") s.unit = choice; else { s.kind = "repeating"; s.unit = choice; }
@@ -329,7 +339,7 @@ function renderEditor() {
     '<button type="submit" id="saveBtn"' + (canSave() ? "" : " disabled") + ">" + (editor.isNew ? "Add" : "Save") + "</button>");
   h += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
-  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>" + paymentRows();
+  if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>";
   h += fieldsEnd;
   const repeatTask = sel("taskRepeat", [["never", "Never"], ["minute", "Minutely"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
@@ -337,15 +347,15 @@ function renderEditor() {
   const afterToggle = (label) => '<p><label><input type="checkbox" data-f="repeatAfter"' + (s.kind === "afterDone" || s.fromDone ? " checked" : "") + "> " + label + "</label></p>";
   if (editor.isBill) {
     h += fields("Due") + "<p><label>Repeat<br>" + sel("billRepeat", [["once", "Never"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], billRepeat()) + "</label></p>";
+    // Weekly and monthly: Day picks the route first (Specific Days, Any Day, or After Payment: from when you pay),
+    // before what each one leaves. Daily and yearly ones have no Day: Repeat After Payment is its own checkbox.
+    const day = f === "week" || f === "month";
+    if (s.kind !== "once" && day) h += "<p><label>Day<br>" + sel("anyDay", [["no", f === "week" ? "Specific Days" : "Specific Day"], ["yes", "Any Day"], ["after", "After Payment"]], s.kind === "goal" ? "yes" : s.kind === "afterDone" ? "after" : "no") + "</label></p>";
     if (s.kind === "once") h += dateRow("Date", "start", s.start);
-    else if (s.kind === "afterDone") h += everyRow() + afterToggle("Repeat After Payment") + dateRow("Next Date", "nextDue", s.nextDue || s.start);
-    else {
-      // Specific Day / Any Day (weekly and monthly).
-      if (f === "week" || f === "month") h += "<p><label>Day<br>" + sel("anyDay", [["no", f === "week" ? "Specific Days" : "Specific Day"], ["yes", "Any Day"]], s.kind === "goal" ? "yes" : "no") + "</label></p>";
-      if (s.kind === "goal") h += goalRow();
-      else { h += everyRow(); if (!d.autopay) h += afterToggle("Repeat After Payment"); h += repeatDetails(); h += dateRow("Start Date", "start", s.start); }
-    }
-    h += fieldsEnd;
+    else if (s.kind === "afterDone") h += everyRow() + (day ? "" : afterToggle("Repeat After Payment")) + dateRow("Next Date", "nextDue", s.nextDue || s.start);
+    else if (s.kind === "goal") h += goalRow();
+    else h += everyRow() + (day ? "" : afterToggle("Repeat After Payment")) + repeatDetails() + dateRow("Start Date", "start", s.start);
+    h += fieldsEnd + fields() + paymentRows() + fieldsEnd;
     if (billTimed()) h += timeFields();
   } else {
     h += fields("Repeat") + "<p><label>Repeat<br>" + repeatTask + "</label></p>";
@@ -411,7 +421,10 @@ function editorChange(t) {
   else switch (f) {
     case "taskRepeat": setTaskRepeat(t.value); keepConsistent(); break;
     case "billRepeat": setBillRepeat(t.value); keepConsistent(); break;
-    case "anyDay": setAnyDay(t.value === "yes"); keepConsistent(); break;
+    case "anyDay":
+      if (t.value === "after") { setAnyDay(false); setRepeatAfter(true); }
+      else { if (s.kind === "afterDone") setRepeatAfter(false); setAnyDay(t.value === "yes"); }
+      keepConsistent(); break;
     case "every": case "goalCount": {
       if (f === "every") { s.every = Math.min(Math.max(Math.round(+t.value) || 1, 1), +t.max || 999); keepConsistent(); }
       else s.goalCount = Math.min(Math.max(Math.round(+t.value) || 1, 1), 99);
@@ -454,7 +467,7 @@ function editorChange(t) {
       break;
     // A method that pays itself counts it by itself; from one back to paying by hand, you tick it; from one hand
     // method to another (Cash to Mobile Payment), Count as Paid stays as you set it.
-    case "payment": { const was = I.PAYMENTS[I.payment(d)].auto, now = I.PAYMENTS[t.value].auto; d.payment = t.value; if (now !== was || now) setCounted(now); break; }
+    case "payment": { editor.paidBefore = null; const was = I.PAYMENTS[I.payment(d)].auto, now = I.PAYMENTS[t.value].auto; d.payment = t.value; if (now !== was || now) setCounted(now); break; }
     case "counted": setCounted(t.value === "on"); break;
     case "offset": s.afterWaking = Math.min(1080, Math.max(0, +t.value)); break;
     default: return;
