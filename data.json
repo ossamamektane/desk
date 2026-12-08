@@ -15,5 +15,9 @@
  "currency": {
   "value": "MAD",
   "at": 1
+ },
+ "hideText": {
+  "value": true,
+  "at": 1796706779154
  }
 }
