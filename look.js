@@ -216,7 +216,7 @@
   // Menus: a click, tap or key on a <select> (or a date field: a calendar) opens Desk's list instead of the device's. The <select> stays the
   // real control (its value, change events, labels and forms work as before); the list only picks an option.
   // wire(doc, box): listens in doc (a page, or a popup's frame); the list is drawn in box (the popup itself,
-  // so it can reach past the frame's edge) or else in the page, over everything.
+  // so it can leave the frame but stays inside the popup) or else in the page, over everything.
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
   // iPhone and iPad (every browser there is Safari inside): a menu or date field that gets focus opens Apple's own
   // picker, whatever gave it focus (a tap on its label, the keyboard's arrows to the next field, the page). So there,
@@ -449,18 +449,29 @@
     light(cur, true);
     s.setAttribute("aria-expanded", "true");
   }
-  // Under the menu (or above it when there's more room there), never past the window's edge.
+  // Within the popup's inner border (or the window on a page), with a scrolling list when it cannot fit.
   function place(s) {
     var r = s.getBoundingClientRect(), x = r.left, y = r.top, win = s.ownerDocument.defaultView;
     while (win && win !== window && win.frameElement) { var f = win.frameElement.getBoundingClientRect(); x += f.left; y += f.top; win = win.parent; }
     var W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
-    list.style.minWidth = Math.round(r.width - 6) + "px"; list.style.maxWidth = (W - 8) + "px";
-    var below = H - (y + r.height) - 6, above = y - 6, h = list.scrollHeight + 6;
-    var down = below >= Math.min(h, 160) || below >= above, room = Math.max(60, down ? below : above);
-    list.style.maxHeight = room + "px";
-    var lh = Math.min(h, room), lw = list.offsetWidth;
-    list.style.left = Math.max(4, Math.min(x, W - lw - 4)) + "px";
-    list.style.top = (down ? y + r.height + 1 : y - lh - 1) + "px";
+    var left = 4, top = 4, right = W - 4, bottom = H - 4, host = list.parentElement;
+    if (host && host.tagName === "DIALOG") {
+      var b = host.getBoundingClientRect();
+      left = Math.max(left, b.left + host.clientLeft + 1); top = Math.max(top, b.top + host.clientTop + 1);
+      right = Math.min(right, b.left + host.clientLeft + host.clientWidth - 1);
+      bottom = Math.min(bottom, b.top + host.clientTop + host.clientHeight - 1);
+    }
+    var width = Math.max(1, right - left), height = Math.max(1, bottom - top);
+    list.style.boxSizing = "border-box"; list.style.minWidth = Math.min(width, r.width) + "px"; list.style.maxWidth = width + "px";
+    list.style.maxHeight = "none";
+    var h = list.scrollHeight + 6, below = Math.max(0, bottom - (y + r.height + 1)), above = Math.max(0, y - top - 1);
+    var down = below >= Math.min(h, 160) || below >= above, room = down ? below : above;
+    // In a very short popup use its full inside, even over the field, instead of overflowing its border.
+    if (room < Math.min(h, 80)) room = height;
+    room = Math.min(height, Math.max(1, room)); list.style.maxHeight = room + "px";
+    var lh = list.offsetHeight, lw = list.offsetWidth;
+    list.style.left = Math.round(Math.max(left, Math.min(x, right - lw))) + "px";
+    list.style.top = Math.round(Math.max(top, Math.min(down ? y + r.height + 1 : y - lh - 1, bottom - lh))) + "px";
   }
   function light(k, scroll) {
     if (hot >= 0 && rows[hot]) rows[hot].removeAttribute("data-hot");

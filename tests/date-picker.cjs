@@ -5,6 +5,8 @@ const root = path.resolve(process.env.DESK_ROOT || path.join(__dirname, '..')); 
   const browser = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
   for (const width of [390, 1200]) {
     const c = await browser.newContext({ viewport: { width, height: 600 }, serviceWorkers: 'block' });
+    // First-use wake setup is covered separately; start these editor tests with a wake time.
+    await c.addInitScript(() => { const d = new Date(), day = [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'); if (!localStorage.getItem('routine-data')) localStorage.setItem('routine-data', JSON.stringify({items:[], wakes:{[day]:0}})); });
     await c.route('https://desk.test/**', (r) => { let f = path.join(root, new URL(r.request().url()).pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
     await c.route(/^(?!https:\/\/desk\.test\/).*/, (r) => r.abort());
     const p = await c.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message)); p.setDefaultTimeout(7000);
