@@ -111,13 +111,15 @@
   function renderShops() {
     const all = alive(), q = $('search').value.trim().toLocaleLowerCase();
     const browsing = category !== null;
-    const matches = r => [domain(r.url),r.category,r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
+    // Search looks in each site's own words (its address and notes), never its folder's name: a folder is found by its
+    // name, and only then. Searching the folders' page lists the sites found, each with its folder under it.
+    const matches = r => [domain(r.url),r.notes].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const byName = (a,b) => domain(a.url).localeCompare(domain(b.url),undefined,{numeric:true,sensitivity:'base'});
     // Sort: folders by Name or Most Sites (saved and synced: categorySort); a folder's sites by name, so no choice there.
     const mode = shopSort(), catSort = (a,b) => a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
     const siteCompare = byName;
     const folderStat = n => all.filter(r => r.category === n).length;
-    const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q) || all.some(r => r.category === n && matches(r)));
+    const folders = categories().filter(n => !q || n.toLocaleLowerCase().includes(q));
     folders.sort((a,b) => (mode === 'name' ? 0 : folderStat(b) - folderStat(a)) || catSort(a,b));
     const options = [['name','Name'],['size','Most Sites']];
     const optionsHTML = options.map(([v,n]) => '<option value="'+v+'">'+n+'</option>').join('');
@@ -128,10 +130,10 @@
     $('listTitle').textContent = category || (window.parent === window ? NAME : '');
     $('sortRow').hidden = browsing;
     $('categoryActions').hidden = true; $('shopToolbar').hidden = true;
-    const row = r => {
+    const row = (r, where) => {
       const url = siteURL(r.url), title = domain(url), button = r.favorite ? 'Unfavorite' : 'Favorite';
-      // Notes fold out under the site, like every app's rows (DeskLook.rowText).
-      return '<tr><td width="100%">'+DeskLook.rowText('<a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>',[DeskLook.notes('site:'+r.id+':notes',r.notes)])+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
+      // Notes fold out under the site, like every app's rows (DeskLook.rowText); found by a search, its folder too.
+      return '<tr><td width="100%">'+DeskLook.rowText('<a href="'+escape(url)+'" target="'+(native ? '_self' : '_blank')+'" rel="noopener noreferrer">'+breakText(title,8)+'</a>',[DeskLook.notes('site:'+r.id+':notes',r.notes)],where && r.category ? escape(r.category) : '')+'</td><td align="right" valign="top" nowrap><button type="button" data-favorite="'+escape(r.id)+'">'+button+'</button> <button type="button" data-edit="'+escape(r.id)+'">Edit...</button></td></tr>';
     };
     const section = (name, actions, menuRow) => '<table width="100%" cellpadding="8" cellspacing="0"><tr><td valign="bottom" height="40" nowrap><small>'+escape(name)+'</small></td><td align="right" valign="bottom">'+actions+'</td></tr>'+(menuRow || '')+'</table>';
     const bulk = (which, count) => count ? '<button type="button" data-needs-internet data-open-all="'+which+'">Open&nbsp;All</button> ' : '';
@@ -140,14 +142,19 @@
       // Favorites: shown once there's one (Favorite beside a site in its folder), sorted like a folder's sites. Just the
       // sites, side by side and wrapping (a.com · b.com · ...), so even many stay a few lines above the folders;
       // Unfavorite and Edit are in each site's folder.
-      const favorites = all.filter(r => r.favorite), favoriteRows = favorites.filter(matches).sort(siteCompare);
+      const favorites = all.filter(r => r.favorite), favoriteRows = q ? [] : favorites.slice().sort(siteCompare); // searching: they're among the sites found
       const target = native ? '_self' : '_blank', link = r => '<a href="'+escape(siteURL(r.url))+'" target="'+target+'" rel="noopener noreferrer">'+breakText(domain(siteURL(r.url)),8)+'</a>';
       if (favoriteRows.length) html += section('FAVORITES ('+favoriteRows.length+')',bulk('favorites',favorites.length))+'<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000"><tr><td>'+favoriteRows.map(link).join(' &middot; ')+'</td></tr></table>';
+      const found = q ? all.filter(matches).sort(siteCompare) : [];
+      if (found.length) html += section('SITES ('+found.length+')','')+'<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+found.map(r => row(r, true)).join('')+'</table>';
+      // Searching: the folders only if one's name has the words (or nothing at all was found: it says so there).
+      if (!q || folders.length || !found.length) {
       html += section('FOLDERS'+(folders.length ? ' ('+folders.length+')' : ''),'<button type="button" data-add-site>Add&nbsp;Site</button> <button type="button" data-add-folder>Add&nbsp;Folder</button>');
       html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">';
       for (const name of folders) html += '<tr data-category="'+escape(name)+'"><td width="100%"><a role="link" tabindex="0" data-category="'+escape(name)+'">'+breakText(name,16)+'</a> ('+all.filter(r => r.category === name).length+')</td><td align="right" nowrap><button type="button" data-edit-category="'+escape(name)+'">Edit</button></td></tr>';
       if (!folders.length) html += '<tr><td colspan="2"><small>'+(q ? 'No results.' : 'No folders yet.')+'</small></td></tr>';
       html += '</table>';
+      }
     } else {
       const scoped = all.filter(r=>r.category===category), rows = scoped.filter(matches).sort(siteCompare);
       // Sites row: Open All and Add Site; the folder's Edit is beside it in the folder list, like each site's Edit.
@@ -171,13 +178,21 @@
     };
     const matches = r => [r.name,r.notes,r.brand,r.category,r.url].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const sortNames = (a,b) => a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+    // Cheapest or Most Expensive: by money, and an aim also by time. Each estimate is placed among the others (0 the
+    // lowest, 1 the highest) and the two are added up, so cheap and quick comes first, cheap but long in the middle.
+    // Cheapest goes by the low ends (From), Most Expensive by the high ends (To). Not estimated: last, by name.
+    const mode = $('sort').value, low = mode === 'low', DAYS = {minutes:1/1440,hours:1/24,days:1,weeks:7,months:30.44,years:365.25};
+    const end = (min, max) => low ? (min ?? max) : (max ?? min);
+    const money = r => { const v = end(r.costMin, r.costMax); return v == null ? null : v * quantity(r); };
+    const time = r => { const v = end(r.timeMin, r.timeMax); return v == null ? null : v * (DAYS[r.timeUnit] || 1); };
+    const placeOf = key => { const values = [...new Set(all.map(key).filter(v => v != null))].sort((x,y) => x-y), last = Math.max(values.length - 1, 1); return r => { const v = key(r); return v == null ? null : values.indexOf(v) / last; }; };
+    const placeMoney = placeOf(money), placeTime = aims ? placeOf(time) : () => 0;
+    const score = r => { const m = placeMoney(r), t = placeTime(r); return m == null || t == null ? null : m + t; };
     const compare = (a,b) => {
-      const mode = $('sort').value;
       if (mode === 'name') return sortNames(a,b);
-      const key = r => { const value = mode === 'low' ? (r.costMin ?? r.costMax) : (r.costMax ?? r.costMin); return value == null ? null : value * quantity(r); };
-      const x = key(a), y = key(b);
+      const x = score(a), y = score(b), sign = low ? 1 : -1;
       if (x == null || y == null) return x == null && y == null ? sortNames(a,b) : x == null ? 1 : -1;
-      return (mode === 'low' ? x-y : y-x) || sortNames(a,b);
+      return sign * (x-y) || sign * (money(a)-money(b)) || (aims ? sign * (time(a)-time(b)) : 0) || sortNames(a,b);
     };
     if ($('listHead')) $('listHead').hidden = window.parent !== window;
     $('listBack').hidden = true;
@@ -284,7 +299,7 @@
   function clearWarn(form) { form.querySelectorAll('input,select,textarea').forEach(el => el.setCustomValidity('')); }
   ['form','categoryForm'].forEach(id => ['input','change'].forEach(ev => $(id).addEventListener(ev, () => clearWarn($(id)))));
   function currentUnchanged() { const current = data.items.find(x => x.id === editing); return !editing || (current && equalRecord(current,JSON.parse(editVersion))); }
-  $('add').textContent = 'Add ' + ITEM; if (aims) $('name').labels[0].textContent = ITEM + ' *';
+  $('add').textContent = 'Add ' + ITEM;
   $('kind').addEventListener('change', updateFields); $('add').onclick = () => openEditor(null); $('cancel').onclick = closeEditor; $('search').oninput = render;
   if (shops) { $('newCategory').onclick = () => openCategory(null); }
   $('list').onclick = e => {
@@ -306,14 +321,16 @@
   // Add/Save is available only once the required fields (*) are filled in, as in Routine and Notes; a value in
   // the wrong form still says what's wrong when you save.
   // What's still needed shows like everywhere (look.js): a * while empty, and a tap on the greyed-out Add points at it.
-  // Belongings' cost is one of two fields (From or To), so its * is in its name (costName), and From is pointed at.
+  // A cost (and an aim's time) is one of two fields (From or To), so its * is in its name, and From is pointed at.
+  // Belongings and Aims need both estimates: they're what the list adds up and sorts by (Cheapest, Most Expensive).
   function canSaveNow() {
     const filled = id => !!$(id) && $(id).value.trim() !== '';
-    const noCost = !shops && !aims && !filled('costMin') && !filled('costMax');
-    $('costLabel').textContent = costName + (noCost ? ' *' : '');
-    if (noCost) $('costMin').setAttribute('data-needed', 'Enter an estimated cost.'); else $('costMin').removeAttribute('data-needed');
+    const needs = (on, label, text, first, say) => { if (!$(label)) return; $(label).textContent = text + (on ? ' *' : ''); if (on) $(first).setAttribute('data-needed', say); else $(first).removeAttribute('data-needed'); };
+    const noCost = !shops && !filled('costMin') && !filled('costMax'), noTime = aims && !filled('timeMin') && !filled('timeMax');
+    needs(noCost, 'costLabel', costName, 'costMin', 'Enter an estimated cost.');
+    if (aims) needs(noTime, 'timeLabel', 'Estimated Time', 'timeMin', 'Enter an estimated time.');
     if (shops) $('url').setCustomValidity(filled('url') && !siteURL($('url').value) ? 'Enter a valid website address.' : '');
-    const ok = shops ? !!siteURL($('url').value) && !!categoryValue() : filled('name') && !noCost;
+    const ok = shops ? !!siteURL($('url').value) && !!categoryValue() : filled('name') && !noCost && !noTime;
     $('save').disabled = !ok;
   }
   $('form').addEventListener('input', canSaveNow); $('form').addEventListener('change', canSaveNow);

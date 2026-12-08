@@ -14,7 +14,8 @@ for(const app of ['belongings','aims','shops']){
   const first=app==='shops'?'#url':'#name';ok(await form.locator(first).evaluate(e=>e===document.activeElement),app+': the new item\'s first field is ready to type');
   if(app==='shops'){await form.locator('#url').fill('shop.example');const cat=await form.locator('#category').evaluate(s=>s.value);if(await form.locator('#categoryNew').isVisible())await form.locator('#categoryNew').fill('Clothing');}
   else await form.locator('#name').fill('Thing');
-  if(app==='belongings'){ok(await add.isDisabled(),'belongings: still unavailable without the estimated cost (*)');await form.locator('#costMin').fill('10');}
+  if(app!=='shops'){ok(await add.isDisabled(),app+': still unavailable without the estimated cost (*)');await form.locator('#costMin').fill('10');}
+  if(app==='aims'){await p.waitForTimeout(150);ok(await add.isDisabled(),'aims: still unavailable without the estimated time (*)');await form.locator('#timeMin').fill('2');}
   await p.waitForTimeout(150);ok(await add.isEnabled(),app+': Add is available once the required fields are filled');
   await add.click();await p.waitForTimeout(400);
   if(app==='shops'){const folder=a.locator('[data-category=Clothing][role=link]');if(await folder.count())await folder.first().click();await p.waitForTimeout(300);}
