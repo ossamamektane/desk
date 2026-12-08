@@ -171,6 +171,12 @@
   // wire(doc, box): listens in doc (a page, or a popup's frame); the list is drawn in box (the popup itself,
   // so it can reach past the frame's edge) or else in the page, over everything.
   var list = null, owner = null, hot = -1, rows = [], typed = "", typedAt = 0;
+  // iPhone and iPad (every browser there is Safari inside): a menu or date field that gets focus opens Apple's own
+  // picker, whatever gave it focus (a tap on its label, the keyboard's arrows to the next field, the page). So there,
+  // Desk never focuses one, and one that gets focus anyway lets it go at once (a tap on it opens Desk's menu).
+  var APPLE = /^iP(hone|ad|od)/.test(navigator.platform || "") || (/^Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
+  var pickable = function (s) { return s && !s.disabled && !s.readOnly && (s.tagName === "SELECT" ? !(s.multiple || s.size > 1) : s.tagName === "INPUT" && s.type === "date") ? s : null; };
+  var focusOn = function (s) { if (s.type !== "date" && !APPLE) s.focus({ preventScroll: true }); };
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
     // What's still needed says so, everywhere: the label of every control marked `required` ends with " *" while it's
@@ -239,16 +245,13 @@
       e.preventDefault();
     }, true);
     var start = null;
-    var pick = function (e) {
-      var s = e.target && e.target.closest && e.target.closest("select,input[type=date]");
-      return s && !s.disabled && !s.readOnly && !(s.tagName === "SELECT" && (s.multiple || s.size > 1)) ? s : null;
-    };
+    var pick = function (e) { return pickable(e.target && e.target.closest && e.target.closest("select,input[type=date]")); };
     doc.addEventListener("mousedown", function (e) {
       var was = owner;
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s || e.button) return;
       // A second tap on the open menu (its arrow too) closes it, like the device's own.
-      e.preventDefault(); if (was === s) return; if (s.type !== "date") s.focus({ preventScroll: true }); open(s, box);
+      e.preventDefault(); if (was === s) return; focusOn(s); open(s, box);
     }, true);
     // A date field isn't focused by a tap (Safari opens its own calendar on focus); a click on it does nothing else.
     doc.addEventListener("click", function (e) { var s = pick(e); if (s && s.type === "date") e.preventDefault(); }, true);
@@ -262,10 +265,11 @@
       var t = start; start = null; if (!t || pick(e) !== t.s) return;
       if (t.was) { e.preventDefault(); return; }
       var c = e.changedTouches[0]; if (Math.abs(c.clientX - t.x) > 10 || Math.abs(c.clientY - t.y) > 10) return;
-      e.preventDefault(); if (t.s.type !== "date") t.s.focus({ preventScroll: true }); open(t.s, box);
+      e.preventDefault(); focusOn(t.s); open(t.s, box);
     }, { capture: true, passive: false });
+    if (APPLE) doc.addEventListener("focusin", function (e) { var s = pickable(e.target); if (s) s.blur(); }, true);
     doc.addEventListener("keydown", function (e) {
-      if (cal) { key(e); return; } // the calendar has the keys while open (its field isn't focused)
+      if (cal || (APPLE && list)) { key(e); return; } // the calendar has the keys while open (its field isn't focused), and so does a menu on an iPad
       var s = e.target; if (!s || !(s.tagName === "SELECT" || s.type === "date") || s.disabled || s.multiple) return;
       if (owner === s) { key(e); return; }
       // A date field keeps its own arrows (they change the day, month or year typed in it).
@@ -431,7 +435,7 @@
   }
   function choose(index) {
     var s = owner; close(); if (!s || !s.isConnected) return;
-    s.focus({ preventScroll: true });
+    focusOn(s);
     if (s.selectedIndex === index) return;
     s.selectedIndex = index;
     s.dispatchEvent(new Event("input", { bubbles: true }));
