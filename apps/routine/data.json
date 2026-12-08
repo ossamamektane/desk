@@ -3648,7 +3648,12 @@
      "amount": 300
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "1E993BC9-2AF8-418E-9172-02C86AD661E2",
+     "at": 1796758066817
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Vegetables",
@@ -3657,7 +3662,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796618780735,
+   "modifiedAt": 1796758066817,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -7230,7 +7235,7 @@
   },
   {
    "start": 1796757060000,
-   "end": 1796757960000
+   "end": 1796758020000
   }
  ]
 }
