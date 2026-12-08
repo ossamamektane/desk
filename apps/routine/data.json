@@ -6916,8 +6916,8 @@
   "reminders": true,
   "badge": true,
   "hideText": false,
-  "hour24": false,
-  "modifiedAt": 1796755083047
+  "hour24": true,
+  "modifiedAt": 1796755118101
  },
  "activity": [
   {
