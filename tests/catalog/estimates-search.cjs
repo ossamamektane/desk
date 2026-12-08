@@ -16,8 +16,16 @@ const site=(id,url,category,notes)=>({id,name:url,notes:notes||'',deletedAt:0,ur
  const low=await order('low'),high=await order('high');
  ok(low==='Cheap quick, Cheap long, Pricey quick, Pricey long, Unknown','Cheapest: money and time together, not estimated last: '+low);
  ok(high==='Pricey long, Pricey quick, Cheap long, Cheap quick, Unknown','Most Expensive: the other way, not estimated last: '+high);
- ok(await a.evaluate(()=>[...document.getElementById('sort').options].map(o=>o.text).join()==='Name,Cheapest,Most Expensive'),'Sort: Name, Cheapest, Most Expensive');
- await a.click('#add');await p.waitForTimeout(600);const f=p.frameLocator('iframe[name=aims]').frameLocator('dialog iframe');
+ // Ranges count by their middle, and one cheaper and quicker than another always comes first (the owner's list).
+ await a.evaluate(()=>{const d=JSON.parse(localStorage.getItem('aims-data'));d.items=[['w','Words',0,null,1,2,'days'],['h','Chess',0,null,1,2,'weeks'],['l','Bleach',100,200,1,2,'days'],['t','Tooth',300,3000,1,10,'days'],['m','Moles',400,600,1,3,'days']].map(([id,name,costMin,costMax,timeMin,timeMax,timeUnit])=>({id,name,costMin,costMax,timeMin,timeMax,timeUnit,notes:'',deletedAt:0,done:false,modifiedAt:1}));localStorage.setItem('aims-data',JSON.stringify(d));});
+ await p.reload();await p.waitForTimeout(1500);const a2=p.frame({name:'aims'});
+ const order2=async v=>{await a2.evaluate(v=>{const s=document.getElementById('sort');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));},v);await p.waitForTimeout(300);return a2.evaluate(()=>[...document.querySelectorAll('#list [data-edit]')].map(b=>b.closest('tr').querySelector('td[width]').innerText.split('\n')[0]));};
+ const low2=await order2('low'),high2=await order2('high'),mid={Words:[0,1.5],Chess:[0,10.5],Bleach:[150,1.5],Tooth:[1650,5.5],Moles:[500,2]};
+ const dominated=low2.every((x,i)=>low2.slice(i+1).every(y=>!(mid[y][0]<=mid[x][0]&&mid[y][1]<=mid[x][1]&&(mid[y][0]<mid[x][0]||mid[y][1]<mid[x][1]))));
+ ok(low2.indexOf('Moles')<low2.indexOf('Tooth')&&low2[0]==='Words'&&dominated,'Cheapest: 400–600 MAD in 1–3 days before 300–3,000 MAD in 1–10 days; nothing after one dearer and slower: '+low2.join(', '));
+ ok(high2.join()===low2.slice().reverse().join(),'Most Expensive is Cheapest the other way: '+high2.join(', '));
+ ok(await a2.evaluate(()=>[...document.getElementById('sort').options].map(o=>o.text).join()==='Name,Cheapest,Most Expensive'),'Sort: Name, Cheapest, Most Expensive');
+ await a2.click('#add');await p.waitForTimeout(600);const f=p.frameLocator('iframe[name=aims]').frameLocator('dialog iframe');
  const marks=()=>f.locator('body').evaluate(()=>[document.querySelector('label[for=name]').textContent,document.getElementById('costLabel').textContent,document.getElementById('timeLabel').textContent,document.getElementById('save').disabled].join(' | '));
  ok(await marks()==='Title * | Estimated Cost · MAD * | Estimated Time * | true','new aim: Title, cost and time each one * , Add greyed out: '+await marks());
  await f.locator('#name').fill('Trip');await f.locator('#costMin').fill('0');await p.waitForTimeout(200);

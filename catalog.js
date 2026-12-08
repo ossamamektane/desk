@@ -178,14 +178,19 @@
     };
     const matches = r => [r.name,r.notes,r.brand,r.category,r.url].filter(Boolean).join('\n').toLocaleLowerCase().includes(q);
     const sortNames = (a,b) => a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
-    // Cheapest or Most Expensive: by money, and an aim also by time. Each estimate is placed among the others (0 the
-    // lowest, 1 the highest) and the two are added up, so cheap and quick comes first, cheap but long in the middle.
-    // Cheapest goes by the low ends (From), Most Expensive by the high ends (To). Not estimated: last, by name.
+    // Cheapest or Most Expensive: by money, and an aim also by time. An estimate "From–To" counts as its middle (what
+    // it's expected to take: 300–3,000 is about 1,650, more than 400–600's 500). Money and time each go on a scale from
+    // the lowest in the list (0) to the highest (1), by ratio (log), since twice the price is as far from the price
+    // anywhere; the two are added, so cheap and quick comes first, and one cheaper and quicker than another always
+    // comes before it. Most Expensive is the same, the other way. Not estimated: last, by name.
     const mode = $('sort').value, low = mode === 'low', DAYS = {minutes:1/1440,hours:1/24,days:1,weeks:7,months:30.44,years:365.25};
-    const end = (min, max) => low ? (min ?? max) : (max ?? min);
-    const money = r => { const v = end(r.costMin, r.costMax); return v == null ? null : v * quantity(r); };
-    const time = r => { const v = end(r.timeMin, r.timeMax); return v == null ? null : v * (DAYS[r.timeUnit] || 1); };
-    const placeOf = key => { const values = [...new Set(all.map(key).filter(v => v != null))].sort((x,y) => x-y), last = Math.max(values.length - 1, 1); return r => { const v = key(r); return v == null ? null : values.indexOf(v) / last; }; };
+    const middle = (min, max) => min == null ? max : max == null ? min : (min + max) / 2;
+    const money = r => { const v = middle(r.costMin, r.costMax); return v == null ? null : v * quantity(r); };
+    const time = r => { const v = middle(r.timeMin, r.timeMax); return v == null ? null : v * (DAYS[r.timeUnit] || 1) * 1440; }; // minutes
+    const placeOf = key => {
+      const logs = all.map(key).filter(v => v != null).map(v => Math.log1p(Math.max(0, v))), lo = Math.min(...logs), span = Math.max(...logs) - lo;
+      return r => { const v = key(r); return v == null ? null : span > 0 ? (Math.log1p(Math.max(0, v)) - lo) / span : 0; };
+    };
     const placeMoney = placeOf(money), placeTime = aims ? placeOf(time) : () => 0;
     const score = r => { const m = placeMoney(r), t = placeTime(r); return m == null || t == null ? null : m + t; };
     const compare = (a,b) => {
