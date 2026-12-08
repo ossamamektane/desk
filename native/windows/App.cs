@@ -16,6 +16,7 @@ using Microsoft.Win32;
 namespace DeskApp {
   static class Program {
     public static string Name = "Desk", Site = "", Home = "", Bin = "";
+    public static bool Check; // --check (the build's try.js): writes what each frame's Notification says to log.txt, then quits
     [STAThread]
     static void Main(string[] args) {
       var asm = Assembly.GetExecutingAssembly();
@@ -35,6 +36,7 @@ namespace DeskApp {
         var p = Path.Combine(Bin, new AssemblyName(e.Name).Name + ".dll");
         return File.Exists(p) ? Assembly.LoadFrom(p) : null;
       };
+      Check = Array.IndexOf(args, "--check") >= 0;
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
       Run(Array.IndexOf(args, "--hidden") >= 0, show);
@@ -174,8 +176,16 @@ try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writa
       // No internet when it opens (or the site is down): a plain page says so, and it tries again by itself.
       var retry = new System.Windows.Forms.Timer { Interval = 15000 };
       retry.Tick += (s, e) => { retry.Stop(); web.Source = new Uri(Program.Site); };
+      var check = new System.Windows.Forms.Timer { Interval = 10000 }; // the apps' frames open in the background
+      check.Tick += async (s, e) => {
+        check.Stop();
+        try { Program.Log("check " + await core.ExecuteScriptAsync("JSON.stringify([['desk',Notification.permission]].concat([].slice.call(document.querySelectorAll('iframe[name]')).map(function(f){try{return [f.name,f.contentWindow.Notification.permission]}catch(e){return [f.name,'?']}})))")); }
+        catch (Exception x) { Program.Log("check: " + x.Message); }
+        Quit();
+      };
       core.NavigationCompleted += (s, e) => {
         if (!e.IsSuccess) Program.Log("not loaded: " + e.WebErrorStatus);
+        else if (Program.Check && Ours(core.Source) && !check.Enabled) { Program.Log("opened " + core.Source); check.Start(); }
         if (e.IsSuccess || e.WebErrorStatus == Microsoft.Web.WebView2.Core.CoreWebView2WebErrorStatus.OperationCanceled || !Ours(core.Source)) return;
         core.NavigateToString("<!DOCTYPE html><title>" + Program.Name + "</title><p align=\"center\">No connection. Trying again by itself.</p>");
         retry.Start();

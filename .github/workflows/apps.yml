@@ -96,9 +96,10 @@ jobs:
       - name: Try it
         run: |
           EXE="$(ls release/*.exe | head -1)"
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222 "./$EXE" &
-          code=0; node native/windows/try.js || code=$?
-          if [ $code != 0 ]; then tasklist | grep -i -E "desk|msedgewebview" || echo "Not running."; cat "$LOCALAPPDATA/$(bash native/name.sh | head -1)/log.txt" 2>/dev/null || echo "No log."; fi
+          LOG="$LOCALAPPDATA/$(bash native/name.sh | head -1)/log.txt"
+          "./$EXE" --check &
+          code=0; node native/windows/try.js "$LOG" || code=$?
+          if [ $code != 0 ]; then tasklist | grep -i -E "desk|msedgewebview" || echo "Not running."; cat "$LOG" 2>/dev/null || echo "No log."; fi
           taskkill //IM "$(basename "$EXE")" //F //T > /dev/null 2>&1 || true
           exit $code
       - name: Publish
