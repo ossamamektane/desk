@@ -6588,19 +6588,14 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "58BE7031-377D-41A3-8CA0-969346DD5FE9",
-     "kind": "done",
-     "at": 1796758133237,
-     "day": "2026-12-08",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "58BE7031-377D-41A3-8CA0-969346DD5FE9",
+     "at": 1796758135950
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Brush Teeth",
@@ -6616,7 +6611,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796758133239,
+   "modifiedAt": 1796758135950,
    "deletedAt": null
   },
   {
