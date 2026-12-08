@@ -35,8 +35,8 @@ function mergeData(d) {
   wakesSaved = clone(db.wakes);
   if (d.settings && (d.settings.modifiedAt || 0) > db.settings.modifiedAt) { db.settings = Object.assign(db.settings, d.settings); changed = true; }
   if (d.activity && mergeActivity(d.activity)) changed = true;
-  // A wake-up time set on another device after the question: the question is answered.
-  if (sleepLog.question && lastWakeDate() != null && lastWakeDate() > sleepLog.question.from) { sleepLog.question = null; saveSleep(); changed = true; }
+  // A wake-up synced from another device answers the first question; later questions need a newer wake-up.
+  if (sleepLog.question && lastWakeDate() != null && (sleepLog.question.first || lastWakeDate() > sleepLog.question.from)) { if (sleepLog.question.first) sleepLog.wakeConfirmed = true; sleepLog.question = null; saveSleep(); changed = true; }
   stampFloor = Math.max(stampFloor, newestStamp(d));
   return { added, updated, changed: changed || added + updated > 0 };
 }
@@ -368,6 +368,7 @@ $("addTask2").addEventListener("click", () => openEditor(newItem(Date.now()), tr
 const TABS = ["today", "tasks", "bills", "settings"];
 // Switches tab, remembers it (prefs + #hash in the address), closes any open panel.
 function showTab(name) {
+  if (sleepLog.question) { if (!prefs.tab) prefs.tab = TABS.includes(name) ? name : "today"; render(); return; }
   if (!TABS.includes(name)) name = "today";
   prefs.tab = name; savePrefs();
   if (editor.open) { editor.open = false; render(); }
@@ -402,7 +403,7 @@ for (const a of document.querySelectorAll("[data-tab]")) a.addEventListener("cli
 // Keyboard: 1-4 switch tabs, n adds a task (a bill on the Bills tab), / searches.
 document.addEventListener("keydown", (ev) => {
   const tag = (ev.target.tagName || "").toLowerCase();
-  if (ev.ctrlKey || ev.metaKey || ev.altKey || tag === "input" || tag === "textarea" || tag === "select" || panelOpen()) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || tag === "input" || tag === "textarea" || tag === "select" || panelOpen() || sleepLog.question) return;
   if (ev.key >= "1" && ev.key <= "4") { showTab(TABS[+ev.key - 1]); ev.preventDefault(); }
   else if (ev.key === "n" && prefs.tab === "tasks") { ev.preventDefault(); openEditor(newItem(Date.now()), true, false); }
   else if (ev.key === "n" && prefs.tab === "bills") { ev.preventDefault(); openEditor(billTemplate(), true, true); }
@@ -521,6 +522,7 @@ addEventListener("orientationchange", fitPage);
   { const living = liveClock().day; for (const i of db.items) if (i.deletedAt == null && i.trackFrom > living) mutate(i.id, (x) => { x.trackFrom = living; }); }
   const seen = Date.now();
   now = seen;
+  ensureFirstWake();
   showTab(location.hash.slice(1) || prefs.tab || "today");
   tick();
   fitReady = true;

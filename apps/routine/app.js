@@ -289,9 +289,19 @@ function missedCount(lastUse) {
 }
 // When your day started: the wake-up time of today's day, else the last one you gave.
 function upTime() { const current = clockNow(); return C.upDate(current) != null ? C.upDate(current) : lastWakeDate(); }
-// Decides whether to show "Did you sleep?" or "What time did you wake up?" on Today. Same rules as the iPhone app.
+// First use requires a wake-up, even if the app opens hidden, with no tasks, or at night.
+function ensureFirstWake() {
+  if (lastWakeDate() != null) {
+    if (!sleepLog.wakeConfirmed || (sleepLog.question && sleepLog.question.first)) { sleepLog.wakeConfirmed = true; if (sleepLog.question && sleepLog.question.first) sleepLog.question = null; saveSleep(); }
+    return false;
+  }
+  if (sleepLog.wakeConfirmed || (sleepLog.wakeMinutes || []).length) return false;
+  if (!sleepLog.question || !sleepLog.question.first) { sleepLog.question = { from: now, auto: false, to: null, first: true }; saveSleep(); }
+  return true;
+}
+// Decides whether to show "Did you sleep?" or "What time did you wake up?".
 function checkSleep(lastUse) {
-  if (sleepLog.question) return;
+  if (ensureFirstWake() || sleepLog.question) return;
   const relevant = sleepLog.used || db.items.some((i) => I.isActive(i) && !I.hasCost(i) && (S.usesWake(i.schedule) || S.isHourly(i.schedule)));
   if (!relevant) return;
   const current = clockNow();

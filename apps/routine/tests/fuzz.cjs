@@ -44,8 +44,10 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
       };
     }, seed);
     await helpers(seed);
-    await p.evaluate(() => { for (let k = 0; k < 18; k++) saveItem(makeRandom(k)); setWake(Date.now() - Math.floor(rnd() * 8) * 3600e3); commitWakes(); });
+    await p.evaluate(() => { for (let k = 0; k < 18; k++) saveItem(makeRandom(k)); answerWoke(Date.now() - Math.floor(rnd() * 8) * 3600e3); });
     for (let step = 0; step < STEPS; step++) {
+      // The question now replaces Today: answer it before testing the list.
+      await p.evaluate(() => { if (sleepLog.question) answerStillUp(); });
       const r = await p.evaluate(() => {
         const out = { act: '', bad: [] };
         try {
@@ -75,7 +77,7 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
               if (back !== before) { const bl = before.split('\n'), al = back.split('\n'); const k = bl.findIndex((l, i) => l !== al[i]); out.bad.push('check then uncheck changed Today: ' + bl[k] + ' -> ' + al[k]); }
             }
           }
-          if (act === 'wake') { setWake(Date.now() - Math.floor(rnd() * 6) * 3600e3); commitWakes(); }
+          if (act === 'wake') answerWoke(Date.now() - Math.floor(rnd() * 6) * 3600e3);
           // Another device: checks something off, takes a check-off back, renames, or deletes (sometimes while this one changed it too).
           if (act === 'device' && live.length) {
             const d = clone(db), i = pick(d.items.filter((x) => x.deletedAt == null)), how = pick(['check', 'check', 'undo', 'edit', 'delete']);
@@ -135,8 +137,8 @@ const SEEDS = +(process.argv[2] || 6), STEPS = +(process.argv[3] || 250);
       if (step % 40 === 39) {
         // Reload (the clock is stopped): Today must look exactly the same.
         const rowsText = () => p.evaluate(() => [...document.querySelectorAll('#todayBody tr')].filter((r) => !r.hidden).map((r) => r.innerText.replace(/\s+/g, ' ').trim()).join('\n'));
-        await p.evaluate(() => { try { tick(); } catch (e) {} });
-        const a = await rowsText(); await p.reload(); await p.waitForTimeout(250); await helpers(seed); const bb = await rowsText();
+        await p.evaluate(() => { try { tick(); if (sleepLog.question) answerStillUp(); } catch (e) {} });
+        const a = await rowsText(); await p.reload(); await p.waitForTimeout(250); await helpers(seed); await p.evaluate(() => { if (sleepLog.question) answerStillUp(); }); const bb = await rowsText();
         if (a !== bb) { const al = a.split('\n'), bl = bb.split('\n'); const k = al.findIndex((l, i) => l !== bl[i]); add('reload changed Today', 'before: ' + al[k] + ' | after: ' + bl[k]); if (process.env.DEBUG) console.log('BEFORE\n' + a + '\nAFTER\n' + bb); }
       }
     }

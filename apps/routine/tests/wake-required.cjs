@@ -1,0 +1,44 @@
+// The first wake-up is required; later sleep questions fill Routine without throwing away an open editor.
+const { chromium } = require('/vercel/sandbox/node_modules/playwright'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '../../..'); let fails = 0;
+const ok = (v, m) => { console.log((v ? 'PASS ' : 'FAIL ') + m); if (!v) fails++; };
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/local/bin/chromium', args: ['--no-sandbox'] });
+  const c = await b.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'UTC', serviceWorkers: 'block' });
+  await c.route('https://desk.test/**', r => { let f = new URL(r.request().url()).pathname; if (f.endsWith('/')) f += 'index.html'; f = path.join(root, f); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); });
+  await c.route(/^(?!https:\/\/desk\.test\/).*/, r => r.abort());
+  const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.clock.install({ time: new Date('2026-03-02T02:00:00Z') });
+  await p.goto('https://desk.test/apps/routine/#bills');
+  const state = () => p.evaluate(() => ({ question: sleepLog.question, text: $('sleepQuestion').innerText, hidden: $('sleepQuestion').hidden, tabs: TABS.filter(t => !$('tab-' + t).hidden), header: !document.querySelector('header').hidden, tab: prefs.tab }));
+  let x = await state();
+  ok(x.question && x.question.first && !x.hidden && /What time did you wake up/.test(x.text) && !/Not Now/.test(x.text) && !x.header && !x.tabs.length, 'first time, even at 2 AM and with no tasks: the question fills Routine, without a skip');
+  await p.keyboard.press('4'); await p.reload(); x = await state();
+  ok(x.question.first && !x.hidden && !x.tabs.length, 'shortcuts and reload cannot skip the first question');
+  await p.click('[data-do=sleepYes]'); await p.locator('dialog button[value=cancel]').click(); x = await state();
+  ok(x.question.first && !x.hidden && !x.tabs.length, 'cancelling the time picker returns to the question');
+  await p.click('[data-do=sleepYes]'); await p.locator('dialog button[value=save]').click(); x = await state();
+  ok(!x.question && x.hidden && x.header && x.tabs.join() === 'bills' && await p.evaluate(() => lastWakeDate() != null), 'saving a wake-up opens the requested tab');
+  await p.evaluate(() => { sleepLog.question = { from: Date.now() - 3600000, auto: true, to: Date.now() }; saveSleep(); render(); }); x = await state();
+  ok(!x.hidden && /Did you sleep/.test(x.text) && !x.header && !x.tabs.length, 'a later sleep question also fills Routine');
+  await p.click('[data-do=sleepNo]'); x = await state();
+  ok(!x.question && x.header && x.tabs.join() === 'bills', 'Not Yet answers the later question');
+  const deferred = await p.evaluate(() => { openEditor(newItem(Date.now()), true, false); sleepLog.question = { from: Date.now() - 3600000, auto: true, to: Date.now() }; render(); const intact = editor.open && !$('editor').hidden; closeEditor(); return intact && !$('sleepQuestion').hidden; });
+  ok(deferred, 'an open editor is kept until closed, then the question appears');
+  await p.click('[data-do=sleepNo]');
+  const merged = await p.evaluate(() => { db.wakes = {}; sleepLog.used = true; sleepLog.wakeConfirmed = false; sleepLog.wakeMinutes = []; sleepLog.question = null; checkSleep(null); const q = sleepLog.question && sleepLog.question.first; mergeData({items: [], wakes: { '2026-03-02': 60 }, wakeStamps: { '2026-03-02': Date.now() }, wakesModifiedAt: Date.now()}); render(); return q && !sleepLog.question && sleepLog.wakeConfirmed && $('sleepQuestion').hidden; });
+  ok(merged, 'even if used before, a missing wake is required; sync can answer it');
+  const recovered = await p.evaluate(() => { sleepLog.question = { from: Date.now(), auto: false, first: true }; sleepLog.wakeConfirmed = false; ensureFirstWake(); render(); return !sleepLog.question && sleepLog.wakeConfirmed && $('sleepQuestion').hidden; });
+  ok(recovered, 'a saved wake answers a stale first question after restart');
+  ok(!errs.length, 'no errors: ' + errs.join('; '));
+  // Older browsers without dialog support use Routine's full-page panel.
+  const old = await b.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'UTC', serviceWorkers: 'block' });
+  await old.route('https://desk.test/**', r => { let f = new URL(r.request().url()).pathname; if (f === '/modal.js') return r.fulfill({ status: 404, body: '' }); if (f.endsWith('/')) f += 'index.html'; f = path.join(root, f); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); });
+  await old.route(/^(?!https:\/\/desk\.test\/).*/, r => r.abort());
+  const p2 = await old.newPage(); await p2.clock.install({ time: new Date('2026-03-02T02:00:00Z') }); await p2.goto('https://desk.test/apps/routine/');
+  await p2.click('[data-do=sleepYes]'); await p2.click('#wakeForm button[value=cancel]');
+  const back = await p2.locator('#sleepQuestion').isVisible();
+  await p2.click('[data-do=sleepYes]'); await p2.click('#wakeForm button[value=save]');
+  ok(back && await p2.locator('#tab-today').isVisible(), 'without dialog support, Cancel returns to the question and Save opens Routine');
+  await b.close(); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

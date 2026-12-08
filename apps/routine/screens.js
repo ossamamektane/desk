@@ -162,7 +162,7 @@ function dayHeaderHTML(c) {
   if (sleepLog.question) {
     const q = sleepLog.question, quiet = q.auto && q.from ? "Quiet since " + (dayOf(q.from) === dayOf(c.now) ? "" : dayOf(q.from) === addDays(dayOf(c.now), -1) ? "yesterday, " : Format.day(dayOf(q.from)) + ", ") + Format.timeMs(q.from) + "." : "Tap Yes to start a new day.";
     if (lastWakeDate() != null) return statusLine("Did you sleep?", quiet, [["sleepYes", "Yes"], ["sleepNo", "Not Yet"]], true);
-    return statusLine("What time did you wake up?", "Your day starts from then.", [["sleepYes", "Set Wake-Up Time"], ["notNow", "Not Now"]], true);
+    return statusLine("What time did you wake up?", "Your day starts from then.", sleepLog.question.first ? [["sleepYes", "Set Wake-Up Time"]] : [["sleepYes", "Set Wake-Up Time"], ["notNow", "Not Now"]], true);
   }
   if (C.isUp(c)) return statusLine("Up for " + Format.span(C.minutesUp(c)), sinceText(c), [["wake", "Change"]]);
   return statusLine("Not up yet", "Set the time you woke up.", [["wake", "Start My Day"]]);
@@ -174,7 +174,7 @@ function renderToday(c) {
   const hasTasks = visible().some((i) => !I.hasCost(i));
   let html = "";
   if (hasTasks || ag.tasks.length || ag.done.length) {
-    if (hasTasks) html += dayHeaderHTML(c);
+    if (hasTasks && !sleepLog.question) html += dayHeaderHTML(c);
     const list = ag.tasks.filter((e) => byID[e.itemID]), later = list.filter((e) => e.state === "future");
     // Overdue (from earlier days) first, then today's by time (a little late today included).
     const now = list.filter((e) => e.state !== "future"), overdue = now.filter(P.isOverdue), soon = now.filter((e) => !P.isOverdue(e));
@@ -366,7 +366,7 @@ function showMenu(key) {
 // The closing line under each tab ("12 Tasks"; none on Today): look.js draws it at the page's end, the same height
 // with or without words (body data-desk-end), so every tab ends alike.
 const pageEnd = { today: "", tasks: "", bills: "" };
-const showEnd = () => { document.body.dataset.deskEnd = panelOpen() ? "" : pageEnd[prefs.tab] || ""; };
+const showEnd = () => { document.body.dataset.deskEnd = panelOpen() || sleepLog.question ? "" : pageEnd[prefs.tab] || ""; };
 function render() {
   if (editor.open) return; // don't rebuild the page while editing
   rowMap = {};
@@ -375,6 +375,15 @@ function render() {
   $("prefReminders").checked = !!db.settings.reminders; $("prefBadge").checked = !!db.settings.badge; $("prefHide").checked = !!db.settings.hideText; $("pref24").checked = HOUR24;
   if (document.activeElement !== $("currency") && $("currency").value !== db.settings.currency) $("currency").value = db.settings.currency;
   const c = clockNow();
+  // A sleep question takes the whole Routine content, including when a different tab was open.
+  // An editor already open is never discarded; the question appears when it closes.
+  const asking = !!sleepLog.question;
+  if (!panelOpen()) {
+    $("sleepQuestion").hidden = !asking;
+    document.querySelector("header").hidden = asking;
+    for (const t of TABS) $("tab-" + t).hidden = asking || t !== prefs.tab;
+    if (asking) { const html = dayHeaderHTML(c); if ($("sleepQuestion").innerHTML !== html) $("sleepQuestion").innerHTML = html; }
+  }
   pageEnd.tasks = pageEnd.bills = "";
   renderToday(c); renderTasks(c); renderBills(c);
   if (openMenu) showMenu(openMenu); renderNotify(); if (typeof renderTabs === "function" && prefs.tab) renderTabs();
@@ -391,6 +400,7 @@ const panelOpen = () => PANELS.some((id) => !$(id).hidden);
 function openPanel(id) {
   DeskModal.close();
   document.querySelector("header").hidden = true;
+  $("sleepQuestion").hidden = true;
   if (!DeskModal.supported) for (const t of TABS) $("tab-" + t).hidden = true;
   for (const p of PANELS) $(p).hidden = p !== id;
   DeskModal.open($(id)); showEnd();
@@ -401,6 +411,7 @@ function closePanel(id) {
   DeskModal.close();
   $(id).hidden = true;
   if (!panelOpen()) { document.querySelector("header").hidden = false; for (const t of TABS) $("tab-" + t).hidden = t !== prefs.tab; }
+  if (!panelOpen()) render();
   showEnd();
   if (reloadWhenIdle) setTimeout(reloadIfIdle, 11e3);
 }

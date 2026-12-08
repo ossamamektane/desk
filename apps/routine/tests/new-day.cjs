@@ -5,6 +5,8 @@
 const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'../../..');let n=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)n++};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:390,height:900},serviceWorkers:'block',timezoneId:'UTC'});
  await c.route('https://desk.test/**',r=>{let f=new URL(r.request().url()).pathname;if(f.endsWith('/'))f+='index.html';f=path.join(root,f);return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})});await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+ // This test starts after the first-use wake-up screen.
+ await c.addInitScript(() => { if (!localStorage.getItem('routine-sleep')) localStorage.setItem('routine-sleep', JSON.stringify({wakeConfirmed:true})); });
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('https://desk.test/apps/routine/');await p.waitForTimeout(1200);
  const r=await p.evaluate(()=>{
   // Tue 2026-12-08: woke at 3 PM. Wed 2026-12-09: still up at 1:55 PM, then a new day from 2 PM.
