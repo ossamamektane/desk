@@ -240,19 +240,23 @@
       return s && !s.disabled && !s.readOnly && !(s.tagName === "SELECT" && (s.multiple || s.size > 1)) ? s : null;
     };
     doc.addEventListener("mousedown", function (e) {
+      var was = owner;
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s || e.button) return;
-      e.preventDefault(); if (owner === s) return; if (s.type !== "date") s.focus({ preventScroll: true }); open(s, box);
+      // A second tap on the open menu (its arrow too) closes it, like the device's own.
+      e.preventDefault(); if (was === s) return; if (s.type !== "date") s.focus({ preventScroll: true }); open(s, box);
     }, true);
     // A date field isn't focused by a tap (Safari opens its own calendar on focus); a click on it does nothing else.
     doc.addEventListener("click", function (e) { var s = pick(e); if (s && s.type === "date") e.preventDefault(); }, true);
     doc.addEventListener("touchstart", function (e) {
+      var was = owner;
       if (list && !list.contains(e.target)) close();
       var s = pick(e); if (!s) return;
-      e.preventDefault(); start = { s: s, x: e.touches[0].clientX, y: e.touches[0].clientY };
+      e.preventDefault(); start = { s: s, was: was === s, x: e.touches[0].clientX, y: e.touches[0].clientY };
     }, { capture: true, passive: false });
     doc.addEventListener("touchend", function (e) {
       var t = start; start = null; if (!t || pick(e) !== t.s) return;
+      if (t.was) { e.preventDefault(); return; }
       var c = e.changedTouches[0]; if (Math.abs(c.clientX - t.x) > 10 || Math.abs(c.clientY - t.y) > 10) return;
       e.preventDefault(); if (t.s.type !== "date") t.s.focus({ preventScroll: true }); open(t.s, box);
     }, { capture: true, passive: false });
@@ -264,10 +268,25 @@
       var opens = s.type === "date" ? e.key === " " || e.key === "Enter" || e.key === "F4" || (e.altKey && e.key === "ArrowDown") : e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4";
       if (opens) { e.preventDefault(); open(s, box); }
     }, true);
+    // A number never shows more than its max, even while typing (31 in a box up to 12 becomes 12); under its min,
+    // it's raised once you leave it (typing 15 into a box from 10 goes through 1).
+    var fit = function (t, done) {
+      if (!t || t.tagName !== "INPUT" || t.type !== "number" || t.value === "") return;
+      var v = +t.value;
+      if (t.max !== "" && v > +t.max) t.value = t.max; else if (done && t.min !== "" && v < +t.min) t.value = t.min;
+    };
+    doc.addEventListener("input", function (e) { fit(e.target, false); }, true);
+    doc.addEventListener("change", function (e) { fit(e.target, true); }, true);
     press(doc);
     var away = function (e) { if (list && !(e.target && list.contains && list.contains(e.target))) close(); };
     doc.addEventListener("scroll", away, true);
-    (doc.defaultView || window).addEventListener("resize", function () { close(); });
+    // A resize (a turned phone, the keyboard going away as a menu is tapped, a popup fitting its content) moves the
+    // open menu along; it closes only if its field is gone from view.
+    (doc.defaultView || window).addEventListener("resize", function () {
+      if (!list) return;
+      var r = owner.isConnected && owner.getBoundingClientRect();
+      if (!r || !r.width) close(); else place(owner);
+    });
     (doc.defaultView || window).addEventListener("blur", function () { setTimeout(function () { if (list && !list.ownerDocument.hasFocus() && !owner.ownerDocument.hasFocus()) close(); }, 0); });
   }
   // Every tap shows where it landed, then acts. A button or link turns black as the finger or mouse goes down and
