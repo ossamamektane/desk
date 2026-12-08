@@ -26,8 +26,11 @@ namespace DeskApp {
       bool first; var once = new Mutex(true, "Local\\" + Name + ".desk.app", out first);
       var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + Name + ".desk.show");
       if (!first) { show.Set(); return; }
-      try { Unpack(asm); }
-      catch (Exception e) { MessageBox.Show("Couldn't start: " + e.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+      try { Directory.CreateDirectory(Home); Unpack(asm); }
+      catch (Exception e) { Log("unpack: " + e); MessageBox.Show("Couldn't start: " + e.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+      Log("start " + asm.GetName().Version + ", " + Arch() + ", " + Site);
+      Application.ThreadException += (s, e) => Log("error: " + e.Exception);
+      AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("error: " + e.ExceptionObject);
       AppDomain.CurrentDomain.AssemblyResolve += (s, e) => {
         var p = Path.Combine(Bin, new AssemblyName(e.Name).Name + ".dll");
         return File.Exists(p) ? Assembly.LoadFrom(p) : null;
@@ -55,6 +58,16 @@ namespace DeskApp {
         using (var s = a.GetManifestResourceStream(n)) using (var f = File.Create(tmp)) s.CopyTo(f);
         try { File.Move(tmp, to); } catch (IOException) { File.Delete(tmp); }
       }
+    }
+    // What went wrong, kept in %LOCALAPPDATA%\NAME\log.txt (the last 200 lines), for when it doesn't open.
+    public static void Log(string line) {
+      try {
+        var p = Path.Combine(Home, "log.txt");
+        var all = File.Exists(p) ? File.ReadAllLines(p) : new string[0];
+        var keep = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Skip(all, Math.Max(0, all.Length - 199)));
+        keep.Add(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + line);
+        File.WriteAllLines(p, keep);
+      } catch { }
     }
     public static string Arch() {
       if (!Environment.Is64BitProcess) return "x86";
@@ -129,10 +142,12 @@ namespace DeskApp {
         var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Home, "WebView2"));
         await web.EnsureCoreWebView2Async(env);
       } catch (Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) {
+        Program.Log("no WebView2 runtime");
         if (MessageBox.Show(Program.Name + " needs Microsoft Edge WebView2, part of Windows 10 and 11. Download it now?", Program.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
           Program.Open("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
         Quit(); return;
       } catch (Exception e) {
+        Program.Log("webview: " + e);
         MessageBox.Show("Couldn't start: " + e.Message, Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error); Quit(); return;
       }
       var core = web.CoreWebView2;
@@ -160,11 +175,13 @@ try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writa
       var retry = new System.Windows.Forms.Timer { Interval = 15000 };
       retry.Tick += (s, e) => { retry.Stop(); web.Source = new Uri(Program.Site); };
       core.NavigationCompleted += (s, e) => {
+        if (!e.IsSuccess) Program.Log("not loaded: " + e.WebErrorStatus);
         if (e.IsSuccess || e.WebErrorStatus == Microsoft.Web.WebView2.Core.CoreWebView2WebErrorStatus.OperationCanceled || !Ours(core.Source)) return;
         core.NavigateToString("<!DOCTYPE html><title>" + Program.Name + "</title><p align=\"center\">No connection. Trying again by itself.</p>");
         retry.Start();
       };
       System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (s, e) => { if (e.IsAvailable) try { BeginInvoke((Action)(() => { if (retry.Enabled) { retry.Stop(); web.Source = new Uri(Program.Site); } })); } catch { } };
+      Program.Log("webview " + core.Environment.BrowserVersionString);
       web.Source = new Uri(Program.Site);
       if (hidden) BeginInvoke((Action)(() => { Hide(); Opacity = 1; ShowInTaskbar = true; }));
     }
