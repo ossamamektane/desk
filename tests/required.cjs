@@ -16,12 +16,16 @@ await p.goto('https://desk.test/#routine');await p.waitForTimeout(2500);const r=
 await r.evaluate(()=>openEditor(newItem(Date.now()),true,false));await p.waitForTimeout(500);
 const labels=await r.evaluate(()=>[...(DeskModal.document||document).querySelectorAll('label')].map(l=>l.innerText.split('\n')[0].trim()));
 ok(labels.includes('Title *')&&labels.includes('Start Date')&&labels.includes('Time')&&!labels.some(l=>/^(Start Date|Time) \*/.test(l)),'Routine task: only what is still needed says * (Title; Start Date and Time are filled) ('+labels.join(' | ')+')');
-// A tap on the greyed-out Add points at what it waits for: the field, focused, with the browser's bubble.
-const tapAdd=async()=>{const bx=await r.locator('dialog [data-modal-action]',{hasText:/^Add$/}).last().boundingBox();await p.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await p.waitForTimeout(300);return r.evaluate(()=>{const d=DeskModal.document||document,a=d.activeElement;return (a.dataset.f||a.id||'')+'|'+a.validationMessage;});};
+// A tap on the greyed-out Add points at what it waits for: the field, focused, with Desk's bubble (never the browser's).
+const tapAdd=async()=>{const bx=await r.locator('dialog [data-modal-action]',{hasText:/^Add$/}).last().boundingBox();await p.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await p.waitForTimeout(300);return r.evaluate(()=>{const d=DeskModal.document||document,a=d.activeElement;const t=d.getElementById('deskTell');return (a.dataset.f||a.id||'')+'|'+(t?t.textContent:'');});};
 let at=await tapAdd();ok(/^title\|./.test(at),'tapping the greyed-out Add: the Title, focused, saying it ('+at+')');
 await r.evaluate(()=>{const d=DeskModal.document||document,t=d.querySelector('[data-f=title]');t.value='Walk';t.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(200);
 const now=await r.evaluate(()=>[...(DeskModal.document||document).querySelectorAll('label')].map(l=>l.innerText.split('\n')[0].trim()));
 ok(now.includes('Title')&&!now.includes('Title *'),'typed: its * goes');
+ok(!await r.evaluate(()=>!!(DeskModal.document||document).getElementById('deskTell')),'and typing takes the bubble away');
+const own=await r.evaluate(()=>{const d=DeskModal.document||document,t=d.querySelector('[data-f=title]');let shown=null;t.addEventListener('invalid',e=>{shown=e.defaultPrevented},{once:true});t.value='';t.reportValidity();const b=d.getElementById('deskTell');return {prevented:shown,text:b&&b.textContent};});
+ok(own.prevented===true&&own.text==='Fill this in.','a page\'s reportValidity shows Desk\'s bubble, not the browser\'s ('+JSON.stringify(own)+')');
+await r.evaluate(()=>{const d=DeskModal.document||document,t=d.querySelector('[data-f=title]');t.value='Walk';t.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(200);
 // A choice with no one field (Time: After I Wake Up or set times) says * in its name while empty, and Add points at its box.
 await r.frameLocator('dialog iframe').locator('[data-f=wake]').click();await p.waitForTimeout(900); // a box's change is held a moment (look.js)
 ok(await r.evaluate(()=>/Time \*/.test((DeskModal.document||document).getElementById('editorBody').innerText)),'no time: Time *');

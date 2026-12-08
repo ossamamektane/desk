@@ -75,6 +75,7 @@
     "table[frame=void][rules=rows]>tbody>tr:last-child,table[frame=void][rules=rows]>tbody>tr:last-child>td{border-bottom:none}table[frame=void][rules=rows]>tbody>tr:first-child,table[frame=void][rules=rows]>tbody>tr:first-child>td{border-top:none}" +
     "[data-from],button[aria-expanded=true]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
+    "#deskTell{position:fixed;z-index:2147483647;margin:0;padding:4px 10px;background:#ffffff;color:#000000;border:3px solid #000000;max-width:calc(100vw - 16px);box-sizing:border-box}" +
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
     "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer}" +
     "#deskList [data-hot]{background:#000000;color:#ffffff}#deskList [aria-disabled=true]{color:" + OFF + "}" +
@@ -85,13 +86,41 @@
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
   // A required field with nothing in it (spaces count as nothing).
   function empty(c) { return !!((c.validity && c.validity.valueMissing) || (typeof c.value === "string" && !c.value.trim())); }
+  // Desk's own bubble, never the browser's (each draws its own, off the design): a white box with a popup's black
+  // border under the field (over it when there's no room below), saying what it needs, until the next tap or key.
+  // Every "invalid" (a page's reportValidity, a form sent with a field missing) shows this one instead (wire).
+  var told = null, toldAt = 0;
+  function message(el) {
+    var v = el.validity || {}, t = el.type;
+    if (v.customError) return el.validationMessage;
+    if (v.valueMissing) return el.tagName === "SELECT" || t === "radio" ? "Pick one." : t === "checkbox" ? "Check this." : "Fill this in.";
+    if (v.rangeUnderflow) return "At least " + el.min + ".";
+    if (v.rangeOverflow) return "At most " + el.max + ".";
+    if (v.badInput) return "Enter a number.";
+    if (v.stepMismatch && (+el.step || 1) === 1) return "Enter a whole number.";
+    if (v.typeMismatch && (t === "email" || t === "url")) return t === "email" ? "Enter an email address." : "Enter a website address.";
+    return el.validationMessage || "Fill this in.";
+  }
+  function tell(el, text) {
+    untell();
+    var doc = el.ownerDocument, b = doc.createElement("div");
+    b.id = "deskTell"; b.setAttribute("role", "alert"); b.textContent = text;
+    ((el.closest && el.closest("dialog[open]")) || doc.body).appendChild(b);
+    told = { b: b, el: el }; toldAt = Date.now(); retell();
+  }
+  function retell() {
+    if (!told) return;
+    var b = told.b, el = told.el, de = el.ownerDocument.documentElement;
+    if (!el.isConnected) { untell(); return; }
+    var r = el.getBoundingClientRect(), h = b.offsetHeight, below = r.bottom + 2 + h <= de.clientHeight - 4 || r.top - h - 2 < 4;
+    b.style.left = Math.round(Math.max(4, Math.min(r.left, de.clientWidth - b.offsetWidth - 4))) + "px";
+    b.style.top = Math.round(below ? r.bottom + 2 : r.top - h - 2) + "px";
+  }
+  function untell() { if (told) { told.b.remove(); told = null; } }
   // What a greyed-out Add or Save still waits for, in its form: the first one, in the order they appear, is brought
-  // into view and focused, and the browser's own bubble says what it needs. That's a required field left empty, one
-  // the page marked wrong (setCustomValidity: "Enter an amount above 0."), or a choice with no one field, marked by the
-  // page with data-needed="what to do" on the box to show (Routine: "Pick a day."). Its message goes at the next tap or
-  // key. Returns true if it found one.
-  var told = null;
-  function untell() { if (told) { told.setCustomValidity(""); told = null; } }
+  // into view and focused, and Desk's bubble says what it needs. That's a required field left empty, one the page
+  // marked wrong (setCustomValidity: "Enter an amount above 0."), or a choice with no one field, marked by the page
+  // with data-needed="what to do" on the box to show (Routine: "Pick a day."). Returns true if it found one.
   function needs(form) {
     if (!form || !form.querySelectorAll) return false;
     var doc = form.ownerDocument, win = doc.defaultView, all = form.querySelectorAll("input,select,textarea,[data-needed]"), el = null, say = "";
@@ -109,10 +138,7 @@
     var inner = null; try { inner = el.tagName === "IFRAME" && el.contentDocument.body; } catch (_) {}
     if (inner && inner.isContentEditable) { inner.focus(); return true; }
     try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
-    untell();
-    if (say && el.setCustomValidity) { el.setCustomValidity(say); told = el; }
-    if (el.reportValidity) el.reportValidity();
-    if (told && !doc.deskUntell) { doc.deskUntell = true; ["mousedown", "touchstart", "keydown", "input", "change"].forEach(function (t) { doc.addEventListener(t, untell, true); }); }
+    tell(el, say || message(el));
     return true;
   }
   window.DeskLook = { css: css, style: "<style>" + css + "</style>", wire: wire, needs: needs };
@@ -267,6 +293,10 @@
       var c = e.changedTouches[0]; if (Math.abs(c.clientX - t.x) > 10 || Math.abs(c.clientY - t.y) > 10) return;
       e.preventDefault(); focusOn(t.s); open(t.s, box);
     }, { capture: true, passive: false });
+    // The browser's bubble never shows: Desk's says it (tell), for the first field a form found wanting.
+    doc.addEventListener("invalid", function (e) { e.preventDefault(); if (!told || Date.now() - toldAt > 300) tell(e.target, message(e.target)); }, true);
+    ["mousedown", "touchstart", "keydown", "input", "change"].forEach(function (t) { doc.addEventListener(t, untell, true); });
+    doc.addEventListener("scroll", retell, true); (doc.defaultView || window).addEventListener("resize", retell);
     if (APPLE) doc.addEventListener("focusin", function (e) { var s = pickable(e.target); if (s) s.blur(); }, true);
     doc.addEventListener("keydown", function (e) {
       if (cal || (APPLE && list)) { key(e); return; } // the calendar has the keys while open (its field isn't focused), and so does a menu on an iPad
