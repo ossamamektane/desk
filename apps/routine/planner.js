@@ -142,22 +142,30 @@ const P = {
       ag.tasks.push(e);
       return;
     }
-    const slots = S.slots(s, today, clock.wake, C.end(clock));
-    const logged = P.loggedSlots(item, today, clock);
-    let index = -1;
-    let li = -1;
-    for (let k = slots.length - 1; k >= 0; k--) if ((slots[k].minute || 0) <= clock.minute) { li = k; break; }
-    if (li >= 0 && !logged.has(slots[li].key == null ? -1 : slots[li].key)) index = li;
-    else index = slots.findIndex((x) => (x.minute || 0) > clock.minute && !logged.has(x.key == null ? -1 : x.key));
-    if (index < 0 || slots[index].minute == null) return;
-    const m = slots[index].minute, due = dDate(today, m);
-    const e = entry({ id: rowID, itemID: item.id, title: I.title(item), day: today, slot: slots[index].key, minute: m, state: P.timeState(due, clock.now), hourly: true });
+    const turn = P.currentTurn(item, clock);
+    if (!turn) return;
+    const due = dDate(today, turn.minute);
+    const e = entry({ id: rowID, itemID: item.id, title: I.title(item), day: today, slot: turn.key, minute: turn.minute, state: P.timeState(due, clock.now), hourly: true });
     e.deadline = due; e.deadlineKind = "time";
-    let previous = C.wakeDate(clock);
-    if (index > 0 && slots[index - 1].minute != null) previous = dDate(today, slots[index - 1].minute);
-    e.windowStart = P.windowStart(previous, due, clock);
+    e.windowStart = P.windowStart(turn.previous != null ? dDate(today, turn.previous) : C.wakeDate(clock), due, clock);
     e.sortDate = e.deadline;
     ag.tasks.push(e);
+  },
+  // The turn of an hourly or minutely task (not Repeat After Completion) on Today. Late is late: the first turn
+  // since the last check-off that's due stays, late, until it's checked; the turns after it don't replace it or
+  // remind again. Checking it counts for every turn missed meanwhile (the latest due one is logged: key), so the
+  // next is the one after now. A turn that ended before the task was made doesn't count. Nothing due: the next turn.
+  // { key, minute (due since), previous (the turn before it, for the countdown's start) }, or null (none left today).
+  currentTurn(item, clock) {
+    const s = item.schedule, today = clock.day, slots = S.slots(s, today, clock.wake, C.end(clock)).filter((x) => x.minute != null);
+    const logged = P.loggedSlots(item, today, clock), made = item.createdAt ? minutesUntil(today, item.createdAt) : -Infinity, step = S.step(s);
+    let last = -1; slots.forEach((x, k) => { if (logged.has(x.key == null ? -1 : x.key)) last = k; });
+    const open = slots.map((x, k) => ({ x, k })).filter((o) => o.k > last && o.x.minute + step > made);
+    const due = open.filter((o) => o.x.minute <= clock.minute);
+    const first = due.length ? due[0] : open[0];
+    if (!first) return null;
+    const key = due.length ? due[due.length - 1].x.key : first.x.key;
+    return { key, minute: first.x.minute, previous: first.k > 0 ? slots[first.k - 1].minute : null };
   },
   // True if this occurrence was already done or skipped.
   // Which day a check-off counts for. Wake-based items: anything checked since you woke up counts for today,

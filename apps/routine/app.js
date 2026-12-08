@@ -478,8 +478,10 @@ function remindersPlan(from) {
       const end = isCurrent ? C.reminderEnd(clock) : LONGEST_DAY;
       const logged = S.isHourly(s) ? P.loggedSlots(item, d, clock) : new Set();
       let slots = S.slots(s, d, wake, end);
-      if (S.isHourly(s) && s.fromDone) {
-        if (isCurrent) { const n = P.fromDoneNext(item, clock); slots = n && (n.minute || 0) < end ? [n] : []; }
+      // Hourly and minutely: one reminder for the turn that's next (a late one already had its reminder; the turns
+      // after it wait for its check-off: P.currentTurn); on later days, the first turn.
+      if (S.isHourly(s)) {
+        if (isCurrent) { const n = s.fromDone ? P.fromDoneNext(item, clock) : P.currentTurn(item, clock); slots = n && (n.minute || 0) < end ? [n] : []; }
         else slots = slots.slice(0, 1);
       }
       for (const slot of slots) {
