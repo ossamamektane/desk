@@ -29,6 +29,10 @@ const site=(id,url,category,notes)=>({id,name:url,notes:notes||'',deletedAt:0,ur
  ok(/SITES \(2\)/.test(st.text)&&/xbox\.com/.test(st.text)&&/nike\.com/.test(st.text)&&!/aldo\.ma/.test(st.text)&&!/zara/.test(st.text),'searching x: the sites with x (address or notes), not one only in folder Xtra: '+JSON.stringify(st.text));
  ok(st.folders==='Xtra','only the folder whose own name has x: '+st.folders);
  ok(await s.evaluate(()=>{const r=[...document.querySelectorAll('#list tr')].find(t=>/xbox\.com/.test(t.innerText));return r&&/Games/.test(r.innerText);}),'each site found says its folder under it');
- await s.fill('#search','');await p.waitForTimeout(200);await s.click('a[data-category="Xtra"]');await p.waitForTimeout(300);await s.fill('#search','x');await p.waitForTimeout(300);
+ await s.fill('#search','');await p.waitForTimeout(200);await s.click('a[data-category="Xtra"]');await p.waitForTimeout(300);ok(await s.evaluate(()=>!/\bXtra\b/.test(document.getElementById('list').innerText.replace(/^.*?SITES/s,''))),'inside a folder, no site repeats the folder name under it');
+ await s.click('#listBack');await p.waitForTimeout(300);await s.click('a[data-category="Sport"]');await p.waitForTimeout(300);
+ ok(await s.evaluate(()=>!/Sport\s*\t?\s*Favorite/.test(document.getElementById('list').innerText)&&!/\nSport\n/.test(document.getElementById('list').innerText)),'not even the first or the later sites: '+JSON.stringify(await s.evaluate(()=>document.getElementById('list').innerText)));
+ await s.click('#listBack');await p.waitForTimeout(300);await s.click('a[data-category="Xtra"]');await p.waitForTimeout(300);
+ await s.fill('#search','x');await p.waitForTimeout(300);
  ok(/No results\./.test(await s.evaluate(()=>document.getElementById('list').innerText)),'inside folder Xtra, x finds nothing: the folder name is not the site');
  ok(!errors.length,'no errors: '+errors.join('; '));await b.close();process.exit(failures?1:0)})().catch(e=>{console.error(e);process.exit(1)});

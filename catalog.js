@@ -159,7 +159,7 @@
       const scoped = all.filter(r=>r.category===category), rows = scoped.filter(matches).sort(siteCompare);
       // Sites row: Open All and Add Site; the folder's Edit is beside it in the folder list, like each site's Edit.
       html += section('SITES'+(rows.length ? ' ('+rows.length+')' : ''),bulk('folder',scoped.length)+'<button type="button" data-add-site>Add&nbsp;Site</button>');
-      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(row).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
+      html += '<table width="100%" bgcolor="#ffffff" cellpadding="8" cellspacing="0" frame="hsides" rules="rows" bordercolor="#000000">'+(rows.length ? rows.map(r => row(r)).join('') : '<tr><td><small>'+(q ? 'No results.' : 'Nothing here yet.')+'</small></td></tr>')+'</table>';
     }
     $('list').innerHTML = html;
     if ($('categories')) $('categories').innerHTML = categories().map(n => '<option value="'+escape(n)+'"></option>').join('');

@@ -9,7 +9,7 @@
 var APPS = [
   { path: "apps/routine/", v: 162 },
   { path: "apps/notes/", v: 142 },
-  { path: "apps/belongings/", v: 148 },
-  { path: "apps/shops/", v: 146 },
-  { path: "apps/aims/", v: 143 }
+  { path: "apps/belongings/", v: 149 },
+  { path: "apps/shops/", v: 147 },
+  { path: "apps/aims/", v: 144 }
 ];
