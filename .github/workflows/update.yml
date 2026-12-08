@@ -1,12 +1,12 @@
 # Keeps a copy of Desk (a fork: someone else's Desk, with their own data) up to date with the Desk it was copied
-# from: every hour its main branch takes the new changes, then its site is rebuilt, and its phone and computer apps
+# from: every 5 minutes (GitHub's shortest; it may start a few minutes late) its main branch takes the new changes, then its site is rebuilt, and its phone and computer apps
 # too when native/ changed. Only main: the data branch (everyone's own tasks, notes...) is never touched.
 # In the original Desk (not a fork) it does nothing. Runs by itself, or by hand: Actions > Update > Run workflow.
 # Never change files on a copy's main branch: they'd stop the updates (change them in the original instead).
 name: Update
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

@@ -56,11 +56,11 @@ The Worker's code lives only in [`worker/`](worker/). Cloudflare deploys it from
 
 ## Desk for someone else
 
-Someone else (a brother, a friend) gets their own Desk: the same apps, every change made here reaching theirs by itself, with their own data. Their copy is a fork of this repository; its data branch is theirs alone, and `.github/workflows/update.yml` brings this repository's main branch into theirs every hour (then their site rebuilds, and their phone and computer apps too when `native/` changed). In this repository it does nothing. Once, on their GitHub account:
+Someone else (a brother, a friend) gets their own Desk: the same apps, every change made here reaching theirs by itself, with their own data. Their copy is a fork of this repository; its data branch is theirs alone, and `.github/workflows/update.yml` brings this repository's main branch into theirs every 5 minutes (GitHub's shortest wait; busy times can add a few minutes); then their site rebuilds, and their phone and computer apps too when `native/` changed. In this repository it does nothing. Once, on their GitHub account:
 
 1. Open this repository on github.com › **Fork**. Keep the name `desk` and **Copy the main branch only** ticked (so none of this Desk's data goes with it) › Create fork.
 2. In the fork: **Settings › Pages** › Deploy from a branch › `main`, `/ (root)` › Save. Their Desk is `https://THEIR-NAME.github.io/desk/`.
-3. In the fork: **Actions** › *I understand my workflows, go ahead and enable them* (GitHub turns a fork's workflows off until then). Updates start within the hour; Actions › Update › Run workflow takes them at once.
+3. In the fork: **Actions** › *I understand my workflows, go ahead and enable them* (GitHub turns a fork's workflows off until then). Updates start within minutes; Actions › Update › Run workflow takes them at once.
 4. Sync: their own worker and token, for the fork, as in [worker/README.md](worker/README.md); then their Desk › Sync › the worker's address. Until then their Desk keeps its data on that device only.
 
 Never change files on the fork's main branch: they'd stop the updates. If Update says it couldn't take the changes (that, or a change here to a workflow, which GitHub won't let a workflow copy), open the fork on github.com › **Sync fork › Update branch** once.
