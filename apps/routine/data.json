@@ -6929,6 +6929,43 @@
    "createdAt": 1796757117020,
    "modifiedAt": 1796757497249,
    "deletedAt": 1796757497249
+  },
+  {
+   "id": "ABCF1B35-E5DA-46B1-B57D-7B30109BC021",
+   "title": "Beers",
+   "notes": "",
+   "schedule": {
+    "kind": "goal",
+    "every": 1,
+    "unit": "month",
+    "start": "2026-12-08",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 1,
+    "goalPeriod": "month",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": 300,
+   "autopay": false,
+   "reminder": "off",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-08",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796757939750,
+   "modifiedAt": 1796757939777,
+   "deletedAt": null,
+   "payment": "cash"
   }
  ],
  "wakes": {
@@ -7142,7 +7179,7 @@
   },
   {
    "start": 1796757060000,
-   "end": 1796757840000
+   "end": 1796757900000
   }
  ]
 }
