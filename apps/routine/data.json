@@ -5275,19 +5275,14 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "612BEA76-E34F-477D-A250-8996696C1FFB",
-     "kind": "done",
-     "at": 1796758081351,
-     "day": "2026-12-08",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "612BEA76-E34F-477D-A250-8996696C1FFB",
+     "at": 1796758083851
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Chest",
@@ -5296,7 +5291,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796758081352,
+   "modifiedAt": 1796758083851,
    "deletedAt": null
   },
   {
