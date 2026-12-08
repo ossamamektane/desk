@@ -100,7 +100,7 @@
     if (shops) return;
     const settings = config(data); $('preferences').hidden = false;
     if (document.activeElement !== $('currency') && (!$('currency').options.length || $('currency').value !== settings.currency)) currencyOptions(settings.currency);
-    $('reminders').checked = settings.reminders;
+    $('reminders').checked = settings.reminders; $('hideText').checked = !!Keys.shared.get('hideText');
     const permission = native ? nativePermission : typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
     $('reminderStatus').textContent = permission === 'denied' ? 'Notifications are turned off in device settings.' : permission === 'unsupported' ? 'Notifications are not available in this browser.' : native ? (permission === 'default' ? 'Allow notifications to use reminders.' : '') : settings.reminders ? 'Once a day, a few hours after you wake up, when you check off a task in Routine or open Desk.' : '';
     $('reminderStatus').hidden = !$('reminderStatus').textContent;
@@ -375,6 +375,8 @@
   $('currency').addEventListener('change', () => {
     const currency = $('currency').value; if (/^[A-Z]{3}$/.test(currency)) { setting({currency}); Keys.shared.set('currency', currency); }
   });
+  // Hide Details is one for every app (Keys.shared), like the currency.
+  if (!shops) $('hideText').addEventListener('change', () => Keys.shared.set('hideText', $('hideText').checked));
   $('reminders').addEventListener('change', async () => {
     if (!$('reminders').checked) return setting({reminders:false});
     if (native) { setting({reminders:true}); if (nativePermission !== 'granted') toNative({type:'askPermission'}); return; }
@@ -394,7 +396,7 @@
   function planDaily() {
     if (shops || corrupt || !native) return;
     if (!nativePermission && config(data).reminders) return; // permission not reported yet: leave the phone's list as it is
-    const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() - 60000) : [];
+    const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() - 60000).map(i => ({id:i.id, date:i.date, ...Keys.notice(i.title, i.body)})) : [];
     const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
   }
   function nudge(woke) {
@@ -411,7 +413,7 @@
     try { localStorage.setItem(k, JSON.stringify(state)); if (due) localStorage.setItem('desk-nudged-at', String(t)); } catch (_) { return; }
     if (!due) return;
     if (native) { nativeItems = [{id:'review-'+day, date:t + 2000, title:NAME, body:review()}]; planDaily(); return; }
-    try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
+    try { const say = Keys.notice(NAME, review()), n = new Notification(say.title, {icon:Keys.icon, body:say.body}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
   }
   window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); }, poll() {}};
   window.addEventListener('message', e => { if (e.source !== window.parent || !e.data) return; if (e.data.shell === 'native-permission') window.routineNative.permission(e.data.permission); else if (e.data.shell === 'nudge') nudge(e.data.woke); });
@@ -552,7 +554,7 @@
   }
   async function poll() { if(!on() || corrupt || busy || !navigator.onLine) return; try { const r=await fetch(api+path+'?ref='+branch,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(lastTag?{'If-None-Match':lastTag}:{})}}); if(r.status===200) {const tag=r.headers.get('etag') || ''; if(!tag || tag!==lastTag) {lastTag=tag; scheduleSync(0);} } else if(r.status!==304) scheduleSync(0); } catch(_) {scheduleSync(0);} }
   addEventListener('message',e=>{if(e.source===window.parent && e.source!==window && e.data?.shell==='sync-now') scheduleSync(0);});
-  Keys.onChange(setKeys); Keys.onChange(useSharedCurrency); setKeys(); useSharedCurrency(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
+  Keys.onChange(setKeys); Keys.onChange(useSharedCurrency); Keys.onChange(() => { if (!shops) { renderSettings(); planDaily(); } }); setKeys(); useSharedCurrency(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
   // Desk defers site updates while its header is hidden; standalone native apps do the same.
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));

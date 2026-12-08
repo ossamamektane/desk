@@ -105,7 +105,7 @@
   }
   // Keys only this page uses (not copied into the apps' frames).
   function keep(name, value) { try { if (value) localStorage.setItem(NAMES[name], value); else localStorage.removeItem(NAMES[name]); } catch (e) {} }
-  addEventListener("storage", function (e) { if (e.key === NAMES.worker || e.key === NAMES.repo || e.key === null) { changed(); checkToken(false); } else if (e.key === "shell-currency") changed(); });
+  addEventListener("storage", function (e) { if (e.key === NAMES.worker || e.key === NAMES.repo || e.key === null) { changed(); checkToken(false); } else if (e.key === SYNCED.currency || e.key === SYNCED.hideText) changed(); });
   addEventListener("message", function (e) { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "keys") changed(); });
   // A key's box: shows what's saved. Typing changes nothing yet: Save lights up, and only Save uses the new
   // value (Enter saves, Escape puts the saved one back). The line under it says what's in use right now.
@@ -167,9 +167,9 @@
   }
   // Desk's settings that follow you to every device, in Desk's file too, each with when it was set ("at"): the
   // passcode (lock.js: { salt, hash, rounds, at }, or { at } once turned off), AI (ai.js: { on, at }) and the time
-  // zone (zone.js: { zone, at }), and the settings every app shares (Keys.shared: the currency, { value, at }).
+  // zone (zone.js: { zone, at }), and the settings every app shares (Keys.shared: the currency and Hide Details, { value, at }).
   // The newest wins, like the worker.
-  var SYNCED = { passcode: "shell-passcode", ai: "shell-ai", zone: "shell-zone", currency: "shell-currency" };
+  var SYNCED = { passcode: "shell-passcode", ai: "shell-ai", zone: "shell-zone", currency: "shell-currency", hideText: "shell-hide-text" };
   function local(k) { try { var v = JSON.parse(localStorage.getItem(SYNCED[k]) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
   function newer(a, b) { return !!a && typeof a === "object" && +a.at > 0 && (!b || typeof b !== "object" || +a.at > (+b.at || 0)); }
   // Takes the file's newer settings; true when this device has one the file doesn't have yet.
@@ -306,6 +306,9 @@
     shareNow: function () { share(true); },
     // shared.get("currency"), shared.set("currency", "MAD"): see sharedSet.
     shared: { get: sharedGet, set: sharedSet },
+    // notice("Pay Rent", "500 MAD"): what a notification says. With Hide Details on (one setting for every app, on
+    // every device), only "Reminder", so nobody near the screen sees what it's about.
+    notice: function (title, body) { return sharedGet("hideText") ? { title: "Reminder", body: "" } : { title: title, body: body || "" }; },
     check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);

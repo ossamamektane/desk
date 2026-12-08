@@ -431,7 +431,7 @@ function planReminders() {
   clearTimeout(planReminders.timer);
   if (NATIVE) {
     // The Mac app schedules the next 60 reminders itself, so they ring even when the window is closed.
-    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).filter((p) => p.date > date).map((p) => ({ id: p.id, date: p.date, title: p.title, body: p.body })) : [];
+    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).filter((p) => p.date > date).map((p) => Object.assign({ id: p.id, date: p.date }, Keys.notice(p.title, p.body))) : [];
     const text = JSON.stringify(items);
     if (text !== nativeSent) { nativeSent = text; toNative({ type: "reminders", items }); }
     return;
@@ -446,8 +446,8 @@ function planReminders() {
 }
 // Shows one notification (through the service worker when possible, so tapping it opens the app).
 function show(p) {
-  const opts = { body: p.body, tag: p.id, icon: Keys.icon };
-  try { new Notification(p.title, opts); } catch (e) {}
+  const say = Keys.notice(p.title, p.body), opts = { body: say.body, tag: p.id, icon: Keys.icon };
+  try { new Notification(say.title, opts); } catch (e) {}
 }
 // Every reminder from now on: [{ key, at, title, body }]. Same rules as the app's reminders.
 function remindersPlan(from) {
