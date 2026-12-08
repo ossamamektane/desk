@@ -5235,7 +5235,7 @@
    "schedule": {
     "kind": "repeating",
     "every": 1,
-    "unit": "hour",
+    "unit": "day",
     "start": "2026-12-02",
     "times": [],
     "weekdays": [],
@@ -5342,7 +5342,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796768614581,
+   "modifiedAt": 1796768628236,
    "deletedAt": null
   },
   {
