@@ -96,32 +96,9 @@ jobs:
           /tmp/py/bin/pip install --quiet pillow
           if [ -f native/icon.txt ]; then ICON=native/icon.txt; else ICON=icon.png; fi
           /tmp/py/bin/python native/make_icons.py "$ICON" android
-      # Never replace an existing Android signing key: a different key prevents updates
-      # and uninstalling the old app can delete local data. Recover a matching key from
-      # repository history if the current checkout no longer has it.
+      # The signing key, never a different one (native/android/signing.sh says how).
       - name: Signing key
-        shell: bash
-        run: |
-          set -euo pipefail
-          KEY=native/android/release.keystore
-          if [ -f "$KEY" ]; then exit 0; fi
-          mkdir -p /tmp/previous-apk
-          if ! gh release download apps --pattern '*.apk' --dir /tmp/previous-apk; then
-            echo "::error::No existing APK or signing key. Restore the original signing key before publishing Android."
-            exit 1
-          fi
-          APK=$(find /tmp/previous-apk -name '*.apk' -type f -print -quit)
-          EXPECTED=$(keytool -printcert -jarfile "$APK" | sed -n 's/.*SHA256: //p' | head -1)
-          if [ -z "$EXPECTED" ]; then echo "::error::Could not verify the existing APK signing certificate."; exit 1; fi
-          found=false
-          while IFS= read -r revision; do
-            if git show "$revision:$KEY" > "$KEY" 2>/dev/null; then
-              actual=$(keytool -list -v -keystore "$KEY" -storepass desk-android -alias desk 2>/dev/null | sed -n 's/.*SHA256: //p' | head -1 || true)
-              if [ "$actual" = "$EXPECTED" ]; then found=true; break; fi
-            fi
-          done < <(git log --all --format=%H -- "$KEY")
-          if [ "$found" != true ]; then rm -f "$KEY"; echo "::error::No matching Android signing key was found; the previous APK remains available."; exit 1; fi
-          echo "Recovered the signing key that matches the existing APK."
+        run: bash native/android/signing.sh
       - name: Build
         run: |
           GRADLE=8.9
