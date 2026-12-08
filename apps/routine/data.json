@@ -5275,22 +5275,28 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "95AEAA6E-243A-4AFB-9C90-268FCEB15F60",
-     "kind": "done",
-     "at": 1796758099627,
-     "day": "2026-12-08",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
    "logGone": [
     {
      "id": "612BEA76-E34F-477D-A250-8996696C1FFB",
      "at": 1796758083851
+    },
+    {
+     "id": "95AEAA6E-243A-4AFB-9C90-268FCEB15F60",
+     "at": 1796758104466
+    },
+    {
+     "id": "0CBCF12D-2B81-44BB-85FD-335268A2AEAA",
+     "at": 1796758104468
+    },
+    {
+     "id": "7C8DC925-CA86-4828-AA1A-B0E7F93F027E",
+     "at": 1796758104468
+    },
+    {
+     "id": "4756D875-62BD-4EF6-BD08-7BF735CB1443",
+     "at": 1796758104468
     }
    ],
    "snoozes": [],
@@ -5299,31 +5305,9 @@
     "Arms",
     "Legs"
    ],
-   "stepLog": [
-    {
-     "id": "0CBCF12D-2B81-44BB-85FD-335268A2AEAA",
-     "at": 1796758089067,
-     "day": "2026-12-08",
-     "slot": null,
-     "step": 0
-    },
-    {
-     "id": "7C8DC925-CA86-4828-AA1A-B0E7F93F027E",
-     "at": 1796758094916,
-     "day": "2026-12-08",
-     "slot": null,
-     "step": 1
-    },
-    {
-     "id": "4756D875-62BD-4EF6-BD08-7BF735CB1443",
-     "at": 1796758099598,
-     "day": "2026-12-08",
-     "slot": null,
-     "step": 2
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796758099628,
+   "modifiedAt": 1796758104468,
    "deletedAt": null
   },
   {
