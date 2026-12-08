@@ -6620,6 +6620,42 @@
    "createdAt": 1796650988938,
    "modifiedAt": 1796675184360,
    "deletedAt": null
+  },
+  {
+   "id": "98A270B7-EB1C-46AF-83AC-388E46A1D57D",
+   "title": "Add 10 Stories To Notes",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "hour",
+    "start": "2026-12-07",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-07",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796692059344,
+   "modifiedAt": 1796692059380,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -6806,7 +6842,7 @@
   },
   {
    "start": 1796689860000,
-   "end": 1796691960000
+   "end": 1796692020000
   }
  ]
 }
