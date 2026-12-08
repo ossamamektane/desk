@@ -16,4 +16,4 @@ BUILD="${GITHUB_RUN_NUMBER:-0}"
 echo "$NAME ($FILE.exe), build $BUILD, site $SITE"
 dotnet build Desk.csproj -c Release -nologo -p:AppName="$NAME" -p:Build="$BUILD"
 mkdir -p ../../release
-cp bin/Release/net48/Desk.exe "../../release/$FILE.exe"
+cp bin/Release/net45/Desk.exe "../../release/$FILE.exe"

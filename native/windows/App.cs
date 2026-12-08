@@ -145,7 +145,7 @@ namespace DeskApp {
         await web.EnsureCoreWebView2Async(env);
       } catch (Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) {
         Program.Log("no WebView2 runtime");
-        if (MessageBox.Show(Program.Name + " needs Microsoft Edge WebView2, part of Windows 10 and 11. Download it now?", Program.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+        if (MessageBox.Show(Program.Name + " needs Microsoft Edge WebView2 (part of Windows 10 and 11). Download it now?", Program.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
           Program.Open("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
         Quit(); return;
       } catch (Exception e) {

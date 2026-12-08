@@ -1,9 +1,11 @@
 <!-- The Windows app: one .exe (Desk.exe) that shows the site in a window (Microsoft's WebView2, part of Windows 10
-     and 11). Built by build.sh on GitHub's Windows computers; see README.md. -->
+     and 11). Built by build.sh on GitHub's Windows computers; see README.md. Windows 7, 8 and 8.1 too: .NET 4.5 (part
+     of 8 and 8.1) and WebView2 1.0.1518, from the time of WebView2 109, the last for those Windows (newer ones only
+     add things this app doesn't use). -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net45</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <RootNamespace>DeskApp</RootNamespace>
@@ -18,7 +20,7 @@
     <Company>$(AppName)</Company>
     <Build Condition="'$(Build)' == ''">0</Build>
     <Version>1.0.$(Build)</Version>
-    <WebView2Version>1.0.2903.40</WebView2Version>
+    <WebView2Version>1.0.1518.46</WebView2Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="$(WebView2Version)" />
