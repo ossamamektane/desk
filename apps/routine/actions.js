@@ -428,9 +428,7 @@ const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = s
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
-// Hide Details is one for every app (Keys.shared), like the currency; the phone's planned reminders change at once.
-$("prefHide").addEventListener("change", (ev) => Keys.shared.set("hideText", ev.target.checked));
-Keys.onChange(() => { $("prefHide").checked = !!Keys.shared.get("hideText"); planReminders(); });
+$("prefHide").addEventListener("change", (ev) => changeSetting("hideText", ev.target.checked));
 // The currency is one for every app (Keys.shared): picked here, Belongings, Shops and Aims use it too, and the
 // other way round; Routine keeps its own copy in its settings, so its file says it too.
 function setCurrency(code) { if (!/^[A-Z]{3}$/.test(code || "") || code === db.settings.currency) return; db.settings.currency = code; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); }

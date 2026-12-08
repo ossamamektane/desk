@@ -57,7 +57,7 @@ function defaultCurrency() {
 // True if this device shows 24-hour time. Default for the 24-Hour Time setting.
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
-function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hour24: deviceUses24, modifiedAt: 0 } }; }
+function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hideText: false, hour24: deviceUses24, modifiedAt: 0 } }; }
 // Every task has a day and a time. One without (saved by an older version, imported, or written by the AI):
 // - a task's "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
 // - no time: "when you wake up".
@@ -431,7 +431,7 @@ function planReminders() {
   clearTimeout(planReminders.timer);
   if (NATIVE) {
     // The Mac app schedules the next 60 reminders itself, so they ring even when the window is closed.
-    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).filter((p) => p.date > date).map((p) => Object.assign({ id: p.id, date: p.date }, Keys.notice(p.title, p.body))) : [];
+    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).filter((p) => p.date > date).map((p) => Object.assign({ id: p.id, date: p.date }, notice(p))) : [];
     const text = JSON.stringify(items);
     if (text !== nativeSent) { nativeSent = text; toNative({ type: "reminders", items }); }
     return;
@@ -444,9 +444,11 @@ function planReminders() {
   const next = planned.find((p) => p.date > date);
   if (next) planReminders.timer = setTimeout(planReminders, Math.min(next.date - date + 500, 30 * 60e3));
 }
+// What a reminder says: with Hide Details on, only "Reminder", so nobody near the screen sees what it's about.
+function notice(p) { return db.settings.hideText ? { title: "Reminder", body: "" } : { title: p.title, body: p.body || "" }; }
 // Shows one notification (through the service worker when possible, so tapping it opens the app).
 function show(p) {
-  const say = Keys.notice(p.title, p.body), opts = { body: say.body, tag: p.id, icon: Keys.icon };
+  const say = notice(p), opts = { body: say.body, tag: p.id, icon: Keys.icon };
   try { new Notification(say.title, opts); } catch (e) {}
 }
 // Every reminder from now on: [{ key, at, title, body }]. Same rules as the app's reminders.
