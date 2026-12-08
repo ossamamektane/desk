@@ -5289,9 +5289,17 @@
     "Arms",
     "Legs"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "0CBCF12D-2B81-44BB-85FD-335268A2AEAA",
+     "at": 1796758089067,
+     "day": "2026-12-08",
+     "slot": null,
+     "step": 0
+    }
+   ],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796758083851,
+   "modifiedAt": 1796758089067,
    "deletedAt": null
   },
   {
