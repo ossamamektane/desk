@@ -6648,24 +6648,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-07",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "CFC151B6-BF5E-4761-91A3-68A79C3F43EA",
-     "kind": "done",
-     "at": 1796692940322,
-     "day": "2026-12-07",
-     "slot": 12,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1796692947242
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1796692059344,
-   "modifiedAt": 1796692940324,
+   "modifiedAt": 1796692947242,
    "deletedAt": null
   }
  ],
