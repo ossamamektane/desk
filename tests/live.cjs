@@ -16,5 +16,6 @@ ok(await p.evaluate(()=>__socks[0].closed),'hidden: the connection closes');
 await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'));});await p.waitForTimeout(200);
 ok(await p.evaluate(()=>__socks.length===2&&!__socks[1].closed),'back: connected again');
 ok((await p.evaluate(()=>__heard)).includes('routine'),'back: the apps sync at once');
-await p.evaluate(()=>__socks[1].onclose());await p.waitForTimeout(1300);ok(await p.evaluate(()=>__socks.length===3),'dropped: connects again by itself');
+await p.evaluate(()=>{window.__heard=[];__socks[1].onclose();});await p.waitForTimeout(1300);ok(await p.evaluate(()=>__socks.length===3),'dropped: connects again by itself');
+ok((await p.evaluate(()=>__heard)).includes('routine'),'reconnected: loaded apps catch up on missed changes');
 await b.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

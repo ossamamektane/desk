@@ -340,7 +340,7 @@
     if (!u || document.visibilityState === "hidden" || navigator.onLine === false || typeof WebSocket === "undefined") return;
     var s; try { s = new WebSocket(u); } catch (e) { return; }
     sock = s; s.deskURL = u;
-    s.onopen = function () { sockWait = 1000; clearInterval(sockPing); sockPing = setInterval(function () { try { s.send("ping"); } catch (e) {} }, 30000); };
+    s.onopen = function () { sockWait = 1000; clearInterval(sockPing); sockPing = setInterval(function () { try { s.send("ping"); } catch (e) {} }, 30000); Keys.shareNow(); for (var id in made) syncApp(id); };
     s.onmessage = function (e) { var m = null; try { m = JSON.parse(e.data); } catch (x) {} if (m && typeof m.file === "string") heard(m.file); };
     s.onclose = function () { if (sock !== s) return; sock = null; clearInterval(sockPing); sockTimer = setTimeout(connect, sockWait); sockWait = Math.min(sockWait * 2, 60000); };
   }

@@ -418,9 +418,9 @@
     if (native) { nativeItems = [{id:'review-'+day, date:t + 2000, title:NAME, body:review()}]; planDaily(); return; }
     try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
   }
-  window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); }, poll() {}};
+  window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); scheduleSync(0); }, poll() {}};
   window.addEventListener('message', e => { if (e.source !== window.parent || !e.data) return; if (e.data.shell === 'native-permission') window.routineNative.permission(e.data.permission); else if (e.data.shell === 'nudge') nudge(e.data.woke); });
-  document.addEventListener('visibilitychange',planDaily);
+  document.addEventListener('visibilitychange',()=>{ planDaily(); if (document.visibilityState === 'visible') scheduleSync(0); });
   function snapshotCategory(name) { return JSON.stringify(data.items.filter(r => !r.deletedAt && (r.type === 'category' ? r.name === name : r.category === name)).sort((a,b)=>a.id.localeCompare(b.id))); }
   function openCategory(name) {
     if (corrupt) return; editingCategory = name; categorySnapshot = name ? snapshotCategory(name) : '';

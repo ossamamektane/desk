@@ -153,7 +153,7 @@
   // ---------- Desk's file: the worker's address for every device ----------
   // data.json at the top of the "data" branch (the apps keep theirs in apps/ID/data.json there):
   //   { "app": "Desk", "worker": "https://worker.NAME.workers.dev", "workerAt": when it was entered, "passcode": {...} }
-  // Read straight from GitHub (raw.githubusercontent.com: public, no token needed), saved through the worker.
+  // Read through the worker when known; bootstrap from GitHub raw. Save through the worker.
   // The newest address wins: one entered here is saved there; a newer one from another device is used here.
   // everywhere: the file has this device's worker (null: not known yet).
   var FILE = "data.json", BRANCH = "data", everywhere = null, sharing = false, again = false, shared = 0;
@@ -202,12 +202,26 @@
   }
   function dated(file) { var w = clean(file && file.worker); return { worker: w, at: w ? +file.workerAt || 1 : 0 }; }
   function take(w, at) { keep("at", at ? String(at) : ""); if (w !== worker()) save("worker", w, true); }
+  // GitHub's raw CDN can lag behind a save (including a live notification). Once we know the worker,
+  // read the authoritative contents API; raw is only the bootstrap or the fallback if the worker is unavailable.
+  function readShared() {
+    if (!api()) return readRaw(FILE);
+    return call("GET", "/repos/" + repo() + "/contents/" + FILE + "?ref=" + BRANCH).then(function (r) {
+      if (r.status === 200) {
+        var file = JSON.parse(unb64(r.body.content));
+        if (!file || typeof file !== "object" || Array.isArray(file)) throw new Error("Invalid Desk settings");
+        return file;
+      }
+      if (r.status === 404 && r.body.message !== "Not allowed") return null;
+      return readRaw(FILE);
+    });
+  }
   function share(now) {
     if (!isTop || !net || !repo() || navigator.onLine === false) return;
     if (!now && Date.now() - shared < 600000) return;
     if (sharing) { again = true; return; }
     sharing = true; shared = Date.now();
-    readRaw(FILE).then(function (file) {
+    readShared().then(function (file) {
       var give = settle(file) && isDesk, theirs = dated(file), mine = worker(), myAt = +stored("at") || 0;
       if (theirs.worker && theirs.worker !== mine && theirs.at > myAt) { take(theirs.worker, theirs.at); seen(true); return give ? write() : null; }
       if (mine && mine === theirs.worker) { if (myAt !== theirs.at) keep("at", String(theirs.at)); seen(true); return give ? write() : null; }
@@ -224,11 +238,14 @@
   }
   // Saves this device's newer address and settings in Desk's file through the worker (and makes the data branch the
   // first time, from the main one).
-  function write() {
+  function write(tries) {
+    tries = tries || 0;
     var r = repo(), path = "/repos/" + r + "/contents/" + FILE, address = worker(), at = +stored("at") || Date.now();
     return call("GET", path + "?ref=" + BRANCH).then(function (got) {
       if ((got.status !== 200 && got.status !== 404) || got.body.message === "Not allowed") return; // an older worker: nothing to save with
-      var file = got.status === 200 ? object((function () { try { return unb64(got.body.content); } catch (e) { return ""; } })()) : {}, now = dated(file);
+      var file = {};
+      if (got.status === 200) { try { file = JSON.parse(unb64(got.body.content)); if (!file || typeof file !== "object" || Array.isArray(file)) return; } catch (e) { return; } }
+      var now = dated(file);
       // The file can be newer than what was read a moment ago (raw.githubusercontent.com can be a little behind).
       var put = false;
       if (now.worker && now.worker !== address && now.at > at) { take(now.worker, now.at); seen(true); address = ""; }
@@ -240,7 +257,10 @@
       var body = { message: "Update " + FILE, branch: BRANCH, content: b64(JSON.stringify(file, null, 1) + "\n") };
       if (got.status === 200) body.sha = got.body.sha;
       return (got.status === 200 ? Promise.resolve(true) : branch(r)).then(function (ok) {
-        if (ok) return call("PUT", path, body).then(function (p) { if ((p.status === 200 || p.status === 201) && address && worker() === address) { keep("at", String(at)); seen(true); } });
+        if (ok) return call("PUT", path, body).then(function (p) {
+          if ((p.status === 200 || p.status === 201) && address && worker() === address) { keep("at", String(at)); seen(true); }
+          else if ((p.status === 409 || p.status === 422) && tries < 3) return new Promise(function (resolve) { setTimeout(resolve, 250 + Math.random() * 250); }).then(function () { return write(tries + 1); });
+        });
       });
     });
   }
@@ -259,7 +279,10 @@
   }
   function wake(now) { find(); checkToken(now); share(now); }
   addEventListener("online", function () { wake(true); });
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") wake(false); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { find(); checkToken(false); share(true); } });
+  addEventListener("focus", function () { if (Date.now() - shared > 5000) share(true); });
+  // Live notifications are fastest; this bounded fallback also catches changes if a socket is unavailable.
+  setInterval(function () { if (isTop && document.visibilityState === "visible" && worker()) share(true); }, 15000);
 
   // ---------- The Android app ----------
   // Pages say which app they are (apps/ID/, or "desk" for Desk itself): Android doesn't tell which frame spoke.

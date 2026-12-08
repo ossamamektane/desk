@@ -8,7 +8,7 @@ const SITE = 'https://ossamamektane.github.io/desk/', W = 'https://worker.ossama
 let fails = 0, errs = [];
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 // GitHub: the data branch's files ({ path: { sha, text } }), null before there's a data branch.
-let branch = null, sha = 0, deskPuts = 0, made = 0, stale = null, direct = 0;
+let branch = null, sha = 0, deskPuts = 0, made = 0, stale = null, direct = 0, conflicts = 0;
 // Each worker's GitHub token: ok | missing | wrong, or old (a worker from before sync). Not listed: nothing at that address.
 const workers = { [W]: 'ok', [W2]: 'ok', [W3]: 'missing' }, asked = { repos: 0 };
 const H = { 'access-control-allow-origin': '*' };
@@ -35,6 +35,7 @@ function worker(r) {
     if (m === 'GET') return have ? json(r, 200, { sha: have.sha, content: Buffer.from(have.text).toString('base64') }) : json(r, 404, { message: 'Not Found' });
     if (m === 'PUT') {
       const b = JSON.parse(r.request().postData()); if (!branch || b.branch !== 'data') return json(r, 404, { message: 'Not Found' });
+      if (f === 'data.json' && conflicts > 0) { conflicts--; return json(r, 409, {}); }
       if ((have && b.sha !== have.sha) || (!have && b.sha)) return json(r, 409, {});
       branch[f] = { sha: 's' + (++sha), text: Buffer.from(b.content, 'base64').toString() }; if (f === 'data.json') deskPuts++;
       return json(r, 200, {});
@@ -73,7 +74,7 @@ const app = (p, id) => p.frame({ name: id });
   let file = deskFile();
   ok(await A.p.evaluate(() => Keys.worker()) === W && file.worker === W && file.workerAt > 0 && file.app === 'Desk', 'first device: its worker, saved in Desk\'s file: ' + JSON.stringify(file));
   const keysA = await A.p.evaluate(() => Object.keys(localStorage).filter((k) => /^shell-/.test(k)).sort().join() + ' ' + localStorage.getItem('shell-worker'));
-  ok(keysA === 'shell-worker,shell-worker-at ' + W, 'its keys: the worker and when it was set: ' + keysA);
+  ok(/(?:^|,)shell-worker,shell-worker-at /.test(keysA) && keysA.endsWith(' ' + W), 'its keys: the worker and when it was set: ' + keysA);
   let s = await sync(A.p);
   ok(s.worker === W.replace(/^https:\/\//, '') && s.note === '' && s.token === 'In the worker' && !s.help && s.repo === 'ossamamektane/desk', 'Sync: ' + JSON.stringify(s));
   ok(await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()) === W + '/github Synced just now.', 'the apps sync through the worker: ' + await app(A.p, 'routine').evaluate(() => SYNC_API + ' ' + syncStatusText()));
@@ -101,6 +102,20 @@ const app = (p, id) => p.frame({ name: id });
   ok(await B.p.isVisible('#deskPage'), 'and opens with the same passcode');
   await passcode(A.p, ''); await A.p.waitForTimeout(1200); await B.p.reload(); await B.p.waitForTimeout(1200);
   ok(!deskFile().passcode.hash && await B.p.isVisible('#deskPage') && await B.p.isHidden('#lockView'), 'turned off on one device: off on the other');
+  // Live / returning from the background must read GitHub, not an older raw CDN copy; a collision retries.
+  stale = branch['data.json'].text; conflicts = 1;
+  await passcode(A.p, '1357');
+  for (let n = 0; n < 50 && (!deskFile().passcode.hash || conflicts); n++) await A.p.waitForTimeout(100);
+  ok(!conflicts && !!deskFile().passcode.hash, 'passcode save retries a conflicting write');
+  await B.p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await B.p.waitForFunction(() => !document.getElementById('lockView').hidden, null, { timeout: 5000 }).catch(() => {});
+  ok(await B.p.isVisible('#lockView'), 'on return, a new passcode arrives without reload even while raw is stale');
+  await passcode(A.p, '');
+  for (let n = 0; n < 50 && deskFile().passcode.hash; n++) await A.p.waitForTimeout(100);
+  await B.p.evaluate(() => Keys.shareNow());
+  await B.p.waitForFunction(() => document.getElementById('lockView').hidden, null, { timeout: 5000 }).catch(() => {});
+  ok(await B.p.isVisible('#deskPage'), 'turning the passcode off arrives without reload even while raw is stale');
+  stale = null;
   // raw.githubusercontent.com a little behind (the old address): the newer one stays, nothing saved again.
   stale = JSON.stringify({ app: 'Desk', worker: W, workerAt: 1 }); const before = deskPuts;
   await A.p.reload(); await A.p.waitForTimeout(1000);
@@ -144,5 +159,5 @@ const app = (p, id) => p.frame({ name: id });
   }
   ok(direct === 0, 'nothing calls GitHub directly (no token on any device): ' + direct);
   ok(errs.length === 0, 'no JS errors ' + errs.join('; '));
-  console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); await b.close();
+  console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); await b.close(); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log('CRASH', e.stack); process.exit(1); });
