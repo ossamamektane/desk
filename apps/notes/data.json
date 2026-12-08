@@ -95,9 +95,9 @@
    "isNote": true,
    "pos": {
     "s": 311,
-    "c": 0
+    "c": 100
    },
-   "posAt": 1796756134577,
+   "posAt": 1796756144660,
    "openedAt": 1796756114931,
    "createdAt": 1796082752321,
    "updatedAt": 1796755960506
@@ -570,11 +570,11 @@
   }
  ],
  "shared": {
-  "rate": 1,
+  "rate": 1.5,
   "follow": true,
   "mix": false,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1796693177225,
+  "modifiedAt": 1796756147981,
   "sort": "name",
   "folders": []
  }
