@@ -7000,8 +7000,13 @@
    "cost": 300,
    "autopay": false,
    "reminder": "off",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-08",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-08",
    "log": [],
    "logGone": [],
@@ -7009,7 +7014,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796757992984,
-   "modifiedAt": 1796757993017,
+   "modifiedAt": 1796758012370,
    "deletedAt": null,
    "payment": "cash"
   }
