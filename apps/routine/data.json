@@ -6906,13 +6906,24 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-08",
-   "log": [],
+   "log": [
+    {
+     "id": "221E25F2-8DC0-45D7-9FEC-854804600D1E",
+     "kind": "done",
+     "at": 1796757120954,
+     "day": "2026-12-08",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1796757117020,
-   "modifiedAt": 1796757117041,
+   "modifiedAt": 1796757120956,
    "deletedAt": null
   }
  ],
