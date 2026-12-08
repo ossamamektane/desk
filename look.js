@@ -371,7 +371,9 @@
   }
   function press(doc) {
     var win = doc.defaultView || window, hitEl = null, hitAt = 0, hitT = 0;
-    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled ? c : null; };
+    // Navigation already has a black current choice. Never paint another one black on pointer-down:
+    // the selection moves on the click, so there is always only one black tab or app.
+    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled && !c.matches("a[data-tab],#appLinks a") ? c : null; };
     var unhit = function () { clearTimeout(hitT); if (hitEl) hitEl.removeAttribute("data-hit"); hitEl = null; };
     var hit = function (c) { if (hitEl !== c) unhit(); clearTimeout(hitT); hitEl = c; c.setAttribute("data-hit", ""); hitAt = Date.now(); };
     var letGo = function () { var el = hitEl; if (!el || heldFor(el)) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };
