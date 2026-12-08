@@ -6702,6 +6702,42 @@
    "createdAt": 1796692059344,
    "modifiedAt": 1796696089838,
    "deletedAt": null
+  },
+  {
+   "id": "F4D943AE-5DF9-4EB2-878B-9B7B9485AB2D",
+   "title": "vvvv",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-07",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-07",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796700738068,
+   "modifiedAt": 1796700738104,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -6892,7 +6928,7 @@
   },
   {
    "start": 1796694720000,
-   "end": 1796700600000
+   "end": 1796700720000
   }
  ]
 }
