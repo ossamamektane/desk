@@ -97,8 +97,8 @@
     "s": 319,
     "c": 5
    },
-   "posAt": 1796693170188,
-   "openedAt": 1796693155893,
+   "posAt": 1796693179710,
+   "openedAt": 1796693179710,
    "createdAt": 1796082752321,
    "updatedAt": 1796685745224
   },
@@ -572,9 +572,9 @@
  "shared": {
   "rate": 1,
   "follow": true,
-  "mix": true,
+  "mix": false,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1796690281194,
+  "modifiedAt": 1796693177225,
   "sort": "name",
   "folders": []
  }
