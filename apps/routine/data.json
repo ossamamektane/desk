@@ -6966,6 +6966,43 @@
    "modifiedAt": 1796757939777,
    "deletedAt": null,
    "payment": "cash"
+  },
+  {
+   "id": "D41FAF2C-DAD2-4E0E-82AA-561B87DCA5EF",
+   "title": "weed",
+   "notes": "",
+   "schedule": {
+    "kind": "goal",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-08",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 1,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": 300,
+   "autopay": false,
+   "reminder": "off",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-08",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796757992984,
+   "modifiedAt": 1796757993017,
+   "deletedAt": null,
+   "payment": "cash"
   }
  ],
  "wakes": {
