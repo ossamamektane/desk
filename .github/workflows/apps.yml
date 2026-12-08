@@ -89,6 +89,17 @@ jobs:
           python -m pip install --quiet pillow
       - name: Build
         run: bash native/windows/build.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Opens the new .exe once and checks it shows the site with its notifications; else nothing is published.
+      - name: Try it
+        run: |
+          EXE="$(ls release/*.exe | head -1)"
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222 "./$EXE" &
+          code=0; node native/windows/try.js || code=$?
+          taskkill //IM "$(basename "$EXE")" //F //T > /dev/null 2>&1 || true
+          exit $code
       - name: Publish
         run: bash native/publish.sh
   apple:
