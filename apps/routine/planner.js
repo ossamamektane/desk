@@ -34,7 +34,8 @@ const P = {
       // your wake-up (the day of your latest wake-up time), so staying up late doesn't redo or lose them.
       const ck = S.usesWake(s) ? clock : Object.assign({}, cal, { usualDay: clock.usualDay });
       // Collect completions for the calendar and waking day; filter task rows below.
-      for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(Object.assign(P.doneRow(e, item), { isBill: bill }));
+      // Each knows its own day ("was due Tue" only when done on a later one: after midnight, before sleeping, it's still the wake-up day).
+      for (const e of item.log) if (C.includes(clock, e) || C.includes(cal, e)) ag.done.push(Object.assign(P.doneRow(e, item), { isBill: bill, today: ck.day }));
       if (I.isFinished(item)) continue;
       const before = ag.tasks.length;
       if (S.isHourly(s)) P.addHourly(item, ck, ag);

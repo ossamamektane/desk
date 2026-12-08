@@ -26,7 +26,13 @@ function agendaSubtitle(e, item, today) {
       break;
     case "skipped": parts.push("Skipped"); break;
     case "waiting": { const o = item.schedule.afterWaking || 0; parts.push(o === 0 ? "When you wake up" : Format.duration(o) + " after waking"); break; }
-    case "future": if (e.afterWake) { const o = item.schedule.afterWaking || 0; parts.push(o === 0 ? "Next wake-up" : Format.duration(o) + " after next wake-up"); break; } else { let w = Format.day(e.day); if (e.minute != null) w += " · " + Format.time(e.minute); parts.push(w); break; }
+    case "future": if (e.afterWake) {
+      // "Next wake-up" only for the next one; one further away says its day (the right column says "In 3 days").
+      const o = item.schedule.afterWaking || 0;
+      if (dIndex(e.day) - dIndex(today) <= 1) parts.push(o === 0 ? "Next wake-up" : Format.duration(o) + " after next wake-up");
+      else { parts.push(Format.day(e.day)); if (o) parts.push(Format.duration(o) + " after waking"); }
+      break;
+    } else { let w = Format.day(e.day); if (e.minute != null) w += " · " + Format.time(e.minute); parts.push(w); break; }
     case "info": break;
     default:
       if (e.overdue) parts.push(Format.day(e.day));
