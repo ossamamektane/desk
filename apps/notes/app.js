@@ -210,7 +210,7 @@ const spanOf = (s) => (fdoc ? fdoc.getElementById("s" + s) : null);
 // Stretch sizes for the voice: the first is one sentence (starts in about a second), then longer ones,
 // each fetched while the one before plays.
 const AI_CHUNK = 900, sizeFor = (n) => (n === 0 ? 1 : n === 1 ? 400 : AI_CHUNK);
-let doc = null, sents = [], cur = { s: 0, c: 0 }, playing = false, token = 0, lastSave = 0, ourSelection = "";
+let doc = null, sents = [], cur = { s: 0, c: 0 }, playing = false, token = 0, lastSave = 0;
 // Opens a text at its saved place (also after an edit).
 function openDoc(id) {
   stop(true); statusText = "";
@@ -335,16 +335,36 @@ function updateTimes() {
   if ($("remaining").textContent !== l) $("remaining").textContent = l;
 }
 const busy = () => { const a = document.activeElement; return !!a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName) && a.id !== "seek"; };
-// Selects the word being read (the browser's own selection: no styling), and keeps it in view.
+// Marks the word being read (white on black, like selected text: look.js), and keeps it in view.
 function highlight(s, c, wholeRest, len) {
-  const span = spanOf(s); if (!span || !span.firstChild || busy()) return;
+  const span = spanOf(s); if (!span || !span.firstChild) return;
   const t = sents[s].text, a = Math.min(c, t.length), b = wholeRest ? t.replace(/\s+$/, "").length : Math.min(t.length, a + (len || wordLength(t, a)));
   try {
-    const sel = fdoc.getSelection(), r = fdoc.createRange();
+    const r = fdoc.createRange();
     r.setStart(...point(span, a)); r.setEnd(...point(span, Math.max(a, b)));
-    sel.removeAllRanges(); sel.addRange(r); ourSelection = sel.toString();
     if (shared.follow && playing) keepInView(r.getBoundingClientRect());
+    mark(r);
   } catch (e) {}
+}
+// Never the browser's selection: on an iPhone one made by the page isn't shown, Safari scrolls every page to it (the
+// text ran up to a blank), and it took the place of the reader's own. A CSS highlight where there is one (the text is
+// left as it is), else the word in <mark data-read>. mark(null) takes it off.
+function mark(r) {
+  if (!fdoc) return;
+  const hl = fwin.CSS && fwin.CSS.highlights && fwin.Highlight ? fwin.CSS.highlights : null;
+  if (hl) { if (r) hl.set("desk-read", new fwin.Highlight(r)); else hl.delete("desk-read"); return; }
+  [].slice.call(fdoc.querySelectorAll("mark[data-read]")).forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+  if (!r) return;
+  const root = r.commonAncestorContainer, list = [];
+  if (root.nodeType === 3) list.push(root);
+  else { const w = fdoc.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (r.intersectsNode(n)) list.push(n); }
+  const s = r.startContainer, so = r.startOffset, e = r.endContainer, eo = r.endOffset;
+  list.forEach((n) => {
+    const a = n === s ? so : 0, b = n === e ? eo : n.length; if (a >= b) return;
+    if (b < n.length) n.splitText(b);
+    if (a > 0) n = n.splitText(a);
+    const m = fdoc.createElement("mark"); m.setAttribute("data-read", ""); n.parentNode.insertBefore(m, n); m.appendChild(n);
+  });
 }
 function keepInView(box) { if (!fwin) return; const h = fwin.innerHeight; if (box.top < 30 || box.bottom > h - 30) fwin.scrollTo({ top: fwin.scrollY + box.top - h / 3, behavior: "smooth" }); }
 function scrollTo(s, center) { const span = spanOf(s); if (span && fwin) { const b = span.getBoundingClientRect(); if (center || b.top < 0 || b.bottom > fwin.innerHeight) fwin.scrollTo({ top: fwin.scrollY + b.top - fwin.innerHeight / 3 }); } }
@@ -355,7 +375,7 @@ function savePos(force) {
 }
 // endAt: the time read when it got to the end by reading straight on (so the times don't change at the end).
 let endAt = null;
-function finish(at) { endAt = at != null ? at : null; playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); try { fdoc.getSelection().removeAllRanges(); } catch (e) {} updateControls(); }
+function finish(at) { endAt = at != null ? at : null; playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); try { mark(null); } catch (e) {} updateControls(); }
 // A stretch to speak in one go: from (s, c) to the end of the line, up to max characters (0 = one sentence).
 function chunkAt(s, c, max) {
   const starts = [], ids = []; let text = "", k = s;

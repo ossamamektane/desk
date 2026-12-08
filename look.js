@@ -21,6 +21,10 @@
     "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
     "::selection{background:#000000;color:#ffffff}" +
+    // The word being read aloud in Notes: the same (a CSS highlight, or <mark data-read> where there's none).
+    "::highlight(desk-read){background-color:#000000;color:#ffffff}" + "mark[data-read]{background:#000000;color:#ffffff}" +
+    // A tap never flashes a grey box (iPhone and iPad: wide, over a whole row); a pressed button turns black (below).
+    "html{-webkit-tap-highlight-color:transparent}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
     // or word breaks to fit, and a field (sized by size= or cols=) narrows to its place. Buttons that wrap onto lines
     // of their own (a narrow phone, bigger text) keep a gap between them, never touching. A right-hand column (a
@@ -35,7 +39,7 @@
     // Desk's bar (index.html): its links are black, not blue or underlined, like the tabs; when they wrap onto two rows the rows keep a gap (above each, so the bottom row still stands on the line).
     "#appLinks a,#deskHome{color:#000000;text-decoration:none}#appLinks a>table{display:inline-table;vertical-align:middle;margin-top:4px}" +
     // Controls.
-    "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + ";-webkit-tap-highlight-color:transparent}" +
+    "button,input,select,textarea{-webkit-appearance:none;appearance:none;border-radius:0;box-shadow:none;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
     "button,::file-selector-button{padding:2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0;color:#000000;background:#ffffff;border:1px solid " + LINE + "}" +
     "button:active:not(:disabled),::file-selector-button:active{background:#000000;color:#ffffff}" +
     // A tapped button or link stays black a moment (data-hit, press below), so a quick tap shows where it landed.
@@ -72,12 +76,12 @@
     "[data-from],button[aria-expanded=true]{background:#000000;color:#ffffff;-webkit-text-fill-color:#ffffff;border-color:#000000;outline:none}a[aria-current]>table,a[aria-current]>table *{color:#ffffff}" +
     // Desk's menu list.
     "#deskList{position:fixed;z-index:2147483647;margin:0;padding:0;background:#ffffff;border:3px solid #000000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}" +
-    "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    "#deskList [role=option]{padding:4px 10px;white-space:nowrap;cursor:pointer}" +
     "#deskList [data-hot]{background:#000000;color:#ffffff}#deskList [aria-disabled=true]{color:" + OFF + "}" +
     "#deskList [role=presentation]{padding:4px 6px 2px;font-weight:bold}" +
     // The calendar (a date field's list): a month a page, the day picked black like a menu's.
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
-    "#deskList td{padding:4px 6px;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}#deskList td:empty{cursor:default}" +
+    "#deskList td{padding:4px 6px;text-align:right;cursor:pointer}#deskList td:empty{cursor:default}" +
     "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
   // A required field with nothing in it (spaces count as nothing).
   function empty(c) { return !!((c.validity && c.validity.valueMissing) || (typeof c.value === "string" && !c.value.trim())); }

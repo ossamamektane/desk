@@ -573,7 +573,7 @@ $("seek").addEventListener("change", () => { seeking = false; jump(+$("seek").va
 function onTextClick(ev) {
   if (ev.target.closest && ev.target.closest("a")) return; // links open normally
   const sel = fdoc.getSelection();
-  if (sel && !sel.isCollapsed && sel.toString() !== ourSelection) return;
+  if (sel && !sel.isCollapsed) return;
   let node = null, off = 0;
   if (fdoc.caretRangeFromPoint) { const r = fdoc.caretRangeFromPoint(ev.clientX, ev.clientY); if (r) { node = r.startContainer; off = r.startOffset; } }
   else if (fdoc.caretPositionFromPoint) { const p = fdoc.caretPositionFromPoint(ev.clientX, ev.clientY); if (p) { node = p.offsetNode; off = p.offset; } }

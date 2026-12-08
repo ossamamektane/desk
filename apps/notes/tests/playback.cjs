@@ -38,7 +38,7 @@ const serve = (ctx) => ctx.route('https://notes.test/**', (r) => { const f = new
     r.fulfill({ status: 404, headers: H, body: '{}' }); });
   await ctx.addInitScript(FAKE);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
-  const fsel = () => p.evaluate(() => fdoc ? fdoc.getSelection().toString() : '');
+  const fsel = () => p.evaluate(() => { if (!fdoc) return ''; const h = fwin.CSS && fwin.CSS.highlights && fwin.CSS.highlights.get('desk-read'); if (h) { for (const r of h) return r.toString(); return ''; } return [].map.call(fdoc.querySelectorAll('mark[data-read]'), (m) => m.textContent).join(''); });
   const frameText = () => p.evaluate(() => fdoc ? fdoc.body.innerText : '');
   await p.goto('https://notes.test/apps/notes/'); await p.waitForTimeout(300);
   ok((await p.textContent('#libraryBody')).includes('No notes yet'), 'empty library');
