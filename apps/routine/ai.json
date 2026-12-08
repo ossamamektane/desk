@@ -10,8 +10,8 @@
     "reminder": { "enum": ["off", "onTime", "dayBefore"], "about": "A bill's Remind Me: at its time (onTime) or the day before; off: none. A task always reminds at its time, whatever this says (keep onTime)." },
     "schedule": { "type": "object", "set": { "trackFrom": "$today", "snoozes": [] }, "about": "When it's due. Only the parts given change.", "fields": {
       "kind": { "enum": ["repeating", "once", "goal"], "about": "repeating: every N units; once: one day (nextDue); goal (bills only, everyday spending): goalCount times per goalPeriod, any day, always counted as paid, no time. Tasks always have a day and a time (times or afterWaking); so does a bill you check off (autopay false)." },
-      "every": { "type": "integer", "min": 1, "max": 999 },
-      "unit": { "enum": ["minute", "hour", "day", "week", "month", "year"], "about": "minute and hour (tasks only) repeat within the day: every N minutes (up to 720) or hours (up to 12), from times[0] or afterWaking." },
+      "every": { "type": "integer", "min": 1, "max": 99, "about": "At most: 59 minutes, 12 hours, 6 days, 4 weeks, 11 months, 99 years (more is the next unit: 60 minutes is 1 hour, 14 days 2 weeks)." },
+      "unit": { "enum": ["minute", "hour", "day", "week", "month", "year"], "about": "minute and hour (tasks only) repeat within the day, from times[0] or afterWaking." },
       "start": { "type": "day", "about": "The first day, YYYY-MM-DD." },
       "times": { "type": "list", "of": { "type": "integer", "min": 0, "max": 1439 }, "about": "Times of day, in minutes after midnight (tasks need these or afterWaking; bills and any-day kinds have none)." },
       "weekdays": { "type": "list", "of": { "type": "integer", "min": 1, "max": 7 }, "about": "unit week: 1 Monday ... 7 Sunday." },

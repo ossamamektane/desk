@@ -174,8 +174,10 @@ const S = {
   isHourly: (s) => s.kind === "repeating" && S.inDay(s.unit),
   // Minutes from one turn to the next of one that repeats within a day.
   step: (s) => Math.max(1, s.every) * (s.unit === "minute" ? 1 : 60),
-  // The most Every can be: 12 hours, or as many minutes; days and longer, 999.
-  maxEvery: (unit) => (unit === "minute" ? 720 : unit === "hour" ? 12 : 999),
+  // The most Every can be: each repeat stops where the next one takes over, so every choice means something of its
+  // own: up to 59 minutes (60 is Hourly), 12 hours (more fits a waking day only once: Daily), 6 days (7 is Weekly),
+  // 4 weeks, 11 months (12 is Yearly), 99 years.
+  maxEvery: (unit) => ({ minute: 59, hour: 12, day: 6, week: 4, month: 11, year: 99 })[unit] || 999,
   // Can be timed from when you wake up: every task with a day (not "any day" ones, not after-completion hourly ones, which count from the last check-off).
   supportsWake: (s) => s.kind === "repeating" || s.kind === "once" || (s.kind === "afterDone" && !S.inDay(s.unit)),
   // Is actually timed from waking up ("After I Wake Up" is on).
@@ -199,6 +201,12 @@ const S = {
   normalized(src) {
     const s = JSON.parse(JSON.stringify(src));
     s.every = Math.min(Math.max(Math.round(+s.every || 1), 1), 999);
+    if (s.kind === "repeating" || s.kind === "afterDone") {
+      // A whole hour of minutes is hourly, whole weeks of days weekly (from the AI or older data); then the limit.
+      if (s.unit === "minute" && s.every % 60 === 0) { s.unit = "hour"; s.every /= 60; }
+      if (s.unit === "day" && s.every % 7 === 0) { s.unit = "week"; s.every /= 7; }
+      s.every = Math.min(s.every, S.maxEvery(s.unit));
+    }
     s.times = [...new Set((s.times || []).filter((t) => t >= 0 && t < 1440))].sort((a, b) => a - b);
     s.weekdays = [...new Set((s.weekdays || []).filter((d) => d >= 1 && d <= 7))].sort((a, b) => a - b);
     s.goalCount = Math.min(Math.max(Math.round(+s.goalCount || 1), 1), 99);
@@ -209,7 +217,7 @@ const S = {
     if (s.nextDueTime != null && !(s.nextDueTime >= 0 && s.nextDueTime < 1440)) s.nextDueTime = null;
     switch (s.kind) {
       case "repeating":
-        if (S.inDay(s.unit)) { s.every = Math.min(s.every, S.maxEvery(s.unit)); s.times = s.times.slice(0, 1); }
+        if (S.inDay(s.unit)) s.times = s.times.slice(0, 1);
         if (s.unit === "week") { if (!s.weekdays.length) s.weekdays = [weekday(s.start)]; } else s.weekdays = [];
         if (s.unit !== "month") s.monthDays = [];
         if (s.unit !== "year") s.months = [];

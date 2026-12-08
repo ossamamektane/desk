@@ -1,4 +1,4 @@
-// Repeat: Every Few Minutes. Every 30 minutes by default (up to 720), its turns that far apart on Today and in the
+// Repeat: Minutely. Every 30 minutes by default (up to 59), its turns that far apart on Today and in the
 // reminders, and in words "Every 30 minutes". Run: node apps/routine/tests/minutes.cjs
 const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'../../..');let n=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)n++};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:390,height:900},serviceWorkers:'block',timezoneId:'UTC'});
@@ -6,10 +6,10 @@ const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('https://desk.test/#routine');await p.waitForTimeout(1500);
  const r=p.frame({name:'routine'});await r.evaluate(()=>openEditor(newItem(Date.now()),true,false));await p.waitForTimeout(500);
  const f=p.frameLocator('iframe[name=routine]').frameLocator('dialog iframe');
- ok(await f.locator('[data-f=taskRepeat] option[value=minute]').count()===1,'Repeat offers Every Few Minutes');
+ ok(await f.locator('[data-f=taskRepeat] option[value=minute]').count()===1,'Repeat offers Minutely');
  await f.locator('[data-f=taskRepeat]').evaluate(s=>{s.value='minute';s.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(400);
  const ev=await f.locator('[data-f=every]').evaluate(e=>({v:e.value,max:e.max,unit:document.getElementById('everyUnit').textContent}));
- ok(ev.v==='30'&&ev.max==='720'&&ev.unit==='Minutes','Every starts at 30 Minutes, up to 720: '+JSON.stringify(ev));
+ ok(ev.v==='30'&&ev.max==='59'&&ev.unit==='Minutes','Every starts at 30 Minutes, up to 59: '+JSON.stringify(ev));
  await f.locator('[data-f=title]').fill('Drink Water');await f.locator('[data-f=title]').dispatchEvent('input');await p.waitForTimeout(300);
  await p.frameLocator('iframe[name=routine]').locator('dialog [data-modal-action]',{hasText:/^Add$/}).click();await p.waitForTimeout(500);
  const st=await r.evaluate(()=>{const it=db.items.find(i=>i.title==='Drink Water');if(!it)return null;const s=it.schedule,sl=S.slots(s,dayOf(Date.now()),8*60,22*60);
@@ -19,7 +19,7 @@ const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('
  ok(st&&/^Every 30 minutes/.test(st.summary),'in words: '+(st&&st.summary));
  ok(st&&st.gaps.every(g=>g===30)&&st.count===28,'turns 30 minutes apart (8:00 to 22:00: 28): '+JSON.stringify(st&&[st.gaps,st.count]));
  ok(st&&st.plan.length>=1&&st.plan.every(g=>g===30),'reminders 30 minutes apart: '+JSON.stringify(st&&st.plan));
- const norm=await r.evaluate(()=>{const a=S.normalized(Object.assign(newSchedule('2026-01-01'),{unit:'minute',every:5000})),h=S.normalized(Object.assign(newSchedule('2026-01-01'),{unit:'hour',every:50}));return [a.every,h.every];});
- ok(norm[0]===720&&norm[1]===12,'Every is at most 720 minutes or 12 hours: '+norm);
+ const norm=await r.evaluate(()=>{const n=(unit,every)=>{const x=S.normalized(Object.assign(newSchedule('2026-01-01'),{unit,every}));return x.every+' '+x.unit;};return [n('minute',75),n('minute',120),n('hour',50),n('day',10),n('day',14),n('week',9),n('month',12),n('year',500)].join(', ');});
+ ok(norm==='59 minute, 2 hour, 12 hour, 6 day, 2 week, 4 week, 11 month, 99 year','each repeat up to where the next takes over; whole hours and weeks become those: '+norm);
  ok(await r.evaluate(()=>/Drink Water/.test($('todayBody')?$('todayBody').innerText:document.body.innerText)),'it is on Today');
  ok(!errs.length,'no errors: '+errs.join('; '));await b.close();process.exit(n?1:0)})().catch(e=>{console.error(e);process.exit(1)});

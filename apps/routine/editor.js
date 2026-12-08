@@ -90,7 +90,7 @@ function missingDays() {
 // After any editor change: fixes combinations that don't make sense (like the app's editor).
 function keepConsistent() {
   const d = editor.draft, s = d.schedule;
-  if (s.kind === "repeating" && S.inDay(s.unit) && s.every > S.maxEvery(s.unit)) s.every = S.maxEvery(s.unit);
+  if (s.kind !== "goal" && s.every > S.maxEvery(s.unit)) s.every = S.maxEvery(s.unit); // see S.maxEvery
   if (s.kind === "afterDone") { if (s.nextDue == null) s.nextDue = livingDay(); if (S.inDay(s.unit) && s.nextDueTime == null) s.nextDueTime = roundedNow(); }
   if (!S.supportsWake(s) && s.afterWaking != null) s.afterWaking = null;
   if (d.reminder === "dayBefore" && !dayBeforeAllowed()) d.reminder = "onTime";
@@ -110,10 +110,10 @@ function setFrequency(unit) {
   else if (s.kind === "repeating" && s.fromDone && !S.inDay(unit)) { s.kind = "afterDone"; s.fromDone = false; if (s.nextDue == null) s.nextDue = livingDay(); }
   // Minutes count in tens, not ones: switching to or from them starts Every at 30 minutes, or at 1.
   if ((unit === "minute") !== (s.unit === "minute")) s.every = unit === "minute" ? 30 : 1;
-  s.unit = unit; s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null;
+  s.unit = unit; s.every = Math.min(s.every, S.maxEvery(unit)); s.weekdays = []; s.monthDays = []; s.months = []; s.nth = null;
   if (S.inDay(unit) && s.afterWaking == null && !editor.isBill) s.afterWaking = 0;
 }
-// Repeat menu for tasks (Never, Every Few Minutes, Hourly, Daily, ...).
+// Repeat menu for tasks (Never, Minutely, Hourly, Daily, ...).
 function setTaskRepeat(choice) {
   const s = editor.draft.schedule;
   const current = s.kind === "once" ? "never" : frequency();
@@ -220,11 +220,11 @@ function sumHTML() {
 function sel(f, options, value, extra = "") {
   return '<select data-f="' + f + '"' + extra + ">" + options.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(v) === String(value) ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
 }
-// "Every [n] days": type any number, like Apple's Reminders (up to 12 hours, or 720 minutes).
+// "Every [n] days": type the number, like Apple's Reminders, up to where the next repeat takes over (S.maxEvery).
 const UNIT_NAMES = { minute: ["Minute", "Minutes"], hour: ["Hour", "Hours"], day: ["Day", "Days"], week: ["Week", "Weeks"], month: ["Month", "Months"], year: ["Year", "Years"] };
 const unitName = (s) => UNIT_NAMES[s.unit][s.every === 1 ? 0 : 1];
 function everyRow() {
-  const s = editor.draft.schedule, max = s.kind === "repeating" ? S.maxEvery(s.unit) : 999;
+  const s = editor.draft.schedule, max = S.maxEvery(s.unit);
   return '<p><label>Every <input type="number" data-f="every" min="1" max="' + max + '" size="3" inputmode="numeric" value="' + s.every + '"> <span id="everyUnit">' + unitName(s) + "</span></label></p>";
 }
 // The picked days of the month and months (none until picked).
@@ -331,7 +331,7 @@ function renderEditor() {
   h += fields("Name") + "<p><label>Title<br><input data-f=\"title\" required value=\"" + esc(d.title) + "\" autocomplete=\"off\" size=\"30\"></label></p>";
   if (editor.isBill) h += "<p><label>Amount (" + esc(Format.symbol(code)) + ")<br><input data-f=\"amount\" required inputmode=\"decimal\" value=\"" + esc(editor.amountText) + "\" size=\"12\"></label></p>" + paymentRows();
   h += fieldsEnd;
-  const repeatTask = sel("taskRepeat", [["never", "Never"], ["minute", "Every Few Minutes"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
+  const repeatTask = sel("taskRepeat", [["never", "Never"], ["minute", "Minutely"], ["hour", "Hourly"], ["day", "Daily"], ["week", "Weekly"], ["month", "Monthly"], ["year", "Yearly"]], s.kind === "once" ? "never" : frequency());
   const f = frequency();
   // "Repeat After Completion" checkbox.
   const afterToggle = (label) => '<p><label><input type="checkbox" data-f="repeatAfter"' + (s.kind === "afterDone" || s.fromDone ? " checked" : "") + "> " + label + "</label></p>";
