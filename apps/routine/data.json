@@ -3799,8 +3799,8 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843057,
-   "modifiedAt": 1796601351366,
-   "deletedAt": null,
+   "modifiedAt": 1796850042088,
+   "deletedAt": 1796850042087,
    "payment": "cash"
   },
   {
@@ -7479,7 +7479,7 @@
   },
   {
    "start": 1796849820000,
-   "end": 1796849940000
+   "end": 1796850000000
   }
  ]
 }
