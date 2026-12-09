@@ -7112,6 +7112,42 @@
    "modifiedAt": 1796768731889,
    "deletedAt": 1796768731889,
    "payment": "cash"
+  },
+  {
+   "id": "2BB363EF-1649-495A-9EB4-63852F88E62B",
+   "title": "Send 3,000 Phishing Emails",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-09",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 240,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-09",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796821703478,
+   "modifiedAt": 1796821703550,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -7359,7 +7395,7 @@
   },
   {
    "start": 1796821620000,
-   "end": 1796821620000
+   "end": 1796821680000
   }
  ]
 }
