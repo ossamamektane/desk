@@ -3687,12 +3687,11 @@
    "snoozes": [],
    "steps": [
     "Vegetables",
-    "Eggs",
-    "Toast Bread"
+    "Eggs"
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1796758066817,
+   "modifiedAt": 1796816291573,
    "deletedAt": null,
    "payment": "cash"
   },
