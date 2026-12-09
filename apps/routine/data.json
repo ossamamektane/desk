@@ -7230,7 +7230,7 @@
     "start": "2026-12-09",
     "times": [],
     "weekdays": [],
-    "afterWaking": 615,
+    "afterWaking": 570,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -7252,7 +7252,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1796855350179,
-   "modifiedAt": 1796855350244,
+   "modifiedAt": 1796855357895,
    "deletedAt": null
   }
  ],
