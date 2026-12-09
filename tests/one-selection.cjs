@@ -1,5 +1,5 @@
 // One selection in all of Desk (look.js wire): selecting in a note's text clears the title's, and back; reading a note
-// and selecting in Search clears the note's; typing still works. Run: node tests/one-selection.cjs
+// and selecting in Search clears the note's; while reading, the black reading mark hides while words are selected; typing still works. Run: node tests/one-selection.cjs
 const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.env.DESK_ROOT||path.join(__dirname,'..'));let failures=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)failures++;};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});
@@ -22,7 +22,14 @@ const root=path.resolve(process.env.DESK_ROOT||path.join(__dirname,'..'));let fa
  const a=await spot('noteFrame',10,20);await p.mouse.click(a.x,a.y);await p.keyboard.type('Z');await p.waitForTimeout(200);
  ok(/Z/.test(await N.evaluate(()=>$('noteFrame').contentDocument.body.textContent)),'typing in the note still works');
  await N.evaluate(async()=>{window.DESK_ANSWER=true;$('noteCancel').click();await new Promise(r=>setTimeout(r,400));openDoc('n1');await new Promise(r=>setTimeout(r,700));});
- await drag('textFrame');s=await sels();ok(s.length===1&&!s[0].startsWith('['),'reading: the text is selected (and nothing else): '+JSON.stringify(s));
+ const R=()=>N.evaluate(()=>{const w=$('textFrame').contentWindow;return {mark:w.CSS.highlights.has('desk-read'),plain:w.document.documentElement.hasAttribute('data-selecting')};});
+ ok((await R()).mark,'reading: the word it reads from is marked black');
+ await drag('textFrame');s=await sels();let m=await R();
+ ok(!m.mark&&m.plain,'selecting words hides that mark, so only the selection is black: '+JSON.stringify(m));
+s=await sels();ok(s.length===1&&!s[0].startsWith('['),'reading: the text is selected (and nothing else): '+JSON.stringify(s));
+ await N.evaluate(()=>$('textFrame').contentDocument.getSelection().removeAllRanges());await p.waitForTimeout(200);m=await R();
+ ok(m.mark&&!m.plain,'nothing selected: the mark is back: '+JSON.stringify(m));
+ await drag('textFrame');
  await N.evaluate(()=>showTab('library'));await p.waitForTimeout(300);await N.evaluate(()=>{const q=$('librarySearch');q.value='hello';q.focus();q.setSelectionRange(0,5);});await p.waitForTimeout(200);s=await sels();
  ok(JSON.stringify(s)==='["[hello]"]','selecting in Search clears the note that was read: '+JSON.stringify(s));
  ok(!errs.length,'no JS errors: '+errs.join(' | '));

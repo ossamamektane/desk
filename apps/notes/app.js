@@ -188,7 +188,7 @@ function frameReady(html, after) {
   const f = $("textFrame");
   f.onload = () => {
     fdoc = f.contentDocument; fwin = f.contentWindow;
-    fdoc.addEventListener("click", onTextClick);
+    fdoc.addEventListener("click", onTextClick); marked = null; fdoc.addEventListener("selectionchange", markShown);
     fdoc.addEventListener("keydown", onKey); if (window.DeskLook) DeskLook.wire(fdoc);
     fitFrame(); if (after) after();
   };
@@ -349,10 +349,20 @@ function highlight(s, c, wholeRest, len) {
 // Never the browser's selection: on an iPhone one made by the page isn't shown, Safari scrolls every page to it (the
 // text ran up to a blank), and it took the place of the reader's own. A CSS highlight where there is one (the text is
 // left as it is), else the word in <mark data-read>. mark(null) takes it off.
+// One black mark at a time: it looks just like selected text, so while words are selected in the text the reading
+// mark is hidden (the CSS highlight taken off, or <mark data-read> made plain by look.js), and it's back when they're not.
+let marked = null;
+const selecting = () => { const s = fdoc && fdoc.getSelection(); return !!s && !s.isCollapsed; };
+function markShown() {
+  if (!fdoc) return;
+  const on = selecting(), hl = fwin.CSS && fwin.CSS.highlights && fwin.Highlight ? fwin.CSS.highlights : null;
+  if (on) fdoc.documentElement.setAttribute("data-selecting", ""); else fdoc.documentElement.removeAttribute("data-selecting");
+  if (hl) { if (marked && !on) hl.set("desk-read", new fwin.Highlight(marked)); else hl.delete("desk-read"); }
+}
 function mark(r) {
   if (!fdoc) return;
   const hl = fwin.CSS && fwin.CSS.highlights && fwin.Highlight ? fwin.CSS.highlights : null;
-  if (hl) { if (r) hl.set("desk-read", new fwin.Highlight(r)); else hl.delete("desk-read"); return; }
+  if (hl) { marked = r; markShown(); return; }
   [].slice.call(fdoc.querySelectorAll("mark[data-read]")).forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
   if (!r) return;
   const root = r.commonAncestorContainer, list = [];

@@ -21,8 +21,9 @@
     "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
     "::selection{background:#000000;color:#ffffff}" +
-    // The word being read aloud in Notes: the same (a CSS highlight, or <mark data-read> where there's none).
-    "::highlight(desk-read){background-color:#000000;color:#ffffff}" + "mark[data-read]{background:#000000;color:#ffffff}" +
+    // The word being read aloud in Notes: the same (a CSS highlight, or <mark data-read> where there's none); hidden
+    // while words are selected in the text (data-selecting), so only one thing is ever black.
+    "::highlight(desk-read){background-color:#000000;color:#ffffff}" + "mark[data-read]{background:#000000;color:#ffffff}[data-selecting] mark[data-read]{background:transparent;color:inherit}" +
     // A tap never flashes a grey box (iPhone and iPad: wide, over a whole row); a pressed button turns black (below).
     "html{-webkit-tap-highlight-color:transparent}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
