@@ -31,8 +31,12 @@
     // of their own (a narrow phone, bigger text) keep a gap between them, never touching. A right-hand column (a
     // countdown, a price) breaks only between words: breaking anywhere let a long row squeeze it to one letter a line.
     "body{word-wrap:break-word;overflow-wrap:anywhere}td[align=right]{word-wrap:normal;overflow-wrap:normal}button{word-wrap:normal;overflow-wrap:normal;margin-top:2px;margin-bottom:2px}input,textarea,select{max-width:100%;max-width:calc(100vw - 32px);box-sizing:border-box}" +
+    // No emoji (the owner's rule): a symbol a browser could draw as a colored picture is drawn as plain text in Desk's
+    // own parts (font-variant-emoji); what someone writes (fields, notes) shows as written. tests/no-emoji.cjs keeps
+    // them out of the code.
     // Only what's written can be selected (fields, the note being edited or read): the bar, tabs, lists and popups can't
     // (Chromium, so also Windows and Android, makes a popup's text selectable by default; dialog turns that off).
+    "html{font-variant-emoji:text}input,textarea,[contenteditable=true],[data-text]{font-variant-emoji:normal}" +
     "html,dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable=true],[data-text]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}" +
     // Links are black, never blue. In a list (a row's name: a site, a folder, a note) it's the row's own name, not underlined;
     // in running text (a note being read) it's underlined, so it stands out from the words around it.
@@ -566,7 +570,7 @@
     // The month between its two arrows, like a popup's title between its buttons.
     var t = el("table"), r = t.insertRow(), head = r.insertCell(); head.colSpan = 7; head.setAttribute("role", "presentation");
     var row = head.appendChild(el("table")); row.width = "100%"; row.setAttribute("data-head", "");
-    // Plain buttons, < and >: never symbols like \u25c0 (an iPhone draws those as colored emoji).
+    // Plain buttons, < and >: never arrow symbols (an iPhone draws those as colored emoji; tests/no-emoji.cjs).
     var hr = row.insertRow(), bc = hr.insertCell(), mid = hr.insertCell(), nc = hr.insertCell(), back = bc.appendChild(el("button", "<")), next = nc.appendChild(el("button", ">"));
     back.type = next.type = "button"; back.tabIndex = next.tabIndex = -1; back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
     back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month"); bc.align = "left"; nc.align = "right";

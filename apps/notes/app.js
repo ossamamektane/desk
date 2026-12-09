@@ -60,7 +60,7 @@ function sentences(text) {
   text.replace(/\r\n?/g, "\n").split(/\n+/).forEach((para, p) => {
     if (!para.trim()) return;
     // A list mark or indent at the start of a line ("• ", "- ", "1. ", "[ ] ", spaces): shown, never spoken.
-    const m = para.match(/^(\s*)((?:[•▪◦*\-–]|\d{1,3}[.)]|\[[ xX]\])\s+)?/);
+    const m = para.match(/^(\s*)((?:[•▪◦*\-–]|\d{1,3}[.)]|\[[ xX]\])\s+)?/); // emoji-ok: input (bullets pasted in, never drawn)
     if (m && m[0] && m[0].length < para.length && (m[1] || m[2])) { out.push({ p, text: m[0], mute: true }); para = para.slice(m[0].length); }
     const parts = seg ? [...seg.segment(para)].map((x) => x.segment) : para.match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*\s*|$)/g) || [para];
     for (const s of parts) if (s) out.push({ p, text: s });

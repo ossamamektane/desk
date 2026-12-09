@@ -1,0 +1,14 @@
+# Quick checks on every push to main, in seconds: Desk's rules that a test can hold.
+# No emoji anywhere (AGENTS.md): tests/no-emoji.cjs fails on any character a phone may draw as a colored picture.
+name: Checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: No emoji
+        run: node tests/no-emoji.cjs
