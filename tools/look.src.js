@@ -227,6 +227,29 @@
   var focusOn = function (s) { if (s.type !== "date" && !APPLE) s.focus({ preventScroll: true }); };
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
+    // One selection in all of Desk, ever: each page, popup and note text is its own document, and a browser keeps one
+    // selection per document, so the title and the note's text (or two notes) could both stay highlighted. Selecting
+    // anything here clears what's selected in every other Desk document (frames of the same site) and in every other
+    // text box (one that's not being typed in can still show its old highlight, Safari), and a second
+    // range in this one (Firefox's Ctrl+drag) is dropped, keeping the newest. A caret (nothing selected) is left alone.
+    var picked = function (el) { try { return !!el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.selectionEnd > el.selectionStart; } catch (_) { return false; } };
+    var clear = function (w, keep) {
+      var d; try { d = w.document; } catch (_) { return; }
+      if (!d) return;
+      var s = d.getSelection && d.getSelection(), f = d.querySelectorAll ? d.querySelectorAll("input,textarea") : [];
+      if (d !== doc && s && !s.isCollapsed) s.removeAllRanges();
+      for (var k = 0; k < f.length; k++) if (f[k] !== keep && picked(f[k])) try { f[k].setSelectionRange(f[k].selectionEnd, f[k].selectionEnd); } catch (_) {}
+      for (var i = 0; i < w.frames.length; i++) clear(w.frames[i], keep);
+    };
+    var only = function (e) {
+      var s = doc.getSelection && doc.getSelection(); if (!s) return;
+      if (s.rangeCount > 1) { var r = s.getRangeAt(s.rangeCount - 1); s.removeAllRanges(); s.addRange(r); }
+      var keep = picked(e && e.target) ? e.target : picked(doc.activeElement) ? doc.activeElement : null; // the box being selected in
+      if (s.isCollapsed && !keep) return;
+      var w = doc.defaultView, top = w; try { while (top.parent !== top && top.parent.document) top = top.parent; } catch (_) {}
+      clear(top, keep);
+    };
+    doc.addEventListener("selectionchange", only); doc.addEventListener("select", only, true);
     // What's still needed says so, everywhere: the label of every control marked `required` ends with " *" while it's
     // empty, added and taken off here as fields are filled, emptied, or become required or not (pages only set
     // `required`). So the stars left are what Add waits for; with everything filled there are none. A required choice
