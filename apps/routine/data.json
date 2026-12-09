@@ -7218,6 +7218,42 @@
    "createdAt": 1796821703478,
    "modifiedAt": 1796853214650,
    "deletedAt": 1796853214650
+  },
+  {
+   "id": "A9E502A3-E230-45E5-A8EB-0D959E7C486F",
+   "title": "fv",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-09",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 615,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-09",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1796855350179,
+   "modifiedAt": 1796855350244,
+   "deletedAt": null
   }
  ],
  "wakes": {
