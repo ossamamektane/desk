@@ -7367,8 +7367,7 @@
   "badge": true,
   "hideText": false,
   "hour24": false,
-  "modifiedAt": 1796858036502,
-  "putOff": true
+  "modifiedAt": 1796858036502
  },
  "activity": [
   {
@@ -7597,7 +7596,7 @@
   },
   {
    "start": 1796854560000,
-   "end": 1796858040000
+   "end": 1796858100000
   }
  ]
 }
