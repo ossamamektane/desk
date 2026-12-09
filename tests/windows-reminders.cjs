@@ -1,0 +1,15 @@
+// The Windows bridge gets Routine's current plan and Desk's badge; old apps keep the browser fallback.
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');let failures=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)failures++};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const c=await b.newContext({timezoneId:'UTC',serviceWorkers:'block'});
+await c.addInitScript(()=>{if(window===window.top){window.__plans=[];window.__badges=[]}window.DeskWindows={schedule:items=>window.top.__plans.push(JSON.parse(JSON.stringify(items))),badge:n=>window.top.__badges.push(n)};});
+await c.route('https://desk.test/**',r=>{let f=path.join(root,new URL(r.request().url()).pathname);if(f.endsWith('/'))f+='index.html';return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})});await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.clock.install({time:new Date('2026-12-08T08:00:00Z')});await p.goto('https://desk.test/#routine');await p.clock.runFor(2000);const r=p.frame({name:'routine'});
+await r.evaluate(()=>{const it=newItem(Date.now());it.title='Windows Reminder';it.reminder='onTime';it.schedule.afterWaking=null;it.schedule.times=[minOfDay(Date.now())+20];saveItem(it)});
+let plans=await p.evaluate(()=>__plans);ok(plans.at(-1).some(x=>x.title==='Windows Reminder'&&x.date>Date.now()),'scheduled task reaches the Windows bridge');
+const delivered=await r.evaluate(()=>{const p=remindersPlan(Date.now()).find(x=>x.title==='Windows Reminder');prefs.fired[p.id]=p.date;planReminders();return p.id});plans=await p.evaluate(()=>__plans);ok(!plans.at(-1).some(x=>x.id===delivered),'an already-delivered browser reminder does not repeat after upgrade');
+await r.evaluate(()=>{prefs.fired={};planReminders()});
+await r.evaluate(()=>{db.settings.hideText=true;planReminders()});plans=await p.evaluate(()=>__plans);ok(plans.at(-1).some(x=>x.title==='Reminder'&&x.body===''),'hidden details stay hidden in Windows');
+await r.evaluate(()=>{db.settings.reminders=false;planReminders()});plans=await p.evaluate(()=>__plans);ok(plans.at(-1).length===0,'turning reminders off clears the Windows plan');
+await r.evaluate(()=>{db.settings.reminders=true;db.settings.hideText=false;planReminders();db.items=[];planReminders()});plans=await p.evaluate(()=>__plans);ok(!plans.at(-1).some(x=>x.title==='Windows Reminder'),'removing an item cancels its reminder');
+await r.evaluate(()=>parent.postMessage({shell:'badge',count:3},'*'));await p.clock.runFor(100);ok((await p.evaluate(()=>__badges)).includes(3),'Desk sends the current count to Windows');
+await r.evaluate(()=>parent.postMessage({shell:'badge',count:0},'*'));await p.clock.runFor(100);ok((await p.evaluate(()=>__badges)).at(-1)===0,'clearing the count clears the badge');ok(!errors.length,'no page errors: '+errors.join('; '));await b.close();process.exit(failures?1:0)})().catch(e=>{console.error('CRASH',e.stack);process.exit(1)});

@@ -48,7 +48,7 @@ jobs:
           python3 tools/versions.py .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- icon.png icon-*.png index.html apps.js versions.json manifest.json apps/*/index.html
+          git add -- icon.png icon-*.png index.html apps.js versions.json manifest.json offline-worker.js apps/*/index.html
           git add -u -- 'icon-*.png'
           git commit --quiet -m "icon.png, drawn from native/icon.txt"
           if git pull --quiet --rebase origin "$GITHUB_REF_NAME" && git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # Opens the new .exe once and checks it shows the site with its notifications; else nothing is published.
+      # Opens the new .exe and checks permissions, the notification bridge and the badge before publishing.
       - name: Try it
         run: |
           EXE="$(ls release/*.exe | head -1)"

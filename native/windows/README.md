@@ -10,14 +10,13 @@ in a window with Microsoft's WebView2. The site is loaded live, so a site change
   on those Windows.
 
 - **Data:** the site's own storage, kept in `%LOCALAPPDATA%\NAME\WebView2`, like a browser's; synced as on the web.
-- **Reminders:** the site's notifications (`Notification`, in every frame) are shown by Windows from the tray icon;
-  a click opens the window (and does what the notification's click does). Closing the window keeps it running by the
-  clock, so reminders still come; **Quit** is in that icon's menu. It opens at sign-in (hidden, by the clock) from its
-  first start; **Open at Sign-In** in that menu turns it off.
+- **Reminders:** Routine sends its next reminders to the Windows app, which keeps the timer running even when the WebView is hidden. They appear as tray notifications; simultaneous reminders are combined. The app remembers delivered reminder IDs to avoid repeating them after a restart. It catches recent reminders after sleep, but does not promise delivery while the computer sleeps or Windows suppresses notifications. Other apps can also send their own notifications.
+- **Badge:** the tray and window icon show the number of things needing attention (up to 99+). The tray tooltip has the full number. Right-click the tray icon and choose **Test Notification** to check Windows can show one.
+- Closing the window keeps Desk running by the clock. **Quit** in the tray menu ends it; **Open at Sign-In** controls starting it after sign-in. The PC must be running, and Windows notification settings or Focus can suppress a balloon.
 - **Links** that aren't the site open in the default browser.
 - **No connection** when it opens: a plain page says so, and it tries again every 15 seconds and when the network
   comes back.
 - Not signed (no paid certificate): Windows may warn the first time: **More info › Run anyway**.
 - Started again while open: the open one comes to the front. Its window's place and size are kept.
 
-Checked only by the build (GitHub has no screen to run it on): try a new build on a real PC.
+The build checks that a reminder message reaches the Windows notification call and that the badge changes. GitHub cannot confirm that a person actually saw the balloon; test on a real PC.

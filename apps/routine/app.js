@@ -446,6 +446,12 @@ function planReminders() {
     if (text !== nativeSent) { nativeSent = text; toNative({ type: "reminders", items }); }
     return;
   }
+  // The Windows app keeps the plan in its own timer, so a hidden WebView cannot delay every reminder.
+  // An older .exe has no bridge and continues to use the browser path below.
+  if (window.DeskWindows && typeof window.DeskWindows.schedule === "function") {
+    const date = Date.now(), items = db.settings.reminders ? remindersPlan(date - 90e3).filter((p) => !prefs.fired[p.id]).map((p) => Object.assign({ id: p.id, date: p.date }, notice(p))) : [];
+    window.DeskWindows.schedule(items); return;
+  }
   if (!db.settings.reminders || typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const date = Date.now(), planned = remindersPlan(date - 90e3);
   for (const p of planned) if (p.date <= date && !prefs.fired[p.id]) { prefs.fired[p.id] = p.date; show(p); }

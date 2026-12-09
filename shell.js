@@ -385,6 +385,7 @@
     var total = 0; for (var id in counts) total += counts[id];
     if (total === badgeShown) return; badgeShown = total;
     if (native()) { tell({ type: "badge", count: total }); return; }
+    if (window.DeskWindows && typeof DeskWindows.badge === "function") { DeskWindows.badge(total); return; }
     try { if (navigator.setAppBadge) (total ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
   }
   // The Mac/iPhone app: messages go to it; it learns the apps (names and folders) from here, not from its own list.
@@ -527,7 +528,7 @@
   var deskBox = $("deskBox");
   // Save a complete, versioned copy for first-refresh offline use. Remove only old workers under Desk,
   // not registrations belonging to other sites on this origin. The native apps keep their own copy.
-  if (!native() && navigator.serviceWorker && /^https?:$/.test(location.protocol)) {
+  if (!native() && !window.DeskWindows && navigator.serviceWorker && /^https?:$/.test(location.protocol)) {
     var scope = new URL("./", location.href).href;
     navigator.serviceWorker.getRegistrations().then(function (rs) {
       return Promise.all(rs.filter(function (r) { return r.scope.indexOf(scope) === 0 && r.scope !== scope; }).map(function (r) { return r.unregister(); }));

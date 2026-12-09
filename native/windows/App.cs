@@ -5,6 +5,10 @@
 // site needs no new .exe. Built by build.sh; see README.md.
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Web.Script.Serialization;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -85,7 +89,16 @@ namespace DeskApp {
     readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = DockStyle.Fill };
     readonly NotifyIcon tray = new NotifyIcon();
     readonly ToolStripMenuItem atSignIn;
-    bool quitting, hidden, toldTray;
+    bool quitting, hidden, toldTray, scheduledTip;
+    readonly JavaScriptSerializer json = new JavaScriptSerializer();
+    readonly Dictionary<string, Reminder> reminders = new Dictionary<string, Reminder>();
+    Dictionary<string, long> fired = new Dictionary<string, long>();
+    readonly System.Windows.Forms.Timer reminderTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+    DateTime lastTip = DateTime.MinValue;
+    Icon originalIcon, badgeIcon;
+    [DllImport("user32.dll", SetLastError = true)] static extern bool DestroyIcon(IntPtr handle);
+    class Reminder { public string id, title, body; public long date; }
+    static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     string Saved(string name) { try { return File.ReadAllText(Path.Combine(Program.Home, name)).Trim(); } catch { return null; } }
     void Save(string name, string text) { try { File.WriteAllText(Path.Combine(Program.Home, name), text); } catch { } }
@@ -93,7 +106,7 @@ namespace DeskApp {
     public Window(bool startHidden, EventWaitHandle show) {
       hidden = startHidden;
       Text = Program.Name;
-      try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+      try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); originalIcon = Icon; } catch { }
       AutoScaleMode = AutoScaleMode.Dpi;
       BackColor = Color.White;
       StartPosition = FormStartPosition.Manual;
@@ -118,7 +131,11 @@ namespace DeskApp {
       menu.Items.Add("Quit", null, (s, e) => Quit());
       tray.Icon = Icon; tray.Text = Program.Name; tray.ContextMenuStrip = menu; tray.Visible = true;
       tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Bring(); };
-      tray.BalloonTipClicked += (s, e) => { Bring(); Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); };
+      tray.BalloonTipClicked += (s, e) => { Bring(); if (scheduledTip) Call("location.hash=\"#routine\""); else Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); };
+      menu.Items.Insert(1, new ToolStripMenuItem("Test Notification", null, (s, e) => { scheduledTip = false; Notify(Program.Name, "Notifications are working."); }));
+      try { fired = json.Deserialize<Dictionary<string, long>>(Saved("reminders-fired.json") ?? "{}") ?? new Dictionary<string, long>(); } catch { fired = new Dictionary<string, long>(); }
+      reminderTimer.Tick += (s, e) => CheckReminders(); reminderTimer.Start();
+      SystemEvents.PowerModeChanged += PowerChanged;
       // Opens at sign-in from the first start, so reminders come after a restart too; turned off in the menu, it stays off.
       var signIn = Saved("sign-in.txt");
       SetSignIn(signIn != "off");
@@ -161,12 +178,17 @@ namespace DeskApp {
 var N=function(title,o){o=o||{};var me=this;me.title=String(title||'');me.body=String(o.body||'');me.tag=String(o.tag||'');me.close=function(){};
 try{window.top.__deskNote=me}catch(e){}try{host.postMessage({type:'notify',title:me.title,body:me.body})}catch(e){}};
 N.permission='granted';N.requestPermission=function(cb){if(typeof cb==='function')try{cb('granted')}catch(e){}return Promise.resolve('granted')};
-try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true})}catch(e){window.Notification=N}})();");
-      core.WebMessageReceived += (s, e) => {
+try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true})}catch(e){window.Notification=N}
+window.DeskWindows={schedule:function(items){try{host.postMessage({type:'schedule',items:items})}catch(e){}},badge:function(count){try{host.postMessage({type:'badge',count:count})}catch(e){}}};})();");
+      core.WebMessageReceived += (sender, e) => {
         try {
-          var m = e.WebMessageAsJson;
-          if (m.Contains("\"type\":\"notify\"")) Notify(Field(m, "title"), Field(m, "body"));
-        } catch { }
+          var m = json.DeserializeObject(e.WebMessageAsJson) as Dictionary<string, object>;
+          if (m == null || !m.ContainsKey("type")) return;
+          var type = Convert.ToString(m["type"]);
+          if (type == "notify") { scheduledTip = false; Notify(Value(m, "title"), Value(m, "body")); }
+          else if (type == "schedule") SetReminders(m.ContainsKey("items") ? m["items"] as object[] : null);
+          else if (type == "badge") { int n; if (int.TryParse(Value(m, "count"), out n)) SetBadge(Math.Max(0, n)); }
+        } catch (Exception x) { Program.Log("notification message: " + x.Message); }
       };
       core.PermissionRequested += (s, e) => { if (e.PermissionKind == Microsoft.Web.WebView2.Core.CoreWebView2PermissionKind.Notifications) e.State = Microsoft.Web.WebView2.Core.CoreWebView2PermissionState.Allow; };
       core.NewWindowRequested += (s, e) => { e.Handled = true; Program.Open(e.Uri); };
@@ -179,9 +201,17 @@ try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writa
       var check = new System.Windows.Forms.Timer { Interval = 10000 }; // the apps' frames open in the background
       check.Tick += async (s, e) => {
         check.Stop();
-        try { Program.Log("check " + await core.ExecuteScriptAsync("JSON.stringify([['desk',Notification.permission]].concat([].slice.call(document.querySelectorAll('iframe[name]')).map(function(f){try{return [f.name,f.contentWindow.Notification.permission]}catch(e){return [f.name,'?']}})))")); }
-        catch (Exception x) { Program.Log("check: " + x.Message); }
-        Quit();
+        try {
+          await core.ExecuteScriptAsync("(function(){var f=document.querySelector('iframe[name=routine]');if(f&&f.contentWindow.DeskWindows)f.contentWindow.DeskWindows.schedule([{id:'__desk_check_'+Date.now(),date:Date.now()+500,title:'Test',body:'Test'}]);if(window.DeskWindows)DeskWindows.badge(3)})()");
+        } catch (Exception x) { Program.Log("check bridge: " + x.Message); }
+        var finish = new System.Windows.Forms.Timer { Interval = 3000 };
+        finish.Tick += async (a, b) => {
+          finish.Stop(); finish.Dispose();
+          try { Program.Log("check " + await core.ExecuteScriptAsync("JSON.stringify([['desk',Notification.permission]].concat([].slice.call(document.querySelectorAll('iframe[name]')).map(function(f){try{return [f.name,f.contentWindow.Notification.permission]}catch(e){return [f.name,'?']}})))")); }
+          catch (Exception x) { Program.Log("check: " + x.Message); }
+          Quit();
+        };
+        finish.Start();
       };
       core.NavigationCompleted += (s, e) => {
         if (!e.IsSuccess) Program.Log("not loaded: " + e.WebErrorStatus);
@@ -198,18 +228,52 @@ try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writa
 
     bool Ours(string url) => url.StartsWith(Program.Site, StringComparison.OrdinalIgnoreCase) || url.StartsWith("about:") || url.StartsWith("data:") || url.StartsWith("blob:") || url.TrimEnd('/') + "/" == Program.Site;
 
-    // One string field of a small JSON object from the page (its title or body).
-    static string Field(string json, string key) {
-      var k = "\"" + key + "\":\""; var i = json.IndexOf(k); if (i < 0) return "";
-      var sb = new System.Text.StringBuilder();
-      for (i += k.Length; i < json.Length && json[i] != '"'; i++) {
-        if (json[i] != '\\' || i + 1 >= json.Length) { sb.Append(json[i]); continue; }
-        var c = json[++i];
-        if (c == 'n') sb.Append('\n'); else if (c == 't') sb.Append('\t');
-        else if (c == 'u' && i + 4 < json.Length) { sb.Append((char)Convert.ToInt32(json.Substring(i + 1, 4), 16)); i += 4; }
-        else sb.Append(c);
+    static string Value(Dictionary<string, object> obj, string key) { object v; return obj.TryGetValue(key, out v) && v != null ? Convert.ToString(v) : ""; }
+    void SetReminders(object[] items) {
+      if (items == null || items.Length > 60) return; // A malformed message must not erase a valid plan.
+      var next = new Dictionary<string, Reminder>();
+      foreach (var item in items) {
+        var o = item as Dictionary<string, object>; long when;
+        if (o == null || !long.TryParse(Value(o, "date"), out when)) return;
+        string id = Value(o, "id"), title = Value(o, "title"), body = Value(o, "body");
+        if (id.Length == 0 || when <= 0) return;
+        next[id] = new Reminder { id = id, date = when, title = title, body = body };
       }
-      return sb.ToString();
+      reminders.Clear(); foreach (var item in next) reminders[item.Key] = item.Value;
+      CheckReminders();
+    }
+    void CheckReminders() {
+      long now = Now();
+      foreach (var key in fired.Where(x => x.Value < now - 3L * 86400000).Select(x => x.Key).ToArray()) fired.Remove(key);
+      if ((DateTime.UtcNow - lastTip).TotalSeconds < 12) return; // Do not replace simultaneous Windows balloons.
+      var due = reminders.Values.Where(x => x.date <= now && x.date > now - 90000 && !fired.ContainsKey(x.id)).OrderBy(x => x.date).ToArray();
+      if (due.Length == 0) return;
+      foreach (var item in due) fired[item.id] = item.date;
+      try { File.WriteAllText(Path.Combine(Program.Home, "reminders-fired.json"), json.Serialize(fired)); } catch (Exception e) { Program.Log("reminder state: " + e.Message); }
+      // Windows shows only one balloon per tray icon. Combine simultaneous reminders rather than replacing them.
+      string title = due.Length == 1 ? due[0].title : Program.Name;
+      string body = due.Length == 1 ? due[0].body : string.Join("; ", due.Take(3).Select(x => x.title).ToArray()) + (due.Length > 3 ? " +" + (due.Length - 3) : "");
+      scheduledTip = true; lastTip = DateTime.UtcNow; Notify(title, body);
+      if (Program.Check) Program.Log("check delivered");
+    }
+    void SetBadge(int count) {
+      if (originalIcon == null) return;
+      Icon next = null;
+      if (count > 0) {
+        using (var bmp = new Bitmap(32, 32)) using (var g = Graphics.FromImage(bmp)) {
+          g.Clear(Color.Transparent); g.DrawIcon(originalIcon, 0, 0);
+          g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+          g.FillEllipse(Brushes.Black, 12, 12, 20, 20);
+          string text = count > 99 ? "99+" : count.ToString();
+          using (var font = new Font("Arial", count > 99 ? 6 : 8, FontStyle.Bold, GraphicsUnit.Pixel))
+          using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            g.DrawString(text, font, Brushes.White, new RectangleF(12, 12, 20, 20), format);
+          var handle = bmp.GetHicon(); try { next = (Icon)Icon.FromHandle(handle).Clone(); } finally { DestroyIcon(handle); }
+        }
+      }
+      Icon = next ?? originalIcon; tray.Icon = Icon; tray.Text = count > 0 ? Program.Name + " (" + count + ")" : Program.Name;
+      var previous = badgeIcon; badgeIcon = next; if (previous != null) previous.Dispose();
+      if (Program.Check && count == 3) Program.Log("check badge");
     }
 
     void Notify(string title, string body) {
@@ -226,7 +290,14 @@ try{Object.defineProperty(window,'Notification',{value:N,configurable:true,writa
       Activate(); BringToFront();
     }
 
-    void Quit() { quitting = true; SaveBounds(); tray.Visible = false; Application.Exit(); }
+    void PowerChanged(object sender, PowerModeChangedEventArgs e) {
+      if (e.Mode != PowerModes.Resume || IsDisposed) return;
+      try { BeginInvoke((Action)(() => {
+        Call("try{var f=document.querySelector('iframe[name=routine]');if(f&&f.contentWindow.routineNative)f.contentWindow.routineNative.resume()}catch(e){}");
+        CheckReminders();
+      })); } catch { }
+    }
+    void Quit() { quitting = true; SystemEvents.PowerModeChanged -= PowerChanged; reminderTimer.Stop(); SaveBounds(); tray.Visible = false; Application.Exit(); }
 
     void SaveBounds() {
       if (!Visible || Opacity == 0) return;
