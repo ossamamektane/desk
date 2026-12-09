@@ -414,6 +414,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "FCC0EA8E-0696-4776-8AB1-BD410C2A100E",
+     "kind": "done",
+     "at": 1796819051672,
+     "day": "2026-12-09",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -500,7 +510,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796667971257,
+   "modifiedAt": 1796819051673,
    "deletedAt": null
   },
   {
