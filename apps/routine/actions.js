@@ -441,8 +441,8 @@ addEventListener("pageshow", () => tick());
 addEventListener("focus", () => tick());
 document.addEventListener("visibilitychange", () => { if (reloadWhenIdle && document.visibilityState !== "visible") reloadIfIdle(); if (document.visibilityState === "visible") { lastInput = Date.now(); tick(); scheduleSync(0); checkForUpdate(false); return; } if (Date.now() - lastInput < IDLE_MS) noteActivity(); if (prefs.syncDirty) syncNow(); else syncActivity(); });
 
-// ---------- Updates (no caching) ----------
-// No service worker and no saved copies: every visit loads the newest files.
+// ---------- Updates ----------
+// Desk saves a complete browser copy for offline use; update checks always request the newest files.
 // Each script in index.html has a ?v= number, raised by the build whenever that file changes (tools/versions.py).
 // A bigger number in the site's index.html = a newer Routine. VERSION: app.js's number.
 const scriptNumbers = (html) => { const n = {}, re = /src="([^"?]+)\?v=(\d+)"/g; let m; while ((m = re.exec(html))) n[m[1]] = +m[2]; return n; };

@@ -98,7 +98,7 @@ Every task has a day and a time ("any day" just meant not doing it): set `times`
 
 ## Updates and caching
 
-No caching: there is no service worker, and every visit loads the newest files. The build sets the `?v=` numbers on the `<script>` tags in index.html (tools/versions.py at the top of the repo: a new number whenever a file changes; `VERSION` in app.js is app.js's). `checkForUpdate()` runs at start, every 2 minutes and whenever Routine comes back: a bigger number on any script reloads the page by itself (at start right away, otherwise when no panel is open and nothing was touched for 10 seconds, or when Routine is hidden). In the apps it asks the app to download the new copy first. Data is never cached: GitHub requests use `cache: "no-store"`. The app needs the internet to open (no offline mode).
+Desk saves a complete version of the website for offline refresh after it has opened online. Update checks use the network, and a new offline copy takes over only after every required file downloads. Routine's scripts have `?v=` numbers set by `tools/versions.py`; `checkForUpdate()` reloads a newer page when safe. GitHub data requests are never served from the offline website cache. A browser may clear saved site data, and the first download needs internet.
 
 ## How it runs
 

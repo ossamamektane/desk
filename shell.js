@@ -525,11 +525,15 @@
   // Frame height = what's left of the screen under the bar (the whole screen without the bar).
   // Wide screens: Desk in a column right of the middle (see boxIn); phones and tablets upright: full width.
   var deskBox = $("deskBox");
-  // Old versions' service workers (Notes and Routine had them): removed, so pages always come fresh. Saved copies
-  // (Cache Storage) are each app's own, named after its id (ID-..., like Notes's voices in notes-voice): the ones no
-  // app owns any more (an old service worker's, or an app's from before it was renamed or taken out) are removed.
-  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
-  if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (!APPS.some(function (a) { return k.indexOf(a.id + "-") === 0; })) caches.delete(k); }); }).catch(function () {});
+  // Save a complete, versioned copy for first-refresh offline use. Remove only old workers under Desk,
+  // not registrations belonging to other sites on this origin. The native apps keep their own copy.
+  if (!native() && navigator.serviceWorker && /^https?:$/.test(location.protocol)) {
+    var scope = new URL("./", location.href).href;
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.filter(function (r) { return r.scope.indexOf(scope) === 0 && r.scope !== scope; }).map(function (r) { return r.unregister(); }));
+    }).then(function () { return navigator.serviceWorker.register("offline-worker.js", {scope: "./", updateViaCache: "none"}); }).catch(function () {});
+  }
+  if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (k.indexOf("shell-offline-") !== 0 && !APPS.some(function (a) { return k.indexOf(a.id + "-") === 0; })) caches.delete(k); }); }).catch(function () {});
   // Wide screens (over 820): a white page and Desk in a 720-wide column as tall as the window, between two black lines
   // (3px, a popup's border), right of the middle like SodaGift's site: of the room left over, 65% goes on its left and
   // 35% on its right. On the left, when that's 320 or more: Desk's name, its apps and a code to open it on a phone

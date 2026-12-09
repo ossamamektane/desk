@@ -11,6 +11,7 @@
 # - native/ (the apps' own code): when it changed, SHELL in native/Shared/Core.swift goes up by one. Routine reads
 #   it from the site and offers the new app in Settings to older apps. What the build makes there doesn't count.
 import hashlib, json, os, re, sys
+from urllib.parse import urljoin, urlsplit
 
 root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 LEDGER = os.path.join(root, "versions.json")
@@ -115,6 +116,29 @@ for page in pages[:1]:
     floor = max([int(m.group(3)) for m in REF.finditer(open(page).read()) if site_path(page, m.group(2)) == "apps.js"] or [0])
     versions["apps.js"] = number(ledger["files"], "apps.js", digest(read(apps_js)), floor)
     rewrite(page, versions)
+
+# The browser's complete offline copy follows the actual pages and their local script/link references.
+# Only site files, never data-branch or remote requests. Include file content in the revision so a new
+# worker cannot activate until every file of that version has downloaded successfully.
+worker_path = os.path.join(root, "offline-worker.js")
+if os.path.isfile(worker_path):
+    assets = set()
+    for page in pages:
+        rel = os.path.relpath(page, root).replace(os.sep, "/")
+        assets.add(rel)
+        for ref in re.findall(r'<(?:script|link|img|source|audio|video)\b[^>]*?\b(?:src|href)="([^"]+)"', open(page).read(), re.I):
+            parsed = urlsplit(urljoin("/" + rel, ref))
+            if parsed.scheme or parsed.netloc or not parsed.path.startswith("/"): continue
+            path = parsed.path.lstrip("/")
+            if os.path.isfile(os.path.join(root, path)): assets.add(path + ("?" + parsed.query if parsed.query else ""))
+    text = open(worker_path).read()
+    template = re.sub(r'^var (?:REVISION|ASSETS) = .*?;$', '', text, flags=re.M)
+    h = hashlib.sha256(template.encode())
+    for asset in sorted(assets):
+        h.update(asset.encode() + b"\0" + read(os.path.join(root, asset.split("?", 1)[0])))
+    text = re.sub(r'^var REVISION = .*?;$', 'var REVISION = ' + json.dumps(h.hexdigest()[:16]) + ';', text, flags=re.M)
+    text = re.sub(r'^var ASSETS = .*?;$', 'var ASSETS = ' + json.dumps(sorted(assets), separators=(',', ':')) + ';', text, flags=re.M)
+    if text != open(worker_path).read(): open(worker_path, 'w').write(text); changed.append('offline-worker.js')
 
 # native/: its source files (not what build.sh, Gradle or make_icons.py make there), SHELL's own number left out.
 CORE = os.path.join(root, "native", "Shared", "Core.swift")
