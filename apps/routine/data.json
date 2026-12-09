@@ -7115,7 +7115,7 @@
   },
   {
    "id": "2BB363EF-1649-495A-9EB4-63852F88E62B",
-   "title": "Send 3,000 Phishing Emails",
+   "title": "Phishing",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -7143,10 +7143,15 @@
    "log": [],
    "logGone": [],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Website",
+    "Mailing List",
+    "Spam Test",
+    "Run"
+   ],
    "stepLog": [],
    "createdAt": 1796821703478,
-   "modifiedAt": 1796821703550,
+   "modifiedAt": 1796821849909,
    "deletedAt": null
   }
  ],
