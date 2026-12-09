@@ -20,9 +20,26 @@
   zones.sort(function (a, b) { return label(a).localeCompare(label(b)); });
   var get = function (id) { return (window.DeskModal && DeskModal.isOpen() && DeskModal.get(id)) || $(id); };
   // The row: "Time Zone · Casablanca, Morocco", and the time there now ("17:10 · Sunday") so you see it's right.
-  var hm = function (z) { return new Date().toLocaleTimeString([], { timeZone: z, hour: "2-digit", minute: "2-digit" }); };
-  function note() { var d = new Date(); $("zoneName").textContent = "· " + label(now); $("zoneNote").textContent = hm(now) + " · " + d.toLocaleDateString([], { weekday: "long" }); }
-  note(); setInterval(note, 30000);
+  // Hours as Routine's 24-Hour Time says (synced, so every device writes them alike), else as the device does.
+  var h24 = function () { try { var v = JSON.parse(localStorage.getItem("routine-data") || "null"); return v && v.settings && typeof v.settings.hour24 === "boolean" ? v.settings.hour24 : null; } catch (e) { return null; } };
+  var hm = function (z) { var o = { timeZone: z, hour: "2-digit", minute: "2-digit" }, h = h24(); if (h !== null) o.hourCycle = h ? "h23" : "h12"; return new Date().toLocaleTimeString([], o); };
+  // This device's own clock against the real time (the worker's Date): Desk shows the same zone everywhere, so two
+  // devices only disagree when one's clock is off (often set by hand, its zone wrong). It says so, under the time.
+  var skew = 0;
+  var ago = function (ms) { var m = Math.round(Math.abs(ms) / 6e4); return m >= 55 ? Math.round(m / 30) / 2 + " h" : m + " min"; };
+  function note() {
+    var d = new Date(), n = $("zoneNote"); $("zoneName").textContent = "· " + label(now); n.textContent = hm(now) + " · " + d.toLocaleDateString([], { weekday: "long" });
+    if (Math.abs(skew) >= 12e4) { n.appendChild(document.createElement("br")); n.appendChild(document.createTextNode("This device's clock is " + ago(skew) + (skew > 0 ? " ahead" : " behind") + ": set its date and time to automatic.")); }
+  }
+  function check() {
+    var w = window.Keys && Keys.worker && Keys.worker(); if (!w || !window.fetch || document.hidden) return;
+    var t0 = Date.now();
+    fetch(w + "/", { cache: "no-store" }).then(function (r) {
+      var t1 = Date.now(), at = Date.parse(r.headers.get("Date") || ""); if (at !== at || t1 - t0 > 5000) return;
+      skew = (t0 + t1) / 2 - (at + 500); note(); // the header drops the milliseconds: on average half a second
+    }).catch(function () {});
+  }
+  note(); setInterval(note, 30000); check(); document.addEventListener("visibilitychange", check);
   // Change: a popup like the iPhone's. Search a city or country (words starting with what's typed: "mor", Morocco); each shows its time now; tap one to use it.
   var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   function list() {

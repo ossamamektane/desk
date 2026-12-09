@@ -188,7 +188,7 @@ function frameReady(html, after) {
   const f = $("textFrame");
   f.onload = () => {
     fdoc = f.contentDocument; fwin = f.contentWindow;
-    fdoc.addEventListener("click", onTextClick); marked = null; fdoc.addEventListener("selectionchange", markShown);
+    fdoc.addEventListener("click", onTextClick); want = null; painted = ""; fdoc.addEventListener("selectionchange", markShown);
     fdoc.addEventListener("keydown", onKey); if (window.DeskLook) DeskLook.wire(fdoc);
     fitFrame(); if (after) after();
   };
@@ -215,7 +215,7 @@ let doc = null, sents = [], cur = { s: 0, c: 0 }, playing = false, token = 0, la
 function openDoc(id) {
   stop(true); statusText = "";
   doc = findDoc(id); if (!doc) return;
-  doc.openedAt = Date.now(); doc.posAt = Date.now(); saveDocs(false);
+  doc.openedAt = Date.now(); saveDocs(false); // opening isn't a new reading place: posAt stays (else a device opening an old place undid reading done elsewhere)
   openPanel("readPanel");
   showText();
 }
@@ -226,10 +226,14 @@ function screenTitle(id, text) {
   for (let i = 0; i < short.length; i += 12) { if (i) el.appendChild(document.createElement("wbr")); el.appendChild(document.createTextNode(short.slice(i, i + 12).join(""))); }
   if (chars.length > 24) el.appendChild(document.createTextNode("…"));
 }
+// What the reader shows of a text (a change in it means showing it again), and its saved place in what's shown.
+let shownText = "";
+const textKey = (d) => JSON.stringify([d.title, d.isNote, typeof d.html === "string" ? d.html : null, d.text]);
+function placeOf(d) { return d.pos && d.pos.s < sents.length ? { s: d.pos.s, c: Math.min(d.pos.c || 0, sents[d.pos.s].text.length) } : d.pos && d.pos.s >= sents.length && sents.length ? { s: sents.length, c: 0 } : { s: 0, c: 0 }; }
 function showText() {
   const parsed = doc.isNote ? (typeof doc.html === "string" ? richView(doc.html) : noteView(doc.text)) : null;
   sents = sentences(parsed ? parsed.text : doc.text);
-  cur = doc.pos && doc.pos.s < sents.length ? { s: doc.pos.s, c: Math.min(doc.pos.c || 0, sents[doc.pos.s].text.length) } : doc.pos && doc.pos.s >= sents.length && sents.length ? { s: sents.length, c: 0 } : { s: 0, c: 0 };
+  cur = placeOf(doc); shownText = textKey(doc);
   // Notes can have formatting; ordinary texts remain plain.
   const fmt = parsed ? parsed.fmt : [];
   let html = "", para = -1, at = 0, close = "";
@@ -339,32 +343,30 @@ const busy = () => { const a = document.activeElement; return !!a && /^(SELECT|I
 function highlight(s, c, wholeRest, len) {
   const span = spanOf(s); if (!span || !span.firstChild) return;
   const t = sents[s].text, a = Math.min(c, t.length), b = wholeRest ? t.replace(/\s+$/, "").length : Math.min(t.length, a + (len || wordLength(t, a)));
-  try {
-    const r = fdoc.createRange();
-    r.setStart(...point(span, a)); r.setEnd(...point(span, Math.max(a, b)));
-    if (shared.follow && playing) keepInView(r.getBoundingClientRect());
-    mark(r);
-  } catch (e) {}
+  want = { s, a, b: Math.max(a, b) };
+  if (shared.follow && playing) { const r = rangeOf(want); if (r) keepInView(r.getBoundingClientRect()); }
+  paint();
 }
-// Never the browser's selection: on an iPhone one made by the page isn't shown, Safari scrolls every page to it (the
-// text ran up to a blank), and it took the place of the reader's own. A CSS highlight where there is one (the text is
-// left as it is), else the word in <mark data-read>. mark(null) takes it off.
-// One black mark at a time: it looks just like selected text, so while words are selected in the text the reading
-// mark is hidden (the CSS highlight taken off, or <mark data-read> made plain by look.js), and it's back when they're not.
-let marked = null;
+// The mark is one <mark data-read> around the word, put in the text and taken out again: never the browser's selection
+// (on an iPhone one made by the page isn't shown, Safari scrolls every page to it, and it took the place of the
+// reader's own), and no CSS highlight (Safari didn't always repaint where one had been, so words read before stayed
+// black, like several selections). One black thing at a time: while words are selected the mark is hidden
+// (data-selecting, look.js) and the text is left untouched (changing it would undo the selection); the word to mark
+// is kept (want) and marked as soon as nothing is selected.
+let want = null, painted = "";
 const selecting = () => { const s = fdoc && fdoc.getSelection(); return !!s && !s.isCollapsed; };
+function rangeOf(w) { try { const span = spanOf(w.s); if (!span) return null; const r = fdoc.createRange(); r.setStart(...point(span, w.a)); r.setEnd(...point(span, w.b)); return r; } catch (e) { return null; } }
 function markShown() {
   if (!fdoc) return;
-  const on = selecting(), hl = fwin.CSS && fwin.CSS.highlights && fwin.Highlight ? fwin.CSS.highlights : null;
-  if (on) fdoc.documentElement.setAttribute("data-selecting", ""); else fdoc.documentElement.removeAttribute("data-selecting");
-  if (hl) { if (marked && !on) hl.set("desk-read", new fwin.Highlight(marked)); else hl.delete("desk-read"); }
+  if (selecting()) fdoc.documentElement.setAttribute("data-selecting", ""); else fdoc.documentElement.removeAttribute("data-selecting");
+  paint();
 }
-function mark(r) {
-  if (!fdoc) return;
-  const hl = fwin.CSS && fwin.CSS.highlights && fwin.Highlight ? fwin.CSS.highlights : null;
-  if (hl) { marked = r; markShown(); return; }
-  [].slice.call(fdoc.querySelectorAll("mark[data-read]")).forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
-  if (!r) return;
+function paint() {
+  if (!fdoc || selecting()) return;
+  const key = want ? want.s + ":" + want.a + ":" + want.b : "", old = fdoc.querySelectorAll("mark[data-read]");
+  if (key === painted && (want ? old.length : !old.length)) return;
+  [].slice.call(old).forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+  painted = key; const r = want && rangeOf(want); if (!r) return;
   const root = r.commonAncestorContainer, list = [];
   if (root.nodeType === 3) list.push(root);
   else { const w = fdoc.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (r.intersectsNode(n)) list.push(n); }
@@ -376,8 +378,16 @@ function mark(r) {
     const m = fdoc.createElement("mark"); m.setAttribute("data-read", ""); n.parentNode.insertBefore(m, n); m.appendChild(n);
   });
 }
-function keepInView(box) { if (!fwin) return; const h = fwin.innerHeight; if (box.top < 30 || box.bottom > h - 30) fwin.scrollTo({ top: fwin.scrollY + box.top - h / 3, behavior: "smooth" }); }
-function scrollTo(s, center) { const span = spanOf(s); if (span && fwin) { const b = span.getBoundingClientRect(); if (center || b.top < 0 || b.bottom > fwin.innerHeight) fwin.scrollTo({ top: fwin.scrollY + b.top - fwin.innerHeight / 3 }); } }
+// Scrolls the text to y, kept within the text (never past its top or its end: Safari went past the top, a blank over
+// the text, before reading), and only when that moves it.
+function scrollText(y, smooth) {
+  if (!fwin || !fdoc) return;
+  const el = fdoc.scrollingElement || fdoc.documentElement, max = Math.max(0, el.scrollHeight - fwin.innerHeight), to = Math.round(Math.max(0, Math.min(max, y)));
+  if (Math.abs(to - fwin.scrollY) < 2) return;
+  fwin.scrollTo(smooth ? { top: to, behavior: "smooth" } : { top: to });
+}
+function keepInView(box) { if (!fwin) return; const h = fwin.innerHeight; if (box.top < 30 || box.bottom > h - 30) scrollText(fwin.scrollY + box.top - h / 3, true); }
+function scrollTo(s, center) { const span = spanOf(s); if (span && fwin) { const b = span.getBoundingClientRect(); if (center || b.top < 0 || b.bottom > fwin.innerHeight) scrollText(fwin.scrollY + b.top - fwin.innerHeight / 3, false); } }
 function savePos(force) {
   if (!doc) return;
   const now = Date.now(); if (!force && now - lastSave < (playing ? 10000 : 2000)) return;
@@ -385,7 +395,7 @@ function savePos(force) {
 }
 // endAt: the time read when it got to the end by reading straight on (so the times don't change at the end).
 let endAt = null;
-function finish(at) { endAt = at != null ? at : null; playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); try { mark(null); } catch (e) {} updateControls(); }
+function finish(at) { endAt = at != null ? at : null; playing = false; cur = { s: sents.length, c: 0 }; aiChunk = null; savePos(true); want = null; try { paint(); } catch (e) {} updateControls(); }
 // A stretch to speak in one go: from (s, c) to the end of the line, up to max characters (0 = one sentence).
 function chunkAt(s, c, max) {
   const starts = [], ids = []; let text = "", k = s;

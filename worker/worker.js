@@ -17,7 +17,7 @@
 // - AI: /ai is an MCP server for Claude, ChatGPT and the like: they read every app's things, add new ones and change
 //   them (never delete), while Desk > Sync > AI is on; see "AI (MCP)" below.
 // Any page may call it (CORS only limits browsers): it speaks, and saves only the apps' data files.
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining", "Access-Control-Max-Age": "86400" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, If-None-Match", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Expose-Headers": "X-Words, X-Engine, ETag, X-RateLimit-Remaining, Date", "Access-Control-Max-Age": "86400" };
 
 export default {
   async fetch(req, env, ctx) {

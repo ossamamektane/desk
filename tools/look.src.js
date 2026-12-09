@@ -21,9 +21,9 @@
     "html{-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
     "*{font-family:'Desk 2005',Tahoma,Verdana,sans-serif;font-size:13px}font[size='5'],font[size='5'] *{font-size:26px}font[size='7'],font[size='7'] *{font-size:52px}" +
     "::selection{background:#000000;color:#ffffff}" +
-    // The word being read aloud in Notes: the same (a CSS highlight, or <mark data-read> where there's none); hidden
+    // The word being read aloud in Notes: the same (<mark data-read>); hidden
     // while words are selected in the text (data-selecting), so only one thing is ever black.
-    "::highlight(desk-read){background-color:#000000;color:#ffffff}" + "mark[data-read]{background:#000000;color:#ffffff}[data-selecting] mark[data-read]{background:transparent;color:inherit}" +
+    "mark[data-read]{background:#000000;color:#ffffff}[data-selecting] mark[data-read]{background:transparent;color:inherit}" +
     // A tap never flashes a grey box (iPhone and iPad: wide, over a whole row); a pressed button turns black (below).
     "html{-webkit-tap-highlight-color:transparent}" +
     // Nothing is ever wider than the screen (no sideways scrolling, also with bigger text on a phone): a long address
@@ -397,8 +397,9 @@
   function press(doc) {
     var win = doc.defaultView || window, hitEl = null, hitAt = 0, hitT = 0;
     // Navigation already has a black current choice. Never paint another one black on pointer-down:
-    // the selection moves on the click, so there is always only one black tab or app.
-    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled && !c.matches("a[data-tab],#appLinks a") ? c : null; };
+    // the selection moves on the click, so there is always only one black tab or app. Desk's name (#deskHome, to Sync)
+    // is navigation too: never painted black (big text in a tight black box, cut off).
+    var pressable = function (t) { var c = t && t.closest && t.closest("button,a[href],a[role=link]"); return c && !c.disabled && !c.matches("a[data-tab],#appLinks a,#deskHome") ? c : null; };
     var unhit = function () { clearTimeout(hitT); if (hitEl) hitEl.removeAttribute("data-hit"); hitEl = null; };
     var hit = function (c) { if (hitEl !== c) unhit(); clearTimeout(hitT); hitEl = c; c.setAttribute("data-hit", ""); hitAt = Date.now(); };
     var letGo = function () { var el = hitEl; if (!el || heldFor(el)) return; clearTimeout(hitT); hitT = setTimeout(function () { if (hitEl === el) unhit(); }, Math.max(0, HIT_MS - (Date.now() - hitAt))); };

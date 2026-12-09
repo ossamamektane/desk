@@ -90,7 +90,8 @@ function merge(remote) {
     if (takeRemote) { for (const k of ["title", "text", "html", "isNote", "importedFrom", "edited", "updatedAt", "deletedAt"]) l[k] = r[k]; changed = true; }
     // The folder has its own stamp, like the place: moving a note on one device never undoes an edit on another.
     if ((r.folderAt || 0) > (l.folderAt || 0)) { l.folder = r.folder || ""; l.folderAt = r.folderAt; changed = true; }
-    if ((r.posAt || 0) > (l.posAt || 0)) { l.pos = r.pos; l.posAt = r.posAt; l.openedAt = Math.max(l.openedAt || 0, r.openedAt || 0); changed = true; }
+    if ((r.posAt || 0) > (l.posAt || 0)) { l.pos = r.pos; l.posAt = r.posAt; changed = true; }
+    if ((r.openedAt || 0) > (l.openedAt || 0)) { l.openedAt = r.openedAt; changed = true; } // its own stamp: opening never moves the place
   }
   rememberNotes(remote.docs);
   if (remote.shared && (remote.shared.modifiedAt || 0) > (shared.modifiedAt || 0)) { shared = Object.assign({}, shared, remote.shared); fixShared(); changed = true; }
@@ -109,7 +110,11 @@ function applyRemote() {
     const d = docs.find((x) => x.id === doc.id);
     if (!d || d.deletedAt) { const open = !$("readPanel").hidden; forget(); if (open) closePanel(); else renderLibraryIfShown(); return; }
     doc = d;
-    if (!playing && !busy()) showText(); else updateControls();
+    // Only a changed text is drawn again (that starts the page at its top); a new place from another device just
+    // moves the mark there, and nothing moves while playing or typing.
+    if (playing || busy() || $("readPanel").hidden) updateControls();
+    else if (textKey(d) !== shownText) showText();
+    else { const p = placeOf(d); if (p.s !== cur.s || p.c !== cur.c) { cur = p; if (cur.s < sents.length) { highlight(cur.s, cur.c, false); scrollTo(cur.s, false); } else { want = null; paint(); } } updateControls(); }
   }
   if ($("readPanel").hidden) renderLibraryIfShown();
 }

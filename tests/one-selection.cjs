@@ -22,7 +22,7 @@ const root=path.resolve(process.env.DESK_ROOT||path.join(__dirname,'..'));let fa
  const a=await spot('noteFrame',10,20);await p.mouse.click(a.x,a.y);await p.keyboard.type('Z');await p.waitForTimeout(200);
  ok(/Z/.test(await N.evaluate(()=>$('noteFrame').contentDocument.body.textContent)),'typing in the note still works');
  await N.evaluate(async()=>{window.DESK_ANSWER=true;$('noteCancel').click();await new Promise(r=>setTimeout(r,400));openDoc('n1');await new Promise(r=>setTimeout(r,700));});
- const R=()=>N.evaluate(()=>{const w=$('textFrame').contentWindow;return {mark:w.CSS.highlights.has('desk-read'),plain:w.document.documentElement.hasAttribute('data-selecting')};});
+ const R=()=>N.evaluate(()=>{const w=$('textFrame').contentWindow;const k=w.document.querySelector('mark[data-read]');return {mark:!!k&&w.getComputedStyle(k).backgroundColor==='rgb(0, 0, 0)',plain:w.document.documentElement.hasAttribute('data-selecting')};});
  ok((await R()).mark,'reading: the word it reads from is marked black');
  await drag('textFrame');s=await sels();let m=await R();
  ok(!m.mark&&m.plain,'selecting words hides that mark, so only the selection is black: '+JSON.stringify(m));
