@@ -1,0 +1,22 @@
+// One retry brings all failed apps back, without reloading the app already in use.
+const {chromium}=require('/vercel/sandbox/node_modules/playwright'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..');let fails=0;const ok=(v,m)=>{console.log((v?'PASS ':'FAIL ')+m);if(!v)fails++};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:390,height:800},serviceWorkers:'block'});let broken=true;
+await c.addInitScript(()=>{try{const d=new Date(),day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');if(!localStorage.getItem('routine-data'))localStorage.setItem('routine-data',JSON.stringify({items:[],wakes:{[day]:0}}))}catch(e){}if(window!==window.top)addEventListener('message',e=>{if(e.data&&e.data.shell==='sync-now')window.__retries=(window.__retries||0)+1});});
+await c.route('https://desk.test/**',r=>{let u=new URL(r.request().url()),f=path.join(root,u.pathname);if(f.endsWith('/'))f+='index.html';if(broken&&r.request().isNavigationRequest()&&/^\/apps\/(notes|aims)\//.test(u.pathname))return r.abort('failed');return fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404,body:''})});
+await c.route(/^(?!https:\/\/desk\.test\/).*/,r=>r.abort());
+const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('https://desk.test/#routine');await p.waitForTimeout(3500);
+const routine=p.frame({name:'routine'});await routine.evaluate(()=>{window.__kept='unsaved';window.__retries=0});
+await p.evaluate(()=>location.hash='#notes');await p.waitForTimeout(700);
+ok(await p.locator('#appState button').isVisible(),'failed Notes offers Try Again');
+broken=false;await p.locator('#appState button').click();await p.waitForTimeout(1800);
+ok(await p.locator('#appState').isHidden()&&await p.locator('iframe[name=notes]').isVisible(),'the current app opens');
+await p.evaluate(()=>location.hash='#aims');await p.waitForTimeout(500);
+ok(await p.locator('#appState').isHidden()&&await p.locator('iframe[name=aims]').isVisible(),'another failed app opens without another tap');
+ok(await routine.evaluate(()=>window.__kept==='unsaved'),'working app was not reloaded');
+ok(await routine.evaluate(()=>window.__retries>0),'working app was asked to sync');
+const aims=p.frame({name:'aims'});await routine.evaluate(()=>{window.__retries=0;parent.postMessage({shell:'sync',state:'bad',text:'Could not sync'},'*')});await aims.evaluate(()=>window.__retries=0);await p.locator('#syncLink').click();await p.locator('[data-problem=routine] button').click();await p.waitForTimeout(300);
+ok(await routine.evaluate(()=>window.__retries>0)&&await aims.evaluate(()=>window.__retries>0),'a Sync retry also asks all open apps to sync');
+ok(await routine.evaluate(()=>window.__kept==='unsaved'),'Sync retry also preserves the working app');
+ok(!errors.length,'no shell errors: '+errors.join('; '));await b.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

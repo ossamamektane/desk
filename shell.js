@@ -47,7 +47,7 @@
   // is in the worker, never on a device: its row says if it works, and what to do if not. The repository is found by
   // itself (keys.js). Each app sends how its sync is going: { shell: "sync", state, text }, state = ok | syncing |
   // off | offline | bad. A problem gets a row here with the whole sentence and
-  // Try Again, which asks that app to sync now ({ shell: "sync-now" }).
+  // Try Again, which retries the whole Desk without reloading apps already in use.
   var syncInfo = {};
   var REPO_PROBLEM = { finding: "Looking...", token: "Check the worker's token", none: "None the token can save to", offline: "Offline", worker: "Can't reach the worker", server: "Couldn't reach GitHub" };
   // The token's row (keys.js: Keys.tokenState()): [right side, what to do]. NAME: the worker's name in Cloudflare
@@ -70,7 +70,7 @@
       left.appendChild(document.createElement("small"));
       right.align = "right"; right.noWrap = true;
       var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
-      again.addEventListener("click", function () { var f = made[a.id]; if (f) try { f.contentWindow.postMessage({ shell: "sync-now" }, "*"); } catch (e) {} });
+      again.addEventListener("click", retryAll);
       right.appendChild(again);
       $("syncTable").tBodies[0].insertBefore(row, $("aiHead")); // under Connection, above AI
     });
@@ -124,7 +124,7 @@
   // Until its page arrives, the app's place says what's happening instead of staying blank:
   // "Loading…" after a moment (and until the app says it's drawn), a note when there's no internet (it opens by itself once there is),
   // or Try Again when it takes too long or fails. Apps that already opened keep working offline.
-  var loadState = {}, loadTimers = {}, LOAD_TEXT = {
+  var loadState = {}, loadTimers = {}, missingApp = {}, LOAD_TEXT = {
     loading: function () { return ["Loading\u2026", ""]; },
     drawing: function () { return ["Loading\u2026", ""]; },
     slow: function (a) { return [a.name + " Is Taking a While", "Check your internet connection, or try again."]; },
@@ -149,13 +149,24 @@
     Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, late ? 0 : 3000); })]).then(function () { requestAnimationFrame(function () { fit(); requestAnimationFrame(done); }); });
   }
   function loading(a) {
-    clearTimeout(loadTimers[a.id]); loadState[a.id] = "starting";
+    clearTimeout(loadTimers[a.id]); delete missingApp[a.id]; loadState[a.id] = "starting";
     loadTimers[a.id] = setTimeout(function () {
       if (loadState[a.id] !== "starting") return; setLoad(a.id, navigator.onLine === false ? "offline" : "loading");
       loadTimers[a.id] = setTimeout(function () { if (loadState[a.id] === "loading") setLoad(a.id, "slow"); }, 15000);
     }, 400);
   }
   function retry(a) { var f = made[a.id]; if (!f) return; loading(a); f.src = address(a, true); render(); }
+  // One retry covers every failed or still-opening app and asks working apps to sync. Never reload an
+  // already-open app: it may have an unsaved editor or be playing something.
+  function retryAll() {
+    APPS.forEach(function (a) {
+      var state = loadState[a.id];
+      if (!made[a.id]) frameFor(a);
+      else if (missingApp[a.id] || state === "starting" || state === "loading" || state === "slow" || state === "offline" || state === "failed") retry(a);
+      else syncApp(a.id);
+    });
+    Keys.check(); Keys.shareNow(); connect();
+  }
   // A browser's own error page (no internet, server down) can't be read from here: that counts as not arrived.
   // A readable but empty page is a missing folder, which missing() explains.
   function arrived(a, f) {
@@ -183,7 +194,7 @@
       box.querySelector("font").textContent = t[0]; box.querySelector("small").textContent = t[1];
       if (state !== "loading" && state !== "drawing") {
         var again = document.createElement("button"); again.type = "button"; again.textContent = "Try Again";
-        again.addEventListener("click", function () { retry(a); }); box.lastChild.appendChild(again);
+        again.addEventListener("click", retryAll); box.lastChild.appendChild(again);
       }
     }
     box.hidden = false; return true;
@@ -209,11 +220,11 @@
     var d; try { d = f.contentDocument; } catch (e) { return false; }
     if (d && d.body && d.body.children.length && !/not found/i.test(d.title || "")) return false;
     if (!d || !d.body) return true;
-    d.title = a.name;
+    missingApp[a.id] = true; d.title = a.name;
     d.body.innerHTML = '<p align="center"><b></b><br><small></small></p><p align="center"><button type="button">Try Again</button></p>';
     d.querySelector("b").textContent = a.name + " Didn't Open";
     d.querySelector("small").textContent = "Its folder (" + a.path + ") isn't on the site yet. Upload it to GitHub, then tap Try Again.";
-    d.querySelector("button").addEventListener("click", function () { retry(a); });
+    d.querySelector("button").addEventListener("click", retryAll);
     headerHidden[a.id] = false; render();
     return true;
   }
