@@ -7258,9 +7258,8 @@
   "reminders": true,
   "badge": true,
   "hideText": false,
-  "hour24": true,
-  "modifiedAt": 1796842581575,
-  "putOff": true
+  "hour24": false,
+  "modifiedAt": 1796854492335
  },
  "activity": [
   {
@@ -7486,6 +7485,10 @@
   {
    "start": 1796850960000,
    "end": 1796854140000
+  },
+  {
+   "start": 1796854440000,
+   "end": 1796854440000
   }
  ]
 }
