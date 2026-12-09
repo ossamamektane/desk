@@ -23,6 +23,9 @@
   // tall as its content, up to 88% of the window (then the content scrolls). A writing surface (data-modal-tall) takes
   // all of that height. No blank space under short content.
   var SIZE={width:0.92,height:0.88,maxWidth:650,maxWidthTall:900};
+  // Room asked for by a menu or calendar opened in the popup (look.js, DeskModal.grow): the popup grows by it (up to
+  // its most) so the whole list shows, never squeezed into a short popup; back to its size when the list closes.
+  var extra=0;
   // From the top of the popup's page to the end of its last line (with that line's own space under it).
   function contentHeight(){var end=edge(active,true),m=end?parseFloat(inner.defaultView.getComputedStyle(end).marginBottom)||0:0;return Math.ceil(area.getBoundingClientRect().bottom+inner.defaultView.scrollY+m);}
   // Its room: the page's [data-modal-room] when it has one and it shows (Desk's column on a wide screen, #deskBox),
@@ -38,7 +41,7 @@
       var max=Math.max(8,Math.floor((w-40)/8)), fields=active.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=url],textarea');
       for(var i=0;i<fields.length;i++){var el=fields[i], attr=el.tagName==='TEXTAREA'?'cols':'size'; if(!widths.has(el))widths.set(el,{attr:attr,original:el.getAttribute(attr),value:Number(el.getAttribute(attr)) || (attr==='cols'?20:20)}); var base=widths.get(el), value=String(Math.min(base.value,max));if(el.getAttribute(attr)!==value)el.setAttribute(attr,value);}
       // A writing surface (data-modal-tall) takes the full height and sizes its own text area to fit.
-      var tallest=Math.floor(room().height*SIZE.height)-bar.offsetHeight-(foot.parentNode.parentNode.hidden?0:foot.offsetHeight), content=contentHeight();
+      var tallest=Math.floor(room().height*SIZE.height)-bar.offsetHeight-(foot.parentNode.parentNode.hidden?0:foot.offsetHeight), content=contentHeight()+extra;
       frame.height=String(Math.max(40,tall?tallest:Math.min(tallest,content)));
     }
     if(dialog.open)place();
@@ -78,7 +81,7 @@
     for(;;){var k=[].filter.call(el.children,function(c){return !c.hidden&&!c.hasAttribute('data-desk-heading')&&c.tagName!=='SCRIPT';});if(!k.length)return null;var c=end?k[k.length-1]:k[0];if(/^(DIV|FORM|SECTION)$/.test(c.tagName))el=c;else return c;}
   }
   function trim(el,map){if(!el||el.tagName!=='TABLE')return;var f=(el.getAttribute('frame')||'').toLowerCase();if(!map[f])return;if(!el.hasAttribute('data-modal-frame'))el.setAttribute('data-modal-frame',f);el.setAttribute('frame',map[f]);}
-  function close(switching){if(!active)return;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(!switching){unmark();if(dialog.open)dialog.close();around(false);}}
+  function close(switching){if(!active)return;extra=0;if(observer)observer.disconnect();observer=null;if(source)source.hidden=false;source=null;last='';bar.textContent='';foot.textContent='';foot.parentNode.parentNode.hidden=true;lastFoot='';held.forEach(function(h){if(h.marker.isConnected)h.marker.parentNode.replaceChild(h.el,h.marker);else h.el.remove();});held=[];active.querySelectorAll('[data-modal-frame]').forEach(function(el){el.setAttribute('frame',el.getAttribute('data-modal-frame'));el.removeAttribute('data-modal-frame');});active.querySelectorAll('[data-modal-hid]').forEach(function(el){el.hidden=false;el.removeAttribute('data-modal-hid');});var section=active;active=null;section.hidden=true;section.querySelectorAll('input,textarea').forEach(function(el){var w=widths.get(el);if(w){if(w.original==null)el.removeAttribute(w.attr);else el.setAttribute(w.attr,w.original);}});var note=section.querySelector('#noteFrame');if(note)note.onload=null;if(marker && marker.parentNode)marker.parentNode.replaceChild(section,marker);marker=null;if(!switching){unmark();if(dialog.open)dialog.close();around(false);}}
   function open(section){if(active===section)return true;var was=!!active;close(true);if(!was){lockY=window.scrollY;mark();}active=section;marker=document.createComment('Editor returns here');section.parentNode.replaceChild(marker,section);area.appendChild(section);inner.defaultView.scrollTo(0,0);size();sync();observer=new MutationObserver(sync);observer.observe(section,{subtree:true,childList:true,attributes:true,characterData:true});observer.observe(hold,{subtree:true,childList:true,attributes:true,characterData:true});if(!dialog.open){stack.inert=true;dialog.showModal();around(true);place();stack.inert=false;dialog.focus({preventScroll:true});}size();section.querySelectorAll('iframe[srcdoc]').forEach(function(f){f.srcdoc=f.getAttribute('srcdoc');});return true;}
   function cancel(){if(!source)return;var b=source.querySelector('#cancel,#categoryCancel,#addCancel,#noteCancel,#backBtn,[data-e="cancel"],button[value="cancel"],[data-modal-cancel]');if(b)b.click();}
   dialog.addEventListener('cancel',function(e){e.preventDefault();cancel();});
@@ -137,5 +140,5 @@
     requestAnimationFrame(watch);
   }
   function shade(f,on){shading=shading.filter(function(x){return x!==f;});if(on)shading.push(f);if(!watching){watching=true;requestAnimationFrame(watch);}}
-  window.DeskModal={supported:true,shade:shade,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;}};
+  window.DeskModal={supported:true,shade:shade,get:function(id){return inner.getElementById(id);},document:inner,listen:function(t,f){document.addEventListener(t,f);inner.addEventListener(t,f);},open:open,close:close,isOpen:function(){return !!active;},dialog:dialog,grow:function(px){px=Math.max(0,Math.round(px||0));if(!active||px===extra)return;extra=px;size();}};
 })();

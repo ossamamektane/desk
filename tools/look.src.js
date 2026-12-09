@@ -86,7 +86,7 @@
     // The calendar (a date field's list): a month a page, the day picked black like a menu's.
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer}#deskList td:empty{cursor:default}" +
-    "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default}#deskList [data-head] [data-step]{cursor:pointer;padding:6px 8px}";
+    "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default;text-align:center}#deskList [data-head] td[align=left]{text-align:left}#deskList [data-head] td[align=right]{text-align:right}";
   // A required field with nothing in it (spaces count as nothing).
   function empty(c) { return !!((c.validity && c.validity.valueMissing) || (typeof c.value === "string" && !c.value.trim())); }
   // Desk's own bubble, never the browser's (each draws its own, off the design): a white box with a popup's black
@@ -476,6 +476,7 @@
     s.setAttribute("aria-expanded", "true");
   }
   // Within the popup's inner border (or the window on a page), with a scrolling list when it cannot fit.
+  var grown = 0, grew = false; // how much Desk's popup grew for the open list (DeskModal.grow)
   function place(s) {
     var r = s.getBoundingClientRect(), x = r.left, y = r.top, win = s.ownerDocument.defaultView;
     while (win && win !== window && win.frameElement) { var f = win.frameElement.getBoundingClientRect(); x += f.left; y += f.top; win = win.parent; }
@@ -491,6 +492,10 @@
     list.style.boxSizing = "border-box"; list.style.minWidth = Math.min(width, r.width) + "px"; list.style.maxWidth = width + "px";
     list.style.maxHeight = "none";
     var h = list.scrollHeight + 6, below = Math.max(0, bottom - (y + r.height + 1)), above = Math.max(0, y - top - 1);
+    // Not room for all of it in Desk's popup: the popup grows to make room (as far as the screen lets it), then the
+    // list is placed again; it shrinks back when the list closes. Only past that does the list scroll.
+    var M = window.DeskModal;
+    if (!grew && host && M && M.grow && M.dialog === host && Math.max(below, above) < h) { grown += h - Math.max(below, above); grew = true; M.grow(grown); try { place(s); } finally { grew = false; } return; }
     var down = below >= Math.min(h, 160) || below >= above, room = down ? below : above;
     // In a very short popup use its full inside, even over the field, instead of overflowing its border.
     if (room < Math.min(h, 80)) room = height;
@@ -561,9 +566,10 @@
     // The month between its two arrows, like a popup's title between its buttons.
     var t = el("table"), r = t.insertRow(), head = r.insertCell(); head.colSpan = 7; head.setAttribute("role", "presentation");
     var row = head.appendChild(el("table")); row.width = "100%"; row.setAttribute("data-head", "");
-    var hr = row.insertRow(), back = hr.insertCell(), mid = hr.insertCell(), next = hr.insertCell();
-    back.textContent = "\u25c0"; next.textContent = "\u25b6"; back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
-    back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month"); back.align = "left"; next.align = "right";
+    // Plain buttons, < and >: never symbols like \u25c0 (an iPhone draws those as colored emoji).
+    var hr = row.insertRow(), bc = hr.insertCell(), mid = hr.insertCell(), nc = hr.insertCell(), back = bc.appendChild(el("button", "<")), next = nc.appendChild(el("button", ">"));
+    back.type = next.type = "button"; back.tabIndex = next.tabIndex = -1; back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
+    back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month"); bc.align = "left"; nc.align = "right";
     mid.align = "center"; mid.appendChild(el("b", cal.at.toLocaleDateString(undefined, { month: "long", year: "numeric" })));
     r = t.insertRow();
     for (var i = 0; i < 7; i++) r.appendChild(el("th", new Date(2023, 0, 1 + ((cal.first + i) % 7)).toLocaleDateString(undefined, { weekday: "narrow" })));
@@ -598,6 +604,7 @@
   }
   function close() {
     cal = null;
+    if (grown) { grown = 0; if (window.DeskModal && DeskModal.grow) DeskModal.grow(0); }
     if (owner) owner.removeAttribute("aria-expanded");
     if (list) list.remove();
     list = null; owner = null; hot = -1; rows = [];
