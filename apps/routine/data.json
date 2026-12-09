@@ -7145,7 +7145,7 @@
   },
   {
    "id": "2BB363EF-1649-495A-9EB4-63852F88E62B",
-   "title": "Phishing",
+   "title": "Cold Reach",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -7174,10 +7174,10 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Website",
-    "Mailing List",
+    "Check the Website",
+    "Check Mailing List",
     "Spam Test",
-    "Run"
+    "Send"
    ],
    "stepLog": [
     {
@@ -7196,7 +7196,7 @@
     }
    ],
    "createdAt": 1796821703478,
-   "modifiedAt": 1796824128504,
+   "modifiedAt": 1796836459428,
    "deletedAt": null
   }
  ],
@@ -7453,7 +7453,7 @@
   },
   {
    "start": 1796835960000,
-   "end": 1796836080000
+   "end": 1796836380000
   }
  ]
 }
