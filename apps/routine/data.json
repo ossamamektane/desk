@@ -505,12 +505,12 @@
     "Shave Armpits",
     "Shave Groin",
     "Shave Belly",
-    "Trim Toe And Foot Hair",
+    "Trim Toe and Foot Hair",
     "Shower"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1796819051673,
+   "modifiedAt": 1796870142573,
    "deletedAt": null
   },
   {
@@ -6713,7 +6713,7 @@
    "snoozes": [],
    "steps": [
     "Brush Teeth",
-    "Watch National Geographic on Youtube With Reduced Brightness and Volume"
+    "Watch National Geographic on YouTube with Low Brightness and Volume"
    ],
    "stepLog": [
     {
@@ -6725,7 +6725,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796758135950,
+   "modifiedAt": 1796870142574,
    "deletedAt": null
   },
   {
@@ -6870,7 +6870,7 @@
   },
   {
    "id": "9BE69611-DA6F-4E22-AE17-C6888391AED3",
-   "title": "Get You’re Stuff Out of There",
+   "title": "Get My Stuff Out of There",
    "notes": "",
    "schedule": {
     "kind": "once",
@@ -6916,12 +6916,12 @@
    "snoozes": [],
    "steps": [
     "Shoes",
-    "Showering Toolds",
-    "Anything You owe"
+    "Shower Supplies",
+    "Anything I Own"
    ],
    "stepLog": [],
    "createdAt": 1796650988938,
-   "modifiedAt": 1796675184360,
+   "modifiedAt": 1796870142575,
    "deletedAt": null
   },
   {
