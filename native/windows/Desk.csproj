@@ -30,6 +30,7 @@
     <Reference Include="System.Web.Extensions" />
     <EmbeddedResource Include="site.txt" LogicalName="site.txt" />
     <EmbeddedResource Include="name.txt" LogicalName="name.txt" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
   </ItemGroup>
   <!-- WebView2's files go inside the .exe (it unpacks them on first start), so the download is one file. -->
   <Target Name="EmbedWebView2" BeforeTargets="PrepareForBuild">

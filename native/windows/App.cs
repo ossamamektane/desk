@@ -101,8 +101,7 @@ namespace DeskApp {
     Dictionary<string, long> fired = new Dictionary<string, long>();
     readonly System.Windows.Forms.Timer reminderTimer = new System.Windows.Forms.Timer { Interval = 1000 };
     DateTime lastTip = DateTime.MinValue;
-    Icon originalIcon, badgeIcon;
-    [DllImport("user32.dll", SetLastError = true)] static extern bool DestroyIcon(IntPtr handle);
+    Icon trayIcon, overlay; string badgeText;
     class Reminder { public string id, title, body; public long date; }
     static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -112,9 +111,9 @@ namespace DeskApp {
     public Window(bool startHidden, EventWaitHandle show) {
       hidden = startHidden;
       Text = Program.Name;
-      try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); originalIcon = Icon; } catch { }
+      try { Icon = Icons.App(); trayIcon = Icons.Tray(0); } catch (Exception e) { Program.Log("icon: " + e.Message); }
       // --check: the icon Windows read from the .exe is Desk's (white corners, a black letter), not its blank app icon.
-      if (Program.Check) try { using (var bmp = Icon.ToBitmap()) { bool black = false; for (int iy = 0; iy < bmp.Height && !black; iy++) for (int ix = 0; ix < bmp.Width; ix++) { var c = bmp.GetPixel(ix, iy); if (c.A == 255 && c.R < 40 && c.G < 40 && c.B < 40) { black = true; break; } } var k = bmp.GetPixel(0, 0); Program.Log("check icon " + (black && k.A == 255 && k.R > 220 ? "ours" : "blank")); } } catch (Exception err) { Program.Log("check icon blank " + err.Message); }
+      if (Program.Check) try { using (var exe = Icon.ExtractAssociatedIcon(Application.ExecutablePath)) using (var bmp = exe.ToBitmap()) { bool black = false; for (int iy = 0; iy < bmp.Height && !black; iy++) for (int ix = 0; ix < bmp.Width; ix++) { var c = bmp.GetPixel(ix, iy); if (c.A == 255 && c.R < 40 && c.G < 40 && c.B < 40) { black = true; break; } } var k = bmp.GetPixel(0, 0); Program.Log("check icon " + (black && k.A == 255 && k.R > 220 ? "ours" : "blank")); } } catch (Exception err) { Program.Log("check icon blank " + err.Message); }
       AutoScaleMode = AutoScaleMode.Dpi;
       BackColor = Color.White;
       StartPosition = FormStartPosition.Manual;
@@ -137,7 +136,7 @@ namespace DeskApp {
       menu.Items.Add(atSignIn);
       menu.Items.Add(new ToolStripSeparator());
       menu.Items.Add("Quit", null, (s, e) => Quit());
-      tray.Icon = Icon; tray.Text = Program.Name; tray.ContextMenuStrip = menu; tray.Visible = true;
+      tray.Icon = trayIcon ?? Icon; tray.Text = Program.Name; tray.ContextMenuStrip = menu; tray.Visible = true;
       tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Bring(); };
       tray.BalloonTipClicked += (s, e) => { Bring(); if (scheduledTip) Call("location.hash=\"#routine\""); else Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); };
       menu.Items.Insert(1, new ToolStripMenuItem("Test Notification", null, (s, e) => { scheduledTip = false; Notify(Program.Name, "Notifications are working."); }));
@@ -271,24 +270,21 @@ window.DeskWindows={schedule:function(items){try{host.postMessage({type:'schedul
       try { File.WriteAllText(Path.Combine(Program.Home, "reminders-fired.json"), json.Serialize(fired)); } catch (Exception e) { Program.Log("reminder state: " + e.Message); }
       if (Program.Check) Program.Log("check delivered");
     }
+    // The count: on the taskbar button (an overlay, as Windows badges) and on the tray icon; the tray's text says it too.
     void SetBadge(int count) {
-      if (originalIcon == null) return;
-      Icon next = null;
-      if (count > 0) {
-        using (var bmp = new Bitmap(32, 32)) using (var g = Graphics.FromImage(bmp)) {
-          g.Clear(Color.Transparent); g.DrawIcon(originalIcon, 0, 0);
-          g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-          g.FillEllipse(Brushes.Black, 12, 12, 20, 20);
-          string text = count > 99 ? "99+" : count.ToString();
-          using (var font = new Font("Arial", count > 99 ? 6 : 8, FontStyle.Bold, GraphicsUnit.Pixel))
-          using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            g.DrawString(text, font, Brushes.White, new RectangleF(12, 12, 20, 20), format);
-          var handle = bmp.GetHicon(); try { next = (Icon)Icon.FromHandle(handle).Clone(); } finally { DestroyIcon(handle); }
-        }
-      }
-      Icon = next ?? originalIcon; tray.Icon = Icon; tray.Text = count > 0 ? Program.Name + " (" + count + ")" : Program.Name;
-      var previous = badgeIcon; badgeIcon = next; if (previous != null) previous.Dispose();
+      badgeText = count > 0 ? count + " to see" : "";
+      Icon nextTray = null, nextOverlay = null;
+      try { nextTray = Icons.Tray(count); if (count > 0) nextOverlay = Icons.Overlay(count); } catch (Exception e) { Program.Log("badge: " + e.Message); }
+      if (nextTray != null) tray.Icon = nextTray; tray.Text = count > 0 ? Program.Name + " (" + count + ")" : Program.Name;
+      if (IsHandleCreated) Icons.SetOverlay(Handle, nextOverlay, badgeText);
+      var oldTray = trayIcon; trayIcon = nextTray ?? trayIcon; if (oldTray != null && oldTray != trayIcon) oldTray.Dispose();
+      var oldOverlay = overlay; overlay = nextOverlay; if (oldOverlay != null) oldOverlay.Dispose();
       if (Program.Check && count == 3) Program.Log("check badge");
+    }
+    // Windows made (or remade, after Explorer restarts) the taskbar button: its badge goes back on.
+    protected override void WndProc(ref Message m) {
+      base.WndProc(ref m);
+      if (m.Msg == Icons.ButtonCreated && overlay != null) Icons.SetOverlay(Handle, overlay, badgeText);
     }
 
     // Whether Windows shows notifications now (do not disturb, a full-screen app, a presentation hold them back): in log.txt.
