@@ -3438,6 +3438,16 @@
      "previousDue": "2026-12-02",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "AC9DF1D5-BBCE-4089-AD27-94635B6F01D3",
+     "kind": "done",
+     "at": 1796896432893,
+     "day": "2026-12-10",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -3455,7 +3465,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1796660831724,
+   "modifiedAt": 1796896432895,
    "deletedAt": null
   },
   {
@@ -7624,6 +7634,10 @@
   {
    "start": 1796893380000,
    "end": 1796893380000
+  },
+  {
+   "start": 1796896380000,
+   "end": 1796896380000
   }
  ]
 }
