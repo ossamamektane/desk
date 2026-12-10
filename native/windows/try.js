@@ -22,6 +22,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   if (!fresh.includes("check delivered") || !fresh.includes("check badge")) {
     console.log("::error::The Windows reminder or badge did not reach the app."); process.exit(1);
   }
-  console.log("Reminder reached Windows; badge updated.");
+  if (!fresh.includes("check icon ours")) { console.log("::error::Windows doesn't read the app's icon (it shows its blank one): native/make_icons.py windows."); process.exit(1); }
+  console.log("Reminder reached Windows; badge updated; the icon is Desk's.");
   process.exit(0);
 })().catch((e) => { console.log("::error::" + e.message); process.exit(1); });

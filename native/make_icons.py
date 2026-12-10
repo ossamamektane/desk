@@ -98,12 +98,20 @@ def android():
                 '    <background android:drawable="@android:color/white" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>\n')
 
 def windows():
-    # An .ico of PNGs (Windows Vista and newer), one per size, so the taskbar's and the tray's stay sharp.
+    # An .ico, one image per size, each drawn on its own so the taskbar's and the tray's stay sharp. Every size under
+    # 256 is a 32-bit bitmap (what every Windows reads, 7 included); 256 is a 32-bit PNG. (A 24-bit PNG, without alpha,
+    # isn't read at all: Windows then shows its blank app icon instead.)
     import io, struct
     sizes = (16, 20, 24, 32, 40, 48, 64, 256)
     blobs = []
     for n in sizes:
-        b = io.BytesIO(); flat(n).save(b, "PNG"); blobs.append(b.getvalue())
+        img = flat(n).convert("RGBA")
+        if n == 256: b = io.BytesIO(); img.save(b, "PNG"); blobs.append(b.getvalue()); continue
+        mask_row = ((n + 31) // 32) * 4
+        info = struct.pack("<IiiHHIIiiII", 40, n, n * 2, 1, 32, 0, n * n * 4 + mask_row * n, 0, 0, 0, 0)
+        r, g, bl, a = img.split()
+        bgra = Image.merge("RGBA", (bl, g, r, a)).transpose(Image.FLIP_TOP_BOTTOM).tobytes()
+        blobs.append(info + bgra + b"\0" * (mask_row * n))
     head = struct.pack("<HHH", 0, 1, len(sizes)); at = 6 + 16 * len(sizes); table = b""
     for n, blob in zip(sizes, blobs):
         table += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(blob), at); at += len(blob)
