@@ -1,7 +1,10 @@
 # Windows app
 
 `FILE.exe` in the repository's Releases ("apps"), built by the Apps workflow on GitHub's Windows computers
-(`build.sh`). One file, nothing to install: it shows the site (`OWNER.github.io/REPO/`, from the repository's name)
+(`build.sh`). One file: opened, it installs itself for this user (no admin) in `%LOCALAPPDATA%\Programs\NAME`, in
+the Start menu (search it, pin it) and in Settings > Apps > Installed apps (Uninstall removes it, its entries and its
+data on this PC), then starts from there; the downloaded file can be deleted. A newer download, opened, replaces it
+(`Install.cs`). It shows the site (`OWNER.github.io/REPO/`, from the repository's name)
 in a window with Microsoft's WebView2. The site is loaded live, so a site change never needs a new `.exe`.
 
 - **Windows 7 (SP1) to 11:** WebView2 is part of 10 and 11; on 7, 8 and 8.1 the app offers its download (there
@@ -19,4 +22,4 @@ in a window with Microsoft's WebView2. The site is loaded live, so a site change
 - Not signed (no paid certificate): Windows may warn the first time: **More info › Run anyway**.
 - Started again while open: the open one comes to the front. Its window's place and size are kept.
 
-The build checks that a reminder message reaches the Windows notification call and that the badge changes. GitHub cannot confirm that a person actually saw the balloon; test on a real PC.
+The build checks that it installs itself, that removing it leaves nothing, that its icon is Desk's, that a reminder message reaches the Windows notification call and that the badge changes. GitHub cannot confirm that a person actually saw the balloon; test on a real PC.

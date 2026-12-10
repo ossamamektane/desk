@@ -101,6 +101,14 @@ jobs:
           code=0; node native/windows/try.js "$LOG" || code=$?
           if [ $code != 0 ]; then tasklist | grep -i -E "desk|msedgewebview" || echo "Not running."; cat "$LOG" 2>/dev/null || echo "No log."; fi
           taskkill //IM "$(basename "$EXE")" //F //T > /dev/null 2>&1 || true
+          # Installed once (its folder, Start menu entry, Settings entry); removing it leaves none of them.
+          NAME="$(bash native/name.sh | head -1)"; APP="$LOCALAPPDATA/Programs/$NAME"
+          taskkill //IM "$NAME.exe" //F //T > /dev/null 2>&1 || true; sleep 2
+          if [ $code = 0 ]; then
+            "$APP/$NAME.exe" --uninstall; sleep 8
+            LNK="$APPDATA/Microsoft/Windows/Start Menu/Programs/$NAME.lnk"
+            if [ -e "$APP" ] || [ -e "$LNK" ] || reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Desk.App.$NAME" > /dev/null 2>&1; then echo "::error::Uninstall left the app behind."; ls "$APP" "$LNK" 2>&1; code=1; else echo "Uninstall removed it."; fi
+          fi
           exit $code
       - name: Publish
         run: bash native/publish.sh

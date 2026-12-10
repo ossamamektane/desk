@@ -20,6 +20,7 @@ using Microsoft.Win32;
 namespace DeskApp {
   static class Program {
     public static string Name = "Desk", Site = "", Home = "", Bin = "";
+    public static bool Installed; // --installed: just copied in (Install), it says so once
     public static bool Check; // --check (the build's try.js): writes what each frame's Notification says to log.txt, then quits
     [STAThread]
     static void Main(string[] args) {
@@ -27,12 +28,17 @@ namespace DeskApp {
       Name = Read(asm, "name.txt") ?? "Desk"; Site = Read(asm, "site.txt") ?? "";
       Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Name);
       Bin = Path.Combine(Home, "bin", asm.GetName().Version.ToString());
+      // Lives in one place (Install): from anywhere else it copies itself there and starts that; Settings removes it.
+      Install.Paths();
+      if (Array.IndexOf(args, "--uninstall") >= 0) { Install.Remove(); return; }
+      if (!Install.Here()) { Install.CopyAndStart(args); return; }
       // Started again (a second double-click, or at sign-in while open): the running one comes to the front.
       bool first; var once = new Mutex(true, "Local\\" + Name + ".desk.app", out first);
       var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + Name + ".desk.show");
       if (!first) { show.Set(); return; }
       try { Directory.CreateDirectory(Home); Unpack(asm); }
       catch (Exception e) { Log("unpack: " + e); MessageBox.Show("Couldn't start: " + e.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+      Install.Register(); Installed = Array.IndexOf(args, "--installed") >= 0;
       Log("start " + asm.GetName().Version + ", " + Arch() + ", " + Site);
       Application.ThreadException += (s, e) => Log("error: " + e.Exception);
       AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("error: " + e.ExceptionObject);
@@ -142,6 +148,11 @@ namespace DeskApp {
       var signIn = Saved("sign-in.txt");
       SetSignIn(signIn != "off");
 
+      // A newer build being installed, or Settings removing it: this one quits.
+      var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Install.QuitName);
+      ThreadPool.RegisterWaitForSingleObject(quit, (s, t) => { try { BeginInvoke((Action)Quit); } catch { } }, null, -1, false);
+      if (Program.Installed) Notify(Program.Name + " is installed", "Open it from Start, or pin it to the taskbar. The downloaded file can be deleted.");
+      if (Program.Check) Program.Log("check installed " + (Install.Here() && File.Exists(Install.Lnk) && Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Install.Id) != null ? "yes" : "no"));
       ThreadPool.RegisterWaitForSingleObject(show, (s, t) => { try { BeginInvoke((Action)Bring); } catch { } }, null, -1, false);
       Load += (s, e) => Start();
       if (hidden) { Opacity = 0; ShowInTaskbar = false; }
