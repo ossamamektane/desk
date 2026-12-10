@@ -57,7 +57,9 @@
     // A field that fills its row (Notes' title and text); a frame you type in looks like a text box.
     "[data-desk-field]{width:100%;max-width:100%;box-sizing:border-box}iframe[data-desk-field]{border:1px solid " + LINE + "}" +
     "input::-webkit-search-decoration,input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}" +
-    "input[type=date]{min-height:1.5em}input::-webkit-date-and-time-value{text-align:left}" +
+    // A date field opens a list like a menu does, so it wears the menu's arrow, never the browser's calendar icon.
+    "input[type=date]{min-height:1.5em;padding-right:21px;background:#ffffff url(\"" + ARROW + "\") no-repeat right 6px center;cursor:pointer}input[type=date]:disabled{background-image:url(\"" + ARROW_OFF + "\")}" +
+    "input::-webkit-date-and-time-value{text-align:left}input::-webkit-calendar-picker-indicator{display:none}" +
     "select{padding:2px 21px 2px 4px;background:#ffffff url(\"" + ARROW + "\") no-repeat right 6px center;cursor:pointer}" +
     "select:disabled{background-image:url(\"" + ARROW_OFF + "\")}" +
     "input[type=checkbox]{width:13px;height:13px;padding:0;margin:0 3px 0 0;vertical-align:-2px;background:#ffffff no-repeat center;cursor:pointer}" +
@@ -90,7 +92,9 @@
     // The calendar (a date field's list): a month a page, the day picked black like a menu's.
     "#deskList table{border-collapse:collapse;margin:0 4px 4px}#deskList th{padding:2px 6px;font-weight:normal;color:" + OFF + "}" +
     "#deskList td{padding:4px 6px;text-align:right;cursor:pointer}#deskList td:empty{cursor:default}" +
-    "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default;text-align:center}#deskList [data-head] td[align=left]{text-align:left}#deskList [data-head] td[align=right]{text-align:right}";
+    "#deskList [data-head]{margin:0}#deskList [data-head] td{padding:6px 4px;cursor:default;text-align:center}#deskList [data-head] td[align=left]{text-align:left}#deskList [data-head] td[align=right]{text-align:right}" +
+    // The month's arrows: the menu's arrow turned sideways, bare like it (no box); pressed, black with the arrow white.
+    "#deskList [data-step]{border:none;background:none;padding:6px 8px;line-height:0;vertical-align:middle}#deskList [data-step] svg{display:block}";
   // A required field with nothing in it (spaces count as nothing).
   function empty(c) { return !!((c.validity && c.validity.valueMissing) || (typeof c.value === "string" && !c.value.trim())); }
   // Desk's own bubble, never the browser's (each draws its own, off the design): a white box with a popup's black
@@ -570,8 +574,14 @@
     // The month between its two arrows, like a popup's title between its buttons.
     var t = el("table"), r = t.insertRow(), head = r.insertCell(); head.colSpan = 7; head.setAttribute("role", "presentation");
     var row = head.appendChild(el("table")); row.width = "100%"; row.setAttribute("data-head", "");
-    // Plain buttons, < and >: never arrow symbols (an iPhone draws those as colored emoji; tests/no-emoji.cjs).
-    var hr = row.insertRow(), bc = hr.insertCell(), mid = hr.insertCell(), nc = hr.insertCell(), back = bc.appendChild(el("button", "<")), next = nc.appendChild(el("button", ">"));
+    // Drawn arrows, the menu's arrow on its side: never arrow symbols (an iPhone draws those as colored emoji; tests/no-emoji.cjs).
+    var arrow = function (left) {
+      var b = el("button"), g = doc.createElementNS("http://www.w3.org/2000/svg", "svg"), i;
+      g.setAttribute("width", "4"); g.setAttribute("height", "7"); g.setAttribute("shape-rendering", "crispEdges"); g.setAttribute("fill", "currentColor");
+      for (i = 0; i < 4; i++) { var p = doc.createElementNS("http://www.w3.org/2000/svg", "rect"); p.setAttribute("x", left ? 3 - i : i); p.setAttribute("y", i); p.setAttribute("width", "1"); p.setAttribute("height", 7 - 2 * i); g.appendChild(p); }
+      b.appendChild(g); return b;
+    };
+    var hr = row.insertRow(), bc = hr.insertCell(), mid = hr.insertCell(), nc = hr.insertCell(), back = bc.appendChild(arrow(true)), next = nc.appendChild(arrow(false));
     back.type = next.type = "button"; back.tabIndex = next.tabIndex = -1; back.setAttribute("data-step", "-1"); next.setAttribute("data-step", "1");
     back.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month"); bc.align = "left"; nc.align = "right";
     mid.align = "center"; mid.appendChild(el("b", cal.at.toLocaleDateString(undefined, { month: "long", year: "numeric" })));
