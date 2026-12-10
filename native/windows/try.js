@@ -25,7 +25,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   if (!fresh.includes("check installed yes")) { console.log("::error::The app didn't install itself (its folder, Start menu entry and Settings entry): native/windows/Install.cs."); process.exit(1); }
   const broke = fresh.split(/\r?\n/).filter((l) => / (icon|badge|overlay): /.test(l));
   if (broke.length) { console.log("::error::The app's icon or badge failed: " + broke.join(" | ")); process.exit(1); }
-  if (!fresh.includes("check icon ours")) { console.log("::error::Windows doesn't read the app's icon (it shows its blank one): native/make_icons.py windows."); process.exit(1); }
+  if (!fresh.includes("check icon ours")) { console.log("::error::The app's icon isn't Desk's at every size: " + ((fresh.match(/check icon (.*)/) || [])[1] || "not checked") + " (native/make_icons.py windows, native/windows/Icons.cs)."); process.exit(1); }
   console.log("Reminder reached Windows; badge updated; the icon is Desk's.");
   process.exit(0);
 })().catch((e) => { console.log("::error::" + e.message); process.exit(1); });

@@ -113,7 +113,7 @@ namespace DeskApp {
       Text = Program.Name;
       try { Icon = Icons.App(); trayIcon = Icons.Tray(0); } catch (Exception e) { Program.Log("icon: " + e.Message); }
       // --check: the icon Windows read from the .exe is Desk's (white corners, a black letter), not its blank app icon.
-      if (Program.Check) try { using (var exe = Icon.ExtractAssociatedIcon(Application.ExecutablePath)) using (var bmp = exe.ToBitmap()) { bool black = false; for (int iy = 0; iy < bmp.Height && !black; iy++) for (int ix = 0; ix < bmp.Width; ix++) { var c = bmp.GetPixel(ix, iy); if (c.A == 255 && c.R < 40 && c.G < 40 && c.B < 40) { black = true; break; } } var k = bmp.GetPixel(0, 0); Program.Log("check icon " + (black && k.A == 255 && k.R > 220 ? "ours" : "blank")); } } catch (Exception err) { Program.Log("check icon blank " + err.Message); }
+      if (Program.Check) try { Program.Log("check icon " + Icons.Check()); } catch (Exception err) { Program.Log("check icon blank " + err.Message); }
       AutoScaleMode = AutoScaleMode.Dpi;
       BackColor = Color.White;
       StartPosition = FormStartPosition.Manual;

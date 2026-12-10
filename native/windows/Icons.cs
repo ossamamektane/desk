@@ -17,8 +17,8 @@ namespace DeskApp {
     public static Icon App(int n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) return new Icon(s, n, n); }
 
     // The tray's: Desk's icon at the tray's size, with the count on a black circle at its lower right.
-    public static Icon Tray(int count) {
-      int n = SystemInformation.SmallIconSize.Width;
+    public static Icon Tray(int count) { return Tray(count, SystemInformation.SmallIconSize.Width); }
+    public static Icon Tray(int count, int n) {
       using (var bmp = new Bitmap(n, n)) using (var g = Graphics.FromImage(bmp)) using (var app = App(n)) {
         g.Clear(Color.Transparent); g.DrawIcon(app, new Rectangle(0, 0, n, n));
         if (count > 0) Dot(g, count, n, n * 5 / 8);
@@ -38,6 +38,31 @@ namespace DeskApp {
       using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
         g.DrawString(text, font, Brushes.White, r, format);
     }
+    // --check (the build's try.js): at every size Windows can ask for (each screen scale, 100% to 400%), what it shows is
+    // Desk's: the .exe's own icon (Start, a pinned taskbar button), app.ico's (title bar, taskbar, Alt+Tab) and the
+    // tray's with a badge on it, each that size, white in its corner and the black letter in it (beside the badge too).
+    // "ours", or what's wrong.
+    public static string Check() {
+      var bad = new System.Collections.Generic.List<string>();
+      foreach (var n in new[] { 16, 20, 24, 32, 40, 48, 64, 96, 128, 256 }) {
+        var h = new IntPtr[1]; var id = new uint[1];
+        if (PrivateExtractIcons(Application.ExecutablePath, 0, n, n, h, id, 1, 0) != 1 || h[0] == IntPtr.Zero) bad.Add("exe " + n + " unread");
+        else try { using (var i = Icon.FromHandle(h[0])) Look(i, n, false, "exe ", bad); } finally { DestroyIcon(h[0]); }
+        if (n <= 64) { using (var i = App(n)) Look(i, n, false, "app.ico ", bad); using (var i = Tray(3, n)) Look(i, n, true, "tray ", bad); }
+      }
+      return bad.Count == 0 ? "ours" : "blank " + string.Join(", ", bad.ToArray());
+    }
+    static void Look(Icon icon, int n, bool badged, string what, System.Collections.Generic.List<string> bad) {
+      using (var b = icon.ToBitmap()) {
+        if (b.Width != n || b.Height != n) { bad.Add(what + n + " is " + b.Width + "x" + b.Height); return; }
+        var k = b.GetPixel(0, 0); if (k.A < 250 || k.R < 220 || k.G < 220 || k.B < 220) bad.Add(what + n + " corner not white");
+        // The letter, left of where a badge can be (its circle starts 3/8 in).
+        bool letter = false; int right = badged ? n * 3 / 8 : n;
+        for (int y = 0; y < n && !letter; y++) for (int x = 0; x < right; x++) { var c = b.GetPixel(x, y); if (c.A > 200 && c.R < 60 && c.G < 60 && c.B < 60) { letter = true; break; } }
+        if (!letter) bad.Add(what + n + " no letter");
+      }
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string file, int index, int cx, int cy, IntPtr[] icons, uint[] ids, uint count, uint flags);
     static Icon Make(Bitmap bmp) { var h = bmp.GetHicon(); try { return (Icon)Icon.FromHandle(h).Clone(); } finally { DestroyIcon(h); } }
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
 
