@@ -262,19 +262,19 @@
   {
    "id": "mx6wwqbgm9de6g",
    "title": "Multilingual Phrase List",
-   "text": "Phrases I want to remember and use, written in Arabic letters.\n- مفعم بالحيوية\n- ربي يعطيك كلشي\n- ما عندي ما نعمل\n- زايد grade",
-   "html": "<div>Phrases I want to remember and use, written in Arabic letters.</div><div>- مفعم بالحيوية</div><div>- ربي يعطيك كلشي</div><p>- ما عندي ما نعمل</p><p>- زايد grade</p>",
+   "text": "Phrases I want to remember and use, in Darija, French, and English. Darija is written in Arabic letters; French and English words stay in Latin letters.\n- مفعم بالحيوية\n- ربي يعطيك كلشي\n- ما عندي ما نعمل\n- زايد grade",
+   "html": "<div>Phrases I want to remember and use, in Darija, French, and English. Darija is written in Arabic letters; French and English words stay in Latin letters.</div><div>- مفعم بالحيوية</div><div>- ربي يعطيك كلشي</div><p>- ما عندي ما نعمل</p><p>- زايد grade</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1796857449877,
+   "posAt": 1796861308698,
    "folder": "",
    "folderAt": 1796588287751,
-   "openedAt": 1796857449877,
+   "openedAt": 1796861308698,
    "createdAt": 1796263499068,
-   "updatedAt": 1796857449877
+   "updatedAt": 1796861308698
   },
   {
    "id": "mx6yghi33uz1jy",
