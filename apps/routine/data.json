@@ -7473,12 +7473,11 @@
    "snoozes": [],
    "steps": [
     "Do a Checklist of Jobs",
-    "Set Timer for 2h",
-    "Work Fast"
+    "Set Timer for 2h"
    ],
    "stepLog": [],
    "createdAt": 1796996837216,
-   "modifiedAt": 1797004140986,
+   "modifiedAt": 1797004159489,
    "deletedAt": null
   }
  ],
@@ -7799,7 +7798,7 @@
   },
   {
    "start": 1797003120000,
-   "end": 1797004080000
+   "end": 1797004140000
   }
  ]
 }
