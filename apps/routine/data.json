@@ -7448,7 +7448,7 @@
     "times": [],
     "weekdays": [],
     "afterWaking": 240,
-    "nextDue": "2026-12-11",
+    "nextDue": "2026-12-12",
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -7473,6 +7473,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "0935AD07-A6DD-49D8-8DBF-AC0EE0F4B616",
+     "kind": "done",
+     "at": 1797005101450,
+     "day": "2026-12-11",
+     "slot": null,
+     "previousDue": "2026-12-11",
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -7488,7 +7498,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796996837216,
-   "modifiedAt": 1797005091757,
+   "modifiedAt": 1797005101453,
    "deletedAt": null
   }
  ],
