@@ -7425,6 +7425,45 @@
    "createdAt": 1796857264484,
    "modifiedAt": 1796857271292,
    "deletedAt": 1796857271292
+  },
+  {
+   "id": "5C04A713-0BDA-4BD3-BBE6-D1FAF73AB2E0",
+   "title": "Work",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "hour",
+    "start": "2026-12-11",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 240,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-11",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Set Timer for 2h",
+    "Work Fast"
+   ],
+   "stepLog": [],
+   "createdAt": 1796996837216,
+   "modifiedAt": 1796996837256,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -7744,7 +7783,7 @@
   },
   {
    "start": 1796993400000,
-   "end": 1796996700000
+   "end": 1796996820000
   }
  ]
 }
