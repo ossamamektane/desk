@@ -7463,19 +7463,13 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-11",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "30361850-D44B-4ECB-9BB3-9421F7B98E10",
-     "kind": "done",
-     "at": 1797003521149,
-     "day": "2026-12-11",
-     "slot": 0,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
+     "at": 1797004094299
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "steps": [
     "Set Timer for 2h",
@@ -7483,7 +7477,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796996837216,
-   "modifiedAt": 1797003521150,
+   "modifiedAt": 1797004094300,
    "deletedAt": null
   }
  ],
