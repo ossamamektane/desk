@@ -5488,6 +5488,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "90324DDF-4904-458C-A4D6-A7871F467585",
+     "kind": "done",
+     "at": 1797014972224,
+     "day": "2026-12-11",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -5520,7 +5530,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1796915843215,
+   "modifiedAt": 1797014972226,
    "deletedAt": null
   },
   {
@@ -7555,8 +7565,7 @@
   "badge": true,
   "hideText": false,
   "hour24": true,
-  "modifiedAt": 1797014699972,
-  "putOff": true
+  "modifiedAt": 1797014699972
  },
  "activity": [
   {
