@@ -3,10 +3,7 @@
  "worker": "https://desk.ossamamektane.workers.dev",
  "workerAt": 1796348356347,
  "passcode": {
-  "salt": "0v0erf8dc9zp8k01lw3g1dj4d6pfu7qp6nunjg3xf42tj",
-  "hash": "559fecaea1dcb66b2f58dc43a652479f57d9d5f92a0164cb25fc38a390925388",
-  "rounds": 20000,
-  "at": 1796855416529
+  "at": 1797047601199
  },
  "ai": {
   "on": true,
