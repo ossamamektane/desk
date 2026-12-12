@@ -7566,7 +7566,15 @@
   "hideText": false,
   "hour24": true,
   "putOff": true,
-  "modifiedAt": 1797014699972
+  "modifiedAt": 1797041921371,
+  "stamps": {
+   "currency": 1797041921371,
+   "reminders": 1797014699972,
+   "badge": 1797014699972,
+   "hideText": 1797014699972,
+   "hour24": 1797014699972,
+   "putOff": 1797014699972
+  }
  },
  "activity": [
   {
