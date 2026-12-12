@@ -7530,6 +7530,42 @@
    "createdAt": 1796996837216,
    "modifiedAt": 1797005101453,
    "deletedAt": null
+  },
+  {
+   "id": "AEEEB594-DAF4-4114-9E5A-68D2D62FFBB7",
+   "title": "Organize You're Laptop",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-11",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 870,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-11",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1797047785556,
+   "modifiedAt": 1797047785635,
+   "deletedAt": null
   }
  ],
  "wakes": {
