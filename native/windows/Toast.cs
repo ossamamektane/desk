@@ -54,6 +54,12 @@ namespace DeskApp {
       try { return Marshal.GetObjectForIUnknown(f); } finally { Marshal.Release(f); }
     }
 
+    // Whether this Windows makes Desk's toasts (asked once: Windows 8 and newer do; Windows 7 has none).
+    static int works; // 0 not asked, 1 yes, 2 no
+    public static bool Works() {
+      if (works == 0) { try { Notifier(); works = 1; } catch (Exception e) { works = 2; Program.Log("toast: none here, balloons instead: " + e.Message); } }
+      return works == 1;
+    }
     // Shows it; false when Windows has no toasts (Windows 7) or refused it (the caller shows a balloon instead).
     public static bool Show(string title, string body, Action click) {
       try { Send(title, body, click); return true; }

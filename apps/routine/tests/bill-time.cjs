@@ -44,7 +44,7 @@ const T = (s) => new Date(s + 'Z').getTime();
   const fires = () => p.evaluate(() => remindersPlan(Date.now()).filter((x) => x.title === 'Rent').map((x) => new Date(x.date).getHours() + ':' + x.body).slice(0, 1).join());
   const plan = await p.evaluate(() => { const it = db.items.find((i) => i.title === 'Rent'); return { auto: it.autopay, r: it.reminder, times: it.schedule.times, line: itemDetails(it).replace(/&nbsp;/g, ' ') }; });
   plan.fires = await fires();
-  ok(plan.auto && plan.r === 'dayBefore' && plan.times.join() === '600' && /^10:Tomorrow at 10/.test(plan.fires) && /Counted as paid · Reminder the day before/.test(plan.line), 'a counted bill reminds the day before at its Time and says both: ' + JSON.stringify(plan));
+  ok(plan.auto && plan.r === 'dayBefore' && plan.times.join() === '600' && /^10:Due tomorrow at 10/.test(plan.fires) && /Counted as paid · Reminder the day before/.test(plan.line), 'a counted bill reminds the day before at its Time and says both: ' + JSON.stringify(plan));
   await p.evaluate(() => { db.items.find((i) => i.title === 'Rent').reminder = 'onTime'; });
   const day = await fires(), dayLine = await p.evaluate(() => itemDetails(db.items.find((i) => i.title === 'Rent')).replace(/&nbsp;/g, ' '));
   ok(/^10:/.test(day) && !/Tomorrow/.test(day) && /Counted as paid · Reminder on the day/.test(dayLine), 'on the day, at its Time: ' + day + ' / ' + dayLine);

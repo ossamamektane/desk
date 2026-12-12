@@ -459,7 +459,7 @@ $("noteForm").addEventListener("submit", (ev) => {
   saveDocs(); closeNote();
 });
 $("noteTitle").addEventListener("input", () => noteHeading(noteTitleText()));
-$("noteCancel").addEventListener("click", () => { if (noteChanged()) DeskLook.confirm("Discard your unsaved changes?", closeNote); else closeNote(); });
+$("noteCancel").addEventListener("click", () => { if (noteChanged()) DeskLook.confirm("Discard unsaved changes?", closeNote); else closeNote(); });
 $("noteDelete").addEventListener("click", () => { const d = noteEditing && (findDoc(noteEditing.id) || noteEditing); if (d) DeskLook.confirm("Delete this note?", () => { const n = Date.now(); Object.assign(d, { deletedAt: n, updatedAt: Math.max(n, (d.updatedAt || 0) + 1), text: "", html: "", title: "" }); saveDocs(); noteEditing = null; noteReady = false; forget(); closePanel(); }); });
 
 // ---------- Add / Edit ----------
@@ -499,7 +499,7 @@ $("addForm").addEventListener("submit", (ev) => {
 });
 $("addCancel").addEventListener("click", () => {
   const leave = () => { const back = editing && doc && doc.id === editing.id ? editing.id : null; editing = null; closePanel(); if (back) openDoc(back); };
-  if ($("docTitle").value !== initialTitle || $("docText").value !== initialText) DeskLook.confirm("Discard your unsaved changes?", leave); else leave();
+  if ($("docTitle").value !== initialTitle || $("docText").value !== initialText) DeskLook.confirm("Discard unsaved changes?", leave); else leave();
 });
 // Delete (in Edit): leaves a marker (no text), so other devices delete it too instead of bringing it back.
 $("deleteBtn").addEventListener("click", () => {
@@ -607,7 +607,7 @@ $("voice").addEventListener("change", () => { shared.voice = $("voice").value; a
 $("testVoice").addEventListener("click", async () => {
   const line = "Hi. This is how your texts will sound.";
   if (!Keys.worker()) { $("voiceHint").textContent = NO_WORKER; return; }
-  stop(); audio.src = SILENT; audio.play().catch(() => {}); $("testVoice").disabled = true; $("voiceHint").textContent = "Loading voice...";
+  stop(); audio.src = SILENT; audio.play().catch(() => {}); $("testVoice").disabled = true; $("voiceHint").textContent = "Loading voice…";
   try { const d = await fetchTTS(line, aiVoice()); audio.src = d.url; audio.playbackRate = shared.rate; sample = audio; await audio.play(); $("voiceHint").textContent = ""; }
   catch (e) { $("voiceHint").textContent = e.message; }
   $("testVoice").disabled = false;

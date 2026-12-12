@@ -37,7 +37,7 @@
   const extras = d => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !['app','version','settings','items'].includes(k)));
   const payload = () => ({...extras(data), app:NAME, version:2, settings:config(data), items:[...data.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
   const serialize = d => JSON.stringify({...extras(d),app:d.app,version:d.version,settings:config(d),items:[...d.items].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)});
-  const saveLocal = next => { try { localStorage.setItem(key, JSON.stringify(next)); data = next; return true; } catch (_) { DeskLook.alert('Could not save on this device. Free some storage and try again.'); return false; } };
+  const saveLocal = next => { try { localStorage.setItem(key, JSON.stringify(next)); data = next; return true; } catch (_) { DeskLook.alert('Couldn\'t save on this device. Free some storage and try again.'); return false; } };
   const nextStamp = () => data.items.reduce((t,r) => Math.max(t,r.modifiedAt + 1), Math.max(Date.now(), config(data).modifiedAt + 1));
   const alive = () => data.items.filter(x => !x.deletedAt && x.type !== 'category');
   const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
@@ -573,10 +573,10 @@
   function message(state,text) { syncState=state; if (window.parent !== window) window.parent.postMessage({shell:'sync',state,text},'*'); }
   function setKeys() { api=Keys.api(); repo=Keys.repo(); path='/repos/'+repo+'/contents/'+file; lastTag=''; if (!on()) message('off','Off: no worker or repository.'); else scheduleSync(0); }
   async function ensureBranch() {
-    let r=await gh('GET','/repos/'+repo+'/branches/'+branch); if (r.status===200) return; if (r.status!==404) throw Error('Could not check the data branch.');
-    r=await gh('GET','/repos/'+repo); if(r.status!==200 || !r.body || !r.body.default_branch) throw Error('Could not open the repository.');
-    r=await gh('GET','/repos/'+repo+'/git/ref/heads/'+encodeURIComponent(r.body.default_branch)); if(r.status!==200 || !r.body?.object?.sha) throw Error('Could not open the main branch.');
-    r=await gh('POST','/repos/'+repo+'/git/refs',{ref:'refs/heads/'+branch,sha:r.body.object.sha}); if(![201,422].includes(r.status)) throw Error('Could not create the data branch.');
+    let r=await gh('GET','/repos/'+repo+'/branches/'+branch); if (r.status===200) return; if (r.status!==404) throw Error('Couldn\'t check the data branch.');
+    r=await gh('GET','/repos/'+repo); if(r.status!==200 || !r.body || !r.body.default_branch) throw Error('Couldn\'t open the repository.');
+    r=await gh('GET','/repos/'+repo+'/git/ref/heads/'+encodeURIComponent(r.body.default_branch)); if(r.status!==200 || !r.body?.object?.sha) throw Error('Couldn\'t open the main branch.');
+    r=await gh('POST','/repos/'+repo+'/git/refs',{ref:'refs/heads/'+branch,sha:r.body.object.sha}); if(![201,422].includes(r.status)) throw Error('Couldn\'t create the data branch.');
   }
   function scheduleSync(ms=300) { if (!on() || corrupt) { if(corrupt) message('bad','Saved data could not be read.'); return; } clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,ms); }
   async function syncNow() {
@@ -585,14 +585,14 @@
     try { let done=false; for(let n=0;n<5 && !done;n++) {
       const got=await gh('GET',path+'?ref='+branch); if(api!==startApi || repo!==startRepo) { again=true; break; } let sha;
       if(got.status===200 && got.body) { sha=got.body.sha; let remote; try {remote=JSON.parse(unb64(got.body.content || ''));} catch (_) {throw Error('GitHub data could not be read.');} if(!sha || !validData(remote)) throw Error('GitHub data could not be read.');
-        const merged=merge(remote); if(serialize(merged)!==serialize(data)) { if(!saveLocal(merged)) throw Error('Could not save on this device.'); render(); planDaily(); }
+        const merged=merge(remote); if(serialize(merged)!==serialize(data)) { if(!saveLocal(merged)) throw Error('Couldn\'t save on this device.'); render(); planDaily(); }
         if(serialize(remote)===serialize(data)) {done=true; break;}
-      } else if(got.status===404 && got.body?.message !== 'Not allowed') await ensureBranch(); else throw Error('Could not reach GitHub. Check Desk > Sync.');
+      } else if(got.status===404 && got.body?.message !== 'Not allowed') await ensureBranch(); else throw Error('Couldn\'t reach GitHub. Check Desk > Sync.');
       const sent=serialize(payload()); const put=await gh('PUT',path,{message:'Update '+file,branch,content:b64(sent+'\n'),...(sha?{sha}:{})});
       if(api!==startApi || repo!==startRepo) {again=true; break;} if(put.status===200 || put.status===201) { done=true; if(sent!==serialize(payload())) again=true; }
-      else if(put.status===409 || put.status===422) await new Promise(ok=>setTimeout(ok,300+Math.random()*700)); else throw Error('Could not save to GitHub. Check Desk > Sync.');
-    } if(done) message('ok','Synced.'); else if(!again) throw Error('Could not sync. Trying again.'); }
-    catch(e) { message('bad',e.message || 'Could not sync. Trying again.'); }
+      else if(put.status===409 || put.status===422) await new Promise(ok=>setTimeout(ok,300+Math.random()*700)); else throw Error('Couldn\'t save to GitHub. Check Desk > Sync.');
+    } if(done) message('ok','Synced.'); else if(!again) throw Error('Couldn\'t sync. Trying again.'); }
+    catch(e) { message('bad',e.message || 'Couldn\'t sync. Trying again.'); }
     finally {busy=false; if(again) {again=false; scheduleSync(500);} }
   }
   async function poll() { if(!on() || corrupt || busy || !navigator.onLine) return; try { const r=await fetch(api+path+'?ref='+branch,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(lastTag?{'If-None-Match':lastTag}:{})}}); if(r.status===200) {const tag=r.headers.get('etag') || ''; if(!tag || tag!==lastTag) {lastTag=tag; scheduleSync(0);} } else if(r.status!==304) scheduleSync(0); } catch(_) {scheduleSync(0);} }

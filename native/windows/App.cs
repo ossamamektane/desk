@@ -258,14 +258,21 @@ window.DeskWindows={schedule:function(items){try{host.postMessage({type:'schedul
     void CheckReminders() {
       long now = Now();
       foreach (var key in fired.Where(x => x.Value < now - 3L * 86400000).Select(x => x.Key).ToArray()) fired.Remove(key);
-      if ((DateTime.UtcNow - lastTip).TotalSeconds < 12) return; // Do not replace simultaneous Windows balloons.
       var due = reminders.Values.Where(x => x.date <= now && x.date > now - 90000 && !fired.ContainsKey(x.id)).OrderBy(x => x.date).ToArray();
       if (due.Length == 0) return;
-      // Windows shows only one balloon per tray icon. Combine simultaneous reminders rather than replacing them.
-      string title = due.Length == 1 ? due[0].title : Program.Name;
-      string body = due.Length == 1 ? due[0].body : due.All(x => x.title == "Reminder") ? due.Length + " reminders" : string.Join("; ", due.Take(3).Select(x => x.title).ToArray()) + (due.Length > 3 ? " +" + (due.Length - 3) : "");
-      scheduledTip = true; lastTip = DateTime.UtcNow;
-      try { Notify(title, body); } catch (Exception e) { Program.Log("notification: " + e.Message); return; }
+      scheduledTip = true;
+      if (Toast.Works()) {
+        // Toasts stack: each reminder its own, worded by Routine (Say in apps/routine/app.js).
+        try { foreach (var x in due) Notify(x.title, x.body); } catch (Exception e) { Program.Log("notification: " + e.Message); return; }
+      } else {
+        if ((DateTime.UtcNow - lastTip).TotalSeconds < 12) return; // a balloon replaces the one before it
+        // One balloon per tray icon: several due together become one, said like Routine says several ("3 Reminders").
+        string title = due.Length == 1 ? due[0].title : due.Length + " Reminders";
+        var names = due.Select(x => x.title).ToList(); if (names.Count > 4) { names = names.Take(3).ToList(); names.Add((due.Length - 3) + " more"); }
+        string body = due.Length == 1 ? due[0].body : due.All(x => x.title == "Reminder") ? "" : names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1).ToArray()) + " and " + names[names.Count - 1];
+        lastTip = DateTime.UtcNow;
+        try { Notify(title, body); } catch (Exception e) { Program.Log("notification: " + e.Message); return; }
+      }
       // Only mark them delivered after Windows accepts the notification call.
       foreach (var item in due) fired[item.id] = item.date;
       try { File.WriteAllText(Path.Combine(Program.Home, "reminders-fired.json"), json.Serialize(fired)); } catch (Exception e) { Program.Log("reminder state: " + e.Message); }

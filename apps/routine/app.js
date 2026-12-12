@@ -443,6 +443,40 @@ function welcomeBack() {
 }
 // Each late task (or turn) is said once: when you're back and it's late. Not with Reminders off; with Hide Details
 // on, only "Reminder" (notice).
+// ---------- What a notification says (one place, for every case) ----------
+// The thing to do comes first, so a long name is never cut before it: one task or bill is its own name as the title,
+// what's left to know below (when, the amount, its steps or notes). Late says so before the name, with what it is
+// ("Late Task: Organize Your Laptop", never "Organize Your Laptop Is Late", which reads as the laptop being late),
+// then when it was due, today or days ago. Several at once: how many and what (2 Late Tasks, 3 Bills for Today),
+// their names below (the first 3 and "2 more" when there are over 4). Hide Details: only "Reminder" or "3 Reminders".
+const Say = {
+  // "Task", "Bill", or "Tasks and Bills" when both, made plural for n.
+  what(items, n) { const bills = items.filter((i) => I.hasCost(i)).length, w = (x) => x + (n === 1 ? "" : "s"); return !bills ? w("Task") : bills === items.length ? w("Bill") : "Tasks and Bills"; },
+  names(items) { const t = items.map((i) => I.title(i)); return Format.list(t.length > 4 ? t.slice(0, 3).concat([(t.length - 3) + " more"]) : t); },
+  // When it's (or was) due, seen on the day the notification shows (on; today when left out): "at 10:00 AM",
+  // "tomorrow at 9:00 AM", "yesterday at 10:00 AM", "Friday", "Thu, Nov 26 at 9:00 AM".
+  when(day, minute, on) {
+    const rel = Format.relative(day, on || clockNow().day), word = /^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel.toLowerCase() : rel;
+    if (minute == null) return word;
+    return (word === "today" ? "" : word + " ") + "at " + Format.time(minute);
+  },
+  // What else there is to know about one: its amount, else its steps, else its notes' first line.
+  details(item) {
+    if (I.hasCost(item)) return Format.money(item.cost, db.settings.currency);
+    if (I.steps(item).length) return Format.list(I.steps(item));
+    return (item.notes || "").split("\n")[0].slice(0, 90);
+  },
+  line(parts) { return parts.filter(Boolean).join(" · "); },
+  // At its time (or, for a bill, the day before: dayBefore).
+  due(item, day, minute, dayBefore) { return { title: I.title(item), body: Say.line([dayBefore ? "Due " + Say.when(day, minute, addDays(day, -1)) : "", Say.details(item)]), count: 1 }; },
+  // Due today, no time: one, or several together.
+  today(items) { return items.length === 1 ? { title: I.title(items[0]), body: Say.line(["Due today", Say.details(items[0])]), count: 1 } : { title: items.length + " " + Say.what(items, items.length) + " for Today", body: Say.names(items), count: items.length }; },
+  // Late: [{ item, day, minute, on }] (on: the day it shows, today when left out).
+  late(list) {
+    if (list.length === 1) { const x = list[0]; return { title: "Late " + Say.what([x.item], 1) + ": " + I.title(x.item), body: Say.line(["Due " + Say.when(x.day, x.minute, x.on), Say.details(x.item)]), count: 1 }; }
+    const items = list.map((x) => x.item); return { title: list.length + " Late " + Say.what(items, list.length), body: Say.names(items), count: list.length };
+  },
+};
 function tellLate() {
   if (!db.settings.reminders) return;
   const date = Date.now(), told = prefs.lateTold || (prefs.lateTold = {});
@@ -451,7 +485,8 @@ function tellLate() {
   if (!late.length) { savePrefs(); return; }
   for (const e of late) told[e.id] = date;
   savePrefs();
-  sayNow({ id: "late|" + date, title: late.length === 1 ? late[0].title + " Is Late" : late.length + " Late Tasks", body: late.length === 1 ? "" : Format.list(late.map((e) => e.title)) });
+  const list = late.map((e) => ({ item: findItem(e.itemID), day: e.day, minute: e.minute })).filter((x) => x.item);
+  if (list.length) sayNow(Object.assign({ id: "late|" + date }, Say.late(list)));
 }
 // A notification now, by the same way as reminders (the Mac, iPhone and Windows apps' own, or the browser's).
 let nowNotices = [];
@@ -500,7 +535,7 @@ function planReminders() {
 // A moment as the device's own clock shows it (the apps' timers run by it; time.js: Desk's own is the real time).
 function deviceTime(t) { return t + (Date.deskOffset ? Date.deskOffset() : 0); }
 // What a reminder says: with Hide Details on, only "Reminder", so nobody near the screen sees what it's about.
-function notice(p) { return db.settings.hideText ? { title: "Reminder", body: "" } : { title: p.title, body: p.body || "" }; }
+function notice(p) { return db.settings.hideText ? { title: (p.count || 1) > 1 ? p.count + " Reminders" : "Reminder", body: "" } : { title: p.title, body: p.body || "" }; }
 // Shows one notification (through the service worker when possible, so tapping it opens the app).
 function show(p) {
   const say = notice(p), opts = { body: say.body, tag: p.id, icon: Keys.icon };
@@ -531,15 +566,7 @@ function remindersPlan(from) {
   // `from` only sets which reminders to list (the page looks back 90 s); the day itself is worked out for right now.
   const date = from, now = Math.max(from, Date.now()), today = dayOf(now), clock = makeClock(now, rulesAt(now));
   const dayEnds = dDate(clock.day, C.reminderEnd(clock)), out = [], anytime = {};
-  // Notification text for one item.
-  const body = (item, dayBefore, minute) => {
-    const parts = [];
-    if (dayBefore) parts.push(minute != null ? "Tomorrow at " + Format.time(minute) : "Tomorrow");
-    if (I.hasCost(item)) parts.push(Format.money(item.cost, db.settings.currency));
-    if (!parts.length && I.steps(item).length) parts.push(Format.list(I.steps(item)));
-    if (!parts.length) { const n = (item.notes || "").split("\n")[0].slice(0, 90); if (n) parts.push(n); }
-    return parts.join(" · ");
-  };
+  // What each says: Say (above).
   for (const item of db.items) {
     // Every task at its time; a bill when its Remind Me asks, at its time or the day before (I.reminder).
     const reminder = I.reminder(item);
@@ -568,17 +595,17 @@ function remindersPlan(from) {
         const occ = occurrenceID(item.id, d, slot.key);
         if (reminder === "dayBefore" && !S.isHourly(s)) {
           const fire = dDate(addDays(d, -1), slot.minute != null ? slot.minute : 540);
-          if (fire > date) out.push({ id: "b|" + occ, date: fire, title: I.title(item), body: body(item, true, slot.minute) });
+          if (fire > date) out.push(Object.assign({ id: "b|" + occ, date: fire }, Say.due(item, d, slot.minute, true)));
           continue;
         }
         if (slot.minute == null) { (anytime[d] = anytime[d] || []).push(item); continue; }
         const fire = dDate(d, slot.minute);
-        if (fire > date) out.push({ id: "o|" + occ, date: fire, title: I.title(item), body: body(item, false) });
+        if (fire > date) out.push(Object.assign({ id: "o|" + occ, date: fire }, Say.due(item, d, slot.minute, false)));
         // Again until it's checked off, as often as you're rarely late on it (followUps).
-        const again = followUps(item, clock.day), was = "Was due at " + Format.time(slot.minute);
+        const again = followUps(item, clock.day), late = Say.late([{ item, day: d, minute: slot.minute, on: d }]);
         for (let k = 1; k <= again.times && slot.minute + k * again.every < end; k++) {
           const at = fire + k * again.every * 60e3;
-          if (at > date) out.push({ id: "f" + k + "|" + occ, date: at, title: I.title(item), body: [was, body(item, false)].filter(Boolean).join(" · ") });
+          if (at > date) out.push(Object.assign({ id: "f" + k + "|" + occ, date: at }, late));
         }
       }
     }
@@ -586,8 +613,7 @@ function remindersPlan(from) {
   for (const [d, list] of Object.entries(anytime)) {
     const fire = dDate(d, 540);
     if (fire <= date) continue;
-    if (list.length === 1) out.push({ id: "o|" + occurrenceID(list[0].id, d, null), date: fire, title: I.title(list[0]), body: body(list[0], false) });
-    else out.push({ id: "a|" + d, date: fire, title: "Today", body: Format.list(list.map(I.title)) });
+    out.push(Object.assign({ id: list.length === 1 ? "o|" + occurrenceID(list[0].id, d, null) : "a|" + d, date: fire }, Say.today(list)));
   }
   return out.sort((a, b) => a.date - b.date).slice(0, 60);
 }
