@@ -218,10 +218,10 @@
    "html": "<div>Words I want to remember and use, in any language. Darija and Arabic words are written in Arabic letters; other languages stay in Latin letters. The pronunciation in parentheses shows how to say each one with the right accent; capitals mark the stressed part.</div><div>- سراح (sraah)</div><div>- مخار (mkhaar)</div><div>- SMIC (smeek)</div><div>- سلعة (SEL-a)</div><div>- المحل (el-ma-HALL)</div><div>- ضربة (DER-ba)</div><div>- صورة (SOO-ra)</div><div>- صوت (SOOT)</div><div>- صوت و صورة (soot oo SOO-ra)</div><div>- كمنجة (ka-MAN-zha)</div><div>- Outfit (OWT-fit)</div><div>- Fashion Week (FASH-un week)</div><div>- Cassette (ka-SET)</div><div>- Masque (mask)</div><div>- سخانة (skha-NA)</div><div>- عبد (ABD)</div><div>- العافية (el-AAF-ya)</div><div>- جهاز (zh-HAAZ)</div><div>- واجد (WAA-zhed)</div><div>- حاضر (HAA-der)</div><div>- موجود (moo-ZHOOD)</div><div>- تسالا (t-SAA-la)</div><div>- نصراني (nes-RAA-nee)</div><div>- جد (ZHEDD)</div><div>- رب البيت (rabb el-BEET)</div><div>- تيساع (tee-SAA)</div><div>- بساطة (ba-SAA-ta)</div><div>- ضحيكة (deh-HEE-ka)</div><div>- زبيدة (zbee-DA)</div><div>- علقمة (al-KA-ma)</div><div>- باك (BAAK)</div><div>- Bar (bar)</div><div>- الغرّاف (el-ghor-RAAF)</div><div>- ملاعين (ma-la-EEN)</div><div>- عصفور (as-FOOR)</div><div>- نسر (NSER)</div><div>- ملائكة (ma-LA-ee-ka)</div><div>- سلطعون (sal-ta-OON)</div><div>- صغارين (sgha-REEN)</div><div>- معليكش (ma-a-LEEKSH)</div><div>- علاش (a-LAASH)</div><div>- واه (WAAH)</div><div>- تسسس (tsss)</div><div>- Pause (pohz)</div><div>- البليدة (el-blee-DA)</div><div>- نايت (NAYT)</div><div>- من عند الخالق (men and el-KHAA-lek)</div><div>- طالعة (TAAL-a)</div><div>- كوسالة (koo-SAA-la)</div><div>- من الصفر (men es-SEFR)</div><div>- Repartir à zéro (ruh-par-TEER ah zay-ROH)</div><div>- ولا عليك (wa-LA a-LEEK)</div><div>- بجهد (b-ZHEHD)</div><div>- Hallelujah (hal-uh-LOO-yuh)</div><div>- مبروك (mab-ROOK)</div><div>- ما شاء الله (MAA-shaa-al-LAAH)</div><div>- يا هلا (ya HA-la)</div><div>- يا خرا (ya KHRA)</div><div>- شنو هاد (SHNOO haad)</div><div>- يا ظالمة (ya ZAAL-ma)</div><div>- Voilà (vwah-LAH)</div><div>- Muah (MWAH)</div><div>- Delicioso (deh-lee-SYOH-soh)</div><div>- Bueno (BWEH-noh)</div><div>- Primo (PREE-moh)</div><div>- صورة ديالي (SOO-ra dyaa-LEE)</div><div>- Congé (kohn-ZHAY)</div><div>- Barbie Girl (BAR-bee gurl)</div><div>- Sweet (sweet)</div><div>- البضاعة (el-bi-DAA-a)</div><div>- الإضاءة (el-ee-DAA-a)</div><div>- النقود (en-noo-KOOD)</div><div>- العقل المدبر (el-A-kel el-mo-DAB-bir)</div><div>- تيستيو (tes-TEEW)</div><div>- Les commentaires (lay koh-mahn-TEHR)</div><div>- La Boîte à merveilles (lah BWAHT ah mehr-VAY)</div><div>- Boîte à gants (BWAHT ah GAHN)</div><div>- Silicone (see-lee-KOHN)</div><div>- Madre (MAH-dreh)</div><div>- سلامة (sa-LAA-ma)</div><div>- العيد الكبير (el-EED el-k-BEER)</div><div>- عرقلة (ar-KA-la)</div><div>- تحت (TAHT)</div><div>- سعار (s-AAR)</div><div>- تودر (t-WED-der)</div><div>- اختفى (KHTA-fa)</div><div>- بلا منازع (bla mo-NAA-za)</div><div>- Número uno (NOO-meh-roh OO-noh)</div><div>- بلان خايب (blaan KHAA-yeb)</div><div>- Le coin (luh KWAN)</div><div>- Moral (moh-RAHL)</div><div>- سطا (STA)</div><div>- خبيت (khab-BEET)</div><div>- دوام (d-WAAM)</div><div>- سكينة (sa-KEE-na)</div><div>- فراغ (f-RAAGH)</div><div>- Morceaux (mor-SOH)</div><div>- هاداك (HAA-daak)</div><div>- بلاش (b-LAASH)</div><div>- عمل (a-MEL)</div><div>- Ultra (ool-TRAH)</div><div>- Orgasme (or-GAHSM)</div><div>- Error 404</div>",
    "isNote": true,
    "pos": {
-    "s": 0,
-    "c": 0
+    "s": 4,
+    "c": 5
    },
-   "posAt": 1797049123601,
+   "posAt": 1797049134135,
    "openedAt": 1797049118683,
    "createdAt": 1796235758595,
    "updatedAt": 1797049113511
@@ -626,11 +626,11 @@
   }
  ],
  "shared": {
-  "rate": 1.75,
+  "rate": 1,
   "follow": true,
   "mix": false,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1797014790423,
+  "modifiedAt": 1797049137250,
   "sort": "added",
   "folders": []
  }
