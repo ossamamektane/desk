@@ -51,9 +51,8 @@ const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&":
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 // ---------- Storage ----------
-function defaultCurrency() {
-  try { const r = new Intl.Locale(navigator.language).maximize().region; return { MA: "MAD", FR: "EUR", DE: "EUR", ES: "EUR", GB: "GBP", US: "USD", CA: "CAD" }[r] || "USD"; } catch (e) { return "USD"; }
-}
+// See keys.js (the currency your Desk uses, else where you are).
+function defaultCurrency() { return window.Keys && Keys.defaultCurrency ? Keys.defaultCurrency() : "USD"; }
 // True if this device shows 24-hour time. Default for the 24-Hour Time setting.
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
 // Empty saved data for a first launch. settings sync to every device (each setting by itself, the newest change of it wins: actions.js mergeSettings).
@@ -508,6 +507,26 @@ function show(p) {
   try { new Notification(say.title, opts); } catch (e) {}
 }
 // Every reminder from now on: [{ key, at, title, body }]. Same rules as the app's reminders.
+// A late task's reminder comes again until you check it off, as often as you're rarely late on it: of its last 20
+// times (before today), the share skipped, done over an hour after its time, or never checked off. Rarely late
+// (under 1 in 5): every 30 minutes, 6 more times, since being late means you missed it. Sometimes (up to 3 in 5):
+// every 2 hours, 3 more times. Usually late: no more, its time is only a rough plan and repeating would be noise.
+// Too new to tell (under 3 times): as sometimes.
+function followUps(item, today) {
+  const s = item.schedule; let n = 0, late = 0;
+  if (S.isHourly(s) || s.kind === "goal") return { times: 0, every: 0 };
+  for (let o = 1; o <= 60 && n < 20; o++) {
+    const d = addDays(today, -o);
+    if (!S.occurs(s, d) || (s.kind === "repeating" && d < item.trackFrom) || I.wasPaused(item, d) || (item.createdAt && dDate(d, LONGEST_DAY) < item.createdAt)) continue;
+    for (const slot of S.slots(s, d, db.wakes[d], LONGEST_DAY)) {
+      if (slot.minute == null) continue;
+      const e = I.entry(item, d, slot.key); n++;
+      if (!e || e.kind !== "done" || e.at > dDate(d, slot.minute) + 3600e3) late++;
+    }
+  }
+  const share = n < 3 ? 0.4 : late / n;
+  return share < 0.2 ? { times: 6, every: 30 } : share <= 0.6 ? { times: 3, every: 120 } : { times: 0, every: 0 };
+}
 function remindersPlan(from) {
   // `from` only sets which reminders to list (the page looks back 90 s); the day itself is worked out for right now.
   const date = from, now = Math.max(from, Date.now()), today = dayOf(now), clock = makeClock(now, rulesAt(now));
@@ -555,6 +574,12 @@ function remindersPlan(from) {
         if (slot.minute == null) { (anytime[d] = anytime[d] || []).push(item); continue; }
         const fire = dDate(d, slot.minute);
         if (fire > date) out.push({ id: "o|" + occ, date: fire, title: I.title(item), body: body(item, false) });
+        // Again until it's checked off, as often as you're rarely late on it (followUps).
+        const again = followUps(item, clock.day), was = "Was due at " + Format.time(slot.minute);
+        for (let k = 1; k <= again.times && slot.minute + k * again.every < end; k++) {
+          const at = fire + k * again.every * 60e3;
+          if (at > date) out.push({ id: "f" + k + "|" + occ, date: at, title: I.title(item), body: [was, body(item, false)].filter(Boolean).join(" · ") });
+        }
       }
     }
   }

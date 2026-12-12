@@ -113,6 +113,7 @@ namespace DeskApp {
       Text = Program.Name;
       try { Icon = Icons.App(); trayIcon = Icons.Tray(0); } catch (Exception e) { Program.Log("icon: " + e.Message); }
       // --check: the icon Windows read from the .exe is Desk's (white corners, a black letter), not its blank app icon.
+      if (Program.Check) try { Program.Log("check toast " + Toast.Check()); } catch (Exception err) { Program.Log("check toast failed " + err.GetType().Name + " " + err.Message); }
       if (Program.Check) try { Program.Log("check icon " + Icons.Check()); } catch (Exception err) { Program.Log("check icon blank " + err.Message); }
       AutoScaleMode = AutoScaleMode.Dpi;
       BackColor = Color.White;
@@ -138,7 +139,7 @@ namespace DeskApp {
       menu.Items.Add("Quit", null, (s, e) => Quit());
       tray.Icon = trayIcon ?? Icon; tray.Text = Program.Name; tray.ContextMenuStrip = menu; tray.Visible = true;
       tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Bring(); };
-      tray.BalloonTipClicked += (s, e) => { Bring(); if (scheduledTip) Call("location.hash=\"#routine\""); else Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); };
+      tray.BalloonTipClicked += (s, e) => Clicked(scheduledTip);
       menu.Items.Insert(1, new ToolStripMenuItem("Test Notification", null, (s, e) => { scheduledTip = false; Notify(Program.Name, "Notifications are working."); }));
       try { fired = json.Deserialize<Dictionary<string, long>>(Saved("reminders-fired.json") ?? "{}") ?? new Dictionary<string, long>(); } catch { fired = new Dictionary<string, long>(); }
       reminderTimer.Tick += (s, e) => CheckReminders(); reminderTimer.Start();
@@ -292,10 +293,16 @@ window.DeskWindows={schedule:function(items){try{host.postMessage({type:'schedul
     static readonly string[] States = { "", "no user", "full screen", "full screen game", "presentation", "on", "quiet hours (first hour)", "app full screen" };
     void Notify(string title, string body) {
       try { int st; if (SHQueryUserNotificationState(out st) == 0) Program.Log("notification (" + (st >= 0 && st < States.Length ? States[st] : st.ToString()) + "): " + title); } catch { }
+      // A toast, kept in the Notification Center (Toast.cs); its click, like the balloon's, comes back here.
+      bool scheduled = scheduledTip;
+      if (Toast.Show(string.IsNullOrEmpty(title) ? Program.Name : title, body ?? "", () => { try { BeginInvoke((Action)(() => Clicked(scheduled))); } catch { } })) return;
       // Windows needs some text: a title alone is shown as the text.
       if (string.IsNullOrEmpty(body)) tray.ShowBalloonTip(10000, "", string.IsNullOrEmpty(title) ? Program.Name : title, ToolTipIcon.None);
       else tray.ShowBalloonTip(10000, title, body, ToolTipIcon.None);
     }
+
+    // A notification clicked: Desk comes up, at Routine for a reminder, else as the page's notification says (onclick).
+    void Clicked(bool scheduled) { Bring(); if (scheduled) Call("location.hash=\"#routine\""); else Call("try{var n=window.__deskNote;if(n&&n.onclick)n.onclick({target:n})}catch(e){}"); }
 
     void Call(string js) { try { web.CoreWebView2?.ExecuteScriptAsync(js); } catch { } }
 

@@ -17,5 +17,13 @@ await say([{shell:'active'}]);ok(await count()===1,'the other app waits 20 minut
 await p.evaluate(()=>localStorage.setItem('desk-nudged-at',String(Date.now()-21*60000)));await say([{shell:'active'}]);
 ok(await fr('aims').evaluate(()=>__notes.length)===1&&await fr('belongings').evaluate(()=>__notes.length)===1,'20 minutes later, the other one');
 await p.evaluate(()=>localStorage.setItem('desk-nudged-at','0'));await say([{shell:'active'}]);ok(await count()===2,'never twice a day');
+ok(await fr('aims').evaluate(()=>JSON.parse(localStorage.getItem('aims-data')).seen.nudged>0),'the reminder is saved, so your other devices skip it today');
+const put=async(app,seen)=>{await p.evaluate(([k,seen])=>{const d=JSON.parse(localStorage.getItem(k));d.seen=seen;localStorage.setItem(k,JSON.stringify(d));},[app+'-data',seen]);await fr(app).evaluate(()=>location.reload());};
+const again=async(seen)=>{await p.evaluate(()=>{localStorage.removeItem('aims-data-reminder');localStorage.removeItem('belongings-data-reminder');localStorage.setItem('desk-nudged-at','0');});await put('aims',seen);await put('belongings',{nudged:Date.now()});await p.waitForTimeout(2500);await say([{shell:'active'}]);return await fr('aims').evaluate(()=>__notes.length);};
+ok(await again({reviewed:Date.now()-1000})===0,'looked at the list since waking (on any device): no reminder');
+ok(await again({})===1,'not looked at: the reminder comes');
+await put('aims',{});await p.waitForTimeout(2500);await p.evaluate(()=>{location.hash='#aims'});await p.waitForTimeout(500);
+for(let k=0;k<6;k++){await p.mouse.move(300+k*10,400);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(1600);}
+ok(await p.evaluate(()=>(JSON.parse(localStorage.getItem('aims-data')).seen||{}).reviewed>0),'the list on screen, touched, for 8 seconds: you looked');
 ok(/when you check off a task in Routine/.test(await fr('aims').evaluate(()=>{document.querySelector('[data-tab=settings]').click();return document.getElementById('reminderStatus').textContent;})),'Settings says when it comes');
 await b.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

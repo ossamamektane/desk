@@ -324,6 +324,25 @@
   }
   // Desk's icon: the page's full one (apple-touch-icon), icon-HASH.png (tools/versions.py names it by its content), so a new one shows at once everywhere.
   var iconLink = document.querySelector('link[rel="apple-touch-icon"]'), icon = iconLink ? iconLink.href : root.href + "icon.png";
+  // The currency a new list starts with: the one your Desk uses (shared by your devices), else where you are: the
+  // country in the device's language (fr-MA), else Desk's time zone's (Africa/Casablanca), else the language's usual one.
+  var EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" ");
+  var MONEY = { MA: "MAD", DZ: "DZD", TN: "TND", EG: "EGP", SA: "SAR", AE: "AED", QA: "QAR", GB: "GBP", US: "USD", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF",
+    JP: "JPY", CN: "CNY", IN: "INR", BR: "BRL", MX: "MXN", TR: "TRY", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN", RU: "RUB", ZA: "ZAR", KR: "KRW", SG: "SGD", HK: "HKD" };
+  var ZONES = { "Africa/Casablanca": "MA", "Africa/El_Aaiun": "MA", "Africa/Algiers": "DZ", "Africa/Tunis": "TN", "Africa/Cairo": "EG", "Asia/Riyadh": "SA", "Asia/Dubai": "AE", "Asia/Qatar": "QA",
+    "Europe/London": "GB", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Brussels": "BE", "Europe/Amsterdam": "NL", "Europe/Lisbon": "PT",
+    "Europe/Zurich": "CH", "Europe/Istanbul": "TR", "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US", "America/Toronto": "CA",
+    "America/Vancouver": "CA", "America/Montreal": "CA", "America/Sao_Paulo": "BR", "America/Mexico_City": "MX", "Australia/Sydney": "AU", "Asia/Tokyo": "JP", "Asia/Shanghai": "CN", "Asia/Kolkata": "IN" };
+  function money(region) { return region ? (EURO.indexOf(region) >= 0 ? "EUR" : MONEY[region] || "") : ""; }
+  function defaultCurrency() {
+    var c = sharedGet("currency"); if (/^[A-Z]{3}$/.test(c || "")) return c;
+    var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]), i, m, found;
+    for (i = 0; i < langs.length; i++) { m = /-([A-Z]{2})\b/i.exec(String(langs[i])); if (m && (found = money(m[1].toUpperCase()))) return found; }
+    var zone = Date.deskZone; if (!zone || zone === "device") try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    if ((found = money(ZONES[zone]))) return found;
+    try { if ((found = money(new Intl.Locale(langs[0]).maximize().region))) return found; } catch (e) {}
+    return "USD";
+  }
   window.Keys = {
     app: app, icon: icon,
     // Where the Mac, iPhone, Android and Windows apps are downloaded: the repository's releases.
@@ -335,7 +354,7 @@
     // shareNow(): a synced setting just changed here (lock.js): save it in Desk's file now.
     shareNow: function () { share(true); },
     // shared.get("currency"), shared.set("currency", "MAD"): see sharedSet.
-    shared: { get: sharedGet, set: sharedSet }, pollDue: pollDue,
+    shared: { get: sharedGet, set: sharedSet }, pollDue: pollDue, defaultCurrency: defaultCurrency,
     check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);

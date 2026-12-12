@@ -62,13 +62,15 @@
       }
       settings={...settings,browseSessions:combined};
     }
-    return {...extras(local), ...extras(remote), app:local.app, version:2, settings, items:[...map.values()]};
+    const seen = seenMerge(local, remote);
+    return {...extras(local), ...extras(remote), ...(Object.keys(seen).length ? {seen} : {}), app:local.app, version:2, settings, items:[...map.values()]};
   }
+  // When you last surely looked at this list and when Desk last reminded you (data.seen.reviewed / nudged), shared
+  // by all your devices: the later of each wins, so looking on one device means no other reminds you that day.
+  const seenOf = d => d && d.seen && typeof d.seen === 'object' && !Array.isArray(d.seen) ? d.seen : {};
+  function seenMerge(a, b) { const out = {...seenOf(a), ...seenOf(b)}; for (const k of Object.keys(out)) { const t = Math.max(+seenOf(a)[k] || 0, +seenOf(b)[k] || 0); if (t) out[k] = t; else delete out[k]; } return out; }
   const header = (title,right='',detail='') => '<tr><td '+(!shops ? 'colspan="2" ' : '')+'width="100%" bgcolor="#f2f2f7" valign="bottom" height="40"><small>'+escape(title.toUpperCase())+'</small>'+(detail ? '<br><small>'+escape(detail)+'</small>' : '')+'</td><td bgcolor="#f2f2f7" align="right" valign="bottom" nowrap>'+right+'</td></tr>';
-  function defaultCurrency() {
-    const c = Keys.shared.get('currency'); if (/^[A-Z]{3}$/.test(c || '')) return c;
-    try { const r = new Intl.Locale(navigator.language).maximize().region; return {MA:'MAD',FR:'EUR',DE:'EUR',ES:'EUR',GB:'GBP',US:'USD',CA:'CAD'}[r] || 'USD'; } catch (_) { return 'USD'; }
-  }
+  const defaultCurrency = () => Keys.defaultCurrency(); // see keys.js
   // Settings merge one by one: each has its own time (settings.stamps), and the newer of each wins. A device that
   // hasn't synced yet changing one (the currency) never turns the others back to their defaults (Reminders off, the
   // sort gone) on every device, as a whole settings object, newest wins, did. A default never set by anyone has no
@@ -84,7 +86,7 @@
     out.modifiedAt = Math.max(+l.modifiedAt || 0, +r.modifiedAt || 0); if ((rawL && rawL.stamps) || (rawR && rawR.stamps)) out.stamps = stamps;
     return out;
   }
-  const config = d => ({currency: defaultCurrency(), reminders:false, modifiedAt:0, ...(d.settings || {}), currency:(d.settings && d.settings.currency) || defaultCurrency()});
+  const config = d => ({currency: defaultCurrency(), reminders:true, modifiedAt:0, ...(d.settings || {}), currency:(d.settings && d.settings.currency) || defaultCurrency()});
   // The sort applies to what's still to do. "recent" (an older Belongings choice) now means Name:
   // checked items always keep the order they were checked in.
   const sortMode = d => ['name','low','high'].includes(d.settings?.sort) ? d.settings.sort : 'name';
@@ -418,8 +420,26 @@
     const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() + (Date.deskOffset ? Date.deskOffset() : 0) - 60000) : [];
     const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
   }
+  // Desk is sure you're holding the device when it's unlocked and you touched it in the last minute (DeskHere).
+  const hereNow = () => { let h = null; try { h = window.top.DeskHere; } catch (_) {} if (!h || typeof h.last !== 'function') return document.visibilityState === 'visible'; const t = h.last(); return t > 0 && Date.now() - t < 60000; };
+  // Since you woke up (Routine's wake-up time, shared by your devices), else since midnight.
+  let lastWoke = null;
+  const since = () => { const t = Date.now(); if (Number.isFinite(lastWoke) && lastWoke <= t && t - lastWoke < 16 * 3600e3) return lastWoke; const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+  function markSeen(kind) { const t = Math.max(Date.now(), (+seenOf(data)[kind] || 0) + 1); if (saveLocal({...data, seen:{...seenOf(data), [kind]:t}})) scheduleSync(0); }
+  // You surely looked: the list on screen (this app shown, its list, not Settings or an edit), Desk unlocked and
+  // touched in the last minute, for 8 seconds without a break. Then no reminder until you wake up again.
+  let lookedFor = 0;
+  setInterval(() => {
+    if (shops || corrupt) return;
+    let shown = false; try { shown = window.parent === window || (typeof window.parent.DeskShown === 'function' && window.parent.DeskShown() === ID); } catch (_) {}
+    if (!shown || $('tab-list').hidden || editing || document.visibilityState !== 'visible' || !hereNow()) { lookedFor = 0; return; }
+    if ((lookedFor += 2000) < 8000) return;
+    lookedFor = 0; if ((+seenOf(data).reviewed || 0) < since()) markSeen('reviewed');
+  }, 2000);
   function nudge(woke) {
+    if (Number.isFinite(woke)) lastWoke = woke;
     if (shops || corrupt || !config(data).reminders || !alive().some(r => aims ? !r.done : !r.owned && !r.paused)) return;
+    if (Math.max(+seenOf(data).reviewed || 0, +seenOf(data).nudged || 0) >= since() || !hereNow()) return;
     if (native ? nativePermission !== 'granted' : typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const now = new Date(), t = now.getTime(), day = [now.getFullYear(),now.getMonth()+1,now.getDate()].join('-'), k = key + '-reminder';
     let state; try { state = JSON.parse(localStorage.getItem(k) || '{}'); } catch (_) { state = {}; }
@@ -431,6 +451,7 @@
     if (due) state.sent = true;
     try { localStorage.setItem(k, JSON.stringify(state)); if (due) localStorage.setItem('desk-nudged-at', String(t)); } catch (_) { return; }
     if (!due) return;
+    markSeen('nudged');
     if (native) { nativeItems = [{id:'review-'+day, date:t + 2000 + (Date.deskOffset ? Date.deskOffset() : 0), title:NAME, body:review()}]; planDaily(); return; }
     try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
   }

@@ -368,6 +368,8 @@
   window.addEventListener("online", connect);
   Keys.onChange(connect);
   var woke = null, nudgeTimer = 0;
+  // Which app is on screen, for an app that needs to know you see it (Aims and Belongings: you looked at the list).
+  window.DeskShown = function () { return onSync ? null : current; };
   function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ shell: "nudge", woke: woke }, "*"); } catch (e) {} }
   // Back after away (lock.js DeskHere: the first touch after 5 quiet minutes, or unlocking): every app hears it, with
   // when you left, and the daily reminders get their moment (nudge).
