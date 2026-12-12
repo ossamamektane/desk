@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="time.js?v=3"></script><script src="look.js?v=66"></script>
+<meta charset="utf-8"><script src="time.js?v=3"></script><script src="look.js?v=67"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,10 +15,16 @@
 <title>Desk</title>
 <!-- Loading: until every part is in (Desk's font, the open app's page and its tabs, laid out), only "Loading…" shows,
      never a half-drawn page (shell.js, reveal). Underneath, everything lays itself out as usual, just unseen. -->
-<style>html.deskLoading body>*{visibility:hidden}html.deskLoading body>#deskLoading{visibility:visible}html.deskLocked body>#lockView{visibility:visible}html.deskLoading.deskLocked #deskLoading{display:none}#deskLoading{display:none}html.deskLoading #deskLoading{display:block;position:fixed;left:0;right:0;top:45%;text-align:center}#deskSmall{display:none}@media (max-width:239px){html,body{overflow:hidden}body>*{visibility:hidden!important}body>#deskSmall{visibility:visible!important;display:block;position:fixed;left:0;right:0;top:40%;padding:0 8px;text-align:center}}</style>
-<script>document.documentElement.className += " deskLoading";</script>
+<style>html.deskLoading body>*{visibility:hidden}html.deskLoading body>#deskLoading{visibility:visible}html.deskLocked body>#lockView{visibility:visible}html.deskLoading.deskLocked #deskLoading{display:none}#deskLoading{display:none}html.deskLoading #deskLoading{display:block;position:fixed;left:0;right:0;top:45%;text-align:center}#deskOld{display:none}html.deskOld body>*{visibility:hidden!important}html.deskOld #deskLoading,html.deskOld #lockView{display:none!important}html.deskOld body>#deskOld{visibility:visible!important;display:block;position:fixed;left:0;right:0;top:40%;padding:0 8px;text-align:center}#deskSmall{display:none}@media (max-width:239px){html,body{overflow:hidden}body>*{visibility:hidden!important}body>#deskSmall{visibility:visible!important;display:block;position:fixed;left:0;right:0;top:40%;padding:0 8px;text-align:center}}</style>
+<script>document.documentElement.className += " deskLoading";
+// A browser too old for Desk (it can't read the apps' code, or Desk stops on something it lacks while loading):
+// one notice, like Screen Too Small, never a half-drawn page (shell.js deskBroken for an app that stops).
+window.deskBroken = function (why) { var h = document.documentElement; if (!/\bdeskOld\b/.test(h.className)) h.className += " deskOld"; var w = document.getElementById("deskOldWhy"); if (w && why) w.textContent = why; };
+window.deskFixed = function () { if (window.deskOldEngine) return; var h = document.documentElement; h.className = h.className.replace(/\s*\bdeskOld\b/g, ""); };
+try { new Function("var a = {b: 1}; return ({...a}).b ?? a?.b;"); } catch (e) { window.deskOldEngine = true; deskBroken(""); }
+window.addEventListener("error", function (e) { var m = String((e && e.message) || "").replace(/^Uncaught /, ""); if (/\bdeskLoading\b/.test(document.documentElement.className) && !/\bdeskOld\b/.test(document.documentElement.className) && /^(SyntaxError|TypeError|ReferenceError)\b/.test(m)) deskBroken(m.slice(0, 160)); });</script>
 </head>
-<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><div id="deskLoading">Loading…</div><!-- Narrower than 240 (the smallest Desk is made for), text would break a letter a line: this says so instead, like Loading…, until the window is wider. --><div id="deskSmall"><b><font size="4">Screen Too Small</font></b><br><small>Make the window wider to use Desk.</small></div><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
+<body bgcolor="#f2f2f7" marginwidth="0" marginheight="0" leftmargin="0" topmargin="0"><div id="deskLoading">Loading…</div><!-- Narrower than 240 (the smallest Desk is made for), text would break a letter a line: this says so instead, like Loading…, until the window is wider. --><div id="deskOld"><b><font size="4">Browser Too Old</font></b><br><small>Update it, or open Desk in Chrome.</small><br><small id="deskOldWhy"></small></div><div id="deskSmall"><b><font size="4">Screen Too Small</font></b><br><small>Make the window wider to use Desk.</small></div><!-- Phones and tablets upright: Desk fills the screen. Wide screens (shell.js sets it): a white page, Desk in a column
      as tall as the window between two thin gray lines (the header has Desk's thick black line), right of the middle like SodaGift's
      site, and on its left (when there's room) Desk's name, its apps and a code to open it on a phone (#deskSide). --><!-- The lock (lock.js): Desk's page starts hidden; lock.js shows it, or (with a passcode set) only this until it's typed. --><div id="lockView" hidden><form id="lockForm"><table width="100%" cellpadding="8" cellspacing="0"><tr><td height="120"></td></tr><tr><td align="center"><font size="5"><b>Desk</b></font></td></tr><tr><td align="center"><label for="lockInput">Passcode</label><br><input type="password" id="lockInput" required size="20" autocomplete="off" enterkeyhint="go"></td></tr><tr><td align="center"><button type="submit">Unlock</button></td></tr><tr><td align="center"><small id="lockNote" role="alert" hidden></small></td></tr></table></form></div><table id="deskPage" hidden width="100%" cellpadding="0" cellspacing="0"><tr><td id="deskSide" align="center" valign="middle" hidden></td><td width="1" bgcolor="#000000" hidden></td><td id="deskBox" data-modal-room valign="top" bgcolor="#f2f2f7">
 <!-- Desk: the bar, Sync and one frame per app. Each app is its own page in apps/NAME/
@@ -65,11 +71,11 @@
 </td><td width="1" bgcolor="#000000" hidden></td><td id="deskEnd" hidden></td></tr></table><noscript><p align="center">Desk needs JavaScript.</p></noscript>
 <script src="connection.js?v=4"></script>
 <script src="keys.js?v=33"></script>
-<script src="apps.js?v=284"></script>
+<script src="apps.js?v=285"></script>
 <script src="qr.js?v=1"></script>
 <script src="modal.js?v=35"></script>
-<script src="lock.js?v=10"></script><script src="zone.js?v=7"></script>
+<script src="lock.js?v=12"></script><script src="zone.js?v=7"></script>
 <script src="ai.js?v=8"></script>
-<script src="shell.js?v=74"></script>
+<script src="shell.js?v=77"></script>
 </body>
 </html>

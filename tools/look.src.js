@@ -9,6 +9,10 @@
 //   font; checkboxes, radio buttons and menu arrows drawn in pixels; a pressed button turns black.
 // - Menus (<select>) open Desk's own list (a white box with a popup's black border), not the device's.
 // - Tabs: DeskTab() (below).
+// Older browsers (Android 8's, older iPhones'): what Desk's pages use that they lack, added here, once, for all.
+(function (E) {
+  if (E && !E.replaceChildren) E.replaceChildren = function () { while (this.lastChild) this.removeChild(this.lastChild); for (var i = 0; i < arguments.length; i++) this.appendChild(typeof arguments[i] === "string" ? document.createTextNode(arguments[i]) : arguments[i]); };
+})(window.Element && Element.prototype);
 (function () {
   var R = "data:font/woff;base64,@@R@@";
   var B = "data:font/woff;base64,@@B@@";
@@ -644,11 +648,17 @@
   if (app) {
     page += "html.deskWait body>*{visibility:hidden!important}html.deskWait body::before{content:\"Loading\2026\";position:fixed;left:0;right:0;top:45%;text-align:center;visibility:visible}";
     document.documentElement.className += " deskWait";
-    var READY_MAX = 8000, readyTimer = setTimeout(function () { DeskLook.ready(); }, READY_MAX);
-    window.DeskLook.ready = function () {
+    var READY_MAX = 8000, readyTimer = setTimeout(function () { DeskLook.ready(true); }, READY_MAX);
+    // A browser missing something the app needs stops it before it's drawn: Desk says so (shell.js "broken"),
+    // never a half-drawn or blank page.
+    window.addEventListener("error", function (e) {
+      var m = String((e && e.message) || "").replace(/^Uncaught /, "");
+      if (!window.deskReady && /^(SyntaxError|TypeError|ReferenceError)\b/.test(m)) try { window.parent.postMessage({ shell: "broken", error: m.slice(0, 160) }, "*"); } catch (x) {}
+    });
+    window.DeskLook.ready = function (late) {
       if (window.deskReady) return; window.deskReady = true; clearTimeout(readyTimer);
       var html = document.documentElement; html.className = html.className.replace(/\s*\bdeskWait\b/g, ""); if (!html.className) html.removeAttribute("class"); // nothing left behind
-      try { if (window.parent !== window) window.parent.postMessage({ shell: "ready" }, "*"); } catch (e) {}
+      try { if (window.parent !== window) window.parent.postMessage({ shell: "ready", late: late === true }, "*"); } catch (e) {}
     };
   } else window.DeskLook.ready = function () {};
   var s = document.createElement("style"); s.textContent = css + page + still; (document.head || document.documentElement).appendChild(s);

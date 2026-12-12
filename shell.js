@@ -377,11 +377,13 @@
   function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nudgeSoon(); });
   window.addEventListener("message", function (e) {
-    var m = e.data; if (!m || (m.shell !== "badge" && m.shell !== "sync" && m.shell !== "open-app" && m.shell !== "native-permission" && m.shell !== "woke" && m.shell !== "active" && m.shell !== "ready")) return;
+    var m = e.data; if (!m || (m.shell !== "badge" && m.shell !== "sync" && m.shell !== "open-app" && m.shell !== "native-permission" && m.shell !== "woke" && m.shell !== "active" && m.shell !== "ready" && m.shell !== "broken")) return;
     for (var id in made) if (made[id].contentWindow === e.source) {
       if (m.shell === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
       if (m.shell === "active") { nudge(); return; }
-      if (m.shell === "ready") { if (loadState[id] === "drawing" || loadState[id] === "slow") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
+      // An app this browser can't run (look.js "broken"): Desk says Browser Too Old while it's the one open.
+      if (m.shell === "broken") { if (!broken.hasOwnProperty(id)) broken[id] = String(m.error || ""); checkBroken(); return; } // the first error says what's missing
+      if (m.shell === "ready") { if (!m.late) { delete broken[id]; checkBroken(); } if (loadState[id] === "drawing" || loadState[id] === "slow") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
       if (m.shell === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ shell: "native-permission", permission: permissionState }, "*"); } return; }
       if (m.shell === "sync") { syncMessage(id, m); return; }
       if (m.shell === "open-app") { show(id); return; }
@@ -517,6 +519,7 @@
   }
   // Shows the bar for what's open.
   function render() {
+    checkBroken();
     var a = find(current);
     // The app you're in (or Sync) is marked like the current tab: bold, in a box (look.js, DeskTab).
     for (var j = 0; j < APPS.length; j++) mark(document.querySelector('#appLinks a[data-app="' + APPS[j].id + '"]'), label(APPS[j].name, counts[APPS[j].id] || 0), !onSync && APPS[j].id === current, "#" + APPS[j].id);
@@ -601,6 +604,8 @@
     else leave();
   }
   var resetSync = function () {};
+  var broken = {};
+  function checkBroken() { if (!window.deskBroken) return; var why = !onSync && current && broken.hasOwnProperty(current) ? broken[current] : null; if (why != null) deskBroken(why); else deskFixed(); }
   function show(id) {
     var a = find(id); if (!a) return;
     if (current !== a.id) leaveCurrent(function () { enter(a); }); else enter(a);

@@ -80,11 +80,20 @@
     window.dispatchEvent(new Event("resize")); // the page lays itself out again now that it shows
     back(); // typing the passcode: surely you, holding the device
   }
-  var tryTimer = 0;
-  $("lockForm").addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(tryTimer); unlock(false); });
-  $("lockInput").addEventListener("input", function () { clearTimeout(tryTimer); $("lockNote").hidden = true; if ($("lockInput").value.length >= 4) tryTimer = setTimeout(function () { unlock(true); }, 250); });
-  // Enter on any keyboard (some Android ones send no form submit, only the key).
-  $("lockInput").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); clearTimeout(tryTimer); unlock(false); } });
+  var tryTimer = 0, enteredAt = 0;
+  $("lockForm").addEventListener("submit", function (e) { enter(e); });
+  $("lockInput").addEventListener("input", function () { enteredAt = 0; clearTimeout(tryTimer); $("lockNote").hidden = true; if ($("lockInput").value.length >= 4) tryTimer = setTimeout(function () { unlock(true); }, 250); });
+  // Enter (Go) on any keyboard: some Android ones send no form submit, only the key, and some only on its release
+  // (keyup) or as a line break typed (beforeinput); the first of them that comes unlocks, once per press (a new
+  // character typed or a tap on Unlock starts a new one).
+  $("lockForm").addEventListener("mousedown", function () { enteredAt = 0; });
+  $("lockForm").addEventListener("touchstart", function () { enteredAt = 0; });
+  function enter(e) { if (e.preventDefault) e.preventDefault(); if (Date.now() - enteredAt < 600) return; enteredAt = Date.now(); clearTimeout(tryTimer); unlock(false); }
+  function isEnter(e) { return e.key === "Enter" || e.keyCode === 13 || e.which === 13; }
+  $("lockInput").addEventListener("keydown", function (e) { if (isEnter(e)) enter(e); });
+  $("lockInput").addEventListener("keypress", function (e) { if (isEnter(e)) enter(e); });
+  $("lockInput").addEventListener("keyup", function (e) { if (isEnter(e)) enter(e); });
+  $("lockInput").addEventListener("beforeinput", function (e) { if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") enter(e); });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { awayAt = clock(); seen(); } else { if (awayAt && clock() - awayAt >= AWAY_MS) away(awayAt); focusLock(); }
   });
