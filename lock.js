@@ -1,5 +1,7 @@
 // Read README.md and AGENTS.md before changing Desk's behavior or design.
-// Passcode: Desk asks for it when it opens, and when you come back after 5 minutes away, so someone holding your
+// Passcode: Desk asks for it when it opens, and when you come back after 5 minutes away (DeskHere, below: no touch,
+// key or scroll anywhere in Desk, Desk hidden, or the device asleep; the same in a browser, the apps, a Desk window
+// left open on a computer or over Remote Desktop), so someone holding your
 // phone or computer can't look inside. Set in Sync (in the bar, or tap Desk). The same on every device: it's kept
 // (shell-passcode) as a salted hash, 20,000 rounds of SHA-256, and keys.js puts that in Desk's file on the data
 // branch, which is public; a short passcode could still be guessed from it by someone determined (the owner chose this).
@@ -54,25 +56,64 @@
   function stillOpen() {
     try { var s = saved(), v = (sessionStorage.getItem(SEEN) || "").split(" "); return !!s && v[0] === s.hash && Date.now() - (+v[1] || 0) < AWAY_MS; } catch (e) { return false; }
   }
+  // While locked, html has deskLocked: the lock shows even while Desk is still loading behind it (index.html), and
+  // unlocking before it's in shows "Loading…", never a half-drawn page.
+  var html = document.documentElement, setLocked = function (on) { locked = on; html.className = html.className.replace(/\s*\bdeskLocked\b/g, "") + (on ? " deskLocked" : ""); };
+  function focusLock() { if (locked && !document.hidden) try { $("lockInput").focus(); } catch (e) {} }
   function lock(atStart) {
     if (!saved()) { if (!locked) $("deskPage").hidden = false; return; }
     if (locked) return;
     if (atStart && stillOpen()) { $("deskPage").hidden = false; seen(); return; }
     try { sessionStorage.removeItem(SEEN); } catch (e) {}
-    locked = true; $("deskPage").hidden = true; $("lockView").hidden = false;
+    setLocked(true); $("deskPage").hidden = true; $("lockView").hidden = false;
     $("lockInput").value = ""; $("lockNote").textContent = ""; $("lockNote").hidden = true;
-    setTimeout(function () { if (locked) $("lockInput").focus(); }, 0);
+    setTimeout(focusLock, 0);
   }
-  function unlock() {
-    if (!matches($("lockInput").value)) { $("lockNote").textContent = "Wrong passcode."; $("lockNote").hidden = false; $("lockInput").value = ""; $("lockInput").focus(); return; }
+  // The right passcode opens Desk as soon as it's typed (a moment after the last key): no Unlock or Enter needed.
+  // Enter (or Unlock) with a wrong one says so.
+  function unlock(quiet) {
+    if (!locked) return;
+    if (!matches($("lockInput").value)) { if (quiet) return; $("lockNote").textContent = "Wrong passcode."; $("lockNote").hidden = false; $("lockInput").value = ""; $("lockInput").focus(); return; }
     var s = saved(); if (+s.rounds !== ROUNDS || !s.at) store($("lockInput").value); // saved before: the new way, then it syncs
-    locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = ""; mark();
+    setLocked(false); $("lockView").hidden = true; $("deskPage").hidden = false; $("lockInput").value = ""; $("lockNote").hidden = true; mark();
+    try { $("lockInput").blur(); } catch (e) {}
     window.dispatchEvent(new Event("resize")); // the page lays itself out again now that it shows
+    back(); // typing the passcode: surely you, holding the device
   }
-  $("lockForm").addEventListener("submit", function (e) { e.preventDefault(); unlock(); });
+  var tryTimer = 0;
+  $("lockForm").addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(tryTimer); unlock(false); });
+  $("lockInput").addEventListener("input", function () { clearTimeout(tryTimer); $("lockNote").hidden = true; if ($("lockInput").value.length >= 4) tryTimer = setTimeout(function () { unlock(true); }, 250); });
+  // Enter on any keyboard (some Android ones send no form submit, only the key).
+  $("lockInput").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); clearTimeout(tryTimer); unlock(false); } });
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { awayAt = Date.now(); seen(); } else if (awayAt && Date.now() - awayAt >= AWAY_MS) lock();
+    if (document.hidden) { awayAt = clock(); seen(); } else { if (awayAt && clock() - awayAt >= AWAY_MS) away(awayAt); focusLock(); }
   });
+
+  // ---------- Here or away (DeskHere) ----------
+  // One answer, for all of Desk, to "is someone holding this device now?". Here: a touch, key or wheel in Desk
+  // or any app (look.js tells it from every page and popup). Away: none for 5 minutes, Desk hidden 5 minutes, or the
+  // device asleep (Desk's timers stopped: a beat came over a minute late). With a passcode, away locks Desk.
+  // Back (the first touch after away; with a passcode, unlocking): every app hears { shell: "back", from } (shell.js),
+  // so Routine asks "Did you sleep?" and says what's late, and Aims and Belongings give their daily reminder, while
+  // you're surely there to see them. The device's own clock times it (a corrected one, time.js, can jump).
+  var clock = Date.now.raw || Date.now, lastHere = clock(), beat = clock(), awayFrom = 0, backs = [];
+  function away(from) { if (!awayFrom) awayFrom = from || lastHere; if (saved()) lock(); }
+  function back() {
+    var from = awayFrom; awayFrom = 0; lastHere = clock();
+    if (!from) return;
+    var at = Date.now() - (clock() - from); // in Desk's time
+    for (var i = 0; i < backs.length; i++) try { backs[i](at); } catch (e) {}
+  }
+  function touch() {
+    if (locked) return;
+    var t = clock(); if (!awayFrom && t - lastHere >= AWAY_MS) awayFrom = lastHere;
+    if (awayFrom) back(); else lastHere = t;
+  }
+  setInterval(function () {
+    var t = clock(), was = beat; beat = t;
+    if (t - was > 60e3) away(was); else if (!awayFrom && t - lastHere >= AWAY_MS) away(lastHere);
+  }, 15e3);
+  window.DeskHere = { touch: touch, last: function () { return awayFrom || locked ? 0 : Date.now() - (clock() - lastHere); }, isAway: function () { return !!awayFrom || locked; }, onBack: function (fn) { backs.push(fn); } };
   // Sync's Passcode row: On or Off, with Turn On (Change once on) and Turn Off. Turn On and Change open a popup like
   // Shops's New Folder (modal.js): type it, then again (no browser dialogs: the Mac and phone apps don't show them);
   // Save once both match. Cancel, Escape or leaving Sync closes it, typed boxes emptied.
@@ -107,9 +148,9 @@
   var wasOn = !!saved();
   if (window.Keys) Keys.onChange(function () {
     var on = !!saved();
-    if (on && !wasOn) lock(); else if (!on && locked) { locked = false; $("lockView").hidden = true; $("deskPage").hidden = false; }
+    if (on && !wasOn) lock(); else if (!on && locked) { setLocked(false); $("lockView").hidden = true; $("deskPage").hidden = false; }
     wasOn = on; fill();
   });
   function reset() { closeEditor(); }
-  window.DeskLock = { lock: lock, reset: reset, isLocked: function () { return locked; }, sha256: sha256 };
+  window.DeskLock = { lock: lock, reset: reset, isLocked: function () { return locked; }, focus: focusLock, sha256: sha256 };
 })();

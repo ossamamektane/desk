@@ -56,7 +56,7 @@ function defaultCurrency() {
 }
 // True if this device shows 24-hour time. Default for the 24-Hour Time setting.
 const deviceUses24 = (() => { try { const hc = new Intl.DateTimeFormat(LOC, { hour: "numeric" }).resolvedOptions().hourCycle; return hc === "h23" || hc === "h24"; } catch (e) { return false; } })();
-// Empty saved data for a first launch. settings sync to every device (newest change wins, settings.modifiedAt).
+// Empty saved data for a first launch. settings sync to every device (each setting by itself, the newest change of it wins: actions.js mergeSettings).
 function blankData() { return { items: [], wakes: {}, wakeStamps: {}, wakesModifiedAt: 0, settings: { currency: defaultCurrency(), reminders: true, badge: true, hideText: false, hour24: deviceUses24, modifiedAt: 0 } }; }
 // Every task has a day and a time. One without (saved by an older version, imported, or written by the AI):
 // - a task's "any day" (3 times a week) becomes set days spread over the week or month, at its reminder time if it had one;
@@ -121,7 +121,17 @@ let now = Date.now();
 // Saves tasks and bills.
 const persist = () => localStorage.setItem(KEY, JSON.stringify(db));
 // Saves the sleep log.
-const saveSleep = () => localStorage.setItem(SLEEP_KEY, JSON.stringify(sleepLog));
+// The question ("Did you sleep?", "What time did you wake up?") and its answers ("Not Yet", "Not Now") are one for
+// every device: asked on one, it shows on all; answered on one, it goes from all (sharedSleep, synced, newest wins:
+// actions.js). Any change to them here is stamped (sharedAt) and sent at once, and Desk's live signal brings it to
+// the others in a second or two. The first question on a new device stays its own.
+const sharedSleep = () => { const q = sleepLog.question; return { question: q && !q.first ? { from: q.from, auto: !!q.auto, to: q.to || null } : null, stillUpAt: sleepLog.stillUpAt || null, dismissedAt: sleepLog.dismissedAt || null, quietUntil: sleepLog.quietUntil || null }; };
+let sleepShared = JSON.stringify(sharedSleep());
+const saveSleep = () => {
+  const text = JSON.stringify(sharedSleep());
+  if (text !== sleepShared) { sleepShared = text; sleepLog.sharedAt = Math.max(Date.now(), (sleepLog.sharedAt || 0) + 1); if (typeof scheduleSync === "function" && typeof syncOn === "function" && syncOn()) setTimeout(() => scheduleSync(0), 0); }
+  localStorage.setItem(SLEEP_KEY, JSON.stringify(sleepLog));
+};
 // Saves this device's settings.
 const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 // Item by ID (including deleted ones).
@@ -419,6 +429,34 @@ function userHere() {
   if (lastInput - was >= IDLE_MS) tick(); // back after a quiet stretch: maybe ask "Did you sleep?"
 }
 for (const ev of ["pointerdown", "keydown", "touchstart", "wheel", "scroll", "focus"]) window.addEventListener(ev, userHere, { passive: true, capture: true });
+// The last touch, key or wheel anywhere in Desk (lock.js DeskHere: any app counts, and none while it's locked or
+// away), or in Routine itself when it's open on its own.
+function lastHere() { try { const h = window.top.DeskHere; if (h) return h.isAway() ? 0 : Math.max(h.last(), window.top === window ? lastInput : 0); } catch (e) {} return lastInput; }
+// Back after away (Desk's { shell: "back" }: the first touch after 5 quiet minutes, or the passcode typed): surely
+// you, holding the device. Routine looks again now: a "Did you sleep?" this brings shows Routine (whatever app was
+// open), and what's late is said once, in a notification, while you're there to see it.
+function welcomeBack() {
+  lastInput = Date.now();
+  const had = sleepLog.question;
+  tick();
+  if (!had && sleepLog.question && window.parent !== window) try { window.parent.postMessage({ shell: "open-app" }, "*"); } catch (e) {}
+  tellLate();
+}
+// Each late task (or turn) is said once: when you're back and it's late. Not with Reminders off; with Hide Details
+// on, only "Reminder" (notice).
+function tellLate() {
+  if (!db.settings.reminders) return;
+  const date = Date.now(), told = prefs.lateTold || (prefs.lateTold = {});
+  const late = P.agenda(db.items, clockNow()).tasks.filter((e) => e.state === "late" && !told[e.id]);
+  for (const k of Object.keys(told)) if (told[k] < date - 3 * 864e5) delete told[k];
+  if (!late.length) { savePrefs(); return; }
+  for (const e of late) told[e.id] = date;
+  savePrefs();
+  sayNow({ id: "late|" + date, title: late.length === 1 ? late[0].title + " Is Late" : late.length + " Late Tasks", body: late.length === 1 ? "" : Format.list(late.map((e) => e.title)) });
+}
+// A notification now, by the same way as reminders (the Mac, iPhone and Windows apps' own, or the browser's).
+let nowNotices = [];
+function sayNow(p) { nowNotices = nowNotices.filter((n) => n.date > Date.now() - 120e3).concat([Object.assign({ date: Date.now() + 1000 }, p)]); planReminders(); }
 // Runs at the start of every minute and when the page comes back: updates the time, checks sleep, re-renders, plans reminders.
 function tick() {
   const date = Date.now();
@@ -429,7 +467,7 @@ function tick() {
   if (newDay) cleanUp();
   // Like the app being open on iPhone: you count as here only if Routine is on screen and you
   // touched, typed, or scrolled in the last few minutes (a tab left open overnight doesn't count).
-  if (document.visibilityState === "visible" && date - lastInput < IDLE_MS) { checkSleep(lastUse); noteActivity(); }
+  if (document.visibilityState === "visible" && date - lastHere() < IDLE_MS) { checkSleep(lastUse); noteActivity(); }
   render();
   planReminders();
   if (reloadWhenIdle) reloadIfIdle();
@@ -441,7 +479,7 @@ function planReminders() {
   clearTimeout(planReminders.timer);
   if (NATIVE) {
     // The Mac app schedules the next 60 reminders itself, so they ring even when the window is closed.
-    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).filter((p) => p.date > date).map((p) => Object.assign({ id: p.id, date: p.date }, notice(p))) : [];
+    const date = Date.now(), items = db.settings.reminders && nativePermission === "granted" ? remindersPlan(date).concat(nowNotices).filter((p) => p.date > date).map((p) => Object.assign({ id: p.id, date: deviceTime(p.date) }, notice(p))) : [];
     const text = JSON.stringify(items);
     if (text !== nativeSent) { nativeSent = text; toNative({ type: "reminders", items }); }
     return;
@@ -449,17 +487,19 @@ function planReminders() {
   // The Windows app keeps the plan in its own timer, so a hidden WebView cannot delay every reminder.
   // An older .exe has no bridge and continues to use the browser path below.
   if (window.DeskWindows && typeof window.DeskWindows.schedule === "function") {
-    const date = Date.now(), items = db.settings.reminders ? remindersPlan(date - 90e3).filter((p) => !prefs.fired[p.id]).map((p) => Object.assign({ id: p.id, date: p.date }, notice(p))) : [];
+    const date = Date.now(), items = db.settings.reminders ? remindersPlan(date - 90e3).concat(nowNotices).filter((p) => !prefs.fired[p.id]).map((p) => Object.assign({ id: p.id, date: deviceTime(p.date) }, notice(p))) : [];
     window.DeskWindows.schedule(items); return;
   }
   if (!db.settings.reminders || typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  const date = Date.now(), planned = remindersPlan(date - 90e3);
+  const date = Date.now(), planned = remindersPlan(date - 90e3).concat(nowNotices).sort((a, b) => a.date - b.date);
   for (const p of planned) if (p.date <= date && !prefs.fired[p.id]) { prefs.fired[p.id] = p.date; show(p); }
   for (const k of Object.keys(prefs.fired)) if (prefs.fired[k] < date - 3 * 864e5) delete prefs.fired[k];
   savePrefs();
   const next = planned.find((p) => p.date > date);
   if (next) planReminders.timer = setTimeout(planReminders, Math.min(next.date - date + 500, 30 * 60e3));
 }
+// A moment as the device's own clock shows it (the apps' timers run by it; time.js: Desk's own is the real time).
+function deviceTime(t) { return t + (Date.deskOffset ? Date.deskOffset() : 0); }
 // What a reminder says: with Hide Details on, only "Reminder", so nobody near the screen sees what it's about.
 function notice(p) { return db.settings.hideText ? { title: "Reminder", body: "" } : { title: p.title, body: p.body || "" }; }
 // Shows one notification (through the service worker when possible, so tapping it opens the app).

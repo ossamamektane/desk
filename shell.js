@@ -133,20 +133,22 @@
   };
   function setLoad(id, state) { if (loadState[id] === state) return; loadState[id] = state; if (id === current) render(); }
   // Loading (index.html): Desk shows only "Loading…" until its parts are in: its font, and the page you're on (the
-  // open app's page with its tabs and its font, Sync, or the lock), laid out. Then all of it at once, never a
-  // half-drawn page (tabs in the wrong font, out of place), on any phone however slow. An app still opening after
-  // LOAD_MAX shows its own Opening/Try Again, like any time.
-  var LOAD_MAX = 8000, loadStart = Date.now(), revealTimer = setInterval(reveal, 50);
+  // open app's page with its tabs, its font and its saved things, or Sync), laid out. Then all of it at once, never a
+  // half-drawn page (tabs in the wrong font, out of place, names on top of each other), on any phone however slow:
+  // it never shows early because of time. An app that can't open says so in Desk's own page ("Is Taking a While",
+  // "Couldn't Open", no internet, each with Try Again), which is a whole page too. With a passcode the lock shows
+  // meanwhile (lock.js, deskLocked) and everything loads behind it; unlocked before it's in, "Loading…" again.
+  var revealTimer = setInterval(reveal, 50);
   function reveal() {
     var html = document.documentElement; if (!/\bdeskLoading\b/.test(html.className)) { clearInterval(revealTimer); return; }
-    var a = find(current), st = a && loadState[a.id], late = Date.now() - loadStart > LOAD_MAX;
-    var shown = onSync || !$("lockView").hidden || (a && st && st !== "starting" && st !== "loading" && st !== "drawing");
-    if (!shown && !late) return;
+    var a = find(current), st = a && loadState[a.id];
+    var shown = onSync || (a && st && st !== "starting" && st !== "loading" && st !== "drawing");
+    if (!shown) return;
     clearInterval(revealTimer);
     var docs = [document]; if (a && st === "ready" && !onSync) try { docs.push(made[a.id].contentDocument); } catch (e) {}
     var waits = docs.map(function (d) { return d && d.fonts && d.fonts.ready ? d.fonts.ready.catch(function () {}) : null; });
-    var done = function () { fit(); html.className = html.className.replace(/\s*\bdeskLoading\b/g, ""); };
-    Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, late ? 0 : 3000); })]).then(function () { requestAnimationFrame(function () { fit(); requestAnimationFrame(done); }); });
+    var done = function () { fit(); html.className = html.className.replace(/\s*\bdeskLoading\b/g, ""); if (window.DeskLock) DeskLock.focus(); };
+    Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 8000); })]).then(function () { requestAnimationFrame(function () { fit(); requestAnimationFrame(done); }); });
   }
   function loading(a) {
     clearTimeout(loadTimers[a.id]); delete missingApp[a.id]; loadState[a.id] = "starting";
@@ -180,7 +182,7 @@
     // after DRAW_MAX at most. A page without Desk's look (a missing folder's) shows at once.
     var drawn = true; try { drawn = !!f.contentWindow.deskReady || !f.contentWindow.DeskLook; } catch (e) {}
     setLoad(a.id, drawn ? "ready" : "drawing");
-    if (!drawn) loadTimers[a.id] = setTimeout(function () { if (loadState[a.id] === "drawing") setLoad(a.id, "ready"); }, DRAW_MAX);
+    if (!drawn) loadTimers[a.id] = setTimeout(function () { if (loadState[a.id] === "drawing") setLoad(a.id, "slow"); }, DRAW_MAX);
     return true;
   }
   var DRAW_MAX = 9000;
@@ -355,6 +357,8 @@
     s.onmessage = function (e) { var m = null; try { m = JSON.parse(e.data); } catch (x) {} if (m && typeof m.file === "string") heard(m.file); };
     s.onclose = function () { if (sock !== s) return; sock = null; clearInterval(sockPing); sockTimer = setTimeout(connect, sockWait); sockWait = Math.min(sockWait * 2, 60000); };
   }
+  // Whether the live signal is on now: the apps then check for changes themselves only rarely (keys.js pollDue).
+  window.DeskLive = { on: function () { return !!(sock && sock.readyState === 1); } };
   function syncApp(id) { if (made[id]) try { made[id].contentWindow.postMessage({ shell: "sync-now" }, "*"); } catch (e) {} }
   function heard(file) {
     if (file === "data.json") { Keys.shareNow(); return; } // Desk's own file: the worker, the passcode, AI on or off
@@ -365,6 +369,9 @@
   Keys.onChange(connect);
   var woke = null, nudgeTimer = 0;
   function nudge() { clearTimeout(nudgeTimer); for (var app in made) try { made[app].contentWindow.postMessage({ shell: "nudge", woke: woke }, "*"); } catch (e) {} }
+  // Back after away (lock.js DeskHere: the first touch after 5 quiet minutes, or unlocking): every app hears it, with
+  // when you left, and the daily reminders get their moment (nudge).
+  if (window.DeskHere) DeskHere.onBack(function (from) { for (var app in made) try { made[app].contentWindow.postMessage({ shell: "back", from: from }, "*"); } catch (e) {} nudge(); });
   function nudgeSoon() { clearTimeout(nudgeTimer); nudgeTimer = setTimeout(nudge, 5000); } // the apps have opened and Routine has said when you woke
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nudgeSoon(); });
   window.addEventListener("message", function (e) {
@@ -372,7 +379,7 @@
     for (var id in made) if (made[id].contentWindow === e.source) {
       if (m.shell === "woke") { woke = isFinite(m.at) && m.at > 0 ? +m.at : null; return; }
       if (m.shell === "active") { nudge(); return; }
-      if (m.shell === "ready") { if (loadState[id] === "drawing") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
+      if (m.shell === "ready") { if (loadState[id] === "drawing" || loadState[id] === "slow") { clearTimeout(loadTimers[id]); setLoad(id, "ready"); } return; }
       if (m.shell === "native-permission") { if (id === "routine" && ["default", "granted", "denied"].includes(m.permission)) { permissionState = m.permission; for (var app in made) if (app !== id) made[app].contentWindow.postMessage({ shell: "native-permission", permission: permissionState }, "*"); } return; }
       if (m.shell === "sync") { syncMessage(id, m); return; }
       if (m.shell === "open-app") { show(id); return; }

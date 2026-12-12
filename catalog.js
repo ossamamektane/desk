@@ -52,7 +52,7 @@
       map.set(r.id,winner);
     }
     const localSettings = config(local), remoteSettings = config(remote);
-    let settings = remoteSettings.modifiedAt > localSettings.modifiedAt || (remoteSettings.modifiedAt === localSettings.modifiedAt && JSON.stringify(remoteSettings) > JSON.stringify(localSettings)) ? remoteSettings : localSettings;
+    let settings = mergeSettings(local.settings, remote.settings, localSettings, remoteSettings);
     // Browse progress is shared independently of the latest sort-setting edit.
     if (shops && (localSettings.browseSessions || remoteSettings.browseSessions)) {
       const left=localSettings.browseSessions || {}, right=remoteSettings.browseSessions || {}, combined={};
@@ -68,6 +68,21 @@
   function defaultCurrency() {
     const c = Keys.shared.get('currency'); if (/^[A-Z]{3}$/.test(c || '')) return c;
     try { const r = new Intl.Locale(navigator.language).maximize().region; return {MA:'MAD',FR:'EUR',DE:'EUR',ES:'EUR',GB:'GBP',US:'USD',CA:'CAD'}[r] || 'USD'; } catch (_) { return 'USD'; }
+  }
+  // Settings merge one by one: each has its own time (settings.stamps), and the newer of each wins. A device that
+  // hasn't synced yet changing one (the currency) never turns the others back to their defaults (Reminders off, the
+  // sort gone) on every device, as a whole settings object, newest wins, did. A default never set by anyone has no
+  // time, so it never wins; a file from before stamps gives each of its settings the file's modifiedAt.
+  const stampsOf = s => !s ? {} : s.stamps && typeof s.stamps === 'object' ? s.stamps : Object.fromEntries(Object.keys(s).filter(k => k !== 'modifiedAt' && k !== 'stamps').map(k => [k, +s.modifiedAt || 0]));
+  function mergeSettings(rawL, rawR, l, r) {
+    const sl = stampsOf(rawL), sr = stampsOf(rawR), out = {}, stamps = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      if (k === 'modifiedAt' || k === 'stamps') continue;
+      const tl = sl[k] || 0, tr = sr[k] || 0, useR = tr > tl || (tr === tl && JSON.stringify(r[k]) > JSON.stringify(l[k]));
+      out[k] = useR ? (k in r ? r[k] : l[k]) : (k in l ? l[k] : r[k]); const t = Math.max(tl, tr); if (t) stamps[k] = t;
+    }
+    out.modifiedAt = Math.max(+l.modifiedAt || 0, +r.modifiedAt || 0); if ((rawL && rawL.stamps) || (rawR && rawR.stamps)) out.stamps = stamps;
+    return out;
   }
   const config = d => ({currency: defaultCurrency(), reminders:false, modifiedAt:0, ...(d.settings || {}), currency:(d.settings && d.settings.currency) || defaultCurrency()});
   // The sort applies to what's still to do. "recent" (an older Belongings choice) now means Name:
@@ -371,7 +386,8 @@
   $('sort').addEventListener('blur', render);
   if (shops) $('unopenedOnly').addEventListener('change', () => { unopenedOnly=$('unopenedOnly').checked; render(); });
   function setting(patch) {
-    const settings = {...config(data), ...patch, modifiedAt:nextStamp()};
+    const at = nextStamp(), stamps = {...stampsOf(data.settings)}; for (const k of Object.keys(patch)) stamps[k] = at;
+    const settings = {...config(data), ...patch, modifiedAt:at, stamps};
     if (saveLocal({...data, version:2, settings})) { render(); scheduleSync(); planDaily(); } else if (!shops) $('sort').value = sortMode(data);
   }
   // The currency is one for every app (Keys.shared): picked here, Routine and the others use it too, and the other
@@ -399,7 +415,7 @@
   function planDaily() {
     if (shops || corrupt || !native) return;
     if (!nativePermission && config(data).reminders) return; // permission not reported yet: leave the phone's list as it is
-    const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() - 60000) : [];
+    const items = config(data).reminders && nativePermission === 'granted' ? nativeItems.filter(i => i.date > Date.now() + (Date.deskOffset ? Date.deskOffset() : 0) - 60000) : [];
     const text = JSON.stringify(items); if (text !== nativeSent) { nativeSent = text; toNative({type:'reminders',items}); }
   }
   function nudge(woke) {
@@ -415,7 +431,7 @@
     if (due) state.sent = true;
     try { localStorage.setItem(k, JSON.stringify(state)); if (due) localStorage.setItem('desk-nudged-at', String(t)); } catch (_) { return; }
     if (!due) return;
-    if (native) { nativeItems = [{id:'review-'+day, date:t + 2000, title:NAME, body:review()}]; planDaily(); return; }
+    if (native) { nativeItems = [{id:'review-'+day, date:t + 2000 + (Date.deskOffset ? Date.deskOffset() : 0), title:NAME, body:review()}]; planDaily(); return; }
     try { const n = new Notification(NAME, {icon:Keys.icon, body:review()}); n.onclick = () => { window.focus(); if (window.parent !== window) window.parent.postMessage({shell:'open-app',id:ID},'*'); }; } catch (_) {}
   }
   window.routineNative = {permission(p) { if (!['default','granted','denied'].includes(p)) return; nativePermission = p; renderSettings(); planDaily(); }, resume() { planDaily(); scheduleSync(0); }, poll() {}};
@@ -560,7 +576,7 @@
   }
   async function poll() { if(!on() || corrupt || busy || !navigator.onLine) return; try { const r=await fetch(api+path+'?ref='+branch,{cache:'no-store',headers:{Accept:'application/vnd.github+json',...(lastTag?{'If-None-Match':lastTag}:{})}}); if(r.status===200) {const tag=r.headers.get('etag') || ''; if(!tag || tag!==lastTag) {lastTag=tag; scheduleSync(0);} } else if(r.status!==304) scheduleSync(0); } catch(_) {scheduleSync(0);} }
   addEventListener('message',e=>{if(e.source===window.parent && e.source!==window && e.data?.shell==='sync-now') scheduleSync(0);});
-  Keys.onChange(setKeys); Keys.onChange(useSharedCurrency); setKeys(); useSharedCurrency(); setInterval(poll,15000); addEventListener('online',()=>scheduleSync(0));
+  Keys.onChange(setKeys); Keys.onChange(useSharedCurrency); setKeys(); useSharedCurrency(); setInterval(() => { if (Keys.pollDue('list')) poll(); },15000); addEventListener('online',()=>scheduleSync(0));
   // Desk defers site updates while its header is hidden; standalone native apps do the same.
   function reloadIfIdle() { if(reloadPending && $('editor').hidden && (document.hidden || Date.now()-lastTouch>10000)) location.reload(); }
   ['pointerdown','keydown','input'].forEach(e=>document.addEventListener(e,()=>{lastTouch=Date.now();}));

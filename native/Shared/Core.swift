@@ -26,7 +26,7 @@ import WebKit
 import UserNotifications
 import CryptoKit
 
-let SHELL = 20
+let SHELL = 21
 // The app's name: "name" in the site's manifest.json (build.sh gives it to Xcode). Menus and the window title use it.
 let APP_NAME = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Desk"
 // The app's address: its name in small letters and digits ("Desk": desk://app/). A name WebKit keeps for itself gets "app" added.

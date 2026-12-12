@@ -33,12 +33,34 @@ function mergeData(d) {
     db.wakes = d.wakes; db.wakesModifiedAt = d.wakesModifiedAt; changed = true;
   }
   wakesSaved = clone(db.wakes);
-  if (d.settings && (d.settings.modifiedAt || 0) > db.settings.modifiedAt) { db.settings = Object.assign(db.settings, d.settings); changed = true; }
+  if (d.settings && typeof d.settings === "object") { const m = mergeSettings(db.settings, d.settings); if (JSON.stringify(m) !== JSON.stringify(db.settings)) { db.settings = m; changed = true; } }
   if (d.activity && mergeActivity(d.activity)) changed = true;
+  // The sleep question and its answers from another device, when newer (app.js sharedSleep).
+  const z = d.sleep;
+  if (z && typeof z === "object" && +z.at > (sleepLog.sharedAt || 0)) {
+    const q = z.question, num = (v) => (Number.isFinite(+v) && v != null ? +v : null);
+    if (!(sleepLog.question && sleepLog.question.first)) sleepLog.question = q && Number.isFinite(+q.from) ? { from: +q.from, auto: !!q.auto, to: num(q.to) } : null;
+    sleepLog.stillUpAt = num(z.stillUpAt); sleepLog.dismissedAt = num(z.dismissedAt); sleepLog.quietUntil = num(z.quietUntil);
+    sleepLog.sharedAt = +z.at; sleepShared = JSON.stringify(sharedSleep()); saveSleep(); changed = true;
+  }
   // A wake-up synced from another device answers the first question; later questions need a newer wake-up.
   if (sleepLog.question && lastWakeDate() != null && (sleepLog.question.first || lastWakeDate() > sleepLog.question.from)) { if (sleepLog.question.first) sleepLog.wakeConfirmed = true; sleepLog.question = null; saveSleep(); changed = true; }
   stampFloor = Math.max(stampFloor, newestStamp(d));
   return { added, updated, changed: changed || added + updated > 0 };
+}
+// Settings merge one by one: each has its own time (settings.stamps), the newer of each wins. A device that hasn't
+// synced yet changing one never turns the others back to their defaults everywhere (a whole settings object, newest
+// wins, did). A default nobody set has no time; a file from before stamps gives each setting its modifiedAt.
+function settingStamps(s) { return !s ? {} : s.stamps && typeof s.stamps === "object" ? Object.assign({}, s.stamps) : Object.fromEntries(Object.keys(s).filter((k) => k !== "modifiedAt" && k !== "stamps").map((k) => [k, +s.modifiedAt || 0])); }
+function mergeSettings(mine, theirs) {
+  const sm = settingStamps(mine), st = settingStamps(theirs), out = {}, stamps = {};
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    if (k === "modifiedAt" || k === "stamps") continue;
+    const a = sm[k] || 0, b = st[k] || 0, useTheirs = k in theirs && (!(k in mine) || b > a || (b === a && JSON.stringify(theirs[k]) > JSON.stringify(mine[k])));
+    out[k] = useTheirs ? theirs[k] : mine[k]; const t = Math.max(a, b); if (t) stamps[k] = t;
+  }
+  out.modifiedAt = Math.max(+mine.modifiedAt || 0, +theirs.modifiedAt || 0); if (mine.stamps || theirs.stamps) out.stamps = stamps;
+  return out;
 }
 // One task or bill from two devices: the newer version, plus check-offs only the other one has.
 function mergeItem(mine, theirs) {
@@ -87,7 +109,7 @@ Keys.onChange(() => { useKeys(); renderSync(); scheduleSync(0); });
 const textB64 = (text) => { const u8 = new TextEncoder().encode(text); let t = ""; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 const b64Text = (t) => new TextDecoder().decode(Uint8Array.from(atob(String(t).replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 // The part of the data that syncs: the same shape as an export.
-const syncPayload = () => ({ app: Keys.app.name, version: 5, items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings, activity: activityToSync() });
+const syncPayload = () => ({ app: Keys.app.name, version: 5, items: db.items, wakes: db.wakes, wakeStamps: db.wakeStamps, wakesModifiedAt: db.wakesModifiedAt, settings: db.settings, activity: activityToSync(), sleep: Object.assign({ at: sleepLog.sharedAt || 0 }, sharedSleep()) });
 // When you used Routine on any device (last 4 days, to the minute): spans of use { start, end }.
 let activitySent = "";
 // Sends when you used Routine if that changed since the last save (on leaving Routine and every 15 minutes).
@@ -121,7 +143,7 @@ function sameText(o) {
   const norm = (v) => Array.isArray(v) ? v.map(norm) : v && typeof v === "object" ? Object.keys(v).sort().reduce((a, k) => (a[k] = norm(v[k]), a), {}) : v;
   // Wake-up times older than 30 days are dropped on each device anyway, so they're left out of the comparison.
   const oldest = addDays(dayOf(Date.now()), -30), recent = (m) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => k >= oldest));
-  const c = norm({ items: o.items || [], wakes: recent(o.wakes), wakeStamps: recent(o.wakeStamps), settings: o.settings || {}, activity: o.activity || [] });
+  const c = norm({ items: o.items || [], wakes: recent(o.wakes), wakeStamps: recent(o.wakeStamps), settings: o.settings || {}, activity: o.activity || [], sleep: o.sleep || null });
   c.items = [...c.items].sort((a, b) => (a.id < b.id ? -1 : 1));
   return JSON.stringify(c);
 }
@@ -243,6 +265,7 @@ function renderSync() {
 }
 setInterval(renderSync, 60e3); // "Synced 2 min ago" stays true
 addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "sync-now") syncNow(); });
+addEventListener("message", (e) => { if (e.source === window.parent && e.source !== window && e.data && e.data.shell === "back") welcomeBack(); });
 
 // ---------- Events ----------
 function onAction(sel) {
@@ -425,14 +448,16 @@ addEventListener("online", () => scheduleSync(0));
 addEventListener("offline", () => setSyncState("offline"));
 $("updateBtn").addEventListener("click", () => toNative({ type: "open", url: appDownload() }));
 // Settings change: stamped and saved like any change, so they sync (commit redraws, plans reminders, updates the badge).
-const changeSetting = (k, v) => { db.settings[k] = v; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); };
+// Each setting keeps its own time (settings.stamps): see mergeSettings.
+function stampSetting(k) { const at = stamp(db.settings.modifiedAt), st = settingStamps(db.settings); st[k] = at; db.settings.stamps = st; db.settings.modifiedAt = at; }
+const changeSetting = (k, v) => { db.settings[k] = v; stampSetting(k); commit(); };
 $("prefReminders").addEventListener("change", (ev) => { changeSetting("reminders", ev.target.checked); if (db.settings.reminders && NATIVE && nativePermission === "default") toNative({ type: "askPermission" }); else if (db.settings.reminders && typeof Notification !== "undefined" && Notification.permission === "default") askNotify(() => { renderNotify(); planReminders(); }); else planReminders(); renderNotify(); });
 $("pref24").addEventListener("change", (ev) => changeSetting("hour24", ev.target.checked));
 $("prefBadge").addEventListener("change", (ev) => changeSetting("badge", ev.target.checked));
 $("prefHide").addEventListener("change", (ev) => changeSetting("hideText", ev.target.checked));
 // The currency is one for every app (Keys.shared): picked here, Belongings, Shops and Aims use it too, and the
 // other way round; Routine keeps its own copy in its settings, so its file says it too.
-function setCurrency(code) { if (!/^[A-Z]{3}$/.test(code || "") || code === db.settings.currency) return; db.settings.currency = code; db.settings.modifiedAt = stamp(db.settings.modifiedAt); commit(); }
+function setCurrency(code) { if (!/^[A-Z]{3}$/.test(code || "") || code === db.settings.currency) return; db.settings.currency = code; stampSetting("currency"); commit(); }
 function useSharedCurrency() { const c = Keys.shared.get("currency"); if (c) setCurrency(c); else Keys.shared.set("currency", db.settings.currency, 1); }
 $("currency").addEventListener("change", (ev) => { setCurrency(ev.target.value); Keys.shared.set("currency", ev.target.value); });
 Keys.onChange(useSharedCurrency);
@@ -529,12 +554,13 @@ addEventListener("orientationchange", fitPage);
   if (window.DeskLook) DeskLook.ready(); // drawn with its saved things: Desk shows it (look.js)
   // Every minute, right after the minute changes, so "Now" turns into "1m late" on time.
   (function everyMinute() { setTimeout(() => { tick(); everyMinute(); }, 60e3 - (Date.now() % 60e3) + 250); })();
-  // Sync: now, then every minute while the page is showing (60 of GitHub's 5,000 requests an hour). Hidden in the
-  // apps: only when something here isn't saved yet (the poll brings in the other devices' changes).
+
+
   renderSync();
   scheduleSync(0);
-  setInterval(() => { if (document.visibilityState === "visible" || (NATIVE && prefs.syncDirty)) syncNow(); }, 60e3);
-  setInterval(() => { if (document.visibilityState === "visible" || NATIVE) pollSync(); }, 5e3);
+  // Saves what isn't saved yet; other devices' changes come by Desk's live signal, else by the check (Keys.pollDue).
+  setInterval(() => { if (prefs.syncDirty && (document.visibilityState === "visible" || NATIVE)) syncNow(); }, 60e3);
+  setInterval(() => { if ((document.visibilityState === "visible" || NATIVE) && Keys.pollDue("routine")) pollSync(); }, 5e3);
   checkForUpdate(true);
   setInterval(() => checkForUpdate(false), 120e3);
   // Tells the app this copy of the site started fine (otherwise it goes back to the previous copy).

@@ -635,7 +635,7 @@ addEventListener("pagehide", () => savePos(true));
 
 addEventListener("online", () => scheduleSync(0));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(0); });
-setInterval(pollSync, 10000);
+setInterval(() => { if (Keys.pollDue("notes")) pollSync(); }, 10000); // Desk's live signal brings changes at once (keys.js pollDue)
 setSync("");
 async function boot() {
   try {

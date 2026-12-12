@@ -236,6 +236,10 @@
   var focusOn = function (s) { if (s.type !== "date" && !APPLE) s.focus({ preventScroll: true }); };
   function wire(doc, box) {
     if (!doc || doc.deskWired) return; doc.deskWired = true;
+    // Someone's here: every touch, key or wheel in any Desk page or popup tells Desk (lock.js DeskHere). Not scroll:
+    // a page scrolls by itself too (Notes follows what it reads aloud).
+    var here = function () { try { var t = (doc.defaultView || window).top; if (t.DeskHere) t.DeskHere.touch(); } catch (_) {} };
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (t) { doc.addEventListener(t, here, { capture: true, passive: true }); });
     // One selection in all of Desk, ever: each page, popup and note text is its own document, and a browser keeps one
     // selection per document, so the title and the note's text (or two notes) could both stay highlighted. Selecting
     // anything here clears what's selected in every other Desk document (frames of the same site) and in every other

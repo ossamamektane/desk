@@ -2,16 +2,24 @@
 // device's own is set to. Loaded first in
 // Desk and in every app, it makes the browser's Date (hours, days, "today", what Date(y, m, d, h) means, written
 // dates) and Intl's date formats work in that zone (Casablanca: UTC+1, UTC+0 in Ramadan, as Morocco does). The moment
-// itself (Date.now(), getTime(), what's saved and synced) never changes, so devices in any zone agree to the minute.
+// itself (getTime(), what's saved and synced) never changes, so devices in any zone agree to the minute.
+// And one time: a device whose clock is off (set by hand: often an hour) still has the real time here. Desk measures
+// its clock against the worker's (zone.js, at every start) and keeps the difference (desk-clock, ms the device is
+// ahead); Date.now() and new Date() take it off, in Desk and every app, so all devices agree on now. Off by less than
+// 30 seconds (what the measuring can tell apart) counts as right. Date.deskOffset() is that difference, for what runs
+// by the device's own clock (the Mac, iPhone and Windows apps' reminders: their times are given in it).
 (function () {
   "use strict";
   var ZONE = "Africa/Casablanca", N = window.Date, P = N.prototype;
   if (N.deskZone) return;
+  var skew = 0, readSkew = function () { try { var v = +localStorage.getItem("desk-clock") || 0; skew = Math.abs(v) >= 3e4 && Math.abs(v) < 7 * 864e5 ? v : 0; } catch (e) { skew = 0; } };
+  readSkew(); try { window.addEventListener("storage", function (e) { if (e.key === "desk-clock" || e.key === null) readSkew(); }); } catch (e) {}
+  var now = function () { return N.now() - skew; };
   // The picked zone (shell-zone: { zone, at }, synced in Desk's file by keys.js); a name this browser doesn't know: Casablanca.
   try { var picked = JSON.parse(localStorage.getItem("shell-zone") || "null"); if (picked && picked.zone) { new Intl.DateTimeFormat("en", { timeZone: picked.zone }); ZONE = picked.zone; } } catch (e) {}
   var parts;
   try { parts = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }); }
-  catch (e) { return; } // no time zones here: the device's own clock
+  catch (e) { N.now = (function (raw) { var f = function () { return raw() - skew; }; f.raw = raw; return f; })(N.now); N.deskOffset = function () { return skew; }; N.deskZone = "device"; return; } // no time zones here: the device's own zone, the real time
   var O = {}; ["getTime", "setTime", "getTimezoneOffset", "toLocaleString", "toLocaleDateString", "toLocaleTimeString",
     "getUTCFullYear", "getUTCMonth", "getUTCDate", "getUTCDay", "getUTCHours", "getUTCMinutes", "getUTCSeconds", "getUTCMilliseconds",
     "setUTCFullYear", "setUTCMonth", "setUTCDate", "setUTCHours", "setUTCMinutes", "setUTCSeconds", "setUTCMilliseconds"].forEach(function (k) { O[k] = P[k]; });
@@ -70,9 +78,9 @@
   }
   // Date itself: Date(y, m, d, h...) is that time in Casablanca; everything else as before.
   function D(y, m, d, h, mi, s, ms) {
-    if (!(this instanceof D)) return new N(N.now()).toString();
+    if (!(this instanceof D)) return new N(now()).toString();
     var n = arguments.length, t;
-    if (n === 0) t = N.now();
+    if (n === 0) t = now();
     else if (n === 1) t = typeof y === "string" ? parse(y) : y instanceof N ? time(y) : new N(y).getTime();
     else {
       var w = new N(0); O.setUTCFullYear.call(w, +y, +m, n > 2 ? +d : 1); O.setUTCHours.call(w, n > 3 ? +h : 0, n > 4 ? +mi : 0, n > 5 ? +s : 0, n > 6 ? +ms : 0);
@@ -81,7 +89,7 @@
     }
     return new N(t);
   }
-  D.prototype = P; D.now = N.now; D.UTC = N.UTC; D.parse = parse; D.deskZone = ZONE;
+  D.prototype = P; D.now = now; D.now.raw = function () { return N.now(); }; D.deskOffset = function () { return skew; }; D.UTC = N.UTC; D.parse = parse; D.deskZone = ZONE;
   try { Object.defineProperty(P, "constructor", { value: D, writable: true, configurable: true }); } catch (e) {}
   window.Date = D;
 })();

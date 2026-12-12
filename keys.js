@@ -277,12 +277,19 @@
       });
     });
   }
+  // How often each app checks for other devices' changes on its own: Desk's live signal (shell.js /live) tells it
+  // at once, so with that on, only every 10 minutes (in case one was missed); without it, every minute. Each check is
+  // a request to the worker, and the worker's free plan has 100,000 a day for every device together: an open Desk
+  // used to make about 50,000 (Routine every 5 s, Notes 10 s, three lists 15 s, Desk's file 15 s).
+  var lastCheck = {};
+  function liveOn() { try { var t = window.top; return !!(t.DeskLive && t.DeskLive.on()); } catch (e) { return false; } }
+  function pollDue(name) { var t = Date.now(), every = liveOn() ? 600e3 : 60e3; if (t - (lastCheck[name] || 0) < every) return false; lastCheck[name] = t; return true; }
   function wake(now) { find(); checkToken(now); share(now); }
   addEventListener("online", function () { wake(true); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { find(); checkToken(false); share(true); } });
   addEventListener("focus", function () { if (Date.now() - shared > 5000) share(true); });
   // Live notifications are fastest; this bounded fallback also catches changes if a socket is unavailable.
-  setInterval(function () { if (isTop && document.visibilityState === "visible" && worker()) share(true); }, 15000);
+  setInterval(function () { if (isTop && document.visibilityState === "visible" && worker() && pollDue("desk")) share(true); }, 15000);
 
   // ---------- The Android app ----------
   // Pages say which app they are (apps/ID/, or "desk" for Desk itself): Android doesn't tell which frame spoke.
@@ -328,7 +335,7 @@
     // shareNow(): a synced setting just changed here (lock.js): save it in Desk's file now.
     shareNow: function () { share(true); },
     // shared.get("currency"), shared.set("currency", "MAD"): see sharedSet.
-    shared: { get: sharedGet, set: sharedSet },
+    shared: { get: sharedGet, set: sharedSet }, pollDue: pollDue,
     check: function () { checkToken(Date.now() - tokenChecked > 30000); share(Date.now() - shared > 30000); }
   };
   wake(true);
