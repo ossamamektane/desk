@@ -7565,8 +7565,8 @@
   "badge": true,
   "hideText": false,
   "hour24": true,
-  "modifiedAt": 1797014699972,
-  "putOff": true
+  "putOff": true,
+  "modifiedAt": 1797014699972
  },
  "activity": [
   {
@@ -7853,5 +7853,12 @@
    "start": 1797040800000,
    "end": 1797041880000
   }
- ]
+ ],
+ "sleep": {
+  "at": 0,
+  "question": null,
+  "stillUpAt": null,
+  "dismissedAt": null,
+  "quietUntil": null
+ }
 }
