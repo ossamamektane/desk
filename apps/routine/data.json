@@ -5572,6 +5572,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "15BFE7B5-6CAC-4616-8684-E7E7B09021CD",
+     "kind": "done",
+     "at": 1797102227030,
+     "day": "2026-12-12",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -5604,7 +5614,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1797014972226,
+   "modifiedAt": 1797102227032,
    "deletedAt": null
   },
   {
@@ -7985,6 +7995,10 @@
   {
    "start": 1797098400000,
    "end": 1797099600000
+  },
+  {
+   "start": 1797102180000,
+   "end": 1797102180000
   }
  ],
  "sleep": {
