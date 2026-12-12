@@ -275,9 +275,15 @@ function onAction(sel) {
   const item = findItem(e.itemID);
   if (!item) return;
   if (v === "edit") openEditor(item, false, I.hasCost(item));
-  else if (v === "doneAt") openAt({ kind: "done", e }, (e.isBill ? "Paid" : "Done") + " At", Date.now());
+  else if (v === "doneAt") openAt({ kind: "done", e }, (e.isBill ? "Paid" : "Done") + " At", supposedAt(e));
   else if (v === "changeAt") openAt({ kind: "change", e }, "Change Time", e.at);
   else if (v === "pause") setPausedItem(e.itemID, true);
+}
+// Done At starts at when it was supposed to be done, date and time: its time on its day (days ago, for one that's
+// days late), or the last minute of its day for one with no time (now, if that's today). Never later than now; you change it.
+function supposedAt(e) {
+  const n = Date.now(), at = e.minute != null ? dDate(e.day, e.minute) : e.day === clockNow().day ? n : dEnd(e.day) - 60e3;
+  return Math.min(at, n);
 }
 // Runs a More button from a Tasks or Bills row.
 function onItemMenu(sel) {
