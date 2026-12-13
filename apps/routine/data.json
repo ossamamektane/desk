@@ -7691,6 +7691,43 @@
    "createdAt": 1797047785556,
    "modifiedAt": 1797136215863,
    "deletedAt": null
+  },
+  {
+   "id": "2CC7CCA9-51D5-4045-B9C1-BDC0E58D57C8",
+   "title": "Cigarettes",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-12",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": 20,
+   "autopay": true,
+   "reminder": "off",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-12",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1797139585736,
+   "modifiedAt": 1797139585781,
+   "deletedAt": null,
+   "payment": "cash"
   }
  ],
  "wakes": {
@@ -8020,7 +8057,7 @@
   },
   {
    "start": 1797139320000,
-   "end": 1797139440000
+   "end": 1797139500000
   }
  ],
  "sleep": {
