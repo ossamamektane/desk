@@ -7728,6 +7728,45 @@
    "modifiedAt": 1797139585781,
    "deletedAt": null,
    "payment": "cash"
+  },
+  {
+   "id": "EF983E18-9DE1-40F9-AC41-4F32A1E72CF2",
+   "title": "Snus",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-12",
+    "times": [],
+    "weekdays": [
+     3
+    ],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": 35,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-12",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1797139772050,
+   "modifiedAt": 1797139772106,
+   "deletedAt": null,
+   "payment": "cash"
   }
  ],
  "wakes": {
@@ -8057,7 +8096,7 @@
   },
   {
    "start": 1797139320000,
-   "end": 1797139680000
+   "end": 1797139740000
   }
  ],
  "sleep": {
