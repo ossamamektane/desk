@@ -6992,8 +6992,13 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-13",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-06",
    "log": [
     {
@@ -7028,7 +7033,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1796870142574,
+   "modifiedAt": 1797253549200,
    "deletedAt": null
   },
   {
@@ -8262,7 +8267,7 @@
   },
   {
    "start": 1797252780000,
-   "end": 1797253020000
+   "end": 1797253500000
   }
  ],
  "sleep": {
