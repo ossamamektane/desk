@@ -7915,13 +7915,24 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-13",
-   "log": [],
+   "log": [
+    {
+     "id": "14409CA4-C6F1-4197-975B-E1495EC99916",
+     "kind": "done",
+     "at": 1797250916135,
+     "day": "2026-12-13",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797250845914,
-   "modifiedAt": 1797250913251,
+   "modifiedAt": 1797250916135,
    "deletedAt": null
   }
  ],
