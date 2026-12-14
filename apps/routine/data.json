@@ -7887,6 +7887,42 @@
    "modifiedAt": 1797139772106,
    "deletedAt": null,
    "payment": "cash"
+  },
+  {
+   "id": "DD58D874-02A3-4D05-84EA-0EEAAF492D06",
+   "title": "Charge",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 6,
+    "unit": "hour",
+    "start": "2026-12-13",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-13",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1797250845914,
+   "modifiedAt": 1797250846013,
+   "deletedAt": null
   }
  ],
  "wakes": {
