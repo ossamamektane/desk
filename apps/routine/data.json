@@ -7902,7 +7902,7 @@
     "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": false,
+    "fromDone": true,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -7921,7 +7921,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797250845914,
-   "modifiedAt": 1797250846013,
+   "modifiedAt": 1797250913251,
    "deletedAt": null
   }
  ],
