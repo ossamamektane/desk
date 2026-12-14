@@ -222,7 +222,7 @@
     "c": 0
    },
    "posAt": 1797213877203,
-   "openedAt": 1797213844886,
+   "openedAt": 1797232361943,
    "createdAt": 1796235758595,
    "updatedAt": 1797143816928
   },
@@ -270,8 +270,8 @@
     "c": 0
    },
    "posAt": 1797213839475,
-   "folder": "",
-   "folderAt": 1796588287751,
+   "folder": "Vocabulary",
+   "folderAt": 1797232360608,
    "openedAt": 1797232342276,
    "createdAt": 1796263499068,
    "updatedAt": 1797213839475
