@@ -653,16 +653,6 @@
      "amount": null
     },
     {
-     "id": "3D550419-FBF0-4305-89E6-77A1AEA8FD7A",
-     "kind": "done",
-     "at": 1797322089550,
-     "day": "2026-12-14",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
      "id": "5AA714FE-982E-454A-BE15-71A69C80F492",
      "kind": "done",
      "at": 1797292740000,
@@ -674,12 +664,17 @@
      "ahead": true
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "3D550419-FBF0-4305-89E6-77A1AEA8FD7A",
+     "at": 1797323362658
+    }
+   ],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797322138398,
+   "modifiedAt": 1797323362658,
    "deletedAt": null
   },
   {
