@@ -643,16 +643,6 @@
      "amount": null
     },
     {
-     "id": "AE282E36-7EB1-42D4-8BF7-123FF952C015",
-     "kind": "done",
-     "at": 1797322088483,
-     "day": "2026-12-14",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
      "id": "5AA714FE-982E-454A-BE15-71A69C80F492",
      "kind": "done",
      "at": 1797292740000,
@@ -668,13 +658,17 @@
     {
      "id": "3D550419-FBF0-4305-89E6-77A1AEA8FD7A",
      "at": 1797323362658
+    },
+    {
+     "id": "AE282E36-7EB1-42D4-8BF7-123FF952C015",
+     "at": 1797323365286
     }
    ],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797323362658,
+   "modifiedAt": 1797323365286,
    "deletedAt": null
   },
   {
