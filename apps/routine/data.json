@@ -515,11 +515,12 @@
     "Shave Groin",
     "Shave Belly",
     "Trim Toe and Foot Hair",
-    "Shower"
+    "Shower",
+    "Apply antisparent"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797085395202,
+   "modifiedAt": 1797341368769,
    "deletedAt": null
   },
   {
@@ -2277,6 +2278,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "BE111395-92FC-45C0-BAE5-8356B9B61A03",
+     "kind": "done",
+     "at": 1797340853879,
+     "day": "2026-12-15",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2305,7 +2316,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797323432287,
+   "modifiedAt": 1797340853895,
    "deletedAt": null
   },
   {
@@ -5767,6 +5778,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "3A88A427-4BBF-4DC9-BD7A-1109986FBBBB",
+     "kind": "done",
+     "at": 1797340851347,
+     "day": "2026-12-15",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -5799,7 +5820,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796241532011,
-   "modifiedAt": 1797211232339,
+   "modifiedAt": 1797340851350,
    "deletedAt": null
   },
   {
@@ -8345,7 +8366,7 @@
   },
   {
    "start": 1797339900000,
-   "end": 1797340080000
+   "end": 1797343380000
   }
  ],
  "sleep": {
