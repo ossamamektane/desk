@@ -7895,11 +7895,15 @@
    "schedule": {
     "kind": "repeating",
     "every": 1,
-    "unit": "day",
+    "unit": "week",
     "start": "2026-12-11",
     "times": [],
-    "weekdays": [],
-    "afterWaking": 870,
+    "weekdays": [
+     2,
+     4,
+     6
+    ],
+    "afterWaking": 1080,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -7914,7 +7918,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-11",
+   "trackFrom": "2026-12-15",
    "log": [
     {
      "id": "59263090-F3D1-47A9-A337-AFE6E26CE382",
@@ -7952,7 +7956,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797238012937,
+   "modifiedAt": 1797366339730,
    "deletedAt": null
   },
   {
@@ -8400,7 +8404,7 @@
   },
   {
    "start": 1797366060000,
-   "end": 1797366240000
+   "end": 1797366300000
   }
  ],
  "sleep": {
