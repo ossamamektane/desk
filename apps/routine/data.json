@@ -526,11 +526,11 @@
     "Shave Belly",
     "Trim Toe and Foot Hair",
     "Shower",
-    "Apply antisparent"
+    "Apply Antiperspirant"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797351723959,
+   "modifiedAt": 1797366435058,
    "deletedAt": null
   },
   {
@@ -7880,17 +7880,17 @@
    ],
    "snoozes": [],
    "steps": [
-    "Do a Checklist of Jobs",
-    "Set Timer for 4h"
+    "Make a Checklist of Jobs",
+    "Set a Timer for 4 Hours"
    ],
    "stepLog": [],
    "createdAt": 1796996837216,
-   "modifiedAt": 1797322126321,
+   "modifiedAt": 1797366435060,
    "deletedAt": null
   },
   {
    "id": "AEEEB594-DAF4-4114-9E5A-68D2D62FFBB7",
-   "title": "Organize You're Laptop",
+   "title": "Organize Your Laptop",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -7956,7 +7956,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797366339730,
+   "modifiedAt": 1797366435059,
    "deletedAt": null
   },
   {
