@@ -828,19 +828,19 @@
   {
    "id": "mxoy7v2hpcbypz",
    "title": "Weak",
-   "text": "Giving up at first couple tries that’s weak",
-   "html": "<div>Giving up at first couple tries that’s weak</div>",
+   "text": "Giving up after the first couple of tries is weak.",
+   "html": "<div>Giving up after the first couple of tries is weak.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797354089225,
+   "posAt": 1797366426969,
    "folder": "Don’t Be",
    "folderAt": 1797354089225,
-   "openedAt": 1797354089225,
+   "openedAt": 1797366426969,
    "createdAt": 1797354089225,
-   "updatedAt": 1797354089225
+   "updatedAt": 1797366426969
   },
   {
    "id": "mxoy87qiz3axkd",
