@@ -433,6 +433,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "78A1D00B-7D2B-48C3-92BA-B3B31A51E889",
+     "kind": "done",
+     "at": 1797351723958,
+     "day": "2026-12-15",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -520,7 +530,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797341368769,
+   "modifiedAt": 1797351723959,
    "deletedAt": null
   },
   {
@@ -8063,6 +8073,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "DA59E85A-D066-4F19-BF4A-978096493F2B",
+     "kind": "done",
+     "at": 1797351718851,
+     "day": "2026-12-15",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -8075,7 +8095,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797250845914,
-   "modifiedAt": 1797322159355,
+   "modifiedAt": 1797351718853,
    "deletedAt": null
   }
  ],
@@ -8140,14 +8160,6 @@
   }
  },
  "activity": [
-  {
-   "start": 1797003120000,
-   "end": 1797005820000
-  },
-  {
-   "start": 1797007020000,
-   "end": 1797007860000
-  },
   {
    "start": 1797009000000,
    "end": 1797012540000
@@ -8370,7 +8382,11 @@
   },
   {
    "start": 1797349980000,
-   "end": 1797349980000
+   "end": 1797350160000
+  },
+  {
+   "start": 1797351660000,
+   "end": 1797351660000
   }
  ],
  "sleep": {
