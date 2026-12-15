@@ -862,19 +862,19 @@
   {
    "id": "mxoycix6mmcmk9",
    "title": "Hacks",
-   "text": "reduce volume from iside the app like music apps instead of deivce’s sovthat even if you foget you’re volume stays down headphone",
-   "html": "<div>reduce volume from iside the app like music apps instead of deivce’s sovthat even if you foget you’re volume stays down headphone</div>",
+   "text": "Lower the volume inside the app, like a music app, instead of on the device. That way, even if you forget, the volume stays low in your headphones.",
+   "html": "<div>Lower the volume inside the app, like a music app, instead of on the device. That way, even if you forget, the volume stays low in your headphones.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797354306762,
+   "posAt": 1797366422866,
    "folder": "",
    "folderAt": 1797354306762,
-   "openedAt": 1797354306762,
+   "openedAt": 1797366422866,
    "createdAt": 1797354306762,
-   "updatedAt": 1797354306762
+   "updatedAt": 1797366422866
   }
  ],
  "shared": {
