@@ -7812,6 +7812,17 @@
      "previousDue": "2026-12-13",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "C5C5735F-CD43-4010-AF3F-539B40D8FAF7",
+     "kind": "done",
+     "at": 1797292740000,
+     "day": "2026-12-14",
+     "slot": null,
+     "previousDue": "2026-12-14",
+     "previousDueTime": null,
+     "amount": null,
+     "ahead": true
     }
    ],
    "logGone": [
@@ -7827,7 +7838,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796996837216,
-   "modifiedAt": 1797200092673,
+   "modifiedAt": 1797322126321,
    "deletedAt": null
   },
   {
