@@ -2328,6 +2328,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "DBAD184A-1F71-4063-8F2E-8BFA78F02DC0",
+     "kind": "done",
+     "at": 1797432009058,
+     "day": "2026-12-16",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2356,7 +2366,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797375568696,
+   "modifiedAt": 1797432009059,
    "deletedAt": null
   },
   {
@@ -8217,14 +8227,6 @@
  },
  "activity": [
   {
-   "start": 1797084240000,
-   "end": 1797085320000
-  },
-  {
-   "start": 1797087000000,
-   "end": 1797087360000
-  },
-  {
    "start": 1797088440000,
    "end": 1797089400000
   },
@@ -8443,6 +8445,10 @@
   {
    "start": 1797429840000,
    "end": 1797429840000
+  },
+  {
+   "start": 1797432000000,
+   "end": 1797432900000
   }
  ],
  "sleep": {
