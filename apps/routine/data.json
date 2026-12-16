@@ -2440,14 +2440,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-08",
-     "end": null
+     "end": "2026-12-16"
     }
    ],
-   "trackFrom": "2026-12-05",
+   "trackFrom": "2026-12-16",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -3718,7 +3718,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1796753592397,
+   "modifiedAt": 1797434142580,
    "deletedAt": null
   },
   {
