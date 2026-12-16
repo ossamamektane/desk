@@ -535,7 +535,7 @@
   },
   {
    "id": "6241C6C2-CDF8-492B-94F3-5CA44F6B2FF7",
-   "title": "Charge Toothbrush",
+   "title": "Charge",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -640,10 +640,12 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Toothbrush"
+   ],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797323374136,
+   "modifiedAt": 1797439133338,
    "deletedAt": null
   },
   {
@@ -8503,7 +8505,7 @@
   },
   {
    "start": 1797436920000,
-   "end": 1797438960000
+   "end": 1797439080000
   }
  ],
  "sleep": {
