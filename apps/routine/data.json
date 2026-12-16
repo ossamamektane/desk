@@ -2340,6 +2340,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "4E3F39A4-9CAD-4DFB-89A6-0097B27FEF7F",
+     "kind": "done",
+     "at": 1797440873270,
+     "day": "2026-12-16",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2371,7 +2381,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797439234167,
+   "modifiedAt": 1797440873273,
    "deletedAt": null
   },
   {
@@ -3523,6 +3533,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "8E1D58E0-F0AA-42B0-8168-DDB2DBC1FE6A",
+     "kind": "done",
+     "at": 1797442876149,
+     "day": "2026-12-16",
+     "slot": 2,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -3742,7 +3762,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797439286946,
+   "modifiedAt": 1797442876151,
    "deletedAt": null
   },
   {
@@ -8223,6 +8243,49 @@
    "createdAt": 1797438770642,
    "modifiedAt": 1797438958285,
    "deletedAt": 1797438958284
+  },
+  {
+   "id": "D5CBFDA0-F0D4-4B14-8F05-540832BBF773",
+   "title": "Remix",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-16",
+    "times": [],
+    "weekdays": [
+     4,
+     6
+    ],
+    "afterWaking": 1080,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-16",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Cut unwated parts from songs",
+    "Play song with headphones and don’t put them on if they sound good keep them songs",
+    "Sync Songs"
+   ],
+   "stepLog": [],
+   "createdAt": 1797443014181,
+   "modifiedAt": 1797443070949,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -8288,14 +8351,6 @@
   }
  },
  "activity": [
-  {
-   "start": 1797093900000,
-   "end": 1797094860000
-  },
-  {
-   "start": 1797095760000,
-   "end": 1797096060000
-  },
   {
    "start": 1797098400000,
    "end": 1797099600000
@@ -8515,6 +8570,14 @@
   {
    "start": 1797436920000,
    "end": 1797439500000
+  },
+  {
+   "start": 1797440820000,
+   "end": 1797441600000
+  },
+  {
+   "start": 1797442860000,
+   "end": 1797443100000
   }
  ],
  "sleep": {
