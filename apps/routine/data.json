@@ -8178,8 +8178,8 @@
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 1,
-    "unit": "day",
+    "every": 5,
+    "unit": "hour",
     "start": "2026-12-16",
     "times": [],
     "weekdays": [],
@@ -8207,8 +8207,8 @@
    ],
    "stepLog": [],
    "createdAt": 1797438770642,
-   "modifiedAt": 1797438770692,
-   "deletedAt": null
+   "modifiedAt": 1797438958285,
+   "deletedAt": 1797438958284
   }
  ],
  "wakes": {
@@ -8500,7 +8500,7 @@
   },
   {
    "start": 1797436920000,
-   "end": 1797438840000
+   "end": 1797438900000
   }
  ],
  "sleep": {
