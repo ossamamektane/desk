@@ -1703,7 +1703,7 @@
   },
   {
    "id": "0A49E48C-C8E2-45D0-AF0D-22C0C80A99E9",
-   "title": "Eat",
+   "title": "Charge",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2363,10 +2363,13 @@
     }
    ],
    "snoozes": [],
-   "steps": [],
+   "steps": [
+    "Eat",
+    "Charge Macbook atleast 60%"
+   ],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797432009059,
+   "modifiedAt": 1797439012576,
    "deletedAt": null
   },
   {
@@ -8500,7 +8503,7 @@
   },
   {
    "start": 1797436920000,
-   "end": 1797438900000
+   "end": 1797438960000
   }
  ],
  "sleep": {
