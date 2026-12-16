@@ -1705,7 +1705,7 @@
   },
   {
    "id": "0A49E48C-C8E2-45D0-AF0D-22C0C80A99E9",
-   "title": "Charge",
+   "title": "Break",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2371,7 +2371,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797439012576,
+   "modifiedAt": 1797439234167,
    "deletedAt": null
   },
   {
@@ -8505,7 +8505,7 @@
   },
   {
    "start": 1797436920000,
-   "end": 1797439080000
+   "end": 1797439200000
   }
  ],
  "sleep": {
