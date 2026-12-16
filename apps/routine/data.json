@@ -3599,7 +3599,6 @@
    ],
    "snoozes": [],
    "steps": [
-    "Drink Water",
     "Brush Eyebrows Up",
     "Fix Hair",
     "Straighten Clothes"
@@ -3733,7 +3732,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797434168151,
+   "modifiedAt": 1797439270159,
    "deletedAt": null
   },
   {
