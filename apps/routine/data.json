@@ -3553,6 +3553,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "C3DE4600-55EB-4EA6-8A59-CE537CC203DD",
+     "kind": "done",
+     "at": 1797450135142,
+     "day": "2026-12-16",
+     "slot": 4,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -3772,7 +3782,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797446577425,
+   "modifiedAt": 1797450135144,
    "deletedAt": null
   },
   {
@@ -8611,7 +8621,7 @@
   },
   {
    "start": 1797449280000,
-   "end": 1797450060000
+   "end": 1797450120000
   }
  ],
  "sleep": {
