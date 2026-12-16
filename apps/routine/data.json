@@ -8171,6 +8171,44 @@
    "createdAt": 1797250845914,
    "modifiedAt": 1797429907726,
    "deletedAt": null
+  },
+  {
+   "id": "7D1C516E-1BFA-4FF8-BA6A-691BA7D4EA8B",
+   "title": "Charge",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-16",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-16",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Wait until it’s atleast 60%"
+   ],
+   "stepLog": [],
+   "createdAt": 1797438770642,
+   "modifiedAt": 1797438770692,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -8462,7 +8500,7 @@
   },
   {
    "start": 1797436920000,
-   "end": 1797438660000
+   "end": 1797438720000
   }
  ],
  "sleep": {
