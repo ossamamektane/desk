@@ -8473,18 +8473,7 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-16",
-   "log": [
-    {
-     "id": "9B5B5B61-EA4D-4C70-BF53-CBA1476F5D03",
-     "kind": "done",
-     "at": 1797511203994,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    }
-   ],
+   "log": [],
    "logGone": [
     {
      "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
@@ -8497,6 +8486,22 @@
     {
      "id": "DF0BD46D-8689-4E9C-92A5-535D22D2FB5A",
      "at": 1797510392123
+    },
+    {
+     "id": "9B5B5B61-EA4D-4C70-BF53-CBA1476F5D03",
+     "at": 1797511208845
+    },
+    {
+     "id": "1FC04161-1E48-4C02-B702-E11E346BB348",
+     "at": 1797511208845
+    },
+    {
+     "id": "728A3464-91CF-4C25-A32C-F13475FF701E",
+     "at": 1797511208845
+    },
+    {
+     "id": "589889F8-C280-41EA-B389-7AEA98D9ADF5",
+     "at": 1797511208845
     }
    ],
    "snoozes": [],
@@ -8505,31 +8510,9 @@
     "Play song with headphones and don’t put them on if they sound good keep them songs",
     "Sync Songs"
    ],
-   "stepLog": [
-    {
-     "id": "1FC04161-1E48-4C02-B702-E11E346BB348",
-     "at": 1797511199495,
-     "day": "2026-12-16",
-     "slot": null,
-     "step": 0
-    },
-    {
-     "id": "728A3464-91CF-4C25-A32C-F13475FF701E",
-     "at": 1797511203046,
-     "day": "2026-12-16",
-     "slot": null,
-     "step": 2
-    },
-    {
-     "id": "589889F8-C280-41EA-B389-7AEA98D9ADF5",
-     "at": 1797511203962,
-     "day": "2026-12-16",
-     "slot": null,
-     "step": 1
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797511203994,
+   "modifiedAt": 1797511208845,
    "deletedAt": null
   }
  ],
