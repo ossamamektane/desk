@@ -278,7 +278,7 @@
    "posAt": 1797543145229,
    "folder": "Vocabulary",
    "folderAt": 1797232360608,
-   "openedAt": 1797543145241,
+   "openedAt": 1797550148161,
    "createdAt": 1796263499068,
    "updatedAt": 1797543145229
   },
@@ -935,8 +935,8 @@
   "follow": true,
   "mix": false,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1797533252757,
-  "sort": "added",
+  "modifiedAt": 1797549934948,
+  "sort": "left",
   "folders": [
    "Females",
    "Don’t Be",
