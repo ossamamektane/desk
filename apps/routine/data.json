@@ -8451,6 +8451,26 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "DF0BD46D-8689-4E9C-92A5-535D22D2FB5A",
+     "kind": "done",
+     "at": 1797510378656,
+     "day": "2026-12-16",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    },
+    {
+     "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
+     "kind": "done",
+     "at": 1797510379339,
+     "day": "2026-12-16",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
@@ -8462,7 +8482,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797510373459,
+   "modifiedAt": 1797510379339,
    "deletedAt": null
   }
  ],
