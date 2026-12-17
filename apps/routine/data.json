@@ -8181,29 +8181,23 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "E2A3743C-AFDA-4F2C-9409-F70F9CCFE43C",
-     "kind": "done",
-     "at": 1797510349123,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
    "logGone": [
     {
      "id": "3AB6362C-FE35-49A0-9527-C857EC466F68",
      "at": 1797510343452
+    },
+    {
+     "id": "E2A3743C-AFDA-4F2C-9409-F70F9CCFE43C",
+     "at": 1797510352539
     }
    ],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797510349123,
+   "modifiedAt": 1797510352539,
    "deletedAt": null
   },
   {
