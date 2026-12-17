@@ -8473,7 +8473,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-16",
-   "log": [],
+   "log": [
+    {
+     "id": "9B5B5B61-EA4D-4C70-BF53-CBA1476F5D03",
+     "kind": "done",
+     "at": 1797511203994,
+     "day": "2026-12-16",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [
     {
      "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
@@ -8501,10 +8512,24 @@
      "day": "2026-12-16",
      "slot": null,
      "step": 0
+    },
+    {
+     "id": "728A3464-91CF-4C25-A32C-F13475FF701E",
+     "at": 1797511203046,
+     "day": "2026-12-16",
+     "slot": null,
+     "step": 2
+    },
+    {
+     "id": "589889F8-C280-41EA-B389-7AEA98D9ADF5",
+     "at": 1797511203962,
+     "day": "2026-12-16",
+     "slot": null,
+     "step": 1
     }
    ],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797511199495,
+   "modifiedAt": 1797511203994,
    "deletedAt": null
   }
  ],
