@@ -8445,18 +8445,7 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-16",
-   "log": [
-    {
-     "id": "DF0BD46D-8689-4E9C-92A5-535D22D2FB5A",
-     "kind": "done",
-     "at": 1797510378656,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    }
-   ],
+   "log": [],
    "logGone": [
     {
      "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
@@ -8465,6 +8454,10 @@
     {
      "id": "146C68F1-241A-4918-8B79-81F094D1655A",
      "at": 1797510390690
+    },
+    {
+     "id": "DF0BD46D-8689-4E9C-92A5-535D22D2FB5A",
+     "at": 1797510392123
     }
    ],
    "snoozes": [],
@@ -8475,7 +8468,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797510390690,
+   "modifiedAt": 1797510392123,
    "deletedAt": null
   }
  ],
