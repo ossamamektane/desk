@@ -3796,6 +3796,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "6E23EF6F-0852-4AF2-9DFA-5E575D8DCFF3",
+     "kind": "done",
+     "at": 1797549805548,
+     "day": "2026-12-17",
+     "slot": 7,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4019,7 +4029,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797544105864,
+   "modifiedAt": 1797549805549,
    "deletedAt": null
   },
   {
@@ -8711,10 +8721,6 @@
  },
  "activity": [
   {
-   "start": 1797204060000,
-   "end": 1797204420000
-  },
-  {
    "start": 1797211080000,
    "end": 1797212280000
   },
@@ -8953,6 +8959,10 @@
   {
    "start": 1797542280000,
    "end": 1797545820000
+  },
+  {
+   "start": 1797549780000,
+   "end": 1797550440000
   }
  ],
  "sleep": {
