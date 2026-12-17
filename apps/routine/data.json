@@ -8475,8 +8475,13 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-17",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-16",
    "log": [],
    "logGone": [
@@ -8517,7 +8522,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797511208845,
+   "modifiedAt": 1797511224629,
    "deletedAt": null
   }
  ],
