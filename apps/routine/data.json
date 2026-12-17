@@ -8181,6 +8181,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "CACD4842-C456-4717-B0DA-3A334A518EAA",
+     "kind": "done",
+     "at": 1797510380724,
+     "day": "2026-12-16",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -8197,7 +8207,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797510352539,
+   "modifiedAt": 1797510380724,
    "deletedAt": null
   },
   {
@@ -8773,7 +8783,7 @@
   },
   {
    "start": 1797510300000,
-   "end": 1797510300000
+   "end": 1797510360000
   }
  ],
  "sleep": {
