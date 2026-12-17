@@ -8447,16 +8447,6 @@
    "trackFrom": "2026-12-16",
    "log": [
     {
-     "id": "146C68F1-241A-4918-8B79-81F094D1655A",
-     "kind": "done",
-     "at": 1797510373459,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    },
-    {
      "id": "DF0BD46D-8689-4E9C-92A5-535D22D2FB5A",
      "kind": "done",
      "at": 1797510378656,
@@ -8465,19 +8455,18 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
-     "kind": "done",
-     "at": 1797510379339,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
+     "at": 1797510389423
+    },
+    {
+     "id": "146C68F1-241A-4918-8B79-81F094D1655A",
+     "at": 1797510390690
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Cut unwated parts from songs",
@@ -8486,7 +8475,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797510379339,
+   "modifiedAt": 1797510390690,
    "deletedAt": null
   }
  ],
