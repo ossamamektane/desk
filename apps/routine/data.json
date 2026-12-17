@@ -544,12 +544,12 @@
     "Shave Groin",
     "Shave Belly",
     "Trim Toe and Foot Hair",
-    "Shower",
+    "Take a Shower",
     "Apply Antiperspirant"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797526057875,
+   "modifiedAt": 1797550850508,
    "deletedAt": null
   },
   {
@@ -660,11 +660,11 @@
    ],
    "snoozes": [],
    "steps": [
-    "Toothbrush"
+    "Brush Teeth"
    ],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797439133338,
+   "modifiedAt": 1797550850507,
    "deletedAt": null
   },
   {
@@ -2460,11 +2460,11 @@
    "snoozes": [],
    "steps": [
     "Eat",
-    "Charge Macbook atleast 60%"
+    "Charge MacBook to at least 60%"
    ],
    "stepLog": [],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797540467498,
+   "modifiedAt": 1797550850505,
    "deletedAt": null
   },
   {
@@ -8645,13 +8645,13 @@
    ],
    "snoozes": [],
    "steps": [
-    "Cut unwated parts from songs",
-    "Play song with headphones and don’t put them on if they sound good keep them songs",
-    "Sync Songs"
+    "Cut unwanted parts from songs",
+    "Listen to each song with headphones; keep the parts that sound good",
+    "Sync the songs"
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797515095655,
+   "modifiedAt": 1797550850506,
    "deletedAt": null
   }
  ],
