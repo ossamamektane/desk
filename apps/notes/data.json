@@ -894,6 +894,23 @@
    "openedAt": 1797482038089,
    "createdAt": 1797479230073,
    "updatedAt": 1797480950374
+  },
+  {
+   "id": "mxrwxbk4w1bn64",
+   "title": "Like",
+   "text": "- Luxury Cars\n- Nightlife\n- Drugs\n- Sex\n- Bragging\n- Swag\n- Smart",
+   "html": "<div>- Luxury Cars</div><div>- Nightlife</div><div>- Drugs</div><div>- Sex</div><div>- Bragging</div><div>- Swag</div><div>- Smart</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797533316292,
+   "folder": "Rap Audience",
+   "folderAt": 1797533316292,
+   "openedAt": 1797533316292,
+   "createdAt": 1797533316292,
+   "updatedAt": 1797533316292
   }
  ],
  "shared": {
