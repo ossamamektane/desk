@@ -8181,16 +8181,6 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
-    },
-    {
-     "id": "CACD4842-C456-4717-B0DA-3A334A518EAA",
-     "kind": "done",
-     "at": 1797510380724,
-     "day": "2026-12-16",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
     }
    ],
    "logGone": [
@@ -8201,13 +8191,17 @@
     {
      "id": "E2A3743C-AFDA-4F2C-9409-F70F9CCFE43C",
      "at": 1797510352539
+    },
+    {
+     "id": "CACD4842-C456-4717-B0DA-3A334A518EAA",
+     "at": 1797510387710
     }
    ],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797510380724,
+   "modifiedAt": 1797510387710,
    "deletedAt": null
   },
   {
