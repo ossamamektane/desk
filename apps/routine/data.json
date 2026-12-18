@@ -8858,12 +8858,12 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Play Free Worlds Games",
-    "Set a timer for 30 Minutes"
+    "Set a timer for 30 Minutes",
+    "Play Free Worlds Games"
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1797602605358,
+   "modifiedAt": 1797602616164,
    "deletedAt": null
   }
  ],
@@ -9148,7 +9148,7 @@
   },
   {
    "start": 1797601620000,
-   "end": 1797602520000
+   "end": 1797602580000
   }
  ],
  "sleep": {
