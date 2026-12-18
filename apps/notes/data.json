@@ -850,19 +850,19 @@
   {
    "id": "mxoy87qiz3axkd",
    "title": "Easy",
-   "text": "Smiling at someone you just met is easy.",
-   "html": "<div>Smiling at someone you just met is easy.</div>",
+   "text": "- Smiling at someone you’ve just met is easy.",
+   "html": "<div>- Smiling at someone you’ve just met is easy.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797366425014,
+   "posAt": 1797611234459,
    "folder": "Don’t Be",
    "folderAt": 1797354105642,
-   "openedAt": 1797610702762,
+   "openedAt": 1797611234459,
    "createdAt": 1797354105642,
-   "updatedAt": 1797366425014
+   "updatedAt": 1797611234459
   },
   {
    "id": "mxoycix6mmcmk9",
