@@ -119,7 +119,7 @@
    "folderAt": 1797232606575,
    "openedAt": 1797611421705,
    "createdAt": 1796082783890,
-   "updatedAt": 1797611421705
+   "updatedAt": 1797611375322
   },
   {
    "id": "mx3xcad9fqfdlw",
@@ -663,19 +663,19 @@
   {
    "id": "mxmxco7w3beka7",
    "title": "Nasty",
-   "text": "- Not showing up is nasty.\n- Farting frequently instead of going to the toilet is nasty.",
-   "html": "<div>- Not showing up is nasty.</div><div>- Farting frequently instead of going to the toilet is nasty.</div>",
+   "text": "- Not showering is nasty.\n- Farting frequently instead of going to the toilet is nasty.",
+   "html": "<div>- Not showering is nasty.</div><div>- Farting frequently instead of going to the toilet is nasty.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611212047,
+   "posAt": 1797611332232,
    "folder": "Don’t Be",
    "folderAt": 1797232233992,
-   "openedAt": 1797611315897,
+   "openedAt": 1797611332243,
    "createdAt": 1797231701660,
-   "updatedAt": 1797611212047
+   "updatedAt": 1797611332232
   },
   {
    "id": "mxmximk470ng7q",
@@ -707,30 +707,13 @@
    "posAt": 1797449327080,
    "folder": "Females",
    "folderAt": 1797232091459,
-   "openedAt": 1797606103292,
+   "openedAt": 1797611417364,
    "createdAt": 1797232091459,
    "updatedAt": 1797449327080
   },
   {
    "id": "mxmxm25m0lht8e",
    "title": "Dislike",
-   "text": "- Masculinity\n- Money\n- Honesty\n- Seriousness\n- Keeping your word",
-   "html": "<div>- Masculinity</div><div>- Money</div><div>- Honesty</div><div>- Seriousness</div><div>- Keeping your word</div>",
-   "isNote": true,
-   "pos": {
-    "s": 0,
-    "c": 0
-   },
-   "posAt": 1797611354316,
-   "folder": "Females",
-   "folderAt": 1797232139626,
-   "openedAt": 1797611354316,
-   "createdAt": 1797232139626,
-   "updatedAt": 1797611354316
-  },
-  {
-   "id": "mxmxmogujlo8tq",
-   "title": "Like",
    "text": "- Junkies\n- Sad boys\n- Weirdos",
    "html": "<div>- Junkies</div><div>- Sad boys</div><div>- Weirdos</div><div><br></div>",
    "isNote": true,
@@ -738,12 +721,29 @@
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611336154,
+   "posAt": 1797611401782,
+   "folder": "Females",
+   "folderAt": 1797232139626,
+   "openedAt": 1797611413163,
+   "createdAt": 1797232139626,
+   "updatedAt": 1797611401782
+  },
+  {
+   "id": "mxmxmogujlo8tq",
+   "title": "Like",
+   "text": "- Masculinity\n- Money\n- Honesty\n- Seriousness\n- Keeping your word",
+   "html": "<div>- Masculinity</div><div>- Money</div><div>- Honesty</div><div>- Seriousness</div><div>- Keeping your word</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797611409215,
    "folder": "Females",
    "folderAt": 1797232168542,
-   "openedAt": 1797611336154,
+   "openedAt": 1797611420481,
    "createdAt": 1797232168542,
-   "updatedAt": 1797611336154
+   "updatedAt": 1797611409215
   },
   {
    "id": "mxmxucudlqiqdv",
@@ -843,7 +843,7 @@
    "posAt": 1797611230457,
    "folder": "Don’t Be",
    "folderAt": 1797354089225,
-   "openedAt": 1797611230457,
+   "openedAt": 1797611335260,
    "createdAt": 1797354089225,
    "updatedAt": 1797611230457
   },
@@ -1138,6 +1138,23 @@
    "openedAt": 1797608834808,
    "createdAt": 1797608578809,
    "updatedAt": 1797608834797
+  },
+  {
+   "id": "mxt7e1lsqpw2e7",
+   "title": "Dislike (Copy)",
+   "text": "- Masculinity\n- Money\n- Honesty\n- Seriousness\n- Keeping your word",
+   "html": "<div>- Masculinity</div><div>- Money</div><div>- Honesty</div><div>- Seriousness</div><div>- Keeping your word</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797611358879,
+   "folder": "Females",
+   "folderAt": 1797611358879,
+   "openedAt": 1797611424214,
+   "createdAt": 1797611358879,
+   "updatedAt": 1797611358879
   }
  ],
  "shared": {
