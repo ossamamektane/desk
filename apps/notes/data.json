@@ -1455,8 +1455,9 @@
   },
   {
    "id": "mxt7sptcpe5gml",
-   "title": "Retardmaxxing",
-   "text": "Acting on instinct instead of overthinking, so I can avoid analysis paralysis and take action.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1465,7 +1466,8 @@
    "posAt": 1797612043440,
    "openedAt": 1797612140379,
    "createdAt": 1797612043440,
-   "updatedAt": 1797612043440
+   "updatedAt": 1797612449543,
+   "deletedAt": 1797612449543
   },
   {
    "id": "mxt7suaw9c2388",
@@ -1531,8 +1533,9 @@
   },
   {
    "id": "mxt7t9ula931j8",
-   "title": "Socialmaxxing",
-   "text": "Improving my social skills, confidence, conversations, and relationships.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1541,7 +1544,8 @@
    "posAt": 1797612069405,
    "openedAt": 1797612069405,
    "createdAt": 1797612069405,
-   "updatedAt": 1797612069405
+   "updatedAt": 1797612469442,
+   "deletedAt": 1797612469442
   },
   {
    "id": "mxt7tcuw2v09d3",
@@ -1747,8 +1751,9 @@
   },
   {
    "id": "mxt7upcbxn8b1n",
-   "title": "Skinmaxxing",
-   "text": "Improving skin health and appearance through a consistent, suitable skincare routine.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1757,7 +1762,8 @@
    "posAt": 1797612136139,
    "openedAt": 1797612136139,
    "createdAt": 1797612136139,
-   "updatedAt": 1797612136139
+   "updatedAt": 1797612455858,
+   "deletedAt": 1797612455858
   },
   {
    "id": "mxt7urzou83aa6",
