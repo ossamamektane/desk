@@ -629,19 +629,19 @@
   {
    "id": "mxjmzjwynq1sbi",
    "title": "Evil",
-   "text": "- Using people for your own benefit is evil.\n- Laughing at people who have it hard is evil",
-   "html": "<div>- Using people for your own benefit is evil.</div><div>- Laughing at people who have it hard is evil</div>",
+   "text": "- Using people for your own benefit is evil.\n- Laughing at people who are going through a hard time is evil.",
+   "html": "<div>- Using people for your own benefit is evil.</div><div>- Laughing at people who are going through a hard time is evil.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797367053343,
+   "posAt": 1797609763053,
    "folder": "Be",
    "folderAt": 1797232420108,
-   "openedAt": 1797462192563,
+   "openedAt": 1797609763053,
    "createdAt": 1797032894866,
-   "updatedAt": 1797367053343
+   "updatedAt": 1797609763053
   },
   {
    "id": "mxmx314lds0eqh",
