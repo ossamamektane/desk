@@ -2130,16 +2130,19 @@
   {
    "id": "mxt7x5kk0jhfcb",
    "title": "Healthmaxxing",
-   "text": "Improving my overall health through sustainable habits for sleep, nutrition, activity, and preventive care.\n\n**My Methods**\n- ",
+   "text": "Improving my overall health through sustainable habits for sleep, nutrition, activity, and preventive care.\nMy Methods\n• ",
+   "html": "<div>Improving my overall health through sustainable habits for sleep, nutrition, activity, and preventive care.</div><div><b>My Methods</b></div><div>• </div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797612250484,
-   "openedAt": 1797612250484,
+   "posAt": 1797612656693,
+   "folder": "Min-maxing",
+   "folderAt": 1797612656693,
+   "openedAt": 1797612656693,
    "createdAt": 1797612250484,
-   "updatedAt": 1797612250484
+   "updatedAt": 1797612656693
   }
  ],
  "shared": {
