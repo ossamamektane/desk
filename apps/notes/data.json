@@ -1051,6 +1051,20 @@
    "openedAt": 1797608560695,
    "createdAt": 1797608560695,
    "updatedAt": 1797608560695
+  },
+  {
+   "id": "mxt5q5i0x4mipl",
+   "title": "Disgust Reaction",
+   "text": "How I respond when someone describes something gross or unacceptable.\n- When they describe something gross or unacceptable.\n- Sound: none, or a short “nah.”\n- Action: a slight frown and a short shake of the head.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608564568,
+   "openedAt": 1797608564568,
+   "createdAt": 1797608564568,
+   "updatedAt": 1797608564568
   }
  ],
  "shared": {
