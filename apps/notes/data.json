@@ -1349,16 +1349,19 @@
   {
    "id": "mxt7rx4pqq1xnu",
    "title": "Cozymaxxing",
-   "text": "Making my home and downtime as comfortable and relaxing as possible.\n\n**My Methods**\n- ",
+   "text": "Making my home and downtime as comfortable and relaxing as possible.\nMy Methods\n• ",
+   "html": "<div>Making my home and downtime as comfortable and relaxing as possible.</div><div><b>My Methods</b></div><div>• </div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797612006265,
-   "openedAt": 1797612135950,
+   "posAt": 1797612598577,
+   "folder": "Min-maxing",
+   "folderAt": 1797612598577,
+   "openedAt": 1797612598577,
    "createdAt": 1797612006265,
-   "updatedAt": 1797612006265
+   "updatedAt": 1797612598577
   },
   {
    "id": "mxt7s1fnhfasm0",
