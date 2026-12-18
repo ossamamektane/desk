@@ -8548,7 +8548,7 @@
     "months": [],
     "nth": null
    },
-   "cost": 10,
+   "cost": 7,
    "autopay": false,
    "reminder": "off",
    "paused": false,
@@ -8565,7 +8565,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1797617558340,
+   "modifiedAt": 1797617568333,
    "deletedAt": null,
    "payment": "cash"
   },
