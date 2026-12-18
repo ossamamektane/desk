@@ -731,19 +731,19 @@
   {
    "id": "mxmxmogujlo8tq",
    "title": "Like",
-   "text": "Junkies\nSad Boys\nWeirdos",
-   "html": "<div>Junkies</div><div>Sad Boys</div><div>Weirdos</div><div><br></div>",
+   "text": "- Junkies\nSad Boys\nWeirdos",
+   "html": "<div>- Junkies</div><div>Sad Boys</div><div>Weirdos</div><div><br></div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797367040401,
+   "posAt": 1797611269457,
    "folder": "Females",
    "folderAt": 1797232168542,
-   "openedAt": 1797608533328,
+   "openedAt": 1797611269457,
    "createdAt": 1797232168542,
-   "updatedAt": 1797367040401
+   "updatedAt": 1797611269457
   },
   {
    "id": "mxmxucudlqiqdv",
