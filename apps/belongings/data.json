@@ -1041,10 +1041,10 @@
    "owned": false,
    "quantity": 1,
    "paid": null,
-   "costMin": null,
-   "costMax": null,
+   "costMin": 79.9,
+   "costMax": 79.9,
    "deletedAt": 0,
-   "modifiedAt": 1797626250665
+   "modifiedAt": 1797626318207
   }
  ]
 }
