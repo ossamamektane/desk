@@ -8918,6 +8918,23 @@
    "id": "6c145e2e-b9c4-4935-9bf3-64ffc776efbe",
    "title": "Read And Memorize Notes",
    "notes": "A one-hour session to review notes in a varied, random order and try to memorize them.",
+   "schedule": {
+    "kind": "once",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-18",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
@@ -8927,25 +8944,6 @@
    "log": [],
    "logGone": [],
    "snoozes": [],
-   "createdAt": 1797614836801,
-   "deletedAt": null,
-   "schedule": {
-    "kind": "once",
-    "every": 1,
-    "unit": "day",
-    "start": "2026-12-18",
-    "times": [],
-    "weekdays": [],
-    "afterWaking": null,
-    "nextDue": "2026-12-18",
-    "nextDueTime": 1044,
-    "fromDone": false,
-    "goalCount": 3,
-    "goalPeriod": "week",
-    "monthDays": [],
-    "months": [],
-    "nth": null
-   },
    "steps": [
     "Set a timer for 1 hour",
     "Play some background audio or music",
@@ -8953,7 +8951,10 @@
     "Try to memorize the key words and phrases",
     "Test yourself by recalling what you remember"
    ],
-   "modifiedAt": 1797614836801
+   "stepLog": [],
+   "createdAt": 1797614836801,
+   "modifiedAt": 1797614836802,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -9245,7 +9246,7 @@
   },
   {
    "start": 1797608340000,
-   "end": 1797614640000
+   "end": 1797614820000
   }
  ],
  "sleep": {
