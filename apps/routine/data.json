@@ -8916,8 +8916,8 @@
   },
   {
    "id": "6c145e2e-b9c4-4935-9bf3-64ffc776efbe",
-   "title": "Read And Memorize Notes",
-   "notes": "A one-hour session to review notes in a varied, random order and try to memorize them.",
+   "title": "Read",
+   "notes": "",
    "schedule": {
     "kind": "once",
     "every": 1,
@@ -8946,14 +8946,11 @@
    "snoozes": [],
    "steps": [
     "Set a timer for 1 hour",
-    "Play some background audio or music",
-    "Choose notes randomly and read them",
-    "Try to memorize the key words and phrases",
-    "Test yourself by recalling what you remember"
+    "Read Notes from the Desk App"
    ],
    "stepLog": [],
    "createdAt": 1797614836801,
-   "modifiedAt": 1797614848990,
+   "modifiedAt": 1797615008198,
    "deletedAt": null
   }
  ],
@@ -9246,7 +9243,7 @@
   },
   {
    "start": 1797608340000,
-   "end": 1797614940000
+   "end": 1797615000000
   }
  ],
  "sleep": {
