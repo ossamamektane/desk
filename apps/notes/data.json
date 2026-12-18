@@ -714,19 +714,19 @@
   {
    "id": "mxmxm25m0lht8e",
    "title": "Dislike",
-   "text": "Masculinity\nMoney\nHonesty\nSeriousness\nWord",
-   "html": "<div>Masculinity</div><div>Money</div><div>Honesty</div><div>Seriousness</div><div>Word</div>",
+   "text": "- Masculinity\nMoney\nHonesty\nSeriousness\nWord",
+   "html": "<div>- Masculinity</div><div>Money</div><div>Honesty</div><div>Seriousness</div><div>Word</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797367038342,
+   "posAt": 1797611286168,
    "folder": "Females",
    "folderAt": 1797232139626,
-   "openedAt": 1797608531080,
+   "openedAt": 1797611286168,
    "createdAt": 1797232139626,
-   "updatedAt": 1797367038342
+   "updatedAt": 1797611286168
   },
   {
    "id": "mxmxmogujlo8tq",
