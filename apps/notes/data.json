@@ -967,6 +967,20 @@
    "createdAt": 1797608348742,
    "updatedAt": 1797608416145,
    "deletedAt": 1797608416145
+  },
+  {
+   "id": "mxt5pjkwfya4hx",
+   "title": "Neutral Reaction",
+   "text": "How I respond when someone is simply talking, telling a story, or explaining something.\n- When they’re just talking, telling a story, or explaining something.\n- Sound: none. Listen in silence instead of filling it with “yeah yeah,” “aah,” or “oooh.”\n- Action: a slight smile, eye contact, and staying still. Nod or shake my head instead of using words when that’s enough.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608536160,
+   "openedAt": 1797608536160,
+   "createdAt": 1797608536160,
+   "updatedAt": 1797608536160
   }
  ],
  "shared": {
