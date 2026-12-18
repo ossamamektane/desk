@@ -893,7 +893,7 @@
    "posAt": 1797607334801,
    "folder": "Vocabulary",
    "folderAt": 1797604588483,
-   "openedAt": 1797607231032,
+   "openedAt": 1797608411229,
    "createdAt": 1797479230073,
    "updatedAt": 1797606548256
   },
@@ -952,9 +952,9 @@
   },
   {
    "id": "mxt5liyufww289",
-   "title": "Punchlines (Copy)",
-   "text": "- علاش كتسول\n- مدوّز يا سامع\n- قوّتوها علينا يخ\n- كنت ربّ بيتك ودابا طغيتي\n- وبلاش قاع زعما، أنا مقوّد نيت\n- خارق المعادلة\n- كلشي عادي\n- HENNESSY\n- كلشي على حسابي مع القريبين\nSEHAB MALA3IN\nNABIGHA WEST L’KALAKH\nHAD SA3A MZIAN\nBZAYD\n3A SM3 KLAM LI MJRB",
-   "html": "<div>- علاش كتسول</div><div><br></div><div>- مدوّز يا سامع</div><div><br></div><div>- قوّتوها علينا يخ</div><div>- كنت ربّ بيتك ودابا طغيتي</div><div><br></div><div>- وبلاش قاع زعما، أنا مقوّد نيت</div><div>- خارق المعادلة</div><div><br></div><div>- كلشي عادي</div><div><br></div><div>- HENNESSY</div><div>- كلشي على حسابي مع القريبين</div><div><br></div><div>SEHAB MALA3IN</div><div><br></div><div>NABIGHA WEST L’KALAKH</div><div><br></div><div><br></div><div>HAD SA3A MZIAN</div><div><br></div><div>BZAYD</div><div><br></div><div>3A SM3 KLAM LI MJRB</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -963,9 +963,10 @@
    "posAt": 1797607334801,
    "folder": "Vocabulary",
    "folderAt": 1797604588483,
-   "openedAt": 1797608348742,
+   "openedAt": 1797608408695,
    "createdAt": 1797608348742,
-   "updatedAt": 1797608348742
+   "updatedAt": 1797608416145,
+   "deletedAt": 1797608416145
   }
  ],
  "shared": {
