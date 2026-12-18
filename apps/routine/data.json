@@ -8827,9 +8827,11 @@
     "every": 1,
     "unit": "day",
     "start": "2026-12-11",
-    "times": [],
+    "times": [
+     0
+    ],
     "weekdays": [],
-    "afterWaking": 240,
+    "afterWaking": null,
     "nextDue": "2026-12-18",
     "nextDueTime": null,
     "fromDone": false,
@@ -8854,7 +8856,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797597256674,
-   "modifiedAt": 1797597304131,
+   "modifiedAt": 1797613992083,
    "deletedAt": null
   },
   {
@@ -9197,7 +9199,7 @@
   },
   {
    "start": 1797608340000,
-   "end": 1797613860000
+   "end": 1797613980000
   }
  ],
  "sleep": {
