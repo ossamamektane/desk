@@ -8532,27 +8532,25 @@
    "title": "Snus",
    "notes": "",
    "schedule": {
-    "kind": "repeating",
+    "kind": "goal",
     "every": 1,
     "unit": "week",
     "start": "2026-12-12",
     "times": [],
-    "weekdays": [
-     3
-    ],
-    "afterWaking": 0,
+    "weekdays": [],
+    "afterWaking": null,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
-    "goalCount": 3,
+    "goalCount": 4,
     "goalPeriod": "week",
     "monthDays": [],
     "months": [],
     "nth": null
    },
-   "cost": 35,
+   "cost": 10,
    "autopay": false,
-   "reminder": "onTime",
+   "reminder": "off",
    "paused": false,
    "pauses": [
     {
@@ -8567,7 +8565,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1797617495076,
+   "modifiedAt": 1797617558340,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -9268,7 +9266,7 @@
   },
   {
    "start": 1797616440000,
-   "end": 1797617460000
+   "end": 1797617520000
   }
  ],
  "sleep": {
