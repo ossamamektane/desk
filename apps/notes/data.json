@@ -117,7 +117,7 @@
    "posAt": 1797611421705,
    "folder": "Males",
    "folderAt": 1797232606575,
-   "openedAt": 1797611699113,
+   "openedAt": 1797612962425,
    "createdAt": 1796082783890,
    "updatedAt": 1797611375322
   },
@@ -639,7 +639,7 @@
    "posAt": 1797610732526,
    "folder": "Be",
    "folderAt": 1797232420108,
-   "openedAt": 1797611294680,
+   "openedAt": 1797613413166,
    "createdAt": 1797032894866,
    "updatedAt": 1797609763053
   },
@@ -650,13 +650,13 @@
    "html": "<div>- Laughing like a bitch is gay.</div><div>- Pillow-talking is gay.</div><div>- Asking for help is gay.</div><div>- Spending money on men is gay.</div><div>- Talking sweet is gay.</div><div>- Fear is gay.</div><div>- Rolling a joint instead of doing clopo is gay.</div><div>- Sitting at home all day is gay.</div><div>- Speaking without fully opening your mouth is gay.</div><div>- Speaking while smiling is gay.</div><div>- Answering a question without thinking first is gay.</div><div>- Saying something nobody asked for is gay.</div><div>- Having a call with a man that lasts longer than one minute is gay.</div><div>- Not making money is gay.</div><div>- Not trying hard is gay.</div><div>- Talking too fast and in an excited tone is gay.</div><div>- Walking too fast and smiling too much outside is gay.</div><div>- Moving around while laughing is gay.</div><div><br></div>",
    "isNote": true,
    "pos": {
-    "s": 0,
-    "c": 0
+    "s": 25,
+    "c": 62
    },
-   "posAt": 1797611549705,
+   "posAt": 1797613436817,
    "folder": "Don’t Be",
    "folderAt": 1797232233992,
-   "openedAt": 1797611599563,
+   "openedAt": 1797613447832,
    "createdAt": 1797231251827,
    "updatedAt": 1797611549705
   },
@@ -684,13 +684,13 @@
    "html": "<div>- Chilling with shop workers is cool.</div><div>- Wearing clothes in your size is cool.</div><div>- Getting a fade is cool.</div><div>- Making money is cool.</div><div>- Having a motorbike is cool.</div><div>- Never laughing is cool.</div><div>- Doing drugs alone is cool.</div>",
    "isNote": true,
    "pos": {
-    "s": 0,
-    "c": 0
+    "s": 5,
+    "c": 18
    },
-   "posAt": 1797609759321,
+   "posAt": 1797613404581,
    "folder": "Be",
    "folderAt": 1797232408741,
-   "openedAt": 1797611677131,
+   "openedAt": 1797613382783,
    "createdAt": 1797231979444,
    "updatedAt": 1797609759321
   },
@@ -758,7 +758,7 @@
    "posAt": 1797611253694,
    "folder": "Males",
    "folderAt": 1797232526725,
-   "openedAt": 1797611253694,
+   "openedAt": 1797612956558,
    "createdAt": 1797232526725,
    "updatedAt": 1797611253694
   },
@@ -775,7 +775,7 @@
    "posAt": 1797611266692,
    "folder": "Males",
    "folderAt": 1797232551625,
-   "openedAt": 1797611266692,
+   "openedAt": 1797613454764,
    "createdAt": 1797232551625,
    "updatedAt": 1797611266692
   },
@@ -792,7 +792,7 @@
    "posAt": 1797611215488,
    "folder": "Don’t Be",
    "folderAt": 1797353984912,
-   "openedAt": 1797611298362,
+   "openedAt": 1797613450165,
    "createdAt": 1797353984912,
    "updatedAt": 1797611215488
   },
@@ -809,7 +809,7 @@
    "posAt": 1797611221376,
    "folder": "Don’t Be",
    "folderAt": 1797354028545,
-   "openedAt": 1797611300828,
+   "openedAt": 1797613283200,
    "createdAt": 1797354028545,
    "updatedAt": 1797611221376
   },
@@ -826,7 +826,7 @@
    "posAt": 1797611226801,
    "folder": "Don’t Be",
    "folderAt": 1797354062673,
-   "openedAt": 1797611226801,
+   "openedAt": 1797613444414,
    "createdAt": 1797354062673,
    "updatedAt": 1797611226801
   },
@@ -860,7 +860,7 @@
    "posAt": 1797611234459,
    "folder": "Don’t Be",
    "folderAt": 1797354105642,
-   "openedAt": 1797611303629,
+   "openedAt": 1797613285702,
    "createdAt": 1797354105642,
    "updatedAt": 1797611234459
   },
@@ -1016,7 +1016,7 @@
    "posAt": 1797608810612,
    "folder": "Reaction Guide",
    "folderAt": 1797608810612,
-   "openedAt": 1797608810619,
+   "openedAt": 1797612915335,
    "createdAt": 1797608546228,
    "updatedAt": 1797608810612
   },
@@ -1033,7 +1033,7 @@
    "posAt": 1797608759078,
    "folder": "Reaction Guide",
    "folderAt": 1797608759078,
-   "openedAt": 1797608759078,
+   "openedAt": 1797613472758,
    "createdAt": 1797608551795,
    "updatedAt": 1797608759078
   },
@@ -1050,7 +1050,7 @@
    "posAt": 1797608779793,
    "folder": "Reaction Guide",
    "folderAt": 1797608779793,
-   "openedAt": 1797608779802,
+   "openedAt": 1797612942361,
    "createdAt": 1797608555457,
    "updatedAt": 1797608779793
   },
@@ -1112,13 +1112,13 @@
    "html": "<div>How I respond when someone says something unclear, strange, or provocative.</div><div>• When they say something unclear, strange, or meant to provoke me.</div><div>• Sound: repeat their exact words as a question.</div><div>• Action: briefly look up as if I’m processing it, then stay silent and let them explain.</div>",
    "isNote": true,
    "pos": {
-    "s": 0,
-    "c": 0
+    "s": 1,
+    "c": 2
    },
-   "posAt": 1797608765943,
+   "posAt": 1797612936226,
    "folder": "Reaction Guide",
    "folderAt": 1797608765943,
-   "openedAt": 1797608765949,
+   "openedAt": 1797612932116,
    "createdAt": 1797608574170,
    "updatedAt": 1797608765943
   },
@@ -1187,7 +1187,7 @@
    "posAt": 1797612733393,
    "folder": "Min-maxing",
    "folderAt": 1797612733393,
-   "openedAt": 1797612733393,
+   "openedAt": 1797612840827,
    "createdAt": 1797611949233,
    "updatedAt": 1797612733393
   },
@@ -1221,7 +1221,7 @@
    "posAt": 1797612574331,
    "folder": "Min-maxing",
    "folderAt": 1797612574331,
-   "openedAt": 1797612574331,
+   "openedAt": 1797613464455,
    "createdAt": 1797611961423,
    "updatedAt": 1797612574331
   },
@@ -1339,7 +1339,7 @@
    "posAt": 1797612623624,
    "folder": "Min-maxing",
    "folderAt": 1797612623624,
-   "openedAt": 1797612623624,
+   "openedAt": 1797612821201,
    "createdAt": 1797611993997,
    "updatedAt": 1797612623624
   },
@@ -1898,7 +1898,7 @@
    "posAt": 1797612711726,
    "folder": "Min-maxing",
    "folderAt": 1797612711726,
-   "openedAt": 1797612711726,
+   "openedAt": 1797612833576,
    "createdAt": 1797612157629,
    "updatedAt": 1797612711726
   },
@@ -2000,7 +2000,7 @@
    "posAt": 1797612672525,
    "folder": "Min-maxing",
    "folderAt": 1797612672525,
-   "openedAt": 1797612672540,
+   "openedAt": 1797612829578,
    "createdAt": 1797612191308,
    "updatedAt": 1797612672525
   },
