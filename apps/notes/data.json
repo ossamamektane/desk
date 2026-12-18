@@ -864,19 +864,19 @@
   {
    "id": "mxoycix6mmcmk9",
    "title": "Life Hacks",
-   "text": "Lower the volume in the app (such as a music app) instead of lowering the volume on your device. That way, even if you forget, the volume in your headphones stays low.\nI save my contacts in Google Contacts so nobody knows, and everyone thinks I have no contacts.",
-   "html": "<div>Lower the volume in the app (such as a music app) instead of lowering the volume on your device. That way, even if you forget, the volume in your headphones stays low.</div><div><br></div><div>I save my contacts in Google Contacts so nobody knows, and everyone thinks I have no contacts.</div>",
+   "text": "- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.\nI save my contacts in Google Contacts so nobody knows, and everyone thinks I have no contacts.",
+   "html": "<div>- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.</div><div><br></div><div>I save my contacts in Google Contacts so nobody knows, and everyone thinks I have no contacts.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797550926595,
+   "posAt": 1797605900436,
    "folder": "",
    "folderAt": 1797354306762,
-   "openedAt": 1797604398815,
+   "openedAt": 1797605900436,
    "createdAt": 1797354306762,
-   "updatedAt": 1797550926595
+   "updatedAt": 1797605900436
   },
   {
    "id": "mxr0q2d6g5jxvy",
