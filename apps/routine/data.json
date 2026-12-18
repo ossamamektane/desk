@@ -8926,8 +8926,8 @@
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
-    "nextDue": null,
-    "nextDueTime": null,
+    "nextDue": "2026-12-18",
+    "nextDueTime": 1044,
     "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
@@ -8953,7 +8953,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797614836801,
-   "modifiedAt": 1797614836802,
+   "modifiedAt": 1797614848990,
    "deletedAt": null
   }
  ],
