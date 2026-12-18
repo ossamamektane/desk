@@ -891,7 +891,7 @@
    "posAt": 1797551123276,
    "folder": "",
    "folderAt": 1797479230073,
-   "openedAt": 1797604400865,
+   "openedAt": 1797604527532,
    "createdAt": 1797479230073,
    "updatedAt": 1797551123276
   },
@@ -906,9 +906,9 @@
     "c": 0
    },
    "posAt": 1797533316292,
-   "folder": "Rap Audience",
-   "folderAt": 1797533316292,
-   "openedAt": 1797533316292,
+   "folder": "",
+   "folderAt": 1797604560699,
+   "openedAt": 1797604553198,
    "createdAt": 1797533316292,
    "updatedAt": 1797533316292
   },
@@ -923,8 +923,8 @@
     "c": 0
    },
    "posAt": 1797533354491,
-   "folder": "Rap Audience",
-   "folderAt": 1797533354491,
+   "folder": "",
+   "folderAt": 1797604560699,
    "openedAt": 1797604414132,
    "createdAt": 1797533354491,
    "updatedAt": 1797533354491
@@ -935,7 +935,7 @@
   "follow": true,
   "mix": false,
   "voice": "fr-FR-VivienneMultilingualNeural",
-  "modifiedAt": 1797549934948,
+  "modifiedAt": 1797604560699,
   "sort": "left",
   "folders": [
    "Females",
@@ -944,8 +944,7 @@
    "Vocabulary",
    "Be",
    "Males",
-   "Reaction Guide",
-   "Rap Audience"
+   "Reaction Guide"
   ]
  }
 }
