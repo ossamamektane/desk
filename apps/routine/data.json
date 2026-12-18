@@ -8989,10 +8989,14 @@
    "schedule": {
     "kind": "repeating",
     "every": 1,
-    "unit": "day",
+    "unit": "week",
     "start": "2026-12-18",
     "times": [],
-    "weekdays": [],
+    "weekdays": [
+     1,
+     3,
+     6
+    ],
     "afterWaking": 300,
     "nextDue": null,
     "nextDueTime": null,
@@ -9019,7 +9023,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797617790181,
+   "modifiedAt": 1797617893937,
    "deletedAt": null
   }
  ],
