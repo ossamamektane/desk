@@ -7603,14 +7603,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-13",
-     "end": null
+     "end": "2026-12-18"
     }
    ],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-18",
    "log": [
     {
      "id": "B108FC59-344F-4948-9289-E10AD5746055",
@@ -7644,7 +7644,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1797253549200,
+   "modifiedAt": 1797617658622,
    "deletedAt": null
   },
   {
