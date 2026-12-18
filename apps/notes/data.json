@@ -1651,8 +1651,9 @@
   },
   {
    "id": "mxt7u3v0shlfmp",
-   "title": "Chinamaxxing",
-   "text": "Adopting selected habits associated with Chinese culture and daily life, without assuming they apply to everyone.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1661,7 +1662,8 @@
    "posAt": 1797612108300,
    "openedAt": 1797612108300,
    "createdAt": 1797612108300,
-   "updatedAt": 1797612108300
+   "updatedAt": 1797612360351,
+   "deletedAt": 1797612360351
   },
   {
    "id": "mxt7u6ebqbugcv",
