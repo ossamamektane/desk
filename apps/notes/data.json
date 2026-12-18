@@ -995,6 +995,20 @@
    "openedAt": 1797608542030,
    "createdAt": 1797608542030,
    "updatedAt": 1797608542030
+  },
+  {
+   "id": "mxt5prck38lyx1",
+   "title": "Sad Reaction",
+   "text": "How I respond when someone shares something upsetting.\n- When they share bad news, a loss, or a complaint.\n- Sound: none. Just listen, and don’t offer help unless they ask for it.\n- Action: a still, serious face and a slow nod.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608546228,
+   "openedAt": 1797608546228,
+   "createdAt": 1797608546228,
+   "updatedAt": 1797608546228
   }
  ],
  "shared": {
