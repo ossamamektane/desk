@@ -57,9 +57,9 @@
   },
   {
    "id": "43cec6ba-35e6-4324-a365-bfe008d14f80",
-   "name": "TCL QLED TV",
+   "name": "QLED TV",
    "notes": "",
-   "modifiedAt": 1797623275315,
+   "modifiedAt": 1797623398290,
    "deletedAt": 0,
    "costMin": 1000,
    "costMax": 1200,
@@ -183,9 +183,9 @@
   },
   {
    "id": "ceb92fba-41cf-43d3-bce4-2adec6fe252a",
-   "name": "Apple TV",
+   "name": "TV",
    "notes": "",
-   "modifiedAt": 1797623275321,
+   "modifiedAt": 1797623398291,
    "deletedAt": 0,
    "costMin": 1500,
    "costMax": 1700,
