@@ -907,6 +907,34 @@
    "deletedAt": 0,
    "costMin": 500,
    "costMax": 700
+  },
+  {
+   "id": "1e70202c-ed4b-4e5d-b78e-d59c6c6f9992",
+   "name": "Waterproof BOXY Jacket",
+   "notes": "",
+   "brand": "merinid",
+   "kind": "exact",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": 350,
+   "costMax": 350,
+   "deletedAt": 0,
+   "modifiedAt": 1797624090028
+  },
+  {
+   "id": "fbea731b-68c2-4aab-98f5-065b88bf19b3",
+   "name": "Knitwear Polo",
+   "notes": "Black / S",
+   "brand": "merinid",
+   "kind": "exact",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": 250,
+   "costMax": 250,
+   "deletedAt": 0,
+   "modifiedAt": 1797624090029
   }
  ]
 }
