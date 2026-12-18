@@ -1087,16 +1087,19 @@
   {
    "id": "mxt5qcwqzfb4u5",
    "title": "Confused Reaction",
-   "text": "How I respond when someone says something unclear, strange, or provocative.\n- When they say something unclear, strange, or meant to provoke me.\n- Sound: repeat their exact words as a question.\n- Action: briefly look up as if I’m processing it, then stay silent and let them explain.",
+   "text": "How I respond when someone says something unclear, strange, or provocative.\n• When they say something unclear, strange, or meant to provoke me.\n• Sound: repeat their exact words as a question.\n• Action: briefly look up as if I’m processing it, then stay silent and let them explain.",
+   "html": "<div>How I respond when someone says something unclear, strange, or provocative.</div><div>• When they say something unclear, strange, or meant to provoke me.</div><div>• Sound: repeat their exact words as a question.</div><div>• Action: briefly look up as if I’m processing it, then stay silent and let them explain.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608574170,
-   "openedAt": 1797608760397,
+   "posAt": 1797608765943,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608765943,
+   "openedAt": 1797608765949,
    "createdAt": 1797608574170,
-   "updatedAt": 1797608574170
+   "updatedAt": 1797608765943
   },
   {
    "id": "mxt5qghlvv2znu",
