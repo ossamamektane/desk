@@ -8553,21 +8553,21 @@
    "cost": 35,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-15",
-     "end": null
+     "end": "2026-12-18"
     }
    ],
-   "trackFrom": "2026-12-12",
+   "trackFrom": "2026-12-18",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1797322104992,
+   "modifiedAt": 1797617495076,
    "deletedAt": null,
    "payment": "cash"
   },
