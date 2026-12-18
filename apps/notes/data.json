@@ -981,6 +981,20 @@
    "openedAt": 1797608536160,
    "createdAt": 1797608536160,
    "updatedAt": 1797608536160
+  },
+  {
+   "id": "mxt5po3yhil6s8",
+   "title": "Happy Reaction",
+   "text": "How I respond when someone shares something positive or funny.\n- When they share good news, make a joke, or thank me.\n- Sound: a short, measured laugh, only while it’s actually funny. When they thank me, a simple “no problem.”\n- Action: a slight smile and a nod.\n- On stories, send a heart only if I actually like it.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608542030,
+   "openedAt": 1797608542030,
+   "createdAt": 1797608542030,
+   "updatedAt": 1797608542030
   }
  ],
  "shared": {
