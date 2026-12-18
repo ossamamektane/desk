@@ -8986,17 +8986,6 @@
    "id": "8c12e190-1f8a-4d16-83df-84fdb7c35f63",
    "title": "Workout",
    "notes": "",
-   "cost": null,
-   "autopay": false,
-   "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
-   "trackFrom": "2026-12-18",
-   "log": [],
-   "logGone": [],
-   "snoozes": [],
-   "createdAt": 1797617790181,
-   "deletedAt": null,
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -9014,12 +9003,24 @@
     "months": [],
     "nth": null
    },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-18",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
    "steps": [
     "Pull-ups",
     "Push-ups",
     "Squats"
    ],
-   "modifiedAt": 1797617790181
+   "stepLog": [],
+   "createdAt": 1797617790181,
+   "modifiedAt": 1797617790181,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -9315,7 +9316,7 @@
   },
   {
    "start": 1797616440000,
-   "end": 1797617700000
+   "end": 1797617760000
   }
  ],
  "sleep": {
