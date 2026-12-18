@@ -100,7 +100,7 @@
    "posAt": 1797604801265,
    "folder": "Random",
    "folderAt": 1797606139413,
-   "openedAt": 1797606686774,
+   "openedAt": 1797608870779,
    "createdAt": 1796082752321,
    "updatedAt": 1797604801265
   },
@@ -867,19 +867,19 @@
   {
    "id": "mxoycix6mmcmk9",
    "title": "Life Hacks",
-   "text": "- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.\n- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.\nDescription: Simple, practical tricks for making everyday tasks easier and keeping useful information organized.",
-   "html": "<div>- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.</div><div><br></div><div>- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.</div><div>Description: Simple, practical tricks for making everyday tasks easier and keeping useful information organized.</div>",
+   "text": "Simple, practical tricks for making everyday tasks easier and keeping useful information organized.\n- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.\n- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.",
+   "html": "<div>Simple, practical tricks for making everyday tasks easier and keeping useful information organized.</div><div>- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.</div><div><br></div><div>- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.</div><div><br></div><div><br></div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797606131041,
+   "posAt": 1797608866082,
    "folder": "Random",
    "folderAt": 1797606131041,
-   "openedAt": 1797606683342,
+   "openedAt": 1797608866104,
    "createdAt": 1797354306762,
-   "updatedAt": 1797606131041
+   "updatedAt": 1797608866082
   },
   {
    "id": "mxr0q2d6g5jxvy",
@@ -947,7 +947,7 @@
    "posAt": 1797606233159,
    "folder": "Random",
    "folderAt": 1797606326657,
-   "openedAt": 1797606685008,
+   "openedAt": 1797608869177,
    "createdAt": 1797606233159,
    "updatedAt": 1797606319991
   },
@@ -972,44 +972,53 @@
   {
    "id": "mxt5pjkwfya4hx",
    "title": "Neutral Reaction",
-   "text": "How I respond when someone is simply talking, telling a story, or explaining something.\n- When they’re just talking, telling a story, or explaining something.\n- Sound: none. Listen in silence instead of filling it with “yeah yeah,” “aah,” or “oooh.”\n- Action: a slight smile, eye contact, and staying still. Nod or shake my head instead of using words when that’s enough.",
+   "text": "How I respond when someone is simply talking, telling a story, or explaining something.\n• When they’re just talking, telling a story, or explaining something.\n• Sound: none. Listen in silence instead of filling it with “yeah yeah,” “aah,” or “oooh.”\n• Action: a slight smile, eye contact, and staying still. Nod or shake my head instead of using words when that’s enough.",
+   "html": "<div>How I respond when someone is simply talking, telling a story, or explaining something.</div><div>• When they’re just talking, telling a story, or explaining something.</div><div>• Sound: none. Listen in silence instead of filling it with “yeah yeah,” “aah,” or “oooh.”</div><div>• Action: a slight smile, eye contact, and staying still. Nod or shake my head instead of using words when that’s enough.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608536160,
-   "openedAt": 1797608718457,
+   "posAt": 1797608803644,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608803644,
+   "openedAt": 1797608803650,
    "createdAt": 1797608536160,
-   "updatedAt": 1797608536160
+   "updatedAt": 1797608803644
   },
   {
    "id": "mxt5po3yhil6s8",
    "title": "Happy Reaction",
-   "text": "How I respond when someone shares something positive or funny.\n- When they share good news, make a joke, or thank me.\n- Sound: a short, measured laugh, only while it’s actually funny. When they thank me, a simple “no problem.”\n- Action: a slight smile and a nod.\n- On stories, send a heart only if I actually like it.",
+   "text": "How I respond when someone shares something positive or funny.\n• When they share good news, make a joke, or thank me.\n• Sound: a short, measured laugh, only while it’s actually funny. When they thank me, a simple “no problem.”\n• Action: a slight smile and a nod.\n• On stories, send a heart only if I actually like it.",
+   "html": "<div>How I respond when someone shares something positive or funny.</div><div>• When they share good news, make a joke, or thank me.</div><div>• Sound: a short, measured laugh, only while it’s actually funny. When they thank me, a simple “no problem.”</div><div>• Action: a slight smile and a nod.</div><div>• On stories, send a heart only if I actually like it.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608542030,
-   "openedAt": 1797608708378,
+   "posAt": 1797608797212,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608797212,
+   "openedAt": 1797608797218,
    "createdAt": 1797608542030,
-   "updatedAt": 1797608542030
+   "updatedAt": 1797608797212
   },
   {
    "id": "mxt5prck38lyx1",
    "title": "Sad Reaction",
-   "text": "How I respond when someone shares something upsetting.\n- When they share bad news, a loss, or a complaint.\n- Sound: none. Just listen, and don’t offer help unless they ask for it.\n- Action: a still, serious face and a slow nod.",
+   "text": "How I respond when someone shares something upsetting.\n• When they share bad news, a loss, or a complaint.\n• Sound: none. Just listen, and don’t offer help unless they ask for it.\n• Action: a still, serious face and a slow nod.",
+   "html": "<div>How I respond when someone shares something upsetting.</div><div>• When they share bad news, a loss, or a complaint.</div><div>• Sound: none. Just listen, and don’t offer help unless they ask for it.</div><div>• Action: a still, serious face and a slow nod.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608546228,
-   "openedAt": 1797608658310,
+   "posAt": 1797608810612,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608810612,
+   "openedAt": 1797608810619,
    "createdAt": 1797608546228,
-   "updatedAt": 1797608546228
+   "updatedAt": 1797608810612
   },
   {
    "id": "mxt5pvn7ix3lgr",
@@ -1031,44 +1040,53 @@
   {
    "id": "mxt5pygx62wkir",
    "title": "Fear Reaction",
-   "text": "How I respond when someone shares a worry, risk, or frightening situation.\n- When they share a worry, a risk, or something scary.\n- Sound: none. Keep my voice calm and slow.\n- Action: a calm face with my eyes at their normal size, and a slow nod.",
+   "text": "How I respond when someone shares a worry, risk, or frightening situation.\n• When they share a worry, a risk, or something scary.\n• Sound: none. Keep my voice calm and slow.\n• Action: a calm face with my eyes at their normal size, and a slow nod.",
+   "html": "<div>How I respond when someone shares a worry, risk, or frightening situation.</div><div>• When they share a worry, a risk, or something scary.</div><div>• Sound: none. Keep my voice calm and slow.</div><div>• Action: a calm face with my eyes at their normal size, and a slow nod.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608555457,
-   "openedAt": 1797608775067,
+   "posAt": 1797608779793,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608779793,
+   "openedAt": 1797608779802,
    "createdAt": 1797608555457,
-   "updatedAt": 1797608555457
+   "updatedAt": 1797608779793
   },
   {
    "id": "mxt5q2ifx4ta62",
    "title": "Surprise Reaction",
-   "text": "How I respond to unexpected or hard-to-believe news.\n- When they share unexpected news or something hard to believe.\n- Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”\n- Action: briefly raised eyebrows, then back to a still face.",
+   "text": "How I respond to unexpected or hard-to-believe news.\n• When they share unexpected news or something hard to believe.\n• Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”\n• Action: briefly raised eyebrows, then back to a still face.",
+   "html": "<div>How I respond to unexpected or hard-to-believe news.</div><div>• When they share unexpected news or something hard to believe.</div><div>• Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”</div><div>• Action: briefly raised eyebrows, then back to a still face.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608560695,
-   "openedAt": 1797608560695,
+   "posAt": 1797608817277,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608817277,
+   "openedAt": 1797608817284,
    "createdAt": 1797608560695,
-   "updatedAt": 1797608560695
+   "updatedAt": 1797608817277
   },
   {
    "id": "mxt5q5i0x4mipl",
    "title": "Disgust Reaction",
-   "text": "How I respond when someone describes something gross or unacceptable.\n- When they describe something gross or unacceptable.\n- Sound: none, or a short “nah.”\n- Action: a slight frown and a short shake of the head.",
+   "text": "How I respond when someone describes something gross or unacceptable.\n• When they describe something gross or unacceptable.\n• Sound: none, or a short “nah.”\n• Action: a slight frown and a short shake of the head.",
+   "html": "<div>How I respond when someone describes something gross or unacceptable.</div><div>• When they describe something gross or unacceptable.</div><div>• Sound: none, or a short “nah.”</div><div>• Action: a slight frown and a short shake of the head.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608564568,
-   "openedAt": 1797608703228,
+   "posAt": 1797608787545,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608787545,
+   "openedAt": 1797608787558,
    "createdAt": 1797608564568,
-   "updatedAt": 1797608564568
+   "updatedAt": 1797608787545
   },
   {
    "id": "mxt5qa9jwxuaac",
@@ -1107,16 +1125,19 @@
   {
    "id": "mxt5qghlvv2znu",
    "title": "Why I’m Quiet",
-   "text": "A short response to use when someone asks why I’m quiet.\n- When they ask, “Why are you quiet?”\n- Say: “I sell talk.”",
+   "text": "A short response to use when someone asks why I’m quiet.\n• When they ask, “Why are you quiet?”\n• Say: “I sell talk.”",
+   "html": "<div>A short response to use when someone asks why I’m quiet.</div><div>• When they ask, “Why are you quiet?”</div><div>• Say: “I sell talk.”</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608578809,
-   "openedAt": 1797608671061,
+   "posAt": 1797608834797,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608834797,
+   "openedAt": 1797608834808,
    "createdAt": 1797608578809,
-   "updatedAt": 1797608578809
+   "updatedAt": 1797608834797
   }
  ],
  "shared": {
