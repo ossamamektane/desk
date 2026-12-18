@@ -1481,8 +1481,9 @@
   },
   {
    "id": "mxt7sxwxdy2zt3",
-   "title": "Auramaxxing",
-   "text": "Building presence, confidence, and a cool, composed way of carrying myself.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1491,7 +1492,8 @@
    "posAt": 1797612053937,
    "openedAt": 1797612053937,
    "createdAt": 1797612053937,
-   "updatedAt": 1797612053937
+   "updatedAt": 1797612355475,
+   "deletedAt": 1797612355475
   },
   {
    "id": "mxt7t2o0j1xo5x",
