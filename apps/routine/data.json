@@ -8495,17 +8495,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Organize Laptop Folders (Desktop, Documents, Downloads)",
-    "Sort Files into Clear Folders (Work, Personal, Media, Important)",
-    "Delete Unneeded Files and Duplicates; Keep Important Data Backed Up",
-    "Organize Browser Bookmarks, Tabs, and Extensions",
-    "Close Unneeded Tabs and Remove Old Bookmarks",
-    "Organize Clothes into Keep, Donate, Repair, and Laundry",
-    "Fold and Hang Clothes; Arrange Wardrobe by Type"
+    "Organize Laptop Folders, Browser, and Data",
+    "Organize Clothes and Wardrobe"
    ],
    "stepLog": [],
    "createdAt": 1797047785556,
-   "modifiedAt": 1797618033160,
+   "modifiedAt": 1797618078334,
    "deletedAt": null
   },
   {
