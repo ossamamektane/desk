@@ -1073,16 +1073,19 @@
   {
    "id": "mxt5qa9jwxuaac",
    "title": "Contempt Reaction",
-   "text": "How I respond when someone shows off, talks nonsense, or acts like they know everything.\n- When they show off, talk nonsense, or act like they know everything.\n- Sound: none. Stay quiet and composed.\n- Action: a still face and no attention. Leave if it keeps going.",
+   "text": "How I respond when someone shows off, talks nonsense, or acts like they know everything.\n• When they show off, talk nonsense, or act like they know everything.\n• Sound: none. Stay quiet and composed.\n• Action: a still face and no attention. Leave if it keeps going.",
+   "html": "<div>How I respond when someone shows off, talks nonsense, or acts like they know everything.</div><div>• When they show off, talk nonsense, or act like they know everything.</div><div>• Sound: none. Stay quiet and composed.</div><div>• Action: a still face and no attention. Leave if it keeps going.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608570743,
-   "openedAt": 1797608768393,
+   "posAt": 1797608772711,
+   "folder": "Reaction Guide",
+   "folderAt": 1797608772711,
+   "openedAt": 1797608772720,
    "createdAt": 1797608570743,
-   "updatedAt": 1797608570743
+   "updatedAt": 1797608772711
   },
   {
    "id": "mxt5qcwqzfb4u5",
