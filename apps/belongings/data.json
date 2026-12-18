@@ -967,16 +967,16 @@
   {
    "id": "ce057e81-cd33-4f3d-b38d-1086ad1ef9cc",
    "name": "Jacket",
-   "notes": "From marakaesh.com",
+   "notes": "From marakaesh.com.tr",
    "brand": "",
    "kind": "any",
    "owned": false,
    "quantity": 1,
    "paid": null,
-   "costMin": null,
-   "costMax": null,
+   "costMin": 560,
+   "costMax": 600,
    "deletedAt": 0,
-   "modifiedAt": 1797624681104
+   "modifiedAt": 1797624734107
   },
   {
    "id": "80013676-bdc9-4e69-912d-d0eee81b37f8",
