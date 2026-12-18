@@ -935,6 +935,62 @@
    "costMax": 250,
    "deletedAt": 0,
    "modifiedAt": 1797624090029
+  },
+  {
+   "id": "60578285-3cc0-4ba1-b3be-3f3652a08a82",
+   "name": "Boxers",
+   "notes": "Pack of 5 · Size S",
+   "brand": "Reebok",
+   "kind": "exact",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": 250,
+   "costMax": 250,
+   "deletedAt": 0,
+   "modifiedAt": 1797624681102
+  },
+  {
+   "id": "fe28f4c4-1253-4160-8ea8-a9689038e8bb",
+   "name": "Shoe Trees",
+   "notes": "4 sets",
+   "brand": "",
+   "kind": "any",
+   "owned": false,
+   "quantity": 4,
+   "paid": null,
+   "costMin": null,
+   "costMax": null,
+   "deletedAt": 0,
+   "modifiedAt": 1797624681103
+  },
+  {
+   "id": "ce057e81-cd33-4f3d-b38d-1086ad1ef9cc",
+   "name": "Jacket",
+   "notes": "From marakaesh.com",
+   "brand": "",
+   "kind": "any",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": null,
+   "costMax": null,
+   "deletedAt": 0,
+   "modifiedAt": 1797624681104
+  },
+  {
+   "id": "80013676-bdc9-4e69-912d-d0eee81b37f8",
+   "name": "Zip-Up Sweater",
+   "notes": "Pull uni avec fermeture éclair en bleu · Size S",
+   "brand": "Baileys",
+   "kind": "exact",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": 679.99,
+   "costMax": 679.99,
+   "deletedAt": 0,
+   "modifiedAt": 1797624681105
   }
  ]
 }
