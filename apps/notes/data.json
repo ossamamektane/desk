@@ -1023,6 +1023,20 @@
    "openedAt": 1797608551795,
    "createdAt": 1797608551795,
    "updatedAt": 1797608551795
+  },
+  {
+   "id": "mxt5pygx62wkir",
+   "title": "Fear Reaction",
+   "text": "How I respond when someone shares a worry, risk, or frightening situation.\n- When they share a worry, a risk, or something scary.\n- Sound: none. Keep my voice calm and slow.\n- Action: a calm face with my eyes at their normal size, and a slow nod.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608555457,
+   "openedAt": 1797608555457,
+   "createdAt": 1797608555457,
+   "updatedAt": 1797608555457
   }
  ],
  "shared": {
