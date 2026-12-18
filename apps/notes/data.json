@@ -1079,6 +1079,20 @@
    "openedAt": 1797608570743,
    "createdAt": 1797608570743,
    "updatedAt": 1797608570743
+  },
+  {
+   "id": "mxt5qcwqzfb4u5",
+   "title": "Confused Reaction",
+   "text": "How I respond when someone says something unclear, strange, or provocative.\n- When they say something unclear, strange, or meant to provoke me.\n- Sound: repeat their exact words as a question.\n- Action: briefly look up as if I’m processing it, then stay silent and let them explain.",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608574170,
+   "openedAt": 1797608574170,
+   "createdAt": 1797608574170,
+   "updatedAt": 1797608574170
   }
  ],
  "shared": {
