@@ -765,19 +765,19 @@
   {
    "id": "mxmxuw21mvkr57",
    "title": "Dislike",
-   "text": "- Sweet\n- Shit-talker\nFlexer",
-   "html": "<div>- Sweet</div><div>- Shit-talker</div><div>Flexer</div>",
+   "text": "- Sweet\n- Shit-talker\n- Flexer",
+   "html": "<div>- Sweet</div><div>- Shit-talker</div><div>- Flexer</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611262170,
+   "posAt": 1797611266692,
    "folder": "Males",
    "folderAt": 1797232551625,
-   "openedAt": 1797611262170,
+   "openedAt": 1797611266692,
    "createdAt": 1797232551625,
-   "updatedAt": 1797611262170
+   "updatedAt": 1797611266692
   },
   {
    "id": "mxoy5mky0vvc4l",
