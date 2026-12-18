@@ -1898,16 +1898,19 @@
   {
    "id": "mxt7vrdk06vlm7",
    "title": "Fibermaxxing",
-   "text": "Increasing dietary fiber through foods such as beans, vegetables, fruit, and whole grains.\n\n**My Methods**\n- ",
+   "text": "Increasing dietary fiber through foods such as beans, vegetables, fruit, and whole grains.\nMy Methods\n• ",
+   "html": "<div>Increasing dietary fiber through foods such as beans, vegetables, fruit, and whole grains.</div><div><b>My Methods</b></div><div>• </div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797612185432,
-   "openedAt": 1797612185432,
+   "posAt": 1797612613359,
+   "folder": "Min-maxing",
+   "folderAt": 1797612613359,
+   "openedAt": 1797612613359,
    "createdAt": 1797612185432,
-   "updatedAt": 1797612185432
+   "updatedAt": 1797612613359
   },
   {
    "id": "mxt7vvws64j7v0",
