@@ -9016,7 +9016,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-18",
-   "log": [],
+   "log": [
+    {
+     "id": "5DB67BE2-4328-4BFE-BF36-D373B2D7DE36",
+     "kind": "done",
+     "at": 1797618500243,
+     "day": "2026-12-18",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [
@@ -9027,7 +9038,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797618285325,
+   "modifiedAt": 1797618500245,
    "deletedAt": null
   }
  ],
@@ -9324,7 +9335,7 @@
   },
   {
    "start": 1797616440000,
-   "end": 1797618300000
+   "end": 1797618420000
   }
  ],
  "sleep": {
