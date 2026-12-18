@@ -1567,8 +1567,9 @@
   },
   {
    "id": "mxt7tkex83oxsc",
-   "title": "Focusmaxxing",
-   "text": "Organizing my environment and habits to make concentration easier and reduce distractions.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1577,12 +1578,14 @@
    "posAt": 1797612083097,
    "openedAt": 1797612083097,
    "createdAt": 1797612083097,
-   "updatedAt": 1797612083097
+   "updatedAt": 1797612378293,
+   "deletedAt": 1797612378293
   },
   {
    "id": "mxt7tomf5jn7ei",
-   "title": "Frictionmaxxing",
-   "text": "Intentionally keeping useful effort in a routine instead of making everything effortless, such as cooking rather than ordering food.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1591,7 +1594,8 @@
    "posAt": 1797612088551,
    "openedAt": 1797612088551,
    "createdAt": 1797612088551,
-   "updatedAt": 1797612088551
+   "updatedAt": 1797612383343,
+   "deletedAt": 1797612383343
   },
   {
    "id": "mxt7ts1v69bxh7",
