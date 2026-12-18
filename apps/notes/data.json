@@ -690,7 +690,7 @@
    "posAt": 1797613404581,
    "folder": "Be",
    "folderAt": 1797232408741,
-   "openedAt": 1797613382783,
+   "openedAt": 1797625201817,
    "createdAt": 1797231979444,
    "updatedAt": 1797609759321
   },
@@ -1057,19 +1057,19 @@
   {
    "id": "mxt5q2ifx4ta62",
    "title": "Surprise Reaction",
-   "text": "How I respond to unexpected or hard-to-believe news.\n• When they share unexpected news or something hard to believe.\n• Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”\n• Action: briefly raised eyebrows, then back to a still face.",
-   "html": "<div>How I respond to unexpected or hard-to-believe news.</div><div>• When they share unexpected news or something hard to believe.</div><div>• Sound: a flat “بصح؟” instead of “آ بهية” or “وايلي.”</div><div>• Action: briefly raised eyebrows, then back to a still face.</div>",
+   "text": "How I respond to unexpected or hard-to-believe news.\n• When they share unexpected news or something hard to believe.\n• Sound: a flat “بصح؟”.\n• Action: briefly raised eyebrows, then back to a still face.",
+   "html": "<div>How I respond to unexpected or hard-to-believe news.</div><div>• When they share unexpected news or something hard to believe.</div><div>• Sound: a flat “بصح؟”.</div><div>• Action: briefly raised eyebrows, then back to a still face.</div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797608817277,
+   "posAt": 1797625259094,
    "folder": "Reaction Guide",
    "folderAt": 1797608817277,
-   "openedAt": 1797608817284,
+   "openedAt": 1797625259117,
    "createdAt": 1797608560695,
-   "updatedAt": 1797608817277
+   "updatedAt": 1797625259094
   },
   {
    "id": "mxt5q5i0x4mipl",
