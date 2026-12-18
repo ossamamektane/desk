@@ -1093,6 +1093,20 @@
    "openedAt": 1797608574170,
    "createdAt": 1797608574170,
    "updatedAt": 1797608574170
+  },
+  {
+   "id": "mxt5qghlvv2znu",
+   "title": "Why I’m Quiet",
+   "text": "A short response to use when someone asks why I’m quiet.\n- When they ask, “Why are you quiet?”\n- Say: “I sell talk.”",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1797608578809,
+   "openedAt": 1797608578809,
+   "createdAt": 1797608578809,
+   "updatedAt": 1797608578809
   }
  ],
  "shared": {
