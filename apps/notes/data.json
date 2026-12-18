@@ -914,9 +914,9 @@
   },
   {
    "id": "mxrwy517mhcec2",
-   "title": "Dislike",
-   "text": "- Junky rap\n- Fast Beats",
-   "html": "<div>- Junky rap</div><div>- Fast Beats</div>",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -925,9 +925,10 @@
    "posAt": 1797533354491,
    "folder": "",
    "folderAt": 1797604560699,
-   "openedAt": 1797604414132,
+   "openedAt": 1797604597349,
    "createdAt": 1797533354491,
-   "updatedAt": 1797533354491
+   "updatedAt": 1797604602249,
+   "deletedAt": 1797604602249
   }
  ],
  "shared": {
