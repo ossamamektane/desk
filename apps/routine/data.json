@@ -8701,6 +8701,45 @@
    "createdAt": 1797443014181,
    "modifiedAt": 1797550850506,
    "deletedAt": null
+  },
+  {
+   "id": "0D8016BC-5F3B-429F-A9C5-D4A50A96FA74",
+   "title": "Work",
+   "notes": "",
+   "schedule": {
+    "kind": "afterDone",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-11",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 240,
+    "nextDue": "2026-12-14",
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-18",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Make a Checklist of Jobs",
+    "Set a Timer for 4 Hours"
+   ],
+   "stepLog": [],
+   "createdAt": 1797597204667,
+   "modifiedAt": 1797597204729,
+   "deletedAt": null
   }
  ],
  "wakes": {
