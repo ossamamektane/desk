@@ -864,19 +864,19 @@
   {
    "id": "mxoycix6mmcmk9",
    "title": "Life Hacks",
-   "text": "- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.\n- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.",
-   "html": "<div>- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.</div><div><br></div><div>- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.</div>",
+   "text": "- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.\n- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.\nDescription: Simple, practical tricks for making everyday tasks easier and keeping useful information organized.",
+   "html": "<div>- Lower the volume in the app (such as your music app) instead of lowering your device’s overall volume. That way, even if you forget to check it later, the app’s volume stays low.</div><div><br></div><div>- Save contacts in Google Contacts instead of keeping them in your phone’s regular contacts list, so people who check your phone may think you have no contacts.</div><p>Description: Simple, practical tricks for making everyday tasks easier and keeping useful information organized.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797605907346,
+   "posAt": 1797605921131,
    "folder": "",
    "folderAt": 1797354306762,
-   "openedAt": 1797605907346,
+   "openedAt": 1797605921131,
    "createdAt": 1797354306762,
-   "updatedAt": 1797605907346
+   "updatedAt": 1797605921131
   },
   {
    "id": "mxr0q2d6g5jxvy",
