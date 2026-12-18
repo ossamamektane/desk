@@ -1663,8 +1663,9 @@
   },
   {
    "id": "mxt7u1ek88sioc",
-   "title": "Whimsymaxxing",
-   "text": "Adding playfulness, creativity, and small moments of joy to everyday life.\n\n**My Methods**\n- ",
+   "title": "",
+   "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -1673,7 +1674,8 @@
    "posAt": 1797612105116,
    "openedAt": 1797612105116,
    "createdAt": 1797612105116,
-   "updatedAt": 1797612105116
+   "updatedAt": 1797612548391,
+   "deletedAt": 1797612548391
   },
   {
    "id": "mxt7u3v0shlfmp",
