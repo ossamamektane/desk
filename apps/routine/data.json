@@ -8981,6 +8981,45 @@
    "createdAt": 1797614836801,
    "modifiedAt": 1797615050817,
    "deletedAt": null
+  },
+  {
+   "id": "8c12e190-1f8a-4d16-83df-84fdb7c35f63",
+   "title": "Workout",
+   "notes": "",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-18",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1797617790181,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-18",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 300,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Pull-ups",
+    "Push-ups",
+    "Squats"
+   ],
+   "modifiedAt": 1797617790181
   }
  ],
  "wakes": {
