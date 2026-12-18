@@ -1031,6 +1031,20 @@
    "costMax": 699,
    "deletedAt": 0,
    "modifiedAt": 1797626164284
+  },
+  {
+   "id": "5558b6c6-4e8d-454d-bc17-1a84c456c909",
+   "name": "Nonstick Frying Pan 22 cm",
+   "notes": "Includes spatula",
+   "brand": "",
+   "kind": "any",
+   "owned": false,
+   "quantity": 1,
+   "paid": null,
+   "costMin": null,
+   "costMax": null,
+   "deletedAt": 0,
+   "modifiedAt": 1797626250665
   }
  ]
 }
