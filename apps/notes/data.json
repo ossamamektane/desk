@@ -1973,16 +1973,19 @@
   {
    "id": "mxt7we0igxsmjg",
    "title": "Cardiomaxxing",
-   "text": "Improving cardiovascular fitness through activities such as walking, running, cycling, or swimming.\n\n**My Methods**\n- ",
+   "text": "Improving cardiovascular fitness through activities such as walking, running, cycling, or swimming.\nMy Methods\n• ",
+   "html": "<div>Improving cardiovascular fitness through activities such as walking, running, cycling, or swimming.</div><div><b>My Methods</b></div><div>• </div>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797612214770,
-   "openedAt": 1797612214770,
+   "posAt": 1797612579460,
+   "folder": "Min-maxing",
+   "folderAt": 1797612579460,
+   "openedAt": 1797612579460,
    "createdAt": 1797612214770,
-   "updatedAt": 1797612214770
+   "updatedAt": 1797612579460
   },
   {
    "id": "mxt7wgkwrvmnwn",
