@@ -8826,6 +8826,45 @@
    "createdAt": 1797597256674,
    "modifiedAt": 1797597304131,
    "deletedAt": null
+  },
+  {
+   "id": "18EBA466-B71D-4A99-B623-355228B73682",
+   "title": "Play",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-18",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-18",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Play Free Worlds Games",
+    "Set a timer for 30 Minutes"
+   ],
+   "stepLog": [],
+   "createdAt": 1797602605290,
+   "modifiedAt": 1797602605358,
+   "deletedAt": null
   }
  ],
  "wakes": {
