@@ -2472,9 +2472,17 @@
     "Eat",
     "Charge MacBook to at least 60%"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "9131186C-D5E9-432E-A9BC-C18D19A6B0D9",
+     "at": 1797594750276,
+     "day": "2026-12-18",
+     "slot": 0,
+     "step": 0
+    }
+   ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797550850505,
+   "modifiedAt": 1797594750276,
    "deletedAt": null
   },
   {
@@ -8952,7 +8960,7 @@
   },
   {
    "start": 1797593700000,
-   "end": 1797594360000
+   "end": 1797594720000
   }
  ],
  "sleep": {
