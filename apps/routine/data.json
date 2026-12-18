@@ -8847,19 +8847,13 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-18",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "F95F1D7A-19E2-4C43-9C69-E6D3784ADCBE",
-     "kind": "done",
-     "at": 1797614082256,
-     "day": "2026-12-18",
-     "slot": null,
-     "previousDue": "2026-12-18",
-     "previousDueTime": null,
-     "amount": null
+     "at": 1797614122858
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "steps": [
     "Make a Checklist of Jobs",
@@ -8867,7 +8861,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797597256674,
-   "modifiedAt": 1797614101602,
+   "modifiedAt": 1797614122858,
    "deletedAt": null
   },
   {
@@ -9210,7 +9204,7 @@
   },
   {
    "start": 1797608340000,
-   "end": 1797614040000
+   "end": 1797614100000
   }
  ],
  "sleep": {
