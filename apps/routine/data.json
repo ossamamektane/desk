@@ -9020,13 +9020,14 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
+    "Set a timer for 20 minutes",
     "Pull-ups",
     "Push-ups",
     "Squats"
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797617893937,
+   "modifiedAt": 1797618285325,
    "deletedAt": null
   }
  ],
