@@ -7813,10 +7813,10 @@
    "snoozes": [],
    "steps": [
     "Brush Teeth",
-    "Watch National Geographic on YouTube with Low Brightness and Volume",
     "Apply a small amount of argan oil to hair, arms, and hands; use any remaining residue on your face and facial hair.",
     "Apply L’Oréal night cream to hair to help protect it from pillowcase friction while sleeping.",
-    "Lay Hair Down"
+    "Lay Hair Down",
+    "Watch National Geographic on YouTube with Low Brightness and Volume"
    ],
    "stepLog": [
     {
@@ -7828,7 +7828,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1797714022070,
+   "modifiedAt": 1797714348257,
    "deletedAt": null
   },
   {
@@ -9675,7 +9675,7 @@
   },
   {
    "start": 1797713400000,
-   "end": 1797714240000
+   "end": 1797714300000
   }
  ],
  "sleep": {
