@@ -4142,7 +4142,8 @@
    "steps": [
     "Brush Eyebrows Up",
     "Fix Hair",
-    "Straighten Clothes"
+    "Straighten Clothes",
+    "Eye Movements (Left/Right, Up/Down)"
    ],
    "stepLog": [
     {
@@ -4273,7 +4274,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797692301612,
+   "modifiedAt": 1797694422481,
    "deletedAt": null
   },
   {
