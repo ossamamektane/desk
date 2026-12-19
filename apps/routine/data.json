@@ -9321,6 +9321,47 @@
    "createdAt": 1797692357824,
    "modifiedAt": 1797699842306,
    "deletedAt": null
+  },
+  {
+   "id": "7E23AD89-B04F-47AA-9F1D-72088744DFEF",
+   "title": "Worko",
+   "notes": "",
+   "schedule": {
+    "kind": "afterDone",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-11",
+    "times": [
+     0
+    ],
+    "weekdays": [],
+    "afterWaking": null,
+    "nextDue": "2026-12-19",
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-19",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Make a Checklist of Jobs",
+    "Set a Timer for 4 Hours"
+   ],
+   "stepLog": [],
+   "createdAt": 1797705904036,
+   "modifiedAt": 1797705904079,
+   "deletedAt": null
   }
  ],
  "wakes": {
