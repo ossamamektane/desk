@@ -8892,9 +8892,24 @@
     "Listen to each song with headphones; keep the parts that sound good",
     "Sync the songs"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "343B57B0-1D62-4DA8-A19E-B51D7B16B705",
+     "at": 1797679210157,
+     "day": "2026-12-18",
+     "slot": null,
+     "step": 2
+    },
+    {
+     "id": "D07ACFE1-0BA0-44B1-A44C-2414B9B915FC",
+     "at": 1797679210698,
+     "day": "2026-12-18",
+     "slot": null,
+     "step": 1
+    }
+   ],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797679176602,
+   "modifiedAt": 1797679210698,
    "deletedAt": null
   },
   {
