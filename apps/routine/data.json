@@ -9220,6 +9220,43 @@
    "createdAt": 1797617790181,
    "modifiedAt": 1797618500245,
    "deletedAt": null
+  },
+  {
+   "id": "6703f8fe-2a5d-45ca-af1c-71271dfb1dc6",
+   "title": "Argan Oil",
+   "notes": "",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-19",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1797692357824,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-19",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Apply a small amount of argan oil to hair; rub only the residue left on your hands onto your face and facial hair."
+   ],
+   "modifiedAt": 1797692357824
   }
  ],
  "wakes": {
