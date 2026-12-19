@@ -9336,7 +9336,7 @@
     ],
     "weekdays": [],
     "afterWaking": null,
-    "nextDue": "2026-12-18",
+    "nextDue": "2026-12-19",
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -9351,19 +9351,13 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-19",
-   "log": [
+   "log": [],
+   "logGone": [
     {
      "id": "87DE37EB-8B3B-43BC-ABBD-14E4A15D684E",
-     "kind": "done",
-     "at": 1797705924285,
-     "day": "2026-12-19",
-     "slot": null,
-     "previousDue": "2026-12-19",
-     "previousDueTime": null,
-     "amount": null
+     "at": 1797706842748
     }
    ],
-   "logGone": [],
    "snoozes": [],
    "steps": [
     "Make a Checklist of Jobs",
@@ -9371,7 +9365,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1797705956643,
+   "modifiedAt": 1797706842749,
    "deletedAt": null
   }
  ],
