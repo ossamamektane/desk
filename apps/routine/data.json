@@ -672,16 +672,16 @@
    "title": "Freshen Up",
    "notes": "",
    "schedule": {
-    "kind": "repeating",
-    "every": 10,
-    "unit": "hour",
+    "kind": "afterDone",
+    "every": 1,
+    "unit": "day",
     "start": "2026-11-21",
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
-    "nextDue": null,
+    "nextDue": "2026-12-19",
     "nextDueTime": null,
-    "fromDone": true,
+    "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -693,7 +693,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-18",
    "log": [
     {
      "id": "5F86B9A0-1385-4FAE-B3DE-B5F79ACAF4D8",
@@ -1064,6 +1064,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "A7B137B3-7C13-4A42-BE17-093B0C66B6B7",
+     "kind": "done",
+     "at": 1797643017570,
+     "day": "2026-12-18",
+     "slot": null,
+     "previousDue": "2026-12-18",
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1130,7 +1140,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1797591156626,
+   "modifiedAt": 1797643017572,
    "deletedAt": null
   },
   {
@@ -2463,6 +2473,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "9FD736FF-FC67-45F2-B92C-2049F0BB7AD7",
+     "kind": "done",
+     "at": 1797642942577,
+     "day": "2026-12-18",
+     "slot": 2,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2502,7 +2522,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797616446817,
+   "modifiedAt": 1797642942580,
    "deletedAt": null
   },
   {
@@ -3944,6 +3964,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "3C62C023-F711-4B24-85C0-17176BF2CD30",
+     "kind": "done",
+     "at": 1797642559637,
+     "day": "2026-12-18",
+     "slot": 10,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4183,7 +4213,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797629891956,
+   "modifiedAt": 1797642559640,
    "deletedAt": null
   },
   {
@@ -8898,7 +8928,19 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-18",
-   "log": [],
+   "log": [
+    {
+     "id": "EF376878-42A0-4225-86DD-80370E8A9384",
+     "kind": "done",
+     "at": 1797642566160,
+     "day": "2026-12-19",
+     "slot": null,
+     "previousDue": "2026-12-19",
+     "previousDueTime": null,
+     "amount": null,
+     "ahead": true
+    }
+   ],
    "logGone": [
     {
      "id": "F95F1D7A-19E2-4C43-9C69-E6D3784ADCBE",
@@ -8912,7 +8954,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797597256674,
-   "modifiedAt": 1797614143442,
+   "modifiedAt": 1797642566162,
    "deletedAt": null
   },
   {
@@ -9378,6 +9420,10 @@
   {
    "start": 1797631500000,
    "end": 1797631500000
+  },
+  {
+   "start": 1797642540000,
+   "end": 1797643320000
   }
  ],
  "sleep": {
