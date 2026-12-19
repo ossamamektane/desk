@@ -458,6 +458,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "A63D86B6-A264-407F-8F01-C022F5086680",
+     "kind": "done",
+     "at": 1797697815400,
+     "day": "2026-12-19",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -549,7 +559,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797550850508,
+   "modifiedAt": 1797697815401,
    "deletedAt": null
   },
   {
@@ -1165,7 +1175,7 @@
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
-    "nextDue": "2026-12-19",
+    "nextDue": "2026-12-26",
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -1210,6 +1220,16 @@
      "previousDue": "2026-12-12",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "9D18BD58-06A1-4FFE-AB24-7EBFBA35FBA8",
+     "kind": "done",
+     "at": 1797694756838,
+     "day": "2026-12-19",
+     "slot": null,
+     "previousDue": "2026-12-19",
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1233,7 +1253,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1797085377217,
+   "modifiedAt": 1797694756839,
    "deletedAt": null
   },
   {
@@ -4034,6 +4054,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "714B7529-93CD-47C1-B4AD-D0040CB2CE06",
+     "kind": "done",
+     "at": 1797697811331,
+     "day": "2026-12-19",
+     "slot": 4,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4142,8 +4172,7 @@
    "steps": [
     "Brush Eyebrows Up",
     "Fix Hair",
-    "Straighten Clothes",
-    "Eye Movements (Left/Right, Up/Down)"
+    "Straighten Clothes"
    ],
    "stepLog": [
     {
@@ -4274,7 +4303,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797694422481,
+   "modifiedAt": 1797697811336,
    "deletedAt": null
   },
   {
@@ -9249,7 +9278,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-19",
-   "log": [],
+   "log": [
+    {
+     "id": "2F228E31-70D8-473D-87AE-8674DF7D1047",
+     "kind": "done",
+     "at": 1797697821349,
+     "day": "2026-12-19",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [
@@ -9257,7 +9297,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797692357824,
-   "modifiedAt": 1797692357824,
+   "modifiedAt": 1797697821350,
    "deletedAt": null
   }
  ],
@@ -9330,14 +9370,6 @@
   }
  },
  "activity": [
-  {
-   "start": 1797349980000,
-   "end": 1797350160000
-  },
-  {
-   "start": 1797351660000,
-   "end": 1797351660000
-  },
   {
    "start": 1797353820000,
    "end": 1797354600000
@@ -9572,7 +9604,11 @@
   },
   {
    "start": 1797690000000,
-   "end": 1797694380000
+   "end": 1797694740000
+  },
+  {
+   "start": 1797697800000,
+   "end": 1797697800000
   }
  ],
  "sleep": {
