@@ -8837,18 +8837,7 @@
     }
    ],
    "trackFrom": "2026-12-17",
-   "log": [
-    {
-     "id": "E1058041-326C-4BC0-962E-5F50B527830E",
-     "kind": "done",
-     "at": 1797679173264,
-     "day": "2026-12-18",
-     "slot": null,
-     "previousDue": null,
-     "previousDueTime": null,
-     "amount": null
-    }
-   ],
+   "log": [],
    "logGone": [
     {
      "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
@@ -8881,6 +8870,10 @@
     {
      "id": "3045599C-72C7-4EEF-8C14-AC9C946A13B6",
      "at": 1797677309910
+    },
+    {
+     "id": "E1058041-326C-4BC0-962E-5F50B527830E",
+     "at": 1797679176601
     }
    ],
    "snoozes": [],
@@ -8891,7 +8884,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797679173265,
+   "modifiedAt": 1797679176602,
    "deletedAt": null
   },
   {
