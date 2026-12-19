@@ -8807,7 +8807,18 @@
     }
    ],
    "trackFrom": "2026-12-17",
-   "log": [],
+   "log": [
+    {
+     "id": "3045599C-72C7-4EEF-8C14-AC9C946A13B6",
+     "kind": "done",
+     "at": 1797677305404,
+     "day": "2026-12-18",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [
     {
      "id": "D696C132-F998-48DA-A3A4-643AA04269B7",
@@ -8846,7 +8857,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797550850506,
+   "modifiedAt": 1797677305406,
    "deletedAt": null
   },
   {
