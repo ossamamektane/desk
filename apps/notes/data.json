@@ -281,7 +281,7 @@
    "posAt": 1797632876353,
    "folder": "Vocabulary",
    "folderAt": 1797232360608,
-   "openedAt": 1797632876353,
+   "openedAt": 1797643366854,
    "createdAt": 1796263499068,
    "updatedAt": 1797632876353
   },
@@ -1028,9 +1028,9 @@
    "isNote": true,
    "pos": {
     "s": 2,
-    "c": 0
+    "c": 32
    },
-   "posAt": 1797643283875,
+   "posAt": 1797643350764,
    "folder": "Reaction Guide",
    "folderAt": 1797608759078,
    "openedAt": 1797643145120,
