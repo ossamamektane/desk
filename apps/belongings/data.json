@@ -1076,6 +1076,22 @@
    "deletedAt": 0,
    "paused": false,
    "modifiedAt": 1797690081182
+  },
+  {
+   "id": "763a4fbe-9449-4aa7-b819-e9e64343f700",
+   "name": "Night Cream",
+   "notes": "Hair night cream",
+   "brand": "L’Oréal",
+   "kind": "exact",
+   "owned": true,
+   "quantity": 1,
+   "paid": null,
+   "costMin": null,
+   "costMax": null,
+   "deletedAt": 0,
+   "ownedAt": 1797699845524,
+   "paused": false,
+   "modifiedAt": 1797699845524
   }
  ]
 }
