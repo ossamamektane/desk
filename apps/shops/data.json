@@ -48,7 +48,8 @@
    "category": "Sportswear",
    "deletedAt": 0,
    "url": "https://sporhousepro.ma/produit/ensemble-nike-tech",
-   "modifiedAt": 1797681711805
+   "modifiedAt": 1797709481205,
+   "favorite": true
   },
   {
    "id": "0a16d67e-7070-40e1-bdb9-5010ca6d8b1c",
@@ -57,7 +58,8 @@
    "category": "Sportswear",
    "deletedAt": 0,
    "url": "https://www.ofactory.ma/shop/cu4489-480-nike-tech-fleece-hoodie-fz-wr-1599#attribute_values=4961",
-   "modifiedAt": 1797681711806
+   "modifiedAt": 1797709481204,
+   "favorite": true
   },
   {
    "id": "107aad15-b36d-426f-9749-0fe7937166ea",
@@ -1089,12 +1091,13 @@
    "category": "Sportswear",
    "url": "https://elbarouki.com/",
    "notes": "",
-   "modifiedAt": 1,
+   "modifiedAt": 1797709481206,
    "deletedAt": 0,
    "openCounts": {
     "9f58a6e0-e6e0-497e-87f5-a035face51ca": 2
    },
-   "openedAt": 1796249246788
+   "openedAt": 1796249246788,
+   "favorite": true
   },
   {
    "id": "seed:Sportswear:https://f7r.shop/",
@@ -1153,8 +1156,9 @@
    "category": "Sportswear",
    "url": "https://originalclothingmaroc.com/collections/t-shirts",
    "notes": "",
-   "modifiedAt": 1,
-   "deletedAt": 0
+   "modifiedAt": 1797709481207,
+   "deletedAt": 0,
+   "favorite": true
   },
   {
    "id": "seed:Sportswear:https://primo-wear.com/",
