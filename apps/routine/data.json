@@ -9692,14 +9692,10 @@
   }
  ],
  "sleep": {
-  "at": 1797752668675,
-  "question": {
-   "from": 1797715866000,
-   "auto": true,
-   "to": 1797752668674
-  },
+  "at": 1797752683212,
+  "question": null,
   "stillUpAt": null,
   "dismissedAt": null,
-  "quietUntil": null
+  "quietUntil": 1797758083197
  }
 }
