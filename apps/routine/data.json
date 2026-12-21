@@ -9454,14 +9454,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-21",
-     "end": null
+     "end": "2026-12-21"
     }
    ],
-   "trackFrom": "2026-12-18",
+   "trackFrom": "2026-12-21",
    "log": [
     {
      "id": "5DB67BE2-4328-4BFE-BF36-D373B2D7DE36",
@@ -9499,7 +9499,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797839345450,
+   "modifiedAt": 1797889723464,
    "deletedAt": null
   },
   {
@@ -9875,7 +9875,7 @@
   },
   {
    "start": 1797888180000,
-   "end": 1797888840000
+   "end": 1797889680000
   }
  ],
  "sleep": {
