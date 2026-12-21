@@ -4224,6 +4224,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "C180E0A2-2C82-4D1D-B476-A86F72FE2BA1",
+     "kind": "done",
+     "at": 1797881610234,
+     "day": "2026-12-21",
+     "slot": 5,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4464,7 +4474,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797873048916,
+   "modifiedAt": 1797881610238,
    "deletedAt": null
   },
   {
@@ -9859,7 +9869,7 @@
   },
   {
    "start": 1797881040000,
-   "end": 1797881040000
+   "end": 1797881580000
   }
  ],
  "sleep": {
