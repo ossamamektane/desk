@@ -9557,17 +9557,17 @@
    "title": "Work",
    "notes": "",
    "schedule": {
-    "kind": "afterDone",
+    "kind": "repeating",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-11",
+    "start": "2026-12-22",
     "times": [
      0
     ],
     "weekdays": [],
     "afterWaking": null,
-    "nextDue": "2026-12-22",
-    "nextDueTime": 412,
+    "nextDue": null,
+    "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
@@ -9580,7 +9580,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-19",
+   "trackFrom": "2026-12-21",
    "log": [
     {
      "id": "50EBB0C2-66DE-4C78-BAFB-33C8A3234209",
@@ -9620,7 +9620,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1797835959884,
+   "modifiedAt": 1797889751783,
    "deletedAt": null
   }
  ],
