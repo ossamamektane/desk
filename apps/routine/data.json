@@ -9622,6 +9622,43 @@
    "createdAt": 1797705904036,
    "modifiedAt": 1797889751783,
    "deletedAt": null
+  },
+  {
+   "id": "5ae95dc6-5fe1-4996-ada8-906074f902d6",
+   "title": "Watch",
+   "notes": "",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-21",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1797890350482,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 3,
+    "unit": "hour",
+    "start": "2026-12-21",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Watch YouTube Video"
+   ],
+   "modifiedAt": 1797890350482
   }
  ],
  "wakes": {
