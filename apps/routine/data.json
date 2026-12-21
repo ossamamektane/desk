@@ -9627,17 +9627,6 @@
    "id": "5ae95dc6-5fe1-4996-ada8-906074f902d6",
    "title": "Watch",
    "notes": "",
-   "cost": null,
-   "autopay": false,
-   "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
-   "trackFrom": "2026-12-21",
-   "log": [],
-   "logGone": [],
-   "snoozes": [],
-   "createdAt": 1797890350482,
-   "deletedAt": null,
    "schedule": {
     "kind": "repeating",
     "every": 3,
@@ -9655,10 +9644,22 @@
     "months": [],
     "nth": null
    },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-21",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
    "steps": [
     "Watch YouTube Video"
    ],
-   "modifiedAt": 1797890350482
+   "stepLog": [],
+   "createdAt": 1797890350482,
+   "modifiedAt": 1797890350482,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -9912,7 +9913,7 @@
   },
   {
    "start": 1797888180000,
-   "end": 1797889740000
+   "end": 1797890040000
   }
  ],
  "sleep": {
