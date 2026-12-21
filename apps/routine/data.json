@@ -9441,7 +9441,7 @@
      3,
      6
     ],
-    "afterWaking": 300,
+    "afterWaking": 360,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9492,14 +9492,14 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 20 minutes",
+    "Set a timer for 5 minutes",
     "Pull-ups",
     "Push-ups",
     "Squats"
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797889723464,
+   "modifiedAt": 1797889790349,
    "deletedAt": null
   },
   {
@@ -9875,7 +9875,7 @@
   },
   {
    "start": 1797888180000,
-   "end": 1797889680000
+   "end": 1797889740000
   }
  ],
  "sleep": {
