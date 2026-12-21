@@ -2573,6 +2573,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "162128B3-83FC-430A-8283-5C00D9C9615E",
+     "kind": "done",
+     "at": 1797839355297,
+     "day": "2026-12-21",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2612,7 +2622,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1797763364950,
+   "modifiedAt": 1797839355299,
    "deletedAt": null
   },
   {
@@ -4529,6 +4539,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "B9FE98D2-154B-4780-98B8-957FDF1B7E09",
+     "kind": "done",
+     "at": 1797839155874,
+     "day": "2026-12-21",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4546,7 +4566,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1797679198215,
+   "modifiedAt": 1797839155877,
    "deletedAt": null
   },
   {
@@ -9340,8 +9360,13 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
+   "paused": true,
+   "pauses": [
+    {
+     "start": "2026-12-21",
+     "end": null
+    }
+   ],
    "trackFrom": "2026-12-18",
    "log": [
     {
@@ -9349,6 +9374,16 @@
      "kind": "done",
      "at": 1797618500243,
      "day": "2026-12-18",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    },
+    {
+     "id": "F3B5C3EF-080C-40B8-A30F-4938E0CA9507",
+     "kind": "done",
+     "at": 1797839339707,
+     "day": "2026-12-20",
      "slot": null,
      "previousDue": null,
      "previousDueTime": null,
@@ -9370,7 +9405,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797836407688,
+   "modifiedAt": 1797839345450,
    "deletedAt": null
   },
   {
@@ -9727,6 +9762,10 @@
   {
    "start": 1797835920000,
    "end": 1797837540000
+  },
+  {
+   "start": 1797839100000,
+   "end": 1797839340000
   }
  ],
  "sleep": {
