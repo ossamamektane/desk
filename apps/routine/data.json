@@ -4791,7 +4791,7 @@
    "cost": 249,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-12-05",
@@ -4800,6 +4800,10 @@
     {
      "start": "2026-12-08",
      "end": "2026-12-08"
+    },
+    {
+     "start": "2026-12-21",
+     "end": null
     }
    ],
    "trackFrom": "2026-12-08",
@@ -4809,7 +4813,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1796757222448,
+   "modifiedAt": 1797856254689,
    "deletedAt": null,
    "payment": "mobile"
   },
@@ -9826,6 +9830,10 @@
   {
    "start": 1797853620000,
    "end": 1797853980000
+  },
+  {
+   "start": 1797856200000,
+   "end": 1797856200000
   }
  ],
  "sleep": {
