@@ -632,6 +632,16 @@
      "previousDueTime": null,
      "amount": null,
      "ahead": true
+    },
+    {
+     "id": "D8B9FA81-3F19-43F1-BAFE-7C15B734E867",
+     "kind": "done",
+     "at": 1797835968879,
+     "day": "2026-12-21",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -674,7 +684,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797550850507,
+   "modifiedAt": 1797835968880,
    "deletedAt": null
   },
   {
@@ -689,7 +699,7 @@
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
-    "nextDue": "2026-12-21",
+    "nextDue": "2026-12-22",
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -1104,6 +1114,16 @@
      "previousDue": "2026-12-20",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "161F9A16-2221-46C4-95C9-84B7B2FBD5C0",
+     "kind": "done",
+     "at": 1797835967748,
+     "day": "2026-12-21",
+     "slot": null,
+     "previousDue": "2026-12-21",
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -1170,7 +1190,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1797763360340,
+   "modifiedAt": 1797835967750,
    "deletedAt": null
   },
   {
@@ -4134,6 +4154,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "D33F7CE9-5678-4016-A8F1-20603A92D280",
+     "kind": "done",
+     "at": 1797836383966,
+     "day": "2026-12-21",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4374,7 +4404,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797768959933,
+   "modifiedAt": 1797836383968,
    "deletedAt": null
   },
   {
@@ -9325,7 +9355,12 @@
      "amount": null
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "7E7D43C9-C1C9-46A6-AA57-77D0CCDF4732",
+     "at": 1797836407687
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Set a timer for 20 minutes",
@@ -9335,7 +9370,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797618500245,
+   "modifiedAt": 1797836407688,
    "deletedAt": null
   },
   {
@@ -9402,8 +9437,8 @@
     ],
     "weekdays": [],
     "afterWaking": null,
-    "nextDue": "2026-12-20",
-    "nextDueTime": 1268,
+    "nextDue": "2026-12-22",
+    "nextDueTime": 412,
     "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
@@ -9427,6 +9462,16 @@
      "previousDue": "2026-12-19",
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "D8E9B985-6F80-42E5-A168-A9AD966D4564",
+     "kind": "done",
+     "at": 1797835959882,
+     "day": "2026-12-20",
+     "slot": null,
+     "previousDue": "2026-12-20",
+     "previousDueTime": 1268,
+     "amount": null
     }
    ],
    "logGone": [
@@ -9446,7 +9491,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1797714538878,
+   "modifiedAt": 1797835959884,
    "deletedAt": null
   }
  ],
@@ -9474,7 +9519,8 @@
   "2026-12-17": 740,
   "2026-12-18": 650,
   "2026-12-19": 645,
-  "2026-12-20": 400
+  "2026-12-20": 400,
+  "2026-12-21": 410
  },
  "wakeStamps": {
   "2026-11-26": 1795751177908,
@@ -9500,9 +9546,10 @@
   "2026-12-17": 1797510331799,
   "2026-12-18": 1797591114049,
   "2026-12-19": 1797677299059,
-  "2026-12-20": 1797763356268
+  "2026-12-20": 1797763356268,
+  "2026-12-21": 1797835941083
  },
- "wakesModifiedAt": 1797763356267,
+ "wakesModifiedAt": 1797835941082,
  "settings": {
   "currency": "MAD",
   "reminders": true,
@@ -9521,66 +9568,6 @@
   }
  },
  "activity": [
-  {
-   "start": 1797435540000,
-   "end": 1797435840000
-  },
-  {
-   "start": 1797436920000,
-   "end": 1797439500000
-  },
-  {
-   "start": 1797440820000,
-   "end": 1797441600000
-  },
-  {
-   "start": 1797442860000,
-   "end": 1797443280000
-  },
-  {
-   "start": 1797444420000,
-   "end": 1797444540000
-  },
-  {
-   "start": 1797445800000,
-   "end": 1797447120000
-  },
-  {
-   "start": 1797449280000,
-   "end": 1797450420000
-  },
-  {
-   "start": 1797452640000,
-   "end": 1797454080000
-  },
-  {
-   "start": 1797455100000,
-   "end": 1797455400000
-  },
-  {
-   "start": 1797458280000,
-   "end": 1797468000000
-  },
-  {
-   "start": 1797469080000,
-   "end": 1797470760000
-  },
-  {
-   "start": 1797472680000,
-   "end": 1797474960000
-  },
-  {
-   "start": 1797476280000,
-   "end": 1797482520000
-  },
-  {
-   "start": 1797483960000,
-   "end": 1797485640000
-  },
-  {
-   "start": 1797486840000,
-   "end": 1797487080000
-  },
   {
    "start": 1797510300000,
    "end": 1797511200000
@@ -9736,10 +9723,14 @@
   {
    "start": 1797773880000,
    "end": 1797775140000
+  },
+  {
+   "start": 1797835920000,
+   "end": 1797837000000
   }
  ],
  "sleep": {
-  "at": 1797763356267,
+  "at": 1797835941081,
   "question": null,
   "stillUpAt": null,
   "dismissedAt": null,
