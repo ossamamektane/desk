@@ -9440,23 +9440,20 @@
      "amount": null
     }
    ],
-   "logGone": [],
+   "logGone": [
+    {
+     "id": "FDB45D8A-5D2F-4DE2-BDFF-E8201CF4C58C",
+     "at": 1797945126067
+    }
+   ],
    "snoozes": [],
    "steps": [
     "Set a timer for 30 Minutes",
     "Play Free Worlds Games"
    ],
-   "stepLog": [
-    {
-     "id": "FDB45D8A-5D2F-4DE2-BDFF-E8201CF4C58C",
-     "at": 1797945124049,
-     "day": "2026-12-22",
-     "slot": null,
-     "step": 0
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1797945124049,
+   "modifiedAt": 1797945126067,
    "deletedAt": null
   },
   {
