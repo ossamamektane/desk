@@ -1187,10 +1187,17 @@
      "day": "2026-12-06",
      "slot": 1,
      "step": 1
+    },
+    {
+     "id": "21720FCB-91A1-44D1-9DAD-E29B1E59F5BF",
+     "at": 1797925187219,
+     "day": "2026-12-22",
+     "slot": null,
+     "step": 0
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1797835967750,
+   "modifiedAt": 1797925187219,
    "deletedAt": null
   },
   {
@@ -4244,6 +4251,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "2D6EF67C-9584-4CB7-9768-405B2344A0B8",
+     "kind": "done",
+     "at": 1797925191931,
+     "day": "2026-12-22",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -4484,7 +4501,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797886459328,
+   "modifiedAt": 1797925191934,
    "deletedAt": null
   },
   {
@@ -9650,7 +9667,18 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-21",
-   "log": [],
+   "log": [
+    {
+     "id": "F1B0D642-7532-4381-BF4F-6D35AD56DAA6",
+     "kind": "done",
+     "at": 1797925214650,
+     "day": "2026-12-22",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [
@@ -9658,7 +9686,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797890350482,
-   "modifiedAt": 1797890350482,
+   "modifiedAt": 1797925214653,
    "deletedAt": null
   }
  ],
@@ -9687,7 +9715,8 @@
   "2026-12-18": 650,
   "2026-12-19": 645,
   "2026-12-20": 400,
-  "2026-12-21": 410
+  "2026-12-21": 410,
+  "2026-12-22": 455
  },
  "wakeStamps": {
   "2026-11-26": 1795751177908,
@@ -9714,9 +9743,10 @@
   "2026-12-18": 1797591114049,
   "2026-12-19": 1797677299059,
   "2026-12-20": 1797763356268,
-  "2026-12-21": 1797835941083
+  "2026-12-21": 1797835941083,
+  "2026-12-22": 1797925175964
  },
- "wakesModifiedAt": 1797835941082,
+ "wakesModifiedAt": 1797925175963,
  "settings": {
   "currency": "MAD",
   "reminders": true,
@@ -9735,14 +9765,6 @@
   }
  },
  "activity": [
-  {
-   "start": 1797542280000,
-   "end": 1797545820000
-  },
-  {
-   "start": 1797549780000,
-   "end": 1797552660000
-  },
   {
    "start": 1797591060000,
    "end": 1797591120000
@@ -9914,10 +9936,14 @@
   {
    "start": 1797888180000,
    "end": 1797890040000
+  },
+  {
+   "start": 1797925140000,
+   "end": 1797925380000
   }
  ],
  "sleep": {
-  "at": 1797835941081,
+  "at": 1797925175963,
   "question": null,
   "stillUpAt": null,
   "dismissedAt": null,
