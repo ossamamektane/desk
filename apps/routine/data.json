@@ -557,9 +557,17 @@
     "Take a Shower",
     "Apply Antiperspirant"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "39D2D1B2-1DBD-481C-98FA-F0D590575464",
+     "at": 1797925562274,
+     "day": "2026-12-22",
+     "slot": null,
+     "step": 2
+    }
+   ],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797697815401,
+   "modifiedAt": 1797925562274,
    "deletedAt": null
   },
   {
@@ -9939,7 +9947,7 @@
   },
   {
    "start": 1797925140000,
-   "end": 1797925500000
+   "end": 1797925560000
   }
  ],
  "sleep": {
