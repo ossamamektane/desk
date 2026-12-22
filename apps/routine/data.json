@@ -2745,11 +2745,15 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-12-08",
      "end": "2026-12-16"
+    },
+    {
+     "start": "2026-12-22",
+     "end": null
     }
    ],
    "trackFrom": "2026-12-16",
@@ -4583,7 +4587,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797959896331,
+   "modifiedAt": 1797968550843,
    "deletedAt": null
   },
   {
@@ -10077,6 +10081,14 @@
   {
    "start": 1797959880000,
    "end": 1797960180000
+  },
+  {
+   "start": 1797968520000,
+   "end": 1797968520000
+  },
+  {
+   "start": 1797969960000,
+   "end": 1797969960000
   }
  ],
  "sleep": {
