@@ -2273,6 +2273,20 @@
    "openedAt": 1798037331008,
    "createdAt": 1798037331008,
    "updatedAt": 1798037331008
+  },
+  {
+   "id": "my0byo8rke5wbl",
+   "title": "Smartass",
+   "text": "",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798042303035,
+   "openedAt": 1798042303035,
+   "createdAt": 1798042303035,
+   "updatedAt": 1798042303035
   }
  ],
  "shared": {
