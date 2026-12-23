@@ -1209,7 +1209,8 @@
    "snoozes": [],
    "steps": [
     "Brush Teeth",
-    "Rinse Nose"
+    "Rinse Nose",
+    "Wash Face"
    ],
    "stepLog": [
     {
@@ -1235,7 +1236,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798021460255,
+   "modifiedAt": 1798025119709,
    "deletedAt": null
   },
   {
