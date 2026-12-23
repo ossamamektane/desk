@@ -9871,6 +9871,42 @@
    "createdAt": 1797890350482,
    "modifiedAt": 1797951341276,
    "deletedAt": null
+  },
+  {
+   "id": "858B780C-4151-484B-889B-741B19D31972",
+   "title": "Puff from a Joint",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 20,
+    "unit": "minute",
+    "start": "2026-12-23",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-23",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1798038812803,
+   "modifiedAt": 1798038812870,
+   "deletedAt": null
   }
  ],
  "wakes": {
