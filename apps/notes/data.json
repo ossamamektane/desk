@@ -2289,6 +2289,23 @@
    "openedAt": 1798042303035,
    "createdAt": 1798042303035,
    "updatedAt": 1798042303035
+  },
+  {
+   "id": "my0f7c4syipg6n",
+   "title": "Geek",
+   "text": "- Explaining things to people is geek\n- Fixing people’s stuff is geek\n- Talking about tech is geek\n- Talking about business to women is geek",
+   "html": "<div>- Explaining things to people is geek</div><div>- Fixing people’s stuff is geek</div><div>- Talking about tech is geek</div><div>- Talking about business to women is geek</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798047746091,
+   "folder": "Don’t Be",
+   "folderAt": 1798047746091,
+   "openedAt": 1798047746091,
+   "createdAt": 1798047746091,
+   "updatedAt": 1798047746091
   }
  ],
  "shared": {
