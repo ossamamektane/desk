@@ -250,7 +250,7 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-17",
@@ -258,10 +258,10 @@
     },
     {
      "start": "2026-12-23",
-     "end": null
+     "end": "2026-12-23"
     }
    ],
-   "trackFrom": "2026-12-17",
+   "trackFrom": "2026-12-23",
    "log": [
     {
      "id": "F64B7342-47A4-4E9C-8527-2A2DB8930320",
@@ -577,7 +577,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1798023899828,
+   "modifiedAt": 1798023906629,
    "deletedAt": null
   },
   {
