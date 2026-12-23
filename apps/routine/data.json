@@ -9338,11 +9338,12 @@
    "steps": [
     "Cut unwanted parts from songs",
     "Listen to each song with headphones; keep the parts that sound good",
-    "Sync the songs"
+    "Sync the songs",
+    "Upload each song with suitable artwork; no videos, only songs with artwork"
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1797679232683,
+   "modifiedAt": 1798060039148,
    "deletedAt": null
   },
   {
