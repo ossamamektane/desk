@@ -9697,11 +9697,9 @@
     "every": 1,
     "unit": "day",
     "start": "2026-12-22",
-    "times": [
-     0
-    ],
+    "times": [],
     "weekdays": [],
-    "afterWaking": null,
+    "afterWaking": 330,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9716,7 +9714,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-21",
+   "trackFrom": "2026-12-23",
    "log": [
     {
      "id": "50EBB0C2-66DE-4C78-BAFB-33C8A3234209",
@@ -9766,7 +9764,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1797925566134,
+   "modifiedAt": 1798021518095,
    "deletedAt": null
   },
   {
@@ -10098,7 +10096,7 @@
   },
   {
    "start": 1798021200000,
-   "end": 1798021440000
+   "end": 1798021500000
   }
  ],
  "sleep": {
