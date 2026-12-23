@@ -2694,7 +2694,8 @@
    "snoozes": [],
    "steps": [
     "Eat",
-    "Charge MacBook to at least 60%"
+    "Charge MacBook to at least 60%",
+    "Smoke"
    ],
    "stepLog": [
     {
@@ -2706,7 +2707,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798023881350,
+   "modifiedAt": 1798032736216,
    "deletedAt": null
   },
   {
@@ -10118,6 +10119,10 @@
   {
    "start": 1798031040000,
    "end": 1798031700000
+  },
+  {
+   "start": 1798032660000,
+   "end": 1798032660000
   }
  ],
  "sleep": {
