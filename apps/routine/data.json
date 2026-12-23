@@ -9899,13 +9899,24 @@
    "paused": false,
    "pauses": [],
    "trackFrom": "2026-12-23",
-   "log": [],
+   "log": [
+    {
+     "id": "14474DFC-5085-42CF-81C0-526FA5AB9CDB",
+     "kind": "done",
+     "at": 1798038815863,
+     "day": "2026-12-23",
+     "slot": 15,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1798038812803,
-   "modifiedAt": 1798038812870,
+   "modifiedAt": 1798038815864,
    "deletedAt": null
   }
  ],
