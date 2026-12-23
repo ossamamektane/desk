@@ -468,6 +468,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "434F70DF-6ED8-4F91-9E74-177ECFA7E76F",
+     "kind": "done",
+     "at": 1798023893344,
+     "day": "2026-12-22",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -563,7 +573,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1797928861384,
+   "modifiedAt": 1798023893346,
    "deletedAt": null
   },
   {
