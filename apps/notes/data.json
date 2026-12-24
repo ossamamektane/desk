@@ -2281,8 +2281,9 @@
   },
   {
    "id": "my0byo8rke5wbl",
-   "title": "Smartass",
+   "title": "",
    "text": "",
+   "html": "",
    "isNote": true,
    "pos": {
     "s": 0,
@@ -2291,7 +2292,8 @@
    "posAt": 1798042303035,
    "openedAt": 1798042303035,
    "createdAt": 1798042303035,
-   "updatedAt": 1798042303035
+   "updatedAt": 1798119050005,
+   "deletedAt": 1798119050005
   },
   {
    "id": "my0f7c4syipg6n",
