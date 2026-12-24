@@ -664,19 +664,19 @@
   {
    "id": "mxmxco7w3beka7",
    "title": "Nasty",
-   "text": "- Not showering is nasty.\n- Farting a lot without going to the toilet is nasty.",
-   "html": "<div>- Not showering is nasty.</div><div>- Farting a lot without going to the toilet is nasty.</div>",
+   "text": "- Not showering is nasty.\n- Farting a lot without going to the toilet is nasty.\nDescription: Behaviours and habits I consider nasty. Add examples here.",
+   "html": "<div>- Not showering is nasty.</div><div>- Farting a lot without going to the toilet is nasty.</div><p>Description: Behaviours and habits I consider nasty. Add examples here.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611679801,
+   "posAt": 1798122044019,
    "folder": "Don’t Be",
    "folderAt": 1797232233992,
-   "openedAt": 1797611679801,
+   "openedAt": 1798122044019,
    "createdAt": 1797231701660,
-   "updatedAt": 1797611679801
+   "updatedAt": 1798122044019
   },
   {
    "id": "mxmximk470ng7q",
