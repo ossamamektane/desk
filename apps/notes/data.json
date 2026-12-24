@@ -766,19 +766,19 @@
   {
    "id": "mxmxuw21mvkr57",
    "title": "Dislike",
-   "text": "- Sweet\n- Shit-talker\n- Flexer",
-   "html": "<div>- Sweet</div><div>- Shit-talker</div><div>- Flexer</div>",
+   "text": "- Sweet\n- Shit-talker\n- Flexer\nDescription: Traits, qualities, and behaviours I dislike in men. Add relevant examples here.",
+   "html": "<div>- Sweet</div><div>- Shit-talker</div><div>- Flexer</div><p>Description: Traits, qualities, and behaviours I dislike in men. Add relevant examples here.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611266692,
+   "posAt": 1798122067156,
    "folder": "Males",
    "folderAt": 1797232551625,
-   "openedAt": 1797613454764,
+   "openedAt": 1798122067156,
    "createdAt": 1797232551625,
-   "updatedAt": 1797611266692
+   "updatedAt": 1798122067156
   },
   {
    "id": "mxoy5mky0vvc4l",
