@@ -2699,6 +2699,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "0D15ABB7-CF30-41EE-BE1A-7DD48F332005",
+     "kind": "done",
+     "at": 1798127595235,
+     "day": "2026-12-24",
+     "slot": 1,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2734,8 +2744,7 @@
    "snoozes": [],
    "steps": [
     "Eat",
-    "Charge MacBook to at least 60%",
-    "Smoke"
+    "Charge MacBook to at least 60%"
    ],
    "stepLog": [
     {
@@ -2747,7 +2756,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798108436911,
+   "modifiedAt": 1798127600550,
    "deletedAt": null
   },
   {
@@ -9857,6 +9866,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "981A3379-6A86-49E5-A8E5-260FE5F615EE",
+     "kind": "done",
+     "at": 1798127607696,
+     "day": "2026-12-24",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -9876,7 +9895,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1798040112740,
+   "modifiedAt": 1798127607697,
    "deletedAt": null
   },
   {
@@ -10292,6 +10311,10 @@
   {
    "start": 1798121940000,
    "end": 1798123320000
+  },
+  {
+   "start": 1798127400000,
+   "end": 1798129260000
   }
  ],
  "sleep": {
