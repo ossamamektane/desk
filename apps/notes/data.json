@@ -715,19 +715,19 @@
   {
    "id": "mxmxm25m0lht8e",
    "title": "Dislike",
-   "text": "- Junkies\n- Sad boys\n- Weirdos",
-   "html": "<div>- Junkies</div><div>- Sad boys</div><div>- Weirdos</div><div><br></div>",
+   "text": "- Junkies\n- Sad boys\n- Weirdos\nDescription: Traits, qualities, and behaviours I dislike in women. Add relevant examples here.",
+   "html": "<div>- Junkies</div><div>- Sad boys</div><div>- Weirdos</div><div><br></div><p>Description: Traits, qualities, and behaviours I dislike in women. Add relevant examples here.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611401782,
+   "posAt": 1798122057111,
    "folder": "Females",
    "folderAt": 1797232139626,
-   "openedAt": 1798027200590,
+   "openedAt": 1798122057111,
    "createdAt": 1797232139626,
-   "updatedAt": 1797611401782
+   "updatedAt": 1798122057111
   },
   {
    "id": "mxmxmogujlo8tq",
