@@ -2709,6 +2709,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "F0CBE7B9-D4F5-40B9-96CF-A7CB9690E44F",
+     "kind": "done",
+     "at": 1798155948617,
+     "day": "2026-12-24",
+     "slot": 2,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2756,7 +2766,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798127600550,
+   "modifiedAt": 1798155948618,
    "deletedAt": null
   },
   {
@@ -9965,6 +9975,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "E77208DE-0151-4C36-9E31-03E49E4C79E1",
+     "kind": "done",
+     "at": 1798155950665,
+     "day": "2026-12-24",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [],
@@ -9974,7 +9994,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797890350482,
-   "modifiedAt": 1797951341276,
+   "modifiedAt": 1798155950665,
    "deletedAt": null
   },
   {
@@ -10341,6 +10361,10 @@
   {
    "start": 1798154640000,
    "end": 1798154640000
+  },
+  {
+   "start": 1798155840000,
+   "end": 1798156020000
   }
  ],
  "sleep": {
