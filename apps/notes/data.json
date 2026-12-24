@@ -732,19 +732,19 @@
   {
    "id": "mxmxmogujlo8tq",
    "title": "Like",
-   "text": "- Masculinity\n- Money\n- Honesty\n- Seriousness\n- Keeping your word",
-   "html": "<div>- Masculinity</div><div>- Money</div><div>- Honesty</div><div>- Seriousness</div><div>- Keeping your word</div>",
+   "text": "- Masculinity\n- Money\n- Honesty\n- Seriousness\n- Keeping your word\nDescription: Traits, qualities, and behaviours I like in men. Add relevant examples here.",
+   "html": "<div>- Masculinity</div><div>- Money</div><div>- Honesty</div><div>- Seriousness</div><div>- Keeping your word</div><p>Description: Traits, qualities, and behaviours I like in men. Add relevant examples here.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797611409215,
+   "posAt": 1798122052752,
    "folder": "Females",
    "folderAt": 1797232168542,
-   "openedAt": 1798027205333,
+   "openedAt": 1798122052752,
    "createdAt": 1797232168542,
-   "updatedAt": 1797611409215
+   "updatedAt": 1798122052752
   },
   {
    "id": "mxmxucudlqiqdv",
