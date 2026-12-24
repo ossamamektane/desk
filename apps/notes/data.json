@@ -698,19 +698,19 @@
   {
    "id": "mxmxl0znqpvyko",
    "title": "Lines",
-   "text": "- يلا آ حبيبة، معايا نبيعو البقر ونهربو.\n- أنا نخليك.",
-   "html": "<div>- يلا آ حبيبة، معايا نبيعو البقر ونهربو.</div><div>- أنا نخليك.</div>",
+   "text": "- يلا آ حبيبة، معايا نبيعو البقر ونهربو.\n- أنا نخليك.\nDescription: Lines and things I may say in conversations, especially with women. Add useful lines here.",
+   "html": "<div>- يلا آ حبيبة، معايا نبيعو البقر ونهربو.</div><div>- أنا نخليك.</div><p>Description: Lines and things I may say in conversations, especially with women. Add useful lines here.</p>",
    "isNote": true,
    "pos": {
     "s": 0,
     "c": 0
    },
-   "posAt": 1797622602463,
+   "posAt": 1798122040833,
    "folder": "Females",
    "folderAt": 1797232091459,
-   "openedAt": 1797706608283,
+   "openedAt": 1798122040833,
    "createdAt": 1797232091459,
-   "updatedAt": 1797622602463
+   "updatedAt": 1798122040833
   },
   {
    "id": "mxmxm25m0lht8e",
