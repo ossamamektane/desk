@@ -281,7 +281,7 @@
    "posAt": 1798159778967,
    "folder": "Vocabulary",
    "folderAt": 1797232360608,
-   "openedAt": 1798159778982,
+   "openedAt": 1798161859411,
    "createdAt": 1796263499068,
    "updatedAt": 1798159778967
   },
@@ -2311,6 +2311,23 @@
    "openedAt": 1798122032543,
    "createdAt": 1798047746091,
    "updatedAt": 1798122032543
+  },
+  {
+   "id": "my2b61jkswvrbd",
+   "title": "Folding Quick",
+   "text": "- forgetting what happened jsutbecuase the person laughed it off or made it sound small is folding quick",
+   "html": "<div>- forgetting what happened jsutbecuase the person laughed it off or made it sound small is folding quick</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798161899600,
+   "folder": "Don’t Be",
+   "folderAt": 1798161899600,
+   "openedAt": 1798161899600,
+   "createdAt": 1798161899600,
+   "updatedAt": 1798161899600
   }
  ],
  "shared": {
