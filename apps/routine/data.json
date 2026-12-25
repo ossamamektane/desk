@@ -8181,11 +8181,15 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": false,
+   "paused": true,
    "pauses": [
     {
      "start": "2026-12-13",
      "end": "2026-12-18"
+    },
+    {
+     "start": "2026-12-24",
+     "end": null
     }
    ],
    "trackFrom": "2026-12-18",
@@ -8233,7 +8237,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1797714840107,
+   "modifiedAt": 1798183748272,
    "deletedAt": null
   },
   {
