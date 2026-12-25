@@ -2363,6 +2363,23 @@
    "openedAt": 1798180706757,
    "createdAt": 1798180706757,
    "updatedAt": 1798180706757
+  },
+  {
+   "id": "my2os7qjp627lh",
+   "title": "Superficial",
+   "text": "- doing whats usual is sperficial",
+   "html": "<div>- doing whats usual is sperficial</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798184769067,
+   "folder": "Don’t Be",
+   "folderAt": 1798184769067,
+   "openedAt": 1798184769067,
+   "createdAt": 1798184769067,
+   "updatedAt": 1798184769067
   }
  ],
  "shared": {
