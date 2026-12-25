@@ -2346,6 +2346,23 @@
    "openedAt": 1798178316613,
    "createdAt": 1798178316613,
    "updatedAt": 1798178316613
+  },
+  {
+   "id": "my2md58lsn4ol8",
+   "title": "People Pleaser",
+   "text": "- ff",
+   "html": "<div>- ff</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798180706757,
+   "folder": "Don’t Be",
+   "folderAt": 1798180706757,
+   "openedAt": 1798180706757,
+   "createdAt": 1798180706757,
+   "updatedAt": 1798180706757
   }
  ],
  "shared": {
