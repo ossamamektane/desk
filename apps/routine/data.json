@@ -1264,14 +1264,16 @@
    "title": "Cut",
    "notes": "",
    "schedule": {
-    "kind": "afterDone",
+    "kind": "repeating",
     "every": 1,
     "unit": "week",
-    "start": "2026-11-21",
+    "start": "2026-12-26",
     "times": [],
-    "weekdays": [],
+    "weekdays": [
+     6
+    ],
     "afterWaking": 0,
-    "nextDue": "2026-12-26",
+    "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -1285,7 +1287,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-11-26",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "B7B6E6E6-E318-4D29-9A7D-7D60C311E8C4",
@@ -1349,7 +1351,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1797694756839,
+   "modifiedAt": 1798258583209,
    "deletedAt": null
   },
   {
@@ -10390,7 +10392,7 @@
   },
   {
    "start": 1798255800000,
-   "end": 1798258500000
+   "end": 1798258560000
   }
  ],
  "sleep": {
