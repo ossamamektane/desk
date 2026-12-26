@@ -224,20 +224,20 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Body Grooming",
+   "title": "Shave Body",
    "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
     "unit": "week",
-    "start": "2026-12-07",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [
      3,
      5,
      7
     ],
-    "afterWaking": 0,
+    "afterWaking": 90,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -261,7 +261,7 @@
      "end": "2026-12-23"
     }
    ],
-   "trackFrom": "2026-12-23",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "F64B7342-47A4-4E9C-8527-2A2DB8930320",
@@ -577,15 +577,15 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1798023906629,
+   "modifiedAt": 1798258975540,
    "deletedAt": null
   },
   {
    "id": "6241C6C2-CDF8-492B-94F3-5CA44F6B2FF7",
-   "title": "Charge",
+   "title": "Brush Teeth",
    "notes": "",
    "schedule": {
-    "kind": "repeating",
+    "kind": "once",
     "every": 1,
     "unit": "week",
     "start": "2026-11-21",
@@ -608,7 +608,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "27FC9A42-4FB8-4B88-B0C1-FFD575511ACF",
@@ -702,18 +702,18 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1797835968880,
+   "modifiedAt": 1798258975539,
    "deletedAt": null
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
-   "title": "Freshen Up",
+   "title": "Freshen",
    "notes": "",
    "schedule": {
-    "kind": "afterDone",
+    "kind": "repeating",
     "every": 1,
     "unit": "day",
-    "start": "2026-11-21",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
@@ -731,7 +731,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-18",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "5F86B9A0-1385-4FAE-B3DE-B5F79ACAF4D8",
@@ -1256,12 +1256,12 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798252190902,
+   "modifiedAt": 1798258975538,
    "deletedAt": null
   },
   {
    "id": "AE31280E-531D-4D8F-B18F-EBCA61287B34",
-   "title": "Cut",
+   "title": "Maintain",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -1272,7 +1272,7 @@
     "weekdays": [
      6
     ],
-    "afterWaking": 0,
+    "afterWaking": 150,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -1346,12 +1346,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Nails",
-    "Eyelashes"
+    "Trim Nails",
+    "Trim Eyelashes"
    ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1798258583209,
+   "modifiedAt": 1798258975543,
    "deletedAt": null
   },
   {
@@ -1896,7 +1896,7 @@
   },
   {
    "id": "0A49E48C-C8E2-45D0-AF0D-22C0C80A99E9",
-   "title": "Break",
+   "title": "Recharge",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -2798,7 +2798,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798186476901,
+   "modifiedAt": 1798258975545,
    "deletedAt": null
   },
   {
@@ -2850,19 +2850,19 @@
   },
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
-   "title": "Touch-Up",
+   "title": "Touch Up",
    "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
-    "unit": "hour",
-    "start": "2026-11-21",
+    "unit": "day",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 0,
+    "afterWaking": 720,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": true,
+    "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -2883,7 +2883,7 @@
      "end": null
     }
    ],
-   "trackFrom": "2026-12-16",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -4714,7 +4714,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1797968550843,
+   "modifiedAt": 1798258975544,
    "deletedAt": null
   },
   {
@@ -4722,7 +4722,7 @@
    "title": "Trim",
    "notes": "",
    "schedule": {
-    "kind": "repeating",
+    "kind": "once",
     "every": 1,
     "unit": "week",
     "start": "2026-12-09",
@@ -4747,7 +4747,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "23086EB4-670D-4122-A97A-29FDE8E41887",
@@ -4876,7 +4876,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1798144245673,
+   "modifiedAt": 1798258975542,
    "deletedAt": null
   },
   {
@@ -5059,7 +5059,7 @@
   },
   {
    "id": "7E538435-1901-49C9-A27F-1034BCED2088",
-   "title": "Wi-Fi Subscription",
+   "title": "Pay for Wi-Fi",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5103,13 +5103,13 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1797856254689,
+   "modifiedAt": 1798258975555,
    "deletedAt": null,
    "payment": "mobile"
   },
   {
    "id": "479717ED-0AE7-49BE-B693-A115DF5B0859",
-   "title": "Groceries",
+   "title": "Buy Groceries",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5180,7 +5180,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1797087143664,
+   "modifiedAt": 1798258975556,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5349,7 +5349,7 @@
   },
   {
    "id": "D3A2813F-BF05-4A2A-953D-67DFE0E55C37",
-   "title": "Haircut",
+   "title": "Get a Haircut",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -5389,13 +5389,13 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843060,
-   "modifiedAt": 1797768937107,
+   "modifiedAt": 1798258975557,
    "deletedAt": null,
    "payment": "cash"
   },
   {
    "id": "693999B5-8C38-42A4-8502-00DB8637ABD1",
-   "title": "Mobile Top-Ups",
+   "title": "Top Up Phone",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -5431,7 +5431,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843061,
-   "modifiedAt": 1796601323971,
+   "modifiedAt": 1798258975558,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5479,7 +5479,7 @@
   },
   {
    "id": "7393591C-09D7-49F2-A63D-0C6ABD651156",
-   "title": "Shaving Razors",
+   "title": "Buy Razors",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -5510,7 +5510,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843063,
-   "modifiedAt": 1796601256036,
+   "modifiedAt": 1798258975559,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5601,7 +5601,7 @@
   },
   {
    "id": "A06B9926-9335-4C84-A6A4-681B29DA1C7D",
-   "title": "Clothes",
+   "title": "Buy Clothes",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -5650,7 +5650,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1796758009003,
+   "modifiedAt": 1798258975560,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5709,7 +5709,7 @@
   },
   {
    "id": "06C73706-4BAC-4243-B90B-70442F66690C",
-   "title": "Tips",
+   "title": "Tip",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -5749,7 +5749,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843068,
-   "modifiedAt": 1796601335284,
+   "modifiedAt": 1798258975561,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -6360,7 +6360,7 @@
   },
   {
    "id": "90650B86-DFA9-40C1-9DB5-7A7A56B4E36A",
-   "title": "Fix the Door Lock",
+   "title": "Fix Door Lock",
    "notes": "",
    "schedule": {
     "kind": "once",
@@ -6402,7 +6402,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795975228174,
-   "modifiedAt": 1796075487479,
+   "modifiedAt": 1798258975548,
    "deletedAt": null
   },
   {
@@ -8259,7 +8259,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1798183748272,
+   "modifiedAt": 1798258975546,
    "deletedAt": null
   },
   {
@@ -8309,19 +8309,19 @@
   },
   {
    "id": "67C3F18A-DEB3-4AD4-95D0-2495AD219D94",
-   "title": "Face Grooming",
+   "title": "Groom Face",
    "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
     "unit": "week",
-    "start": "2026-12-06",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [
      2,
      6
     ],
-    "afterWaking": 0,
+    "afterWaking": 60,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -8336,7 +8336,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-23",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "C12B72A8-C689-414F-8272-E8EF8FA96A25",
@@ -8454,16 +8454,20 @@
     "Dermaplane with Tinkle Razor",
     "Apply Shaving Foam",
     "Shave Cheeks",
+    "Trim Nose Hair",
+    "Trim Eyebrows",
+    "Trim Mustache",
+    "Trim Goatee",
     "Apply Ice"
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1798021499619,
+   "modifiedAt": 1798258975541,
    "deletedAt": null
   },
   {
    "id": "9BE69611-DA6F-4E22-AE17-C6888391AED3",
-   "title": "Get My Stuff Out of There",
+   "title": "Collect My Stuff",
    "notes": "",
    "schedule": {
     "kind": "once",
@@ -8514,7 +8518,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796650988938,
-   "modifiedAt": 1796870142575,
+   "modifiedAt": 1798258975547,
    "deletedAt": null
   },
   {
@@ -9128,7 +9132,7 @@
   },
   {
    "id": "2CC7CCA9-51D5-4045-B9C1-BDC0E58D57C8",
-   "title": "Cigarettes",
+   "title": "Buy Cigarettes",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -9159,13 +9163,13 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139585736,
-   "modifiedAt": 1797139585781,
+   "modifiedAt": 1798258975562,
    "deletedAt": null,
    "payment": "cash"
   },
   {
    "id": "EF983E18-9DE1-40F9-AC41-4F32A1E72CF2",
-   "title": "Snus",
+   "title": "Buy Snus",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -9201,7 +9205,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1797617568333,
+   "modifiedAt": 1798258975563,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -9453,7 +9457,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1798123062289,
+   "modifiedAt": 1798258975549,
    "deletedAt": null
   },
   {
@@ -9671,7 +9675,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1798258514490,
+   "modifiedAt": 1798258975550,
    "deletedAt": null
   },
   {
@@ -9679,13 +9683,13 @@
    "title": "Read",
    "notes": "",
    "schedule": {
-    "kind": "once",
+    "kind": "repeating",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-18",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 0,
+    "afterWaking": 120,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9700,7 +9704,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-18",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "26B6C4EA-8F44-4BD0-89F4-F7B83CE60AFE",
@@ -9721,25 +9725,25 @@
    ],
    "stepLog": [],
    "createdAt": 1797614836801,
-   "modifiedAt": 1797615050817,
+   "modifiedAt": 1798258975551,
    "deletedAt": null
   },
   {
    "id": "8c12e190-1f8a-4d16-83df-84fdb7c35f63",
-   "title": "Workout",
+   "title": "Exercise",
    "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
     "unit": "week",
-    "start": "2026-12-18",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [
      1,
      3,
      6
     ],
-    "afterWaking": 360,
+    "afterWaking": 420,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9759,7 +9763,7 @@
      "end": "2026-12-21"
     }
    ],
-   "trackFrom": "2026-12-21",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "5DB67BE2-4328-4BFE-BF36-D373B2D7DE36",
@@ -9807,7 +9811,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1797951316432,
+   "modifiedAt": 1798258975552,
    "deletedAt": null
   },
   {
@@ -9873,10 +9877,10 @@
     "kind": "repeating",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-22",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 330,
+    "afterWaking": 240,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9891,7 +9895,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-23",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "50EBB0C2-66DE-4C78-BAFB-33C8A3234209",
@@ -9961,21 +9965,21 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1798127607697,
+   "modifiedAt": 1798258975553,
    "deletedAt": null
   },
   {
    "id": "5ae95dc6-5fe1-4996-ada8-906074f902d6",
-   "title": "Watch",
+   "title": "Learn",
    "notes": "",
    "schedule": {
     "kind": "repeating",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-21",
+    "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 825,
+    "afterWaking": 600,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9990,7 +9994,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-22",
+   "trackFrom": "2026-12-26",
    "log": [
     {
      "id": "F1B0D642-7532-4381-BF4F-6D35AD56DAA6",
@@ -10040,7 +10044,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797890350482,
-   "modifiedAt": 1798155950665,
+   "modifiedAt": 1798258975554,
    "deletedAt": null
   },
   {
