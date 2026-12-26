@@ -590,9 +590,7 @@
     "unit": "week",
     "start": "2026-11-21",
     "times": [],
-    "weekdays": [
-     2
-    ],
+    "weekdays": [],
     "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
@@ -717,7 +715,7 @@
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
-    "nextDue": "2026-12-27",
+    "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
     "goalCount": 3,
@@ -4727,11 +4725,7 @@
     "unit": "week",
     "start": "2026-12-09",
     "times": [],
-    "weekdays": [
-     2,
-     5,
-     7
-    ],
+    "weekdays": [],
     "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
@@ -10396,7 +10390,7 @@
   },
   {
    "start": 1798255800000,
-   "end": 1798258680000
+   "end": 1798258860000
   }
  ],
  "sleep": {
