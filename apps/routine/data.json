@@ -9968,12 +9968,12 @@
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 1,
-    "unit": "day",
+    "every": 3,
+    "unit": "hour",
     "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 600,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -10038,7 +10038,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797890350482,
-   "modifiedAt": 1798258975554,
+   "modifiedAt": 1798258994576,
    "deletedAt": null
   },
   {
