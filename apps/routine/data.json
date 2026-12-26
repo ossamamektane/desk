@@ -1236,6 +1236,7 @@
    ],
    "snoozes": [],
    "steps": [
+    "Use the Toilet",
     "Brush Teeth",
     "Rinse Nose",
     "Wash Face"
@@ -1264,7 +1265,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798258975538,
+   "modifiedAt": 1798259988137,
    "deletedAt": null
   },
   {
