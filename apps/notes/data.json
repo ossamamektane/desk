@@ -2380,6 +2380,23 @@
    "openedAt": 1798184769067,
    "createdAt": 1798184769067,
    "updatedAt": 1798184769067
+  },
+  {
+   "id": "my6eu4t9f7dzzg",
+   "title": "A Nerd",
+   "text": "- Letting people knw yo u know tech is nerd\n- Explaining tech stuff is nerd\n- Sharing useful online tools or tricks is nerd",
+   "html": "<div>- Letting people knw yo u know tech is nerd</div><div>- Explaining tech stuff is nerd</div><div>- Sharing useful online tools or tricks is nerd</div>",
+   "isNote": true,
+   "pos": {
+    "s": 0,
+    "c": 0
+   },
+   "posAt": 1798409927131,
+   "folder": "Don’t Be",
+   "folderAt": 1798409927131,
+   "openedAt": 1798409927131,
+   "createdAt": 1798409927131,
+   "updatedAt": 1798409927131
   }
  ],
  "shared": {
