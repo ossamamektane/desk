@@ -10441,11 +10441,19 @@
   {
    "start": 1798331220000,
    "end": 1798332600000
+  },
+  {
+   "start": 1798386120000,
+   "end": 1798386120000
   }
  ],
  "sleep": {
-  "at": 1798252131057,
-  "question": null,
+  "at": 1798386124537,
+  "question": {
+   "from": 1798332600000,
+   "auto": true,
+   "to": 1798386124535
+  },
   "stillUpAt": null,
   "dismissedAt": null,
   "quietUntil": 1797758083197
