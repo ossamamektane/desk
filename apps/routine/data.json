@@ -10218,17 +10218,6 @@
    "id": "ecd8b668-8f78-4256-a9a4-8c8db8ca9f78",
    "title": "Clean",
    "notes": "",
-   "cost": null,
-   "autopay": false,
-   "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
-   "trackFrom": "2026-12-28",
-   "log": [],
-   "logGone": [],
-   "snoozes": [],
-   "createdAt": 1798419880146,
-   "deletedAt": null,
    "schedule": {
     "kind": "repeating",
     "every": 1,
@@ -10248,6 +10237,15 @@
     "months": [],
     "nth": null
    },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-28",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
    "steps": [
     "Clean Device Screens",
     "Clean Keyboard",
@@ -10256,7 +10254,10 @@
     "Clean Closet",
     "Organize Clothes"
    ],
-   "modifiedAt": 1798419880146
+   "stepLog": [],
+   "createdAt": 1798419880146,
+   "modifiedAt": 1798419880146,
+   "deletedAt": null
   }
  ],
  "wakes": {
