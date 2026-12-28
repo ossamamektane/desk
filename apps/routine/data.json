@@ -10213,6 +10213,50 @@
    "createdAt": 1798038812803,
    "modifiedAt": 1798042536545,
    "deletedAt": 1798042536545
+  },
+  {
+   "id": "ecd8b668-8f78-4256-a9a4-8c8db8ca9f78",
+   "title": "Clean",
+   "notes": "",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-28",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1798419880146,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2026-12-28",
+    "times": [],
+    "weekdays": [
+     1
+    ],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Clean Device Screens",
+    "Clean Keyboard",
+    "Clean Mouse and Accessories",
+    "Clean Other Devices",
+    "Clean Closet",
+    "Organize Clothes"
+   ],
+   "modifiedAt": 1798419880146
   }
  ],
  "wakes": {
