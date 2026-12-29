@@ -1281,7 +1281,8 @@
     "Use the Toilet",
     "Brush Teeth",
     "Rinse Nose",
-    "Wash Face"
+    "Wash Face",
+    "Gently stretch arms, neck, and waist; avoid forcing joints or deliberately cracking your neck."
    ],
    "stepLog": [
     {
@@ -1307,7 +1308,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798559705830,
+   "modifiedAt": 1798566890515,
    "deletedAt": null
   },
   {
