@@ -5223,7 +5223,9 @@
     "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
-    "monthDays": [],
+    "monthDays": [
+     29
+    ],
     "months": [],
     "nth": null
    },
@@ -5252,7 +5254,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1798559270526,
+   "modifiedAt": 1798571582678,
    "deletedAt": null,
    "payment": "mobile"
   },
