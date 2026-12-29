@@ -5248,13 +5248,24 @@
     }
    ],
    "trackFrom": "2026-12-29",
-   "log": [],
+   "log": [
+    {
+     "id": "472E7B7D-6282-4B7A-A51F-BFE3A4FB6441",
+     "kind": "done",
+     "at": 1798571589611,
+     "day": "2026-12-29",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": 249
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1798571582678,
+   "modifiedAt": 1798571589611,
    "deletedAt": null,
    "payment": "mobile"
   },
