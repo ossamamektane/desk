@@ -9988,11 +9988,14 @@
     "Set a timer for 10 minutes",
     "Pull-ups",
     "Push-ups",
-    "Squats"
+    "Squats",
+    "Plank",
+    "Crunches",
+    "Russian Twists"
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1798564334620,
+   "modifiedAt": 1798564500812,
    "deletedAt": null
   },
   {
