@@ -10366,17 +10366,6 @@
    "id": "3809a701-ba5f-422f-9028-edaffe11197f",
    "title": "Wash Hair",
    "notes": "",
-   "cost": null,
-   "autopay": false,
-   "reminder": "onTime",
-   "paused": false,
-   "pauses": [],
-   "trackFrom": "2026-12-29",
-   "log": [],
-   "logGone": [],
-   "snoozes": [],
-   "createdAt": 1798564746270,
-   "deletedAt": null,
    "schedule": {
     "kind": "repeating",
     "every": 2,
@@ -10394,6 +10383,15 @@
     "months": [],
     "nth": null
    },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-29",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
    "steps": [
     "Use a small amount of shampoo and focus on the scalp.",
     "Rinse thoroughly with plenty of water to remove all shampoo residue.",
@@ -10401,7 +10399,10 @@
     "Leave hair laid down for a while to let it settle.",
     "Brush hair upwards to finish styling."
    ],
-   "modifiedAt": 1798564746270
+   "stepLog": [],
+   "createdAt": 1798564746270,
+   "modifiedAt": 1798564746270,
+   "deletedAt": null
   }
  ],
  "wakes": {
