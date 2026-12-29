@@ -8319,7 +8319,7 @@
   },
   {
    "id": "393C0349-AC9E-4782-AB28-7E4C79B06501",
-   "title": "Hair care",
+   "title": "Night Care",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -8394,7 +8394,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1798559628324,
+   "modifiedAt": 1798564567905,
    "deletedAt": null
   },
   {
@@ -10612,7 +10612,7 @@
   },
   {
    "start": 1798564320000,
-   "end": 1798564440000
+   "end": 1798564560000
   }
  ],
  "sleep": {
