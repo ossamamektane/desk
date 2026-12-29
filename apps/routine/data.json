@@ -492,6 +492,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "B41F9815-CAC7-4216-90E6-D1735DAA3E2A",
+     "kind": "done",
+     "at": 1798562888377,
+     "day": "2026-12-29",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -578,6 +588,7 @@
    ],
    "snoozes": [],
    "steps": [
+    "Set a timer for 15 Minutes",
     "Shave Armpits",
     "Shave Groin",
     "Shave Belly",
@@ -587,7 +598,7 @@
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1798300334422,
+   "modifiedAt": 1798562888378,
    "deletedAt": null
   },
   {
@@ -1266,6 +1277,7 @@
    ],
    "snoozes": [],
    "steps": [
+    "Push-ups",
     "Use the Toilet",
     "Brush Teeth",
     "Rinse Nose",
@@ -1295,7 +1307,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798525476810,
+   "modifiedAt": 1798559705830,
    "deletedAt": null
   },
   {
@@ -1385,12 +1397,13 @@
    ],
    "snoozes": [],
    "steps": [
+    "Set a timer for 10 Minutes",
     "Trim Nails",
     "Trim Eyelashes"
    ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1798258975543,
+   "modifiedAt": 1798559851889,
    "deletedAt": null
   },
   {
@@ -2973,15 +2986,15 @@
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 1,
-    "unit": "day",
+    "every": 2,
+    "unit": "hour",
     "start": "2026-12-26",
     "times": [],
     "weekdays": [],
     "afterWaking": 720,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": false,
+    "fromDone": true,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -2991,7 +3004,7 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-08",
@@ -2999,10 +3012,10 @@
     },
     {
      "start": "2026-12-22",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-26",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -4833,7 +4846,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1798258975544,
+   "modifiedAt": 1798559452791,
    "deletedAt": null
   },
   {
@@ -5206,7 +5219,7 @@
    "cost": 249,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-05",
@@ -5218,17 +5231,17 @@
     },
     {
      "start": "2026-12-21",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-08",
+   "trackFrom": "2026-12-29",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843054,
-   "modifiedAt": 1798258975555,
+   "modifiedAt": 1798559270526,
    "deletedAt": null,
    "payment": "mobile"
   },
@@ -5500,21 +5513,21 @@
    "cost": 25,
    "autopay": false,
    "reminder": "dayBefore",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-20",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-29",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843060,
-   "modifiedAt": 1798258975557,
+   "modifiedAt": 1798559261796,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5617,7 +5630,7 @@
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
-    "goalCount": 4,
+    "goalCount": 2,
     "goalPeriod": "month",
     "monthDays": [],
     "months": [],
@@ -5628,14 +5641,14 @@
    "reminder": "off",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-29",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843063,
-   "modifiedAt": 1798258975559,
+   "modifiedAt": 1798559235874,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5856,7 +5869,7 @@
    "cost": 10,
    "autopay": false,
    "reminder": "off",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-11-26",
@@ -5864,17 +5877,17 @@
     },
     {
      "start": "2026-12-04",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2026-12-29",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843068,
-   "modifiedAt": 1798258975561,
+   "modifiedAt": 1798559279576,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -8306,7 +8319,7 @@
   },
   {
    "id": "393C0349-AC9E-4782-AB28-7E4C79B06501",
-   "title": "Rest",
+   "title": "Hair care",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -8315,7 +8328,7 @@
     "start": "2026-12-06",
     "times": [],
     "weekdays": [],
-    "afterWaking": 1080,
+    "afterWaking": 960,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -8328,7 +8341,7 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-13",
@@ -8336,10 +8349,10 @@
     },
     {
      "start": "2026-12-24",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-18",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "B108FC59-344F-4948-9289-E10AD5746055",
@@ -8368,11 +8381,8 @@
    ],
    "snoozes": [],
    "steps": [
-    "Brush Teeth",
     "Apply a small amount of argan oil to hair, arms, and hands; use any remaining residue on your face and facial hair.",
-    "Apply L’Oréal night cream to hair to help protect it from pillowcase friction while sleeping.",
-    "Lay Hair Down",
-    "Watch National Geographic on YouTube with Low Brightness and Volume"
+    "Apply L’Oréal night cream to hair to help protect it from pillowcase friction while sleeping."
    ],
    "stepLog": [
     {
@@ -8384,7 +8394,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1798258975546,
+   "modifiedAt": 1798559628324,
    "deletedAt": null
   },
   {
@@ -8590,6 +8600,7 @@
    ],
    "snoozes": [],
    "steps": [
+    "Set a timer for 10 Minutes",
     "Wash Face",
     "Dermaplane with Tinkle Razor",
     "Apply Shaving Foam",
@@ -8602,7 +8613,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1798542331922,
+   "modifiedAt": 1798559831036,
    "deletedAt": null
   },
   {
@@ -9322,7 +9333,7 @@
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
-    "goalCount": 4,
+    "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
     "months": [],
@@ -9338,14 +9349,14 @@
      "end": "2026-12-18"
     }
    ],
-   "trackFrom": "2026-12-18",
+   "trackFrom": "2026-12-29",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1798258975563,
+   "modifiedAt": 1798559218925,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -9506,7 +9517,7 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-17",
@@ -9518,10 +9529,10 @@
     },
     {
      "start": "2026-12-24",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-19",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "188CEA13-FF1B-4C0B-AF89-4220898EC426",
@@ -9590,6 +9601,7 @@
    ],
    "snoozes": [],
    "steps": [
+    "Set a timer for 10 Minutes",
     "Cut unwanted parts from songs",
     "Listen to each song with headphones; keep the parts that sound good",
     "Sync the songs",
@@ -9597,7 +9609,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1798258975549,
+   "modifiedAt": 1798559871412,
    "deletedAt": null
   },
   {
@@ -9732,14 +9744,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-26",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-19",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "5E9702EB-0E8F-4A84-9A8E-CBF040A362D1",
@@ -9810,12 +9822,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 30 Minutes",
+    "Set a timer for 10 Minutes",
     "Play Free Worlds Games"
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1798258975550,
+   "modifiedAt": 1798559813254,
    "deletedAt": null
   },
   {
@@ -9829,7 +9841,7 @@
     "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 120,
+    "afterWaking": 915,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9842,14 +9854,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-26",
-     "end": null
+     "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-26",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "26B6C4EA-8F44-4BD0-89F4-F7B83CE60AFE",
@@ -9865,12 +9877,12 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Set a timer for 1 hour",
+    "Set a timer for 10 minutes",
     "Read Notes from the Desk App"
    ],
    "stepLog": [],
    "createdAt": 1797614836801,
-   "modifiedAt": 1798259713950,
+   "modifiedAt": 1798559390673,
    "deletedAt": null
   },
   {
@@ -9945,6 +9957,10 @@
     {
      "id": "7E7D43C9-C1C9-46A6-AA57-77D0CCDF4732",
      "at": 1797836407687
+    },
+    {
+     "id": "355CDF8A-A815-4838-8871-5523075E80E2",
+     "at": 1798559657557
     }
    ],
    "snoozes": [],
@@ -9956,7 +9972,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1798258975552,
+   "modifiedAt": 1798559657557,
    "deletedAt": null
   },
   {
@@ -10314,14 +10330,13 @@
    "steps": [
     "Clean Device Screens",
     "Clean Keyboard",
-    "Clean Mouse and Accessories",
-    "Clean Other Devices",
-    "Clean Closet",
-    "Organize Clothes"
+    "Clean Accessories",
+    "Organize Clothes",
+    "Clean Closet"
    ],
    "stepLog": [],
    "createdAt": 1798419880146,
-   "modifiedAt": 1798419880146,
+   "modifiedAt": 1798560016891,
    "deletedAt": null
   }
  ],
@@ -10563,6 +10578,14 @@
   {
    "start": 1798552380000,
    "end": 1798552920000
+  },
+  {
+   "start": 1798555860000,
+   "end": 1798560000000
+  },
+  {
+   "start": 1798562820000,
+   "end": 1798563060000
   }
  ],
  "sleep": {
