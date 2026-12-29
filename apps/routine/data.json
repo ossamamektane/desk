@@ -2850,6 +2850,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "F735CB80-A417-4D84-AF06-23254B8B7341",
+     "kind": "done",
+     "at": 1798525800000,
+     "day": "2026-12-29",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -2897,7 +2907,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798426719117,
+   "modifiedAt": 1798542272496,
    "deletedAt": null
   },
   {
@@ -8440,8 +8450,13 @@
    "autopay": false,
    "reminder": "onTime",
    "paused": false,
-   "pauses": [],
-   "trackFrom": "2026-12-26",
+   "pauses": [
+    {
+     "start": "2026-12-29",
+     "end": "2026-12-29"
+    }
+   ],
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "C12B72A8-C689-414F-8272-E8EF8FA96A25",
@@ -8533,6 +8548,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "3D32B1BD-28E9-45F8-B58C-2E88245BA1E9",
+     "kind": "done",
+     "at": 1798542305245,
+     "day": "2026-12-28",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -8567,7 +8592,7 @@
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1798258975541,
+   "modifiedAt": 1798542331922,
    "deletedAt": null
   },
   {
@@ -9990,7 +10015,7 @@
     "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 240,
+    "afterWaking": 420,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -10005,7 +10030,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-26",
+   "trackFrom": "2026-12-29",
    "log": [
     {
      "id": "50EBB0C2-66DE-4C78-BAFB-33C8A3234209",
@@ -10095,7 +10120,7 @@
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1798407998269,
+   "modifiedAt": 1798542286416,
    "deletedAt": null
   },
   {
@@ -10501,7 +10526,7 @@
   },
   {
    "start": 1798536900000,
-   "end": 1798539300000
+   "end": 1798542360000
   }
  ],
  "sleep": {
