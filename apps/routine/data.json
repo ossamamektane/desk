@@ -1302,6 +1302,7 @@
     "Brush Teeth",
     "Rinse Nose",
     "Wash Face",
+    "Recharge Devices",
     "Gently stretch arms, neck, and waist; avoid forcing joints or deliberately cracking your neck."
    ],
    "stepLog": [
@@ -1328,7 +1329,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798644477335,
+   "modifiedAt": 1798647907843,
    "deletedAt": null
   },
   {
