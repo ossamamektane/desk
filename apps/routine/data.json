@@ -10497,14 +10497,13 @@
    "snoozes": [],
    "steps": [
     "Clean Device Screens",
-    "Clean Keyboard",
-    "Clean Accessories",
-    "Organize Clothes",
-    "Clean Closet"
+    "Keyboard",
+    "Accessories",
+    "Closet"
    ],
    "stepLog": [],
    "createdAt": 1798419880146,
-   "modifiedAt": 1798560016891,
+   "modifiedAt": 1798668577611,
    "deletedAt": null
   },
   {
