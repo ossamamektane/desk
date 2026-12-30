@@ -9968,11 +9968,11 @@
    "snoozes": [],
    "steps": [
     "Set a timer for 10 Minutes",
-    "Play Free Worlds Games"
+    "Play Free Yandex Games"
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1798658119866,
+   "modifiedAt": 1798668022764,
    "deletedAt": null
   },
   {
@@ -10846,7 +10846,7 @@
   },
   {
    "start": 1798666380000,
-   "end": 1798667220000
+   "end": 1798668000000
   }
  ],
  "sleep": {
