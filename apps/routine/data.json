@@ -224,7 +224,7 @@
   },
   {
    "id": "902E7655-09B8-42CA-B3B4-DEE1EB69EAA4",
-   "title": "Shave Body",
+   "title": "Shave Body Hair",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -588,17 +588,17 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 15 Minutes",
-    "Shave Armpits",
-    "Shave Groin",
-    "Shave Belly",
-    "Trim Toe and Foot Hair",
-    "Take a Shower",
-    "Apply Antiperspirant"
+    "Set a timer for 15 minutes",
+    "Shave armpits",
+    "Shave groin",
+    "Shave belly",
+    "Trim toe and foot hair",
+    "Take a shower",
+    "Apply antiperspirant"
    ],
    "stepLog": [],
    "createdAt": 1795728843043,
-   "modifiedAt": 1798562888378,
+   "modifiedAt": 1798668846982,
    "deletedAt": null
   },
   {
@@ -726,17 +726,15 @@
     }
    ],
    "snoozes": [],
-   "steps": [
-    "Brush Teeth"
-   ],
+   "steps": [],
    "stepLog": [],
    "createdAt": 1795728843044,
-   "modifiedAt": 1798259769104,
+   "modifiedAt": 1798668846983,
    "deletedAt": null
   },
   {
    "id": "26CDD5C8-23E6-455F-AD8F-2F4FF4815F18",
-   "title": "Freshen",
+   "title": "Freshen Up",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -1297,12 +1295,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Recharge Devices",
-    "Use the Toilet",
-    "Brush Teeth",
-    "Rinse Nose",
-    "Push-ups",
-    "Wash Face",
+    "Recharge devices",
+    "Use the toilet",
+    "Brush teeth",
+    "Rinse your nose",
+    "Do push-ups",
+    "Wash your face",
     "Stretch"
    ],
    "stepLog": [
@@ -1329,12 +1327,12 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798668544042,
+   "modifiedAt": 1798668846984,
    "deletedAt": null
   },
   {
    "id": "AE31280E-531D-4D8F-B18F-EBCA61287B34",
-   "title": "Maintain",
+   "title": "Maintain Grooming",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -1419,13 +1417,13 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 Minutes",
-    "Trim Nails",
-    "Trim Eyelashes"
+    "Set a timer for 10 minutes",
+    "Trim nails",
+    "Trim eyelashes"
    ],
    "stepLog": [],
    "createdAt": 1795728843046,
-   "modifiedAt": 1798559851889,
+   "modifiedAt": 1798668846985,
    "deletedAt": null
   },
   {
@@ -2989,7 +2987,7 @@
    ],
    "snoozes": [],
    "steps": [
-    "Eat",
+    "Eat something",
     "Charge MacBook to at least 60%"
    ],
    "stepLog": [
@@ -3002,7 +3000,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798664235276,
+   "modifiedAt": 1798668846986,
    "deletedAt": null
   },
   {
@@ -3054,7 +3052,7 @@
   },
   {
    "id": "1F539D77-0179-41F1-B7F5-315D274CE3CD",
-   "title": "Touch Up",
+   "title": "Touch Up Appearance",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -4814,10 +4812,10 @@
    ],
    "snoozes": [],
    "steps": [
-    "Brush Eyebrows Up",
-    "Fix Hair",
-    "Straighten Clothes",
-    "Eye Movements (Left/Right, Up/Down)"
+    "Brush eyebrows upward",
+    "Fix hair",
+    "Straighten clothes",
+    "Move your eyes left, right, up, and down"
    ],
    "stepLog": [
     {
@@ -4948,12 +4946,12 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1798612549073,
+   "modifiedAt": 1798668846987,
    "deletedAt": null
   },
   {
    "id": "23E44116-6B96-430C-9A49-91069E4A695B",
-   "title": "Trim",
+   "title": "Trim Facial Hair",
    "notes": "",
    "schedule": {
     "kind": "once",
@@ -5109,14 +5107,14 @@
    ],
    "snoozes": [],
    "steps": [
-    "Nose Hair",
-    "Eyebrows",
-    "Mustache",
-    "Goatee"
+    "Trim nose hair",
+    "Trim eyebrows",
+    "Trim mustache",
+    "Trim goatee"
    ],
    "stepLog": [],
    "createdAt": 1795728843051,
-   "modifiedAt": 1798259841533,
+   "modifiedAt": 1798668846988,
    "deletedAt": null
   },
   {
@@ -5428,12 +5426,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Vegetables",
-    "Eggs"
+    "Buy vegetables",
+    "Buy eggs"
    ],
    "stepLog": [],
    "createdAt": 1795728843055,
-   "modifiedAt": 1798258975556,
+   "modifiedAt": 1798668846989,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5896,14 +5894,14 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Pants",
-    "Jacket",
-    "Socks",
-    "Underwear"
+    "Buy pants",
+    "Buy a jacket",
+    "Buy socks",
+    "Buy underwear"
    ],
    "stepLog": [],
    "createdAt": 1795728843066,
-   "modifiedAt": 1798258975560,
+   "modifiedAt": 1798668846990,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -5962,7 +5960,7 @@
   },
   {
    "id": "06C73706-4BAC-4243-B90B-70442F66690C",
-   "title": "Tip",
+   "title": "Leave a Tip",
    "notes": "",
    "schedule": {
     "kind": "goal",
@@ -6002,7 +6000,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843068,
-   "modifiedAt": 1798559279576,
+   "modifiedAt": 1798668846991,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -8434,7 +8432,7 @@
   },
   {
    "id": "393C0349-AC9E-4782-AB28-7E4C79B06501",
-   "title": "Night Care",
+   "title": "Care for Hair and Skin",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -8506,8 +8504,8 @@
    ],
    "snoozes": [],
    "steps": [
-    "Apply a small amount of argan oil to hair, arms, and hands; use any remaining residue on your face and facial hair.",
-    "Apply L’Oréal night cream to hair to help protect it from pillowcase friction while sleeping."
+    "Apply a little argan oil to hair, arms, and hands, then rub any leftover into your face and facial hair.",
+    "Apply L’Oréal night cream to your hair to reduce friction against the pillowcase."
    ],
    "stepLog": [
     {
@@ -8519,7 +8517,7 @@
     }
    ],
    "createdAt": 1796584920951,
-   "modifiedAt": 1798586609320,
+   "modifiedAt": 1798668846992,
    "deletedAt": null
   },
   {
@@ -8569,7 +8567,7 @@
   },
   {
    "id": "67C3F18A-DEB3-4AD4-95D0-2495AD219D94",
-   "title": "Groom Face",
+   "title": "Groom Your Face",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -8725,20 +8723,20 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 Minutes",
-    "Wash Face",
-    "Dermaplane with Tinkle Razor",
-    "Apply Shaving Foam",
-    "Shave Cheeks",
-    "Trim Nose Hair",
-    "Trim Eyebrows",
-    "Trim Mustache",
-    "Trim Goatee",
-    "Apply Ice"
+    "Set a timer for 10 minutes",
+    "Wash your face",
+    "Dermaplane with a Tinkle razor",
+    "Apply shaving foam",
+    "Shave your cheeks",
+    "Trim nose hair",
+    "Trim eyebrows",
+    "Trim mustache",
+    "Trim goatee",
+    "Apply ice"
    ],
    "stepLog": [],
    "createdAt": 1796596160648,
-   "modifiedAt": 1798559831036,
+   "modifiedAt": 1798668846993,
    "deletedAt": null
   },
   {
@@ -8788,13 +8786,13 @@
    ],
    "snoozes": [],
    "steps": [
-    "Shoes",
-    "Shower Supplies",
-    "Anything I Own"
+    "Collect shoes",
+    "Collect shower supplies",
+    "Collect anything else you own"
    ],
    "stepLog": [],
    "createdAt": 1796650988938,
-   "modifiedAt": 1798258975547,
+   "modifiedAt": 1798668846994,
    "deletedAt": null
   },
   {
@@ -9726,15 +9724,15 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 Minutes",
+    "Set a timer for 10 minutes",
     "Cut unwanted parts from songs",
-    "Listen to each song with headphones; keep the parts that sound good",
+    "Listen to each song with headphones and keep the parts that sound good",
     "Sync the songs",
-    "Upload each song with suitable artwork; no videos, only songs with artwork"
+    "Upload each song with suitable artwork (audio only, no videos)"
    ],
    "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1798559871412,
+   "modifiedAt": 1798668846995,
    "deletedAt": null
   },
   {
@@ -9847,7 +9845,7 @@
   },
   {
    "id": "18EBA466-B71D-4A99-B623-355228B73682",
-   "title": "Play",
+   "title": "Play Games",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -9967,17 +9965,17 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 Minutes",
+    "Set a timer for 10 minutes",
     "Play Yandex Games"
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1798668031255,
+   "modifiedAt": 1798668846996,
    "deletedAt": null
   },
   {
    "id": "6c145e2e-b9c4-4935-9bf3-64ffc776efbe",
-   "title": "Read",
+   "title": "Read Notes",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -10032,12 +10030,11 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 minutes",
-    "Read Notes from the Desk App"
+    "Set a timer for 10 minutes"
    ],
    "stepLog": [],
    "createdAt": 1797614836801,
-   "modifiedAt": 1798581655298,
+   "modifiedAt": 1798668846997,
    "deletedAt": null
   },
   {
@@ -10131,16 +10128,16 @@
    "snoozes": [],
    "steps": [
     "Set a timer for 10 minutes",
-    "Pull-ups",
-    "Push-ups",
-    "Squats",
-    "Plank",
-    "Crunches",
-    "Russian Twists"
+    "Do pull-ups",
+    "Do push-ups",
+    "Do squats",
+    "Hold a plank",
+    "Do crunches",
+    "Do Russian twists"
    ],
    "stepLog": [],
    "createdAt": 1797617790181,
-   "modifiedAt": 1798564500812,
+   "modifiedAt": 1798668846998,
    "deletedAt": null
   },
   {
@@ -10319,12 +10316,12 @@
    ],
    "snoozes": [],
    "steps": [
-    "Make a Checklist of Jobs",
-    "Set a Timer for 4 Hours"
+    "Make a checklist of jobs",
+    "Set a timer for 4 hours"
    ],
    "stepLog": [],
    "createdAt": 1797705904036,
-   "modifiedAt": 1798552941957,
+   "modifiedAt": 1798668846999,
    "deletedAt": null
   },
   {
@@ -10465,7 +10462,7 @@
   },
   {
    "id": "ecd8b668-8f78-4256-a9a4-8c8db8ca9f78",
-   "title": "Clean",
+   "title": "Clean Space",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -10496,14 +10493,14 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Device Screens",
-    "Keyboard",
-    "Accessories",
-    "Closet"
+    "Clean device screens",
+    "Clean the keyboard",
+    "Clean accessories",
+    "Organize the closet"
    ],
    "stepLog": [],
    "createdAt": 1798419880146,
-   "modifiedAt": 1798668589999,
+   "modifiedAt": 1798668847000,
    "deletedAt": null
   },
   {
@@ -10548,15 +10545,15 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Use a small amount of shampoo and focus on the scalp.",
-    "Rinse thoroughly with plenty of water to remove all shampoo residue.",
-    "Gently towel-dry and lay hair down.",
-    "Leave hair laid down for a while to let it settle.",
-    "Brush hair upwards to finish styling."
+    "Use a small amount of shampoo and focus on the scalp",
+    "Rinse thoroughly with plenty of water to remove shampoo residue",
+    "Gently towel-dry your hair and lay it down",
+    "Let your hair settle for a while",
+    "Brush your hair upward to finish styling"
    ],
    "stepLog": [],
    "createdAt": 1798564746270,
-   "modifiedAt": 1798578885780,
+   "modifiedAt": 1798668847001,
    "deletedAt": null
   }
  ],
