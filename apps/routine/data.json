@@ -9730,9 +9730,17 @@
     "Sync the songs",
     "Upload each song with suitable artwork (audio only, no videos)"
    ],
-   "stepLog": [],
+   "stepLog": [
+    {
+     "id": "23D19396-A023-4FA3-A3BE-C85D30BCD82A",
+     "at": 1798669114834,
+     "day": "2026-12-30",
+     "slot": null,
+     "step": 0
+    }
+   ],
    "createdAt": 1797443014181,
-   "modifiedAt": 1798668846995,
+   "modifiedAt": 1798669114834,
    "deletedAt": null
   },
   {
@@ -10837,7 +10845,7 @@
   },
   {
    "start": 1798666380000,
-   "end": 1798669020000
+   "end": 1798669080000
   }
  ],
  "sleep": {
