@@ -9720,6 +9720,30 @@
     {
      "id": "FD3C7B45-FF08-4A33-93A1-D2B6A027E725",
      "at": 1797679214925
+    },
+    {
+     "id": "FB5189D5-3DA7-405A-95DD-B3F15439BE91",
+     "at": 1798669125967
+    },
+    {
+     "id": "23D19396-A023-4FA3-A3BE-C85D30BCD82A",
+     "at": 1798669125967
+    },
+    {
+     "id": "5C8D9BB4-9479-4A37-85AE-07906640FB56",
+     "at": 1798669125967
+    },
+    {
+     "id": "D025E80F-4FE5-45D0-9083-3B25BAFB63E5",
+     "at": 1798669125967
+    },
+    {
+     "id": "5B322274-DC59-47E6-96B7-66B520080FC4",
+     "at": 1798669125967
+    },
+    {
+     "id": "6ACD5F69-AA4D-4DDD-AD9B-4CF3B9A3FB80",
+     "at": 1798669125967
     }
    ],
    "snoozes": [],
@@ -9730,38 +9754,9 @@
     "Sync the songs",
     "Upload each song with suitable artwork (audio only, no videos)"
    ],
-   "stepLog": [
-    {
-     "id": "23D19396-A023-4FA3-A3BE-C85D30BCD82A",
-     "at": 1798669114834,
-     "day": "2026-12-30",
-     "slot": null,
-     "step": 0
-    },
-    {
-     "id": "5C8D9BB4-9479-4A37-85AE-07906640FB56",
-     "at": 1798669116381,
-     "day": "2026-12-30",
-     "slot": null,
-     "step": 1
-    },
-    {
-     "id": "D025E80F-4FE5-45D0-9083-3B25BAFB63E5",
-     "at": 1798669118231,
-     "day": "2026-12-30",
-     "slot": null,
-     "step": 2
-    },
-    {
-     "id": "5B322274-DC59-47E6-96B7-66B520080FC4",
-     "at": 1798669120264,
-     "day": "2026-12-30",
-     "slot": null,
-     "step": 4
-    }
-   ],
+   "stepLog": [],
    "createdAt": 1797443014181,
-   "modifiedAt": 1798669120264,
+   "modifiedAt": 1798669125967,
    "deletedAt": null
   },
   {
