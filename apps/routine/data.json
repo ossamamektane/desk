@@ -9845,7 +9845,7 @@
   },
   {
    "id": "18EBA466-B71D-4A99-B623-355228B73682",
-   "title": "Play Games",
+   "title": "Play Yandex Games",
    "notes": "",
    "schedule": {
     "kind": "repeating",
@@ -9965,12 +9965,11 @@
    ],
    "snoozes": [],
    "steps": [
-    "Set a timer for 10 minutes",
-    "Play Yandex Games"
+    "Set a timer for 10 minutes"
    ],
    "stepLog": [],
    "createdAt": 1797602605290,
-   "modifiedAt": 1798668846996,
+   "modifiedAt": 1798668856140,
    "deletedAt": null
   },
   {
