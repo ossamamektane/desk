@@ -10496,14 +10496,14 @@
    "logGone": [],
    "snoozes": [],
    "steps": [
-    "Clean Device Screens",
+    "Device Screens",
     "Keyboard",
     "Accessories",
     "Closet"
    ],
    "stepLog": [],
    "createdAt": 1798419880146,
-   "modifiedAt": 1798668577611,
+   "modifiedAt": 1798668589999,
    "deletedAt": null
   },
   {
