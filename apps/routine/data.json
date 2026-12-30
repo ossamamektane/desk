@@ -1297,13 +1297,13 @@
    ],
    "snoozes": [],
    "steps": [
-    "Push-ups",
+    "Recharge Devices",
     "Use the Toilet",
     "Brush Teeth",
     "Rinse Nose",
+    "Push-ups",
     "Wash Face",
-    "Recharge Devices",
-    "Gently stretch arms, neck, and waist; avoid forcing joints or deliberately cracking your neck."
+    "Stretch"
    ],
    "stepLog": [
     {
@@ -1329,7 +1329,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798647907843,
+   "modifiedAt": 1798668544042,
    "deletedAt": null
   },
   {
@@ -10842,7 +10842,7 @@
   },
   {
    "start": 1798666380000,
-   "end": 1798668420000
+   "end": 1798668540000
   }
  ],
  "sleep": {
