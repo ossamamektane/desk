@@ -1311,6 +1311,7 @@
     "Rinse your nose",
     "Do push-ups",
     "Wash your face",
+    "Rub an ice cube gently over your face",
     "Stretch"
    ],
    "stepLog": [
@@ -1337,7 +1338,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798715314438,
+   "modifiedAt": 1798719201638,
    "deletedAt": null
   },
   {
