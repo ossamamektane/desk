@@ -9510,7 +9510,7 @@
    "cost": 7,
    "autopay": true,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2026-12-15",
@@ -9518,17 +9518,17 @@
     },
     {
      "start": "2026-12-31",
-     "end": null
+     "end": "2026-12-31"
     }
    ],
-   "trackFrom": "2026-12-30",
+   "trackFrom": "2026-12-31",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1798733126488,
+   "modifiedAt": 1798733129806,
    "deletedAt": null,
    "payment": "cash"
   },
