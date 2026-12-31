@@ -10592,6 +10592,42 @@
    "createdAt": 1798564746270,
    "modifiedAt": 1798668847001,
    "deletedAt": null
+  },
+  {
+   "id": "FDCE9185-B0F2-4F11-B236-D974084CD040",
+   "title": "Buy a extension cord",
+   "notes": "",
+   "schedule": {
+    "kind": "once",
+    "every": 1,
+    "unit": "day",
+    "start": "2026-12-30",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2026-12-30",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [],
+   "stepLog": [],
+   "createdAt": 1798682610314,
+   "modifiedAt": 1798682610357,
+   "deletedAt": null
   }
  ],
  "wakes": {
@@ -10886,7 +10922,7 @@
   },
   {
    "start": 1798681260000,
-   "end": 1798682280000
+   "end": 1798682520000
   }
  ],
  "sleep": {
