@@ -10611,7 +10611,7 @@
     "kind": "once",
     "every": 1,
     "unit": "day",
-    "start": "2026-12-30",
+    "start": "2026-12-31",
     "times": [],
     "weekdays": [],
     "afterWaking": 0,
@@ -10636,7 +10636,7 @@
    "steps": [],
    "stepLog": [],
    "createdAt": 1798682610314,
-   "modifiedAt": 1798682610357,
+   "modifiedAt": 1798685947216,
    "deletedAt": null
   }
  ],
@@ -10933,6 +10933,10 @@
   {
    "start": 1798681260000,
    "end": 1798682580000
+  },
+  {
+   "start": 1798685880000,
+   "end": 1798685880000
   }
  ],
  "sleep": {
