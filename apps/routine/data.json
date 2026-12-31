@@ -9446,13 +9446,17 @@
    "title": "Buy Snus",
    "notes": "",
    "schedule": {
-    "kind": "goal",
+    "kind": "repeating",
     "every": 1,
     "unit": "week",
     "start": "2026-12-12",
     "times": [],
-    "weekdays": [],
-    "afterWaking": null,
+    "weekdays": [
+     1,
+     3,
+     5
+    ],
+    "afterWaking": 180,
     "nextDue": null,
     "nextDueTime": null,
     "fromDone": false,
@@ -9463,8 +9467,8 @@
     "nth": null
    },
    "cost": 7,
-   "autopay": false,
-   "reminder": "off",
+   "autopay": true,
+   "reminder": "onTime",
    "paused": false,
    "pauses": [
     {
@@ -9472,14 +9476,14 @@
      "end": "2026-12-18"
     }
    ],
-   "trackFrom": "2026-12-29",
+   "trackFrom": "2026-12-30",
    "log": [],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1797139772050,
-   "modifiedAt": 1798559218925,
+   "modifiedAt": 1798682004512,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -10882,7 +10886,7 @@
   },
   {
    "start": 1798681260000,
-   "end": 1798681920000
+   "end": 1798681980000
   }
  ],
  "sleep": {
