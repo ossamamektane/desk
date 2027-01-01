@@ -10707,14 +10707,14 @@
    "cost": null,
    "autopay": false,
    "reminder": "onTime",
-   "paused": true,
+   "paused": false,
    "pauses": [
     {
      "start": "2027-01-01",
-     "end": null
+     "end": "2027-01-01"
     }
    ],
-   "trackFrom": "2026-12-29",
+   "trackFrom": "2027-01-01",
    "log": [
     {
      "id": "530A177B-DFC3-4307-9551-4EFD86A2F6F5",
@@ -10748,7 +10748,7 @@
    ],
    "stepLog": [],
    "createdAt": 1798564746270,
-   "modifiedAt": 1798809316102,
+   "modifiedAt": 1798809323235,
    "deletedAt": null
   },
   {
