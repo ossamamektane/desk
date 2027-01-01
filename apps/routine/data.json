@@ -1325,14 +1325,14 @@
    ],
    "snoozes": [],
    "steps": [
-    "Recharge devices",
     "Use the toilet",
+    "Rub an ice cube gently over your face",
+    "Wash your face",
     "Brush teeth",
     "Rinse your nose",
-    "Do push-ups",
-    "Wash your face",
-    "Rub an ice cube gently over your face",
-    "Stretch"
+    "Recharge devices",
+    "Stretch",
+    "Do push-ups"
    ],
    "stepLog": [
     {
@@ -1358,7 +1358,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798801967480,
+   "modifiedAt": 1798812158705,
    "deletedAt": null
   },
   {
@@ -11117,7 +11117,7 @@
   },
   {
    "start": 1798811880000,
-   "end": 1798812060000
+   "end": 1798812120000
   }
  ],
  "sleep": {
