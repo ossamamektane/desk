@@ -10827,6 +10827,89 @@
    "createdAt": 1798682610314,
    "modifiedAt": 1798685947216,
    "deletedAt": null
+  },
+  {
+   "id": "a6f8708b-2d3c-4c43-a2b3-efc85a8a2ff9",
+   "title": "Explore Cities in 360° View",
+   "notes": "Discover cities online as a relaxing hobby using 360° Street View. Explore streets, landmarks and neighborhoods; use VR when available.",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2027-01-01",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1798837598323,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2027-01-01",
+    "times": [],
+    "weekdays": [
+     7
+    ],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Choose a city to explore",
+    "Open Google Maps Street View or another 360° experience",
+    "Explore streets and landmarks",
+    "Save interesting places to revisit"
+   ],
+   "modifiedAt": 1798837598323
+  },
+  {
+   "id": "a89048b8-4277-48dc-91a2-5d89f0c54ca6",
+   "title": "Watch Movie Compilations",
+   "notes": "Watch compilations and memorable scenes from favorite movies.",
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2027-01-01",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "createdAt": 1798837598324,
+   "deletedAt": null,
+   "schedule": {
+    "kind": "repeating",
+    "every": 1,
+    "unit": "week",
+    "start": "2027-01-01",
+    "times": [],
+    "weekdays": [
+     7
+    ],
+    "afterWaking": 0,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "steps": [
+    "Choose a favorite movie",
+    "Find a compilation of its best scenes or moments",
+    "Watch and enjoy"
+   ],
+   "modifiedAt": 1798837598324
   }
  ],
  "wakes": {
