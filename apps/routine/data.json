@@ -3014,6 +3014,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "2F2B7501-B525-43F6-9B20-B6B471B23EF5",
+     "kind": "done",
+     "at": 1798801971112,
+     "day": "2027-01-01",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -3061,7 +3071,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798743366731,
+   "modifiedAt": 1798801971113,
    "deletedAt": null
   },
   {
