@@ -5735,13 +5735,24 @@
     }
    ],
    "trackFrom": "2026-12-29",
-   "log": [],
+   "log": [
+    {
+     "id": "56AAA26C-79F1-4022-A819-107B893E3E96",
+     "kind": "done",
+     "at": 1798830657637,
+     "day": "2027-01-01",
+     "slot": null,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": 25
+    }
+   ],
    "logGone": [],
    "snoozes": [],
    "steps": [],
    "stepLog": [],
    "createdAt": 1795728843060,
-   "modifiedAt": 1798559261796,
+   "modifiedAt": 1798830657638,
    "deletedAt": null,
    "payment": "cash"
   },
@@ -11149,7 +11160,7 @@
   },
   {
    "start": 1798830360000,
-   "end": 1798830360000
+   "end": 1798830600000
   }
  ],
  "sleep": {
