@@ -10999,6 +10999,174 @@
    "createdAt": 1798837598324,
    "modifiedAt": 1798904368943,
    "deletedAt": null
+  },
+  {
+   "id": "2EC3BE70-48D1-47E5-B981-738516FABA5C",
+   "title": "Touch Up Appearance 2",
+   "notes": "",
+   "schedule": {
+    "kind": "repeating",
+    "every": 2,
+    "unit": "hour",
+    "start": "2026-12-26",
+    "times": [],
+    "weekdays": [],
+    "afterWaking": 720,
+    "nextDue": null,
+    "nextDueTime": null,
+    "fromDone": false,
+    "goalCount": 3,
+    "goalPeriod": "week",
+    "monthDays": [],
+    "months": [],
+    "nth": null
+   },
+   "cost": null,
+   "autopay": false,
+   "reminder": "onTime",
+   "paused": false,
+   "pauses": [],
+   "trackFrom": "2027-01-02",
+   "log": [],
+   "logGone": [],
+   "snoozes": [],
+   "steps": [
+    "Brush eyebrows upward",
+    "Fix hair",
+    "Straighten clothes",
+    "Move your eyes left, right, up, and down"
+   ],
+   "stepLog": [
+    {
+     "id": "DC18DCD4-934D-4695-A2E0-01CFA0D5A3E4",
+     "at": 1796594208890,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 0
+    },
+    {
+     "id": "173211F1-962A-4980-8758-1657EE333459",
+     "at": 1796594211321,
+     "day": "2026-12-06",
+     "slot": 7,
+     "step": 1
+    },
+    {
+     "id": "29B486E1-9C44-432C-B0D4-11FCB8A328E3",
+     "at": 1796601535544,
+     "day": "2026-12-06",
+     "slot": 9,
+     "step": 0
+    },
+    {
+     "id": "322545EF-DAE0-4AFA-A025-874C471F8EF7",
+     "at": 1796601879364,
+     "day": "2026-12-06",
+     "slot": 9,
+     "step": 1
+    },
+    {
+     "id": "2034F222-CAFB-4DAC-A003-E63A0C9CFE32",
+     "at": 1796601880044,
+     "day": "2026-12-06",
+     "slot": 9,
+     "step": 2
+    },
+    {
+     "id": "6283F17D-CB00-4C10-B1B6-3F0FFFA7549D",
+     "at": 1796601881412,
+     "day": "2026-12-06",
+     "slot": 9,
+     "step": 3
+    },
+    {
+     "id": "2BF91BD4-BEFD-4CEA-80B4-C6A09F290840",
+     "at": 1796609087597,
+     "day": "2026-12-06",
+     "slot": 11,
+     "step": 1
+    },
+    {
+     "id": "6B794C6A-5CBE-4939-9264-861F9113AF0E",
+     "at": 1796609088532,
+     "day": "2026-12-06",
+     "slot": 11,
+     "step": 3
+    },
+    {
+     "id": "1BD3F5B4-28AA-40A2-BEED-BC0E626AC7A0",
+     "at": 1796609091381,
+     "day": "2026-12-06",
+     "slot": 11,
+     "step": 2
+    },
+    {
+     "id": "33859CFC-7ABE-4A5D-876B-1B141AF2FCFF",
+     "at": 1796609093066,
+     "day": "2026-12-06",
+     "slot": 11,
+     "step": 0
+    },
+    {
+     "id": "C9782458-6F96-4D95-B8EC-756B24DB5567",
+     "at": 1796612620075,
+     "day": "2026-12-06",
+     "slot": 12,
+     "step": 0
+    },
+    {
+     "id": "20512740-BEDD-40D6-910E-3A3526A3C8DD",
+     "at": 1796612621853,
+     "day": "2026-12-06",
+     "slot": 12,
+     "step": 1
+    },
+    {
+     "id": "7774724C-4F9B-456C-8AB8-C844503CFDDC",
+     "at": 1796612648583,
+     "day": "2026-12-06",
+     "slot": 12,
+     "step": 2
+    },
+    {
+     "id": "BF1F2289-28AE-406A-BA27-2602AC26BB9E",
+     "at": 1796612650525,
+     "day": "2026-12-06",
+     "slot": 12,
+     "step": 3
+    },
+    {
+     "id": "E2A3DB6B-0686-4595-B566-86A71A110533",
+     "at": 1796664266761,
+     "day": "2026-12-07",
+     "slot": 4,
+     "step": 0
+    },
+    {
+     "id": "6652FD06-D6D7-45A2-812B-4A4FD8FD1A4A",
+     "at": 1796664267476,
+     "day": "2026-12-07",
+     "slot": 4,
+     "step": 1
+    },
+    {
+     "id": "9F42F75E-D239-4D0C-8700-754F76137404",
+     "at": 1796664268309,
+     "day": "2026-12-07",
+     "slot": 4,
+     "step": 2
+    },
+    {
+     "id": "6C9D2F36-50BE-4AEE-9762-4811DC8B761D",
+     "at": 1796664269326,
+     "day": "2026-12-07",
+     "slot": 4,
+     "step": 3
+    }
+   ],
+   "createdAt": 1798917283899,
+   "modifiedAt": 1798917283938,
+   "deletedAt": null
   }
  ],
  "wakes": {
