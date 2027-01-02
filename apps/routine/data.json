@@ -3196,7 +3196,7 @@
     "afterWaking": 720,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": true,
+    "fromDone": false,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -3217,7 +3217,7 @@
      "end": "2026-12-29"
     }
    ],
-   "trackFrom": "2026-12-29",
+   "trackFrom": "2027-01-02",
    "log": [
     {
      "id": "A8ED0119-C4C5-4440-9177-937F551B2CBB",
@@ -5098,7 +5098,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1798848295060,
+   "modifiedAt": 1798917243814,
    "deletedAt": null
   },
   {
