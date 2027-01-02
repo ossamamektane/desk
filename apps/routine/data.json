@@ -4807,6 +4807,16 @@
      "previousDue": null,
      "previousDueTime": null,
      "amount": null
+    },
+    {
+     "id": "DBF8D256-9CDF-4FE0-A449-59112D11449D",
+     "kind": "done",
+     "at": 1798848295059,
+     "day": "2027-01-01",
+     "slot": 0,
+     "previousDue": null,
+     "previousDueTime": null,
+     "amount": null
     }
    ],
    "logGone": [
@@ -5047,7 +5057,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1798758311788,
+   "modifiedAt": 1798848295060,
    "deletedAt": null
   },
   {
@@ -10915,7 +10925,6 @@
   }
  ],
  "wakes": {
-  "2026-12-02": 767,
   "2026-12-03": 940,
   "2026-12-04": 1070,
   "2026-12-05": 190,
@@ -11264,6 +11273,10 @@
   {
    "start": 1798840440000,
    "end": 1798841280000
+  },
+  {
+   "start": 1798848240000,
+   "end": 1798848240000
   }
  ],
  "sleep": {
