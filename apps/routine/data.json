@@ -2034,7 +2034,7 @@
    "notes": "",
    "schedule": {
     "kind": "repeating",
-    "every": 5,
+    "every": 2,
     "unit": "hour",
     "start": "2026-11-21",
     "times": [],
@@ -2054,7 +2054,7 @@
    "reminder": "onTime",
    "paused": false,
    "pauses": [],
-   "trackFrom": "2026-12-06",
+   "trackFrom": "2027-01-02",
    "log": [
     {
      "id": "520AF04B-3C43-4CA0-B5CF-BC1550DB11FD",
@@ -3122,7 +3122,7 @@
     }
    ],
    "createdAt": 1795728843048,
-   "modifiedAt": 1798907300953,
+   "modifiedAt": 1798916568664,
    "deletedAt": null
   },
   {
