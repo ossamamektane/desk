@@ -3193,10 +3193,10 @@
     "start": "2026-12-26",
     "times": [],
     "weekdays": [],
-    "afterWaking": 720,
+    "afterWaking": 0,
     "nextDue": null,
     "nextDueTime": null,
-    "fromDone": false,
+    "fromDone": true,
     "goalCount": 3,
     "goalPeriod": "week",
     "monthDays": [],
@@ -5102,7 +5102,7 @@
     }
    ],
    "createdAt": 1795728843050,
-   "modifiedAt": 1798917263852,
+   "modifiedAt": 1798917317822,
    "deletedAt": null
   },
   {
@@ -11506,7 +11506,7 @@
   },
   {
    "start": 1798916460000,
-   "end": 1798917240000
+   "end": 1798917300000
   }
  ],
  "sleep": {
