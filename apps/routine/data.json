@@ -1332,7 +1332,8 @@
     "Rinse your nose",
     "Recharge devices",
     "Stretch",
-    "Do push-ups"
+    "Do push-ups",
+    "Drink Water"
    ],
    "stepLog": [
     {
@@ -1358,7 +1359,7 @@
     }
    ],
    "createdAt": 1795728843045,
-   "modifiedAt": 1798812158705,
+   "modifiedAt": 1798902408399,
    "deletedAt": null
   },
   {
@@ -11253,7 +11254,7 @@
   },
   {
    "start": 1798901700000,
-   "end": 1798901820000
+   "end": 1798902360000
   }
  ],
  "sleep": {
